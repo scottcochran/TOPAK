@@ -549,24 +549,35 @@ def decide(top, outdir, today=None, write=True):
         if d == "declined" and (len(ref.split()) < 5 or not ref.rstrip().endswith(".")):
             refusals.append(("CK-7", i, "declined, and `ref` is not a sentence of five words or more ending in a "
                                         "full stop (this checks form only)"))
-        # CK-6: the commit applied names, against the lines its evidence cites
+        # CK-6: the commit applied names, against the lines its evidence cites. Evidence that says its lines are the
+        # ones under `against` is read there, as CK-3 reads it. Where no line can be traced, the warning says that
+        # nothing was compared, and not that the commit is wrong; it still warns, since a line that cannot be found
+        # does not count as a clean one (ADR-0076 AR-3).
         if d == "applied":
             commits = [c for c in FL.HEX.findall(ref) if repo.is_commit(c)]
-            wrote = set()
+            pointer = r["evidence"].startswith("the lines under against")
+            wrote, traced = set(), 0
             if repo.is_commit(r["checked_at"]):
-                for path, a, b in cited(r["evidence"]):
+                for path, a, b in cited(r["against"] if pointer else r["evidence"]):
                     for k in range(a, b + 1):
                         c = repo.blame(r["checked_at"], path, k)
                         if c:
                             wrote.add(c)
+                            traced += 1
             for c in commits:
                 full, date, subj = repo.subject(c)
-                if full not in wrote:
-                    warnings.append(("CK-6", i, f"{full[:10]} ({date}, {subj[:50]}) wrote none of the lines its "
-                                                f"evidence cites"))
-                    if group:
-                        refusals.append(("DS-4", i, "a warning (CK-6) takes the row out of its group line; decide "
-                                                    "it on its own line"))
+                if full in wrote:
+                    continue
+                if traced == 0:
+                    why = (f"the evidence cites no line that could be traced to a commit, so nothing was compared "
+                           f"for {full[:10]} ({date}, {subj[:50]})")
+                else:
+                    why = (f"{full[:10]} ({date}, {subj[:50]}) wrote none of the {traced} line(s) its evidence "
+                           f"cites")
+                warnings.append(("CK-6", i, why))
+                if group:
+                    refusals.append(("DS-4", i, "a warning (CK-6) takes the row out of its group line; decide "
+                                                "it on its own line"))
         # CK-8, for declined: what it is against still reads the same
         if d == "declined":
             warns, text = ck8(repo, r, commit)
@@ -876,6 +887,14 @@ def selftest():
     t_ = fresh("# tied\nFL-0001\nFL-0007\n", "p-t")
     fill(t_, {"FL-0001": ("applied", f"commit {c0}", ""), "FL-0007": ("declined", "Not true of the tree at all.", "")})
     expect("two tied rows decided two ways", t_, warn="CK-10")
+    u = fresh("# one\nFL-0006\n", "p-u")
+    fill(u, {"FL-0006": ("applied", f"commit {c0}", "")})
+    nothing_compared = any(w_[0] == "CK-6" and "nothing was compared" in w_[2]
+                           for w_ in decide(top, u, today="2026.11.29")[1])
+    ok &= nothing_compared
+    results.append(f"{'ok      ' if nothing_compared else 'NOT OK  '}  CK-6   evidence that cites no line: the "
+                   f"warning says nothing was compared")
+    shutil.rmtree(u)
     o = fresh("# one\nFL-0001\n", "p-o"); fill(o, {"FL-0001": ("applied", f"commit {cpre}", "")})
     expect("applied by a commit that wrote none of the cited lines", o, warn="CK-6")
     # group lines
