@@ -1,0 +1,5 @@
+ledger_commit: ab884240294c30b01765105f44f8d9e6f4cc7845
+presenter_sha256: 92425d73d81e96324eb65cab58b4618e3a7ec15db8836f39d95d7997938d04e4
+selection_sha256: a28b04832a6182094112eced8ef974cbd69143f44b6cbd063ea6aa8031db37d9
+presentation_sha256: b98775f7a9a3401226cd91f7b5a607c10203ae28a71fcbed63c7e5df5fb14a7d
+result: applied, 52 applied, 0 declined, 0 carried

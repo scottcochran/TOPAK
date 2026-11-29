@@ -1,0 +1,60 @@
+by: assistant, 2026.11.29
+filter: every row whose proposal is applied, that has no disposition and no same_as, grouped by what its proposal says of its evidence
+# Proposed as applied, and every line the evidence cites is unchanged
+> Each row's proposal names its candidate ref after "For `ref`:". FL-0931 was regraded on 2026.11.29.
+FL-0008
+FL-0010
+FL-0012
+FL-0013
+FL-0022
+FL-0026
+FL-0029
+FL-0030
+FL-0032
+FL-0035
+FL-0043
+FL-0044
+FL-0045
+FL-0077
+FL-0078
+FL-0081
+FL-0082
+FL-0090
+FL-0092
+FL-0102
+FL-0103
+FL-0130
+FL-0132
+FL-0134
+FL-0138
+FL-0142
+FL-0143
+FL-0144
+FL-0145
+FL-0226
+FL-0227
+FL-0230
+FL-0235
+FL-0238
+FL-0242
+FL-0270
+FL-0272
+FL-0273
+FL-0275
+FL-0277
+FL-0293
+FL-0294
+FL-0297
+FL-0931
+# Proposed as applied, and lines the evidence cites have changed since the review's pin
+> The proposals say to read these before accepting: a line their evidence cites has changed since the grading.
+FL-0031
+FL-0042
+FL-0127
+FL-0128
+FL-0131
+# Proposed as applied because the source's own commit made the change
+> S-1 to S-3 of the shortest-path document; the fixes were checked in the reference's scripts on main.
+FL-0932
+FL-0933
+FL-0934
