@@ -1,0 +1,116 @@
+# Findings
+
+`ledger.tsv` is the one list of findings made against this repository: what was found, how each finding stands, and
+what the custodian decided about it. The rule is ADR-0078, which is **Proposed and not in force**. Until it is
+ratified this directory is a draft built to that record, and nothing in it is a disposition.
+
+It is a living file. It changes between cuts, a checkpoint's manifest measures it, and it is not a record: it
+decides nothing about the design, and a row changes no record.
+
+## What gets a row
+
+- A finding stated in a frozen file: a checkpoint, a derived document or directory, the narrative archive, a process
+  log, a results or evidence file. The file cannot say how the finding stands, so the row does.
+- A finding made with no document: in a session, at the review of a pull request, by an outside reader. The row is
+  its statement.
+
+What a living file states of itself is **not** copied here: a record's Open obligations and Pending line, the rows
+of `mechanism/GAPS-AND-ASSUMPTIONS.md`, the errata in `checkpoints/README.md`, and what a ratcheted check prints.
+A finding *against* one of those is a finding and gets a row. A safety finding under private handling
+(`SECURITY.md`) has no row until the custodian discloses it.
+
+## The columns
+
+Tab-separated, one row for each finding, no quoting. A cell holds no tab and no line break.
+
+| Part | Column | What it holds |
+|---|---|---|
+| **Found** | `id` | `FL-` and four digits, in the order rows are entered. Never reused, never changed. Final when merged to `main` |
+| | `entered` | The date the row was entered, as `2026.11.29` |
+| | `source` | The path of the file that states the finding, or `session` and a date |
+| | `source_id` | The identifier the source gave the finding (`CR-41`, `K1-3`, `SF-4`), or its line |
+| | `kind` | finding · gap · exposure · stale sentence · suggested entry · question |
+| | `severity` | The source's own grade: High · Medium-High · Medium · Low-Medium · Low, or `ungraded` |
+| | `statement` | The finding, in the source's words |
+| | `against` | The place in the tree it is about, as the source cited it |
+| **State** | `state` | open · partly addressed · appears addressed · superseded · cannot tell |
+| | `checked_at` | The commit the state was graded at, in full |
+| | `evidence` | The file and line opened at that commit |
+| | `carrier` | Where the corpus itself carries the item, or `none` |
+| **Disposition** | `proposed` | Anyone's proposal for a disposition, and whose it is |
+| | `disposition` | Empty, or `applied`, `declined` or `carried` |
+| | `disposed` | The date and the source of the custodian's decision |
+| | `ref` | applied: the commit, or the Batch and History tag. declined: the reason. carried: the debt's name |
+| | `same_as` | The earlier row this one is the same item as. The disposition is written on that row alone |
+| | `note` | Anything else. A correction to a Found column goes here |
+
+## Who writes what
+
+- **Found** is written once by whoever enters the row, and is not edited after the row is merged.
+- **State** is rewritten by whoever checks the row against the tree, with the commit and the evidence. *Appears
+  addressed* is not closed: only a disposition closes a row.
+- **Disposition** is the custodian's alone. Anyone may fill `proposed`.
+  - `applied`: a change answers the finding. The state is appears addressed or superseded at a commit that holds it.
+  - `declined`: not acted on, with the reason. This covers a finding that is wrong and one that has been overtaken.
+  - `carried`: named debt, with a carrier that is not `none`. A carried row is still owed.
+
+A disposition here is the drafter's own until a reader who is not the author has read the finding. Dispositioning
+every row does not complete the review ADR-0029 A2.1 asks for.
+
+## Adding a row
+
+Append it with the next identifier. A dated document that states findings adds their rows in the same pull request,
+keeps its own identifiers for them, and does not cite their ledger identifiers, which can move until merge. Two
+branches that both add rows take the same numbers, and the second to merge renumbers its own.
+
+## Checking it
+
+```sh
+tools/findings-lint.py --base "$(git merge-base origin/main HEAD)"   # the form, and nothing removed or rewritten
+tools/findings-lint.py --counts                                      # the counts a checkpoint states
+tools/findings-lint.py --selftest                                    # each rule, shown refusing
+```
+
+The lint reads form. It cannot tell that every finding in a new document has a row, that a disposition is the
+custodian's, or that a state is right.
+
+## The seed
+
+The first 829 rows are the self review of 2026.11.11, as `tools/findings-seed.py` builds them from the register and
+three tables of its annex at fixed digests:
+
+- **FL-0001 to FL-0340**: Part I of `register.tsv`, every row but the open obligations and pending amendments.
+- **FL-0341 to FL-0825**: the 485 findings of `findings.tsv` that a verifier confirmed.
+- **FL-0826 to FL-0829**: the four sentences of the register's §5, item 11, about the derived documents as documents.
+
+Part II of the register, one row for each derived document, is not seeded: such a row describes a document, and
+what Part II found is what item 11 says.
+
+- **Every seeded row is graded at `bbda621`**, the review's pin, and none has a disposition. Nothing was regraded:
+  what has been answered since is not reflected, and `--counts` reports every seeded row as stale.
+- **Six rows have a `same_as`**, for the three groups the register's §5 item 9 calls the same item. The readers'
+  findings that met a known defect again are linked in `note` on both rows, and are not merged.
+- `tools/findings-seed.py --check` rebuilds the seed and compares the Found columns of those rows.
+
+## Rows after the seed
+
+**FL-0830 to FL-0938**, entered 2026.11.29, are from the derived documents dated after 2026.11.11 that are on
+`main`. A row was entered for each finding a document gives its own identifier, and for each item of a section it
+titles "Suggested entries, none made".
+
+| Rows | Source | What |
+|---|---|---|
+| FL-0830 to FL-0881 | `derived/scenarios-2026.11.12/FINDINGS_TOPAK.md` | SF-1 to SF-26, and its 26 suggested entries |
+| FL-0882 to FL-0889 | `derived/topak-schelling-points-2026.11.13.md` | 8 suggested entries |
+| FL-0890 to FL-0902 | `derived/topak-boundaries-sequence-assessment-2026.11.14.md` | BD-1 to BD-8, and 5 suggested entries |
+| FL-0903 to FL-0920 | `derived/topak-sici-assessment-2026.11.16.md` | SA-1 to SA-10, and 8 suggested entries |
+| FL-0921 to FL-0931 | `derived/topak-adr-skills-comparison-2026.11.18.md` | SK-1 to SK-7, and 4 suggested entries |
+| FL-0932 to FL-0938 | `derived/topak-shortest-path-to-poc-2026.11.26.md` | S-1 to S-3, and L-1 to L-4 |
+
+- **Each is graded as its source states it**, at the last commit that changed the source, and by no second reader.
+  The `evidence` cell says so. S-1 to S-3 are *appears addressed*, because their source says its own commit made
+  the change.
+- **Each statement is the source's words**, checked against the source's text when the rows were built.
+- **A suggested entry's `note` names the findings its source names for it.** Nothing is merged.
+- **Not entered:** a finding a document states only in prose, with no identifier; and anything from the six later
+  documents that have neither an identified finding nor a suggested-entries section.
