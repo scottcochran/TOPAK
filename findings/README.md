@@ -84,6 +84,12 @@ anyone, chooses and groups the rows; the program shows them; the custodian decid
    decide. An empty line decides nothing. A group line is offered only when no row in the group warns and none is
    High or Medium-High; a row's own filled line takes it out of the group. A `-` line belongs to a row with a
    `same_as`, which its primary decides.
+   **Or fill it in the terminal:** `tools/findings-sheet.py findings/passes/<date>-<n>`. It shows each line with
+   the row as the presentation showed it, sets a decision on a keystroke (`a`, `d`, `c`), copies the ref a row's
+   proposal names on `p`, and on `A`, after you confirm, does `p` and `a` for every undecided row of a group whose
+   proposal is applied, skipping rows that warn or are High or Medium-High. It edits the ref, note and channel,
+   checks the sheet as apply would without writing the ledger (`v`), and saves only on `s`. It fills in nothing
+   by itself. `?` lists the keys.
 4. **Apply it:** `tools/findings-present.py apply findings/passes/<date>-<n>`. It renders the presentation again
    and refuses unless the bytes are the same, runs the checks of ADR-0079 §5 (the lint among them), and writes the
    ledger only if nothing refuses. A refused pass writes `refused.txt` and no row; correct the sheet in a new pass.
