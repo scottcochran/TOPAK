@@ -68,6 +68,32 @@ What the lint holds a disposition to:
 A disposition here is the drafter's own until a reader who is not the author has read the finding. Dispositioning
 every row does not complete the review ADR-0029 A2.1 asks for.
 
+## Dispositioning rows: a pass
+
+ADR-0079 (Proposed) has dispositions made at a **pass**, through `tools/findings-present.py`. The assistant, or
+anyone, chooses and groups the rows; the program shows them; the custodian decides; the program checks and writes.
+
+1. **A selection** is a text file: `by:` and `filter:` lines, then `# heading` lines, each followed by row
+   identifiers. A line starting `> ` is a note on the heading or row above it, shown under the selection maker's
+   name. Nothing in a selection is shown as a row's.
+2. **Present it** at a commit, into a new pass directory:
+   `tools/findings-present.py present <selection> --at HEAD --out findings/passes/<date>-<n>`.
+   This writes `presentation.md` (every selected row, every cell verbatim, the checks, and what the selection
+   left out), `sheet.tsv`, a copy of the selection and `pass.txt` (the commit and three digests).
+3. **The custodian fills `sheet.tsv`:** the `channel` line, and `decision`, `ref` and `note` on each line to
+   decide. An empty line decides nothing. A group line is offered only when no row in the group warns and none is
+   High or Medium-High; a row's own filled line takes it out of the group. A `-` line belongs to a row with a
+   `same_as`, which its primary decides.
+4. **Apply it:** `tools/findings-present.py apply findings/passes/<date>-<n>`. It renders the presentation again
+   and refuses unless the bytes are the same, runs the checks of ADR-0079 §5 (the lint among them), and writes the
+   ledger only if nothing refuses. A refused pass writes `refused.txt` and no row; correct the sheet in a new pass.
+5. **The custodian commits** the pass directory and the ledger, locally, with their own key. The program commits
+   nothing.
+
+`tools/findings-present.py check`, in the `checks` workflow, holds every pass to the ledger: each row a pass
+decided has that decision, or says in `note` what it was, and every row naming a pass names one that was applied.
+A pass directory is not edited once it is on `main`.
+
 ## Adding a row
 
 Append it with the next identifier. A dated document that states findings adds their rows in the same pull request,

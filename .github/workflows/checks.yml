@@ -8,7 +8,8 @@
 # Strict from its first run, because the ledger starts with no finding of the lint's against it: the form of the
 # findings ledger (tools/findings-lint.py, after its own self-test; ADR-0078 §8, Proposed), its seed rebuilt and
 # compared (tools/findings-seed.py), and a row or a reason for every item a later derived document identifies
-# (tools/findings-rows.py).
+# (tools/findings-rows.py). Strict as well: the disposition presenter's self-test, and that every pass under
+# findings/passes/ agrees with the ledger (tools/findings-present.py; ADR-0079, Proposed).
 # Ratcheted, because each has findings that predate CI (tools/ratchet.py): the corpus pins the reference follows
 # (mechanism/corpus-pins.sha256), the Lean results in step (tools/lean-sync.sh), the repository's path citations
 # (tools/check-refs.py), and the record lint. A ratcheted step lists what stands in the job summary and fails only on
@@ -52,6 +53,11 @@ jobs:
           tools/findings-lint.py --base "${{ steps.plan.outputs.base }}" --counts
           tools/findings-seed.py --check
           tools/findings-rows.py --check
+      - name: Every disposition pass agrees with the ledger
+        if: ${{ !cancelled() }}
+        run: |
+          tools/findings-present.py --selftest
+          tools/findings-present.py check
 
       - name: Corpus pins (ratchet)
         if: ${{ !cancelled() }}
