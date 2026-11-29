@@ -6,7 +6,9 @@
 # tools/TLA-KIT-PIN and tools/TLAPS-PIN against it and each other; ADR-0077, Proposed); the proofs in step with the
 # specifications (spec/proof-sync.sh; needs no prover); every manifest in manifests/index.tsv against its commit.
 # Strict from its first run, because the ledger starts with no finding of the lint's against it: the form of the
-# findings ledger (tools/findings-lint.py, after its own self-test; ADR-0078 §8, Proposed).
+# findings ledger (tools/findings-lint.py, after its own self-test; ADR-0078 §8, Proposed), its seed rebuilt and
+# compared (tools/findings-seed.py), and a row or a reason for every item a later derived document identifies
+# (tools/findings-rows.py).
 # Ratcheted, because each has findings that predate CI (tools/ratchet.py): the corpus pins the reference follows
 # (mechanism/corpus-pins.sha256), the Lean results in step (tools/lean-sync.sh), the repository's path citations
 # (tools/check-refs.py), and the record lint. A ratcheted step lists what stands in the job summary and fails only on
@@ -48,6 +50,8 @@ jobs:
         run: |
           tools/findings-lint.py --selftest
           tools/findings-lint.py --base "${{ steps.plan.outputs.base }}" --counts
+          tools/findings-seed.py --check
+          tools/findings-rows.py --check
 
       - name: Corpus pins (ratchet)
         if: ${{ !cancelled() }}
