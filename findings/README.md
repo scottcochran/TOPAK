@@ -54,6 +54,17 @@ Tab-separated, one row for each finding, no quoting. A cell holds no tab and no 
   - `declined`: not acted on, with the reason. This covers a finding that is wrong and one that has been overtaken.
   - `carried`: named debt, with a carrier that is not `none`. A carried row is still owed.
 
+What the lint holds a disposition to:
+
+- **`applied`** names in `ref` a commit of the repository, or a Batch (`Batch 41, ADR-0015 E2`). Where it names a
+  commit, the row's `checked_at` has to contain it, so the state was graded after the change and not before.
+- **`carried`** names in `carrier` at least one thing that can carry a debt, in a form the lint can look up:
+  `G12 item 121`, `G11 items 88, 90 and 92`, `ADR-0054 open obligations`, `ADR-0033 A18 (pending)`, `GAPS I47`. Each
+  one named has to be there and open: the item not closed or discharged at the latest cut to state it, the record's
+  file present, the amendment still Pending in its History, the gaps row present. When a cut closes an item, the
+  rows it carried need a new disposition in the same change.
+- **A changed disposition keeps the old one.** `note` gains `was declined: <its old ref>`, or whichever it was.
+
 A disposition here is the drafter's own until a reader who is not the author has read the finding. Dispositioning
 every row does not complete the review ADR-0029 A2.1 asks for.
 
@@ -61,7 +72,16 @@ every row does not complete the review ADR-0029 A2.1 asks for.
 
 Append it with the next identifier. A dated document that states findings adds their rows in the same pull request,
 keeps its own identifiers for them, and does not cite their ledger identifiers, which can move until merge. Two
-branches that both add rows take the same numbers, and the second to merge renumbers its own.
+branches that both add rows take the same numbers, and the second to merge renumbers its own. No two rows may have
+the same `source` and `source_id`.
+
+`tools/findings-rows.py --rows derived/<document>.md` prints the rows for a document's items, ready to append: each
+finding the document gives its own identifier (a heading `### SF-4. …`, a bold lead `**BD-2. …**`, a bullet
+`- **L-1.** …` or a table row `| S-1 | … |`, in an unbroken series), and each item of a section headed "Suggested
+entries, none made". Correct the state, the carrier and the note before appending.
+
+`not-entered.tsv` lists the items that are deliberately not rows, each with its reason. An item of a later derived
+document needs a row or a line there; `tools/findings-rows.py --check` fails otherwise.
 
 ## Checking it
 
@@ -69,10 +89,13 @@ branches that both add rows take the same numbers, and the second to merge renum
 tools/findings-lint.py --base "$(git merge-base origin/main HEAD)"   # the form, and nothing removed or rewritten
 tools/findings-lint.py --counts                                      # the counts a checkpoint states
 tools/findings-lint.py --selftest                                    # each rule, shown refusing
+tools/findings-seed.py --check                                       # the first 829 rows are still the seed
+tools/findings-rows.py --check                                       # every later document's items have a row
 ```
 
-The lint reads form. It cannot tell that every finding in a new document has a row, that a disposition is the
-custodian's, or that a state is right.
+All four checks run in the `checks` workflow. They read form. They cannot tell that a finding a document states only
+in prose has a row, that a disposition is the custodian's, that a state is right, or that the change an `applied`
+row names does answer the finding.
 
 ## The seed
 
@@ -110,7 +133,8 @@ titles "Suggested entries, none made".
 - **Each is graded as its source states it**, at the last commit that changed the source, and by no second reader.
   The `evidence` cell says so. S-1 to S-3 are *appears addressed*, because their source says its own commit made
   the change.
-- **Each statement is the source's words**, checked against the source's text when the rows were built.
+- **Each statement is the source's words.** `tools/findings-rows.py --check` rebuilds the Found columns of these
+  109 rows from the six documents, each at a fixed digest, and compares.
 - **A suggested entry's `note` names the findings its source names for it.** Nothing is merged.
 - **Not entered:** a finding a document states only in prose, with no identifier; and anything from the six later
   documents that have neither an identified finding nor a suggested-entries section.
