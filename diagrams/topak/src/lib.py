@@ -76,7 +76,7 @@ def list_at(root, commit, rel_dir):
 # in code font opens itself, a TLA+ name that
 # one module defines its definition, a commit or merged pull request its page. Every link out is at a commit, never a
 # branch: PIN_LINKS, or the diagram's own when it reads its files at a pin (PIN_LINKS = PIN_G12 in B11 and H9).
-PIN_LINKS = "ffd02f1363a10bd0db03533f38c6a20fa0f18cab"      # main at 2026.11.20, after PR #99: the records as linked
+PIN_LINKS = "5fe7095c3cfb108affb218fa24c5eafb3f1e2e8b"      # the commit of PR #113, 2026.11.29 (ADR-0029 A5, pending): on main when #113 merges
 # The Theory of Operation is one file, rewritten at each revision; a revision is read at its tag.
 PIN_TOO_REV14 = "bd26b97375ebf1fce8821ac883a48cfe7743dc2d"  # tag ToO-rev14
 PIN_TOO_REV15 = "a77d226932854312594b92b8480d43846b50dd58"  # tag ToO-rev15
