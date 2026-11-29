@@ -279,6 +279,13 @@ custodian:
 name these modules (B3, B8, C3, C4, C6, C7, D1, G1, G2, G3, H3, H5, H9) now open I7 to I14. 92 links move, and no
 drawing does. The "where else" check now reads drawn text only, so a link to a module's definition is not a mention.
 
+**Pin moved 2026.11.29, released as `diagrams-v0.4.0`: links only.** `PIN_LINKS` moved from `ffd02f1` to `5fe7095`,
+the first commit of pull request #113, because ADR-0029 gained a pending amendment, A5, and I6 reads that record at
+the pin and checks it equal to the tree. 70 diagrams' links changed, and no drawing or text did. B11 and H9, which
+read their files at `PIN_G12`, did not change. No diagram draws ADR-0078 or A5. The release is the tag
+`diagrams-v0.4.0` on `ee92b93`, from run 46233190309: 72 SVGs with `pins.json` and `SHA256SUMS`. Checked after the
+release: every SVG's checksum matches the tree at the tag, and the Pages site names the tag.
+
 | Id | Diagram | What it shows |
 |---|---|---|
 | **A · Orientation** | | |
