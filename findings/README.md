@@ -89,7 +89,8 @@ anyone, chooses and groups the rows; the program shows them; the custodian decid
    proposal names on `p`, and on `A`, after you confirm, does `p` and `a` for every undecided row of a group whose
    proposal is applied, skipping rows that warn or are High or Medium-High. It edits the ref, note and channel,
    checks the sheet as apply would without writing the ledger (`v`), and saves only on `s`. It fills in nothing
-   by itself. `?` lists the keys.
+   by itself. `?` lists the keys. Pasted text is taken as one event and never as keystrokes: in an edit field it
+   goes in whole, with each line break made a space, and anywhere else it is ignored and sets nothing.
 4. **Apply it:** `tools/findings-present.py apply findings/passes/<date>-<n>`. It renders the presentation again
    and refuses unless the bytes are the same, runs the checks of ADR-0079 §5 (the lint among them), and writes the
    ledger only if nothing refuses. A refused pass writes `refused.txt` and no row; correct the sheet in a new pass.
