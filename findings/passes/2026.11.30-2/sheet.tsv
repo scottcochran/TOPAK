@@ -1,0 +1,8 @@
+# presentation: 164b3e9151790792d2ba683ab87f8830ba853aa31a2efff5d90a2ab82aa5e11e
+# channel: custodian
+# Fill `channel` (how and by whom this sheet was filled), then decision, ref and note on each line
+# to decide. decision is applied, declined or carried; empty decides nothing;
+# `-` is a same_as row.
+line	id	group	decision	ref	note
+1	FL-0126	1	declined	it is a note of what one assessment left out.	
+2	FL-0828	1	declined	it cannot be applied under the corpus's own rule.	
