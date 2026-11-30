@@ -1,0 +1,51 @@
+# presentation: d1cc6e81d54639010ac1c5d9aaed90b45b56d69d165a4e1b3e19d7f1dbbe1628
+# channel: custodian
+# Fill `channel` (how and by whom this sheet was filled), then decision, ref and note on each line
+# to decide. decision is applied, declined or carried; empty decides nothing;
+# `-` is a same_as row.
+line	id	group	decision	ref	note
+1	group:1	1		per carrier	
+2	FL-0115	1		the grading is older than the latest checkpoint.	
+3	FL-0248	1			
+4	FL-0327	1			
+5	FL-0015	2			
+6	FL-0038	2			
+7	FL-0076	2			
+8	FL-0079	2			
+9	FL-0094	2			
+10	FL-0095	2			
+11	FL-0097	2			
+12	FL-0101	2			
+13	FL-0104	2			
+14	FL-0105	2			
+15	FL-0147	2			
+16	FL-0151	2			
+17	FL-0154	2			
+18	FL-0164	2			
+19	FL-0167	2			
+20	FL-0261	2			
+21	FL-0266	2			
+22	FL-0274	2			
+23	FL-0276	2			
+24	FL-0279	2			
+25	FL-0283	2			
+26	FL-0284	2	carried	per carrier	
+27	FL-0285	2	carried	per carrier	
+28	FL-0286	2	carried	per carrier	
+29	FL-0511	2	carried	per carrier	
+30	FL-0065	3	carried	per carrier	
+31	FL-0069	3			
+32	FL-0112	3	carried	per carrier	
+33	FL-0136	3			
+34	FL-0169	3			
+35	FL-0249	3			
+36	FL-0253	3			
+37	FL-0516	3			
+38	FL-0525	3			
+39	FL-0685	3			
+40	FL-0692	3			
+41	FL-0694	3			
+42	FL-0700	3			
+43	FL-0702	3			
+44	FL-0707	3			
+45	FL-0743	3	carried	per carrier	
