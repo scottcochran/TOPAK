@@ -278,6 +278,9 @@ custodian:
 `ToolList.tla` has no binding rows either, but ADR-0048 already lists those as owed. Thirteen other diagrams that
 name these modules (B3, B8, C3, C4, C6, C7, D1, G1, G2, G3, H3, H5, H9) now open I7 to I14. 92 links move, and no
 drawing does. The "where else" check now reads drawn text only, so a link to a module's definition is not a mention.
+The release is the tag `diagrams-v0.3.0` on `18e143d`, the merge of pull request #107, from run 45855954193: 74
+assets. Checked after the release: all 73 checksums pass, every SVG equals the tree at the tag, and the Pages site
+names the tag.
 
 **Pin moved 2026.11.29, released as `diagrams-v0.4.0`: links only.** `PIN_LINKS` moved from `ffd02f1` to `5fe7095`,
 the first commit of pull request #113, because ADR-0029 gained a pending amendment, A5, and I6 reads that record at
