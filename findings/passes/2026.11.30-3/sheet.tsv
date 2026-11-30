@@ -1,0 +1,32 @@
+# presentation: 0dcb42bbbfa9886bc37c3a939d4d8fab35bd0e8194b52d14203063804cf36cd8
+# channel: heckpoint G12")
+# Fill `channel` (how and by whom this sheet was filled), then decision, ref and note on each line
+# to decide. decision is applied, declined or carried; empty decides nothing;
+# `-` is a same_as row.
+line	id	group	decision	ref	note
+1	group:1	1	applied	commit 0a1bc8d3e7 (2026.11.16, "Genesisation.md:1696, narrative/theory-of-operation.md:2477ation.md:2160	st G12: ToO revision 16, glossary, architectu…"), which last wrote narrative/theory-of-st G12: ToO revision 16, glossary, architectu…"), which last wrote narrative/theory-of-
+2	FL-0051	1			
+3	FL-0183	1			
+4	FL-0363	1			
+5	group:2	2	applied	commit 603847533c (2026.11.16, "Narrative	
+6	FL-0176	2			
+7	FL-0747	2			
+8	FL-0182	2			
+9	FL-0774	2			
+10	group:3	3	applied	commit 603847533c (2026.11.16, "Narrative	
+11	FL-0177	3			
+12	group:4	4	applied	commit cd97cb341b (2026.11.16, "Narrative tagsev16 and glossary-2026.11.16: cite them"), which last wrote checkpoints/README.md:74	
+13	FL-0053	4			
+14	FL-0184	4			
+15	FL-0340	4			
+16	FL-0789	4			
+17	group:5	5	applied	commit d92de7d5e0 (2026.11.18, "ADR-0077 R2:	
+18	FL-0062	5			
+19	FL-0810	5			
+20	group:6	6	applied	commit a56dd1eb1e	
+21	FL-0214	6			
+22	FL-0215	6	applied	commit e25dcf4757	
+23	FL-0221	6			
+24	group:7	7	applied	commit 0a1bc8d3e7	
+25	FL-0387	7			
+26	FL-0748	7			

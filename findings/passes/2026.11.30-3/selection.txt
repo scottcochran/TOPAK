@@ -1,0 +1,31 @@
+by: assistant, 2026.11.30
+filter: undecided rows whose cited lines changed since grading and which main now answers whole; each regraded appears addressed at 25515b5 and proposed applied
+# The decisions index's status header
+> Three rows state one finding: the column header said G8 under a lead that said G11. Both now say G12.
+FL-0051
+FL-0183
+FL-0363
+# The prover's cases reported upstream, in the narrative and the glossary
+FL-0176
+FL-0747
+FL-0182
+FL-0774
+# The residual-risk statement called unwritten
+FL-0177
+# The tag list and the tags it names
+> The list was edited by a commit; the tags themselves were answered by pushes, which no commit records. FL-0053 was partly addressed before.
+FL-0053
+FL-0184
+FL-0340
+FL-0789
+# The prover pin's full digest
+FL-0062
+FL-0810
+# Diagrams G1, G3 and H6
+FL-0214
+FL-0215
+FL-0221
+# Batches 38 and 39 in a checkpoint and the narrative
+> Batch 40 (2026.11.17) is later than G12 and in no checkpoint yet. That is a new instance of the pattern, not these rows.
+FL-0387
+FL-0748
