@@ -22,7 +22,12 @@ Keys
 
 A line whose decision is `-` belongs to a row with a `same_as`; it is decided by the row it names, and cannot be
 set here. A group line decides the group's rows whose own line is empty.
+
+Pasted text is one event and never keystrokes. In an edit field it is inserted where the cursor is, with each line
+break and the space around it made one space, so text copied from a wrapped screen goes in whole. Anywhere else it
+is ignored and the sheet says so: a paste sets no decision and moves nothing.
 """
+import collections
 import curses
 import os
 import re
@@ -367,8 +372,86 @@ def cursor(visible):
         pass
 
 
+PASTE_ON, PASTE_OFF = "\x1b[?2004h", "\x1b[?2004l"   # bracketed paste: the terminal marks what it pastes
+PASTE_START, PASTE_END = "[200~", "\x1b[201~"
+ESC_WAIT, PASTE_WAIT, BURST = 25, 500, 6
+
+
+class Input:
+    """The screen, with its input read one event at a time: a key, or ("paste", text).
+
+    Text arrives as a paste in two ways. A terminal with bracketed paste on sends it between two markers. One
+    without sends it as keys, all at once: BURST or more characters already waiting behind a typed character are
+    read as one paste, since nobody types that fast and a held key repeats more slowly than the screen is drawn.
+    Read the first way or the second, a pasted line break never acts as Enter and a pasted letter never as a key.
+    """
+
+    def __init__(self, scr):
+        self._scr, self._queue = scr, collections.deque()
+
+    def __getattr__(self, name):
+        return getattr(self._scr, name)
+
+    def _raw(self, wait=None):
+        """The next raw key; None if `wait` milliseconds pass with none (wait None blocks)."""
+        self._scr.timeout(-1 if wait is None else wait)
+        try:
+            return self._scr.get_wch()
+        except curses.error:
+            return None
+        finally:
+            self._scr.timeout(-1)
+
+    def _marked(self):
+        """What a bracketed paste holds, up to its end marker or a pause."""
+        text = ""
+        while not text.endswith(PASTE_END):
+            ch = self._raw(PASTE_WAIT)
+            if ch is None:
+                return text
+            text += ch if isinstance(ch, str) else ""
+        return text[:-len(PASTE_END)]
+
+    def get_wch(self):
+        if self._queue:
+            return self._queue.popleft()
+        ch = self._raw()
+        if ch == "\x1b":
+            seq = ""
+            while len(seq) < 32:                 # the rest of an escape sequence, to its final character
+                nxt = self._raw(ESC_WAIT)
+                if not isinstance(nxt, str):
+                    break
+                seq += nxt
+                if seq not in ("[", "O") and (seq[0] not in "[O" or "@" <= nxt <= "~"):
+                    break
+            if seq == PASTE_START:
+                return ("paste", self._marked())
+            return None if seq else "\x1b"      # a sequence curses does not name is dropped whole, never run as keys
+        if isinstance(ch, str):
+            waiting = []
+            while len(waiting) < 65536:
+                nxt = self._raw(0)
+                if nxt is None:
+                    break
+                waiting.append(nxt)
+            if len(waiting) >= BURST:
+                text = ch + "".join(c for c in waiting if isinstance(c, str))
+                if PASTE_END in text:            # the markers themselves, where the first Esc was not seen
+                    text = text.split(PASTE_END)[0]
+                return ("paste", text)
+            self._queue.extend(waiting)
+        return ch
+
+
+def pasted(text):
+    """Pasted text as it goes into a one-line field: each line break, with the space around it, is one space."""
+    text = re.sub(r"[ \t]*[\r\n]+[ \t]*", " ", text).replace("\t", " ")
+    return "".join(c for c in text if c.isprintable()).strip()
+
+
 def prompt(scr, label, initial):
-    """A one-line editor at the foot of the screen. Enter keeps, Esc cancels (None)."""
+    """A one-line editor at the foot of the screen. Enter keeps, Esc cancels (None). A paste is inserted whole."""
     cursor(1)
     buf, pos = list(initial), len(initial)
     while True:
@@ -379,6 +462,11 @@ def prompt(scr, label, initial):
         scr.move(h - 1, min(w - 2, len(label) + pos - start))
         scr.refresh()
         ch = scr.get_wch()
+        if isinstance(ch, tuple):
+            new = list(pasted(ch[1]))
+            buf[pos:pos] = new
+            pos += len(new)
+            continue
         if ch in ("\n", "\r", curses.KEY_ENTER):
             cursor(0)
             return "".join(buf)
@@ -423,6 +511,8 @@ def pager(scr, title, lines):
         put(scr, h - 1, 0, " up/down, PgUp/PgDn to scroll; q, Esc or Enter to go back".ljust(w - 1), curses.A_REVERSE)
         scr.refresh()
         ch = scr.get_wch()
+        if isinstance(ch, tuple):
+            continue
         if ch in ("q", "\x1b", "\n", "\r", curses.KEY_ENTER):
             return
         if ch in (curses.KEY_DOWN, "j"):
@@ -441,6 +531,10 @@ def handle(view, scr, ch):
     h, _ = scr.getmaxyx()
     page = max(1, (h - 3) // 2 - 1)
     n = len(view.visible())
+    if isinstance(ch, tuple):
+        view.msg = (f"pasted text ignored ({len(ch[1])} characters): nothing was set. "
+                    "Press r or n first, then paste into the field")
+        return True
     if ch in (curses.KEY_DOWN, "j"):
         view.cur = min(n - 1, view.cur + 1)
     elif ch in (curses.KEY_UP, "k"):
@@ -572,6 +666,7 @@ def run(scr, sheet):
     cursor(0)
     green(scr)
     scr.keypad(True)
+    scr = Input(scr)
     view = View(sheet)
     while True:
         view.draw(scr)
@@ -584,6 +679,9 @@ def run(scr, sheet):
 
 
 # --------------------------------------------------------------------------------------------------- selftest
+
+GAP = object()
+
 
 class FakeScreen:
     def __init__(self, h, w, keys=()):
@@ -607,8 +705,21 @@ class FakeScreen:
     def keypad(self, flag):
         pass
 
+    def timeout(self, ms):
+        self.wait = ms
+
     def get_wch(self):
-        return self.keys.pop(0) if self.keys else "\x1b"
+        """The next key. GAP in the keys is a pause in the input: a read that will not wait finds nothing there."""
+        waits = getattr(self, "wait", -1) < 0
+        if self.keys and self.keys[0] is GAP:
+            self.keys.pop(0)
+            if not waits:
+                raise curses.error("no input")
+        if self.keys and self.keys[0] is not GAP:
+            return self.keys.pop(0)
+        if not waits:
+            raise curses.error("no input")
+        return "\x1b"
 
     def screen(self):
         return "\n".join(self.cells.get(y, "") for y in range(self.h))
@@ -706,6 +817,37 @@ def selftest():
         v3 = View(sg2)
         handle(v3, FakeScreen(24, 100, keys=["\x1b"]), "A")
         check("A not confirmed changes nothing", not sg2.dirty and sg2.lines[1]["decision"] == "")
+        # a paste is one event: it never ends a field at a line break, and its letters are never keys
+        wrapped = 'commit 1234567 (2026.11.16, "Narrative\n   against G12"), which wrote\r\nnarrative/x.md:16'
+        whole = 'commit 1234567 (2026.11.16, "Narrative against G12"), which wrote narrative/x.md:16'
+        sp = Sheet(g)
+        vp = View(sp)
+        vp.cur = 1
+        marked = ["\x1b"] + list(PASTE_START) + list(wrapped) + list(PASTE_END) + [GAP, "\n"]
+        handle(vp, Input(FakeScreen(24, 100, keys=marked)), "r")
+        check("a marked paste into the ref field goes in whole, each line break one space",
+              sp.lines[1]["ref"] == whole and sp.lines[1]["decision"] == "" and vp.cur == 1)
+        sp = Sheet(g)
+        vp = View(sp)
+        vp.cur = 1
+        handle(vp, Input(FakeScreen(24, 100, keys=list(wrapped) + [GAP, "\n"])), "r")
+        check("the same paste from a terminal that does not mark it goes in whole too",
+              sp.lines[1]["ref"] == whole and sp.lines[1]["decision"] == "" and vp.cur == 1)
+        sp = Sheet(g)
+        vp = View(sp)
+        vp.cur = 1
+        before = [dict(l) for l in sp.lines]
+        scr = Input(FakeScreen(24, 100, keys=list(wrapped) + [GAP]))
+        while scr._scr.keys:
+            handle(vp, scr, scr.get_wch())
+        check("a paste outside a field sets nothing and moves nothing, and the sheet says so",
+              not sp.dirty and vp.cur == 1 and "pasted text ignored" in vp.msg and sp.lines == before)
+        scr = Input(FakeScreen(24, 100, keys=["x", "y", GAP, "\x1b", GAP]))
+        check("Esc alone still cancels a field", prompt(scr, " ref: ", "") is None)
+        scr = Input(FakeScreen(24, 100, keys=["x", GAP, "y", GAP, curses.KEY_LEFT, GAP, "z", GAP, "\n"]))
+        check("typed keys still go in one at a time", prompt(scr, " ref: ", "") == "xzy")
+        scr = Input(FakeScreen(24, 100, keys=["\x1b", "[", "9", "9", "~", GAP, "a", GAP, "\n"]))
+        check("an escape sequence the tool does not know is dropped whole", prompt(scr, " ref: ", "") == "a")
         quit_scr = FakeScreen(24, 100, keys=["q", "\n"])
         check("q with unsaved changes asks, and q again quits without saving", handle(v, quit_scr, "q") is False)
         check("the unsaved change was not written", Sheet(d).lines[1]["decision"] == "applied")
@@ -730,7 +872,13 @@ def main():
         print("findings-sheet: this pass was already applied or refused; a pass is made once")
         return 1
     os.environ.setdefault("ESCDELAY", "25")
-    curses.wrapper(run, sheet)
+    sys.stdout.write(PASTE_ON)
+    sys.stdout.flush()
+    try:
+        curses.wrapper(run, sheet)
+    finally:
+        sys.stdout.write(PASTE_OFF)
+        sys.stdout.flush()
     if sheet.dirty:
         print("findings-sheet: quit without saving; sheet.tsv is as it was")
     return 0
