@@ -1,0 +1,19 @@
+by: assistant, 2026.12.01
+filter: undecided findings against decisions/README.md and manifests/README.md that commit ba7fefd corrects; each regraded appears addressed at ba7fefd and proposed applied
+# The decisions index omitted confirmation criteria
+> The index now carries the criteria for six accepted records and seven Proposed ones, each as its record states them. FL-0400, FL-0575 and FL-0757 also named the G8 header, which G12's cut had already corrected.
+FL-0362
+FL-0400
+FL-0575
+FL-0616
+FL-0645
+FL-0757
+FL-0777
+# The decisions index's header, lead and later rows
+> Header and lead have agreed on G12 since the cut. The lead now also says what a row marked "after G12" is.
+FL-0715
+FL-0778
+# The manifests README named G8 as the newest cut
+FL-0049
+FL-0195
+FL-0792
