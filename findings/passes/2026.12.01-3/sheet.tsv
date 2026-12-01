@@ -1,0 +1,43 @@
+# presentation: 4d16363ff67d66e22daf82478f16cce0f82de034e994fecf324cea4b2952542f
+# channel: custodian
+# Fill `channel` (how and by whom this sheet was filled), then decision, ref and note on each line
+# to decide. decision is applied, declined or carried; empty decides nothing;
+# `-` is a same_as row.
+line	id	group	decision	ref	note
+1	group:1	1			
+2	FL-0327	1	declined	the debt its carrier names: gaps register rows I48, G10, there on main; the register has changed since the pin, so read its rows; what stays owed is a mark on row I9 itself.	
+3	FL-0015	2	carried	the debt its carrier names: ADR-0066, unchanged since the pin	
+4	FL-0038	2	carried	the debt its carrier names: open-list item 64, not closed in any cut to G12 (last stated at G10)	
+5	FL-0076	2	carried	the debt its carrier names: ADR-0032, unchanged since the pin	
+6	FL-0079	2	carried	the debt its carrier names: open-list items 51, 101, not closed in any cut to G12 (last stated at G9, G12)	
+7	FL-0094	2	carried	the debt its carrier names: open-list item 56, not closed in any cut to G12 (last stated at G12)	
+8	FL-0095	2	carried	the debt its carrier names: open-list items 20, 97, not closed in any cut to G12 (last stated at G10, G11)	
+9	FL-0097	2	carried	the debt its carrier names: open-list item 23, not closed in any cut to G12 (last stated at G9)	
+10	FL-0101	2	carried	the debt its carrier names: open-list item 1, not closed in any cut to G12 (last stated at G12)	
+11	FL-0104	2	carried	the debt its carrier names: open-list items 51, 101, not closed in any cut to G12 (last stated at G9, G12)	
+12	FL-0105	2	carried	the debt its carrier names: open-list item 87, not closed in any cut to G12 (last stated at G10)	
+13	FL-0147	2	carried	the debt its carrier names: open-list item 66, not closed in any cut to G12 (last stated at G12)	
+14	FL-0151	2	carried	the debt its carrier names: open-list item 56, not closed in any cut to G12 (last stated at G12)	
+15	FL-0154	2	carried	the debt its carrier names: open-list item 66, not closed in any cut to G12 (last stated at G12); ADR-0057, ADR-0068, unchanged since the pin	
+16	FL-0164	2	carried	the debt its carrier names: ADR-0045, unchanged since the pin	
+17	FL-0167	2	carried	the debt its carrier names: open-list item 104, not closed in any cut to G12 (last stated at G12); ADR-0046, unchanged since the pin	
+18	FL-0261	2	carried	the debt its carrier names: ADR-0057, ADR-0058, unchanged since the pin	
+19	FL-0266	2	carried	the debt its carrier names: ADR-0057, unchanged since the pin	
+20	FL-0274	2	carried	the debt its carrier names: ADR-0033, ADR-0057 (ADR-0033 changed since the pin, so read its entry); ADR-0033 A18 is still Pending in its History	
+21	FL-0276	2	carried	the debt its carrier names: ADR-0045, ADR-0057, unchanged since the pin; ADR-0045 A5 is still Pending in its History	
+22	FL-0279	2	carried	the debt its carrier names: ADR-0057, unchanged since the pin	
+23	FL-0283	2	carried	the debt its carrier names: ADR-0057, unchanged since the pin	
+24	group:3	3			
+25	FL-0069	3	carried	GAPS G11 (erasure unbuilt); the three unread attributes nowhere	
+26	FL-0136	3	carried	G11 §4 (A2.5 line), §8; G11 item 66; not an open-list item of its own	
+27	FL-0169	3	carried	derived/topak-residual-risk-statement-2026.10.09.md §1.14; G11 item 105 in part	
+28	FL-0249	3	carried	G11 item 107 (the independent kernel; not Comparator)	
+29	FL-0253	3	carried	G11 item 90 (the missing rows only)	
+30	FL-0516	3	carried	G11 item 56 (for the rerun only)	
+31	FL-0525	3	carried	G11 item 107 in part ("Nine proved modules not encoded"); G11 §8 states the count difference	
+32	FL-0685	3	carried	partly. ADR-0068 Open obligations names the governor's attestation; G11 §8 says no real principal is `Contained`	
+33	FL-0692	3	carried	partly. ADR-0068 Findings 1 and 2 state the four rows and the ADR-0045 §4 conflict	
+34	FL-0694	3	carried	partly. ADR-0061's first Negative names the strain on "a timeout is never a grant"	
+35	FL-0700	3	carried	partly. ADR-0062 Open obligations lists the property as owed	
+36	FL-0702	3	carried	partly. ADR-0060 Open obligations states that the choice is open	
+37	FL-0707	3	carried	partly. ADR-0059 Open obligations carries F4, the missing envelope field	
