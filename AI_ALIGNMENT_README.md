@@ -100,9 +100,8 @@ A place to run a model that nobody yet trusts, with what it can cause bounded an
 alphabet of typed actions, authority that expires and can be revoked, and a record the model cannot write.
 
 That is a description of the design. It is not available today. The safety position says TOPAK "is not
-deployable" and has a reference implementation of one path. The response sent to DARPA on 2026.11.30 adds that at
-the reference "no agent is yet confined"
-([the response](derived/topak-flash-rfi-response-2026.11.30.md), Section 3).
+deployable" and has a reference implementation of one path. The latest checkpoint adds that at the reference "No
+real principal is `Contained`" ([G12](checkpoints/topak-genesis-checkpoint-G12-2026.11.16.md) §8).
 
 ## 7. What this paper has not done
 
