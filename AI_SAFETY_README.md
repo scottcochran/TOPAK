@@ -1,11 +1,10 @@
 # TOPAK — AI Safety Position
 
-**2026.11.28** · DRAFT · a statement of position, not a record: it decides nothing, and where it and the records
-disagree, the records win
+**2026.11.28**, revised 2026.12.01 · DRAFT · a statement of position, not a record: it decides nothing, and where it
+and the records disagree, the records win
 
-**Drafted by the assistant** at the custodian's request, for the custodian to edit. The position is the custodian's
-to hold. Items in square brackets marked `custodian:` are the custodian's to write, and nothing in them is yet the
-custodian's word.
+**Drafted by the assistant** at the custodian's request, and edited by the custodian. The position is the
+custodian's to hold.
 
 ---
 
@@ -52,7 +51,8 @@ agents, and records where the pattern already answers each one and where it cann
 
 **What it does not offer.**
 
-- **It does not make a model aligned**, and it does not claim to.
+- **It does not make a model aligned**, and it does not claim to. What it assumes about alignment, and where
+  alignment work meets the design, is in [a companion paper](AI_ALIGNMENT_README.md).
 - **It does not judge whether an act is right.** Of a person's irreversible act the records say: "Whether the act
   was right is the person's judgment, and the mechanism checks none of it"
   ([ADR-0066](decisions/ADR-0066.md) §5).
@@ -85,7 +85,7 @@ This is a real cost and TOPAK does not escape it. Three things limit it, and non
 - The corpus states its own limits beside its claims, so that a reader who wants to use it as cover has to ignore
   what it says about itself.
 - The parts of the design that concern irreversible effects choose human control each time the choice arose (§6).
-- Everything is public, so anyone can check whether a system that claims the pattern meets it.
+- The whole corpus is public, so anyone can check whether a system that claims the pattern meets it.
 
 The code is under [Apache-2.0](LICENSE) and the documents under [CC BY 4.0](LICENSE-DOCS). Neither restricts the
 field of use. The custodian cannot prevent a use the custodian would object to, and does not claim to.
@@ -94,38 +94,50 @@ field of use. The custodian cannot prevent a use the custodian would object to, 
 
 A reader should not have to find this by searching.
 
-- **The command-chain overlay.** [ADR-0059](decisions/ADR-0059.md) to [ADR-0068](decisions/ADR-0068.md) work the
-  pattern as the top tier of a chain of command over autonomous vehicles. The custodian asked what would follow
-  if it were used that way. The records use that setting's words: commander, mission, captured vehicle. All ten are
-  Proposed. Eight specification modules under them are proved, and nothing of them is built.
-- **What those records decide about irreversible effects.** An irreversible effect is reachable only by a person's
-  signed act, for one vehicle, used once (ADR-0066). Two alternatives were considered and rejected there: a seat for
-  such acts on a plane with no people, because "a plane with no people has nobody to seat", and an act that works
-  with no link, because "it would be a standing grant of an irreversible effect". A vehicle that stops hearing its
-  plane loses its authority to act.
+- **Authority over a fleet of autonomous vehicles when the link can be cut.**
+  [ADR-0059](decisions/ADR-0059.md) to [ADR-0068](decisions/ADR-0068.md) design the authority layer of a fleet of
+  autonomous vehicles that people direct at a distance: who may cause which effect, for how long, under whose
+  rules, and what record it leaves. The design is a tree of control planes. The last plane where a person decides
+  is the intent boundary, where an operator issues intents. Below it an autonomous plane runs among each group of
+  vehicles, with no person seated and no path that adds authority, and a small trusted governor on each vehicle
+  stands between its autonomy software and its actuators and radio. The custodian asked what would follow if the
+  pattern were used that way. The records name the design the command-chain overlay and use that setting's words
+  (commander, mission, captured vehicle); the response to DARPA below describes the same design in the words used
+  here. All ten records are Proposed. Eight specification modules under them are proved, and nothing of them is
+  built.
+- **What those records decide about irreversible effects.** An irreversible effect is one person's signed act, for
+  one vehicle, used once and fresh, and no agent's alphabet reaches it (ADR-0066). Two alternatives were considered
+  and rejected there: a seat for such acts on a plane with no people, because "a plane with no people has nobody
+  to seat", and an act that works with no link, because it "would be a standing grant of an irreversible effect".
+  A vehicle that stops hearing its plane permits no actuation, and an ended lease leaves only its voted terminal
+  behaviour.
 - **What they do not decide.** Whether such a system should exist, what it may be used for, or whether a given act
   is right. The mechanism also "cannot tell a person from a program holding the person's key" (ADR-0066 §5, citing
   the Theory of Operation).
-- **The DARPA request for information.** In November 2026 the custodian had draft responses prepared to DARPA
-  Special Notice DARPA-SN-27-17 (FLASH), a request for information on generating varied, high-assurance
-  cyber-physical systems from formal specifications. Two drafts are in this repository's pull requests #69 and
-  #100. A request for information is not a funding application: nothing was asked for and nothing received.
-  The custodian submitted a response describing the TOPAK design to DARPA-SN-27-17 on 2026.11.30. Its purpose is to inform the development of safer systems, in this domain and in others.
+- **The DARPA request for information.** On 2026.11.30 the custodian submitted a response to DARPA Special Notice
+  DARPA-SN-27-17 (FLASH), a request for information on generating varied, high-assurance cyber-physical systems
+  from formal specifications. A request for information is not a funding application: nothing was asked for and
+  nothing received. The response describes the TOPAK design, and its purpose is to inform the development of safer
+  systems, in this domain and in others. The text as sent is in this repository, with the custodian's contact
+  details withheld: [the response of 2026.11.30](derived/topak-flash-rfi-response-2026.11.30.md).
 
 ## 7. Funding and commitments
 
-**Funding.** To date, TOPAK is self-funded.
+**Funding.** To date, TOPAK is self-funded. [FUNDING.md](FUNDING.md) keeps the list.
 
-**Commitments.** The assistant suggests the four below because each follows from what the corpus already does. They
-are candidates only: **[custodian: keep, change or strike each, and add your own. In particular, name any work you
-would decline.]**
+**Commitments.**
 
-1. The corpus stays public under open licenses. No funder receives a private variant.
-2. Every source of funding is listed in this file.
-3. No record will be accepted that lets an agent reach an irreversible effect except by a person's own act, and within bounds set in advance.
-4. Anything published about TOPAK states how far its claims are established, as the Theory of Operation already requires.
+1. This corpus stays public under open licenses.
+2. Every source of its funding is listed in [FUNDING.md](FUNDING.md), from the day an application is submitted.
+3. No record will be accepted that lets an agent reach an irreversible effect except by a person's own act, and
+   within bounds set in advance.
+4. The corpus will always state how far its claims are established, as the Theory of Operation already
+   requires.
 
 ## 8. If you think this is wrong
 
-Say so. Use the private route in [SECURITY.md](SECURITY.md). An argument
-that the position is mistaken, or that the corpus does not live up to it, is a finding and will be treated as one.
+Say so. Use the private route in [SECURITY.md](SECURITY.md). An argument that the position is mistaken, or that the
+corpus does not live up to it, is a finding and will be treated as one: it gets a row of its own in the
+[findings ledger](findings/README.md), where anyone can see how it stands, and it leaves the undecided count only
+when the custodian applies it, declines it with a reason, or carries it as named debt
+([ADR-0078](decisions/ADR-0078.md), Proposed).
