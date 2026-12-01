@@ -1,0 +1,10 @@
+# presentation: de69b25612a004f288c81c93ac00c368a5f4279abda33bea8aaac14156e54052
+# channel: custodian
+# Fill `channel` (how and by whom this sheet was filled), then decision, ref and note on each line
+# to decide. decision is applied, declined or carried; empty decides nothing;
+# `-` is a same_as row.
+line	id	group	decision	ref	note
+1	group:1	1			
+2	FL-0222	1	applied	commit dd398c970a	
+3	FL-0826	1	applied	commit 0a1bc8d3e7	
+4	FL-0908	2	carried	the debt its carrier names: open-list item 119, a new item at G12 and not closed in any cut	
