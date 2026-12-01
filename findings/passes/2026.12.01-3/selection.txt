@@ -1,0 +1,43 @@
+by: assistant, 2026.12.01
+filter: every undecided row that already has a carried proposal (written 2026.11.30, shown in pass 2026.11.30-1 and left undecided there), with its carrier looked up again on main at a52eda0
+# Taken back on 2026.11.29, second look
+> FL-0327 is proposed carried by gaps rows I48 and G10. What stays owed is a mark on row I9 itself.
+FL-0327
+# Proposed carried: the carrier names the finding's debt
+> Every carrier was looked up again on 2026.12.01: no item named is closed in any cut to G12, every record is there, ADR-0033 A18 and ADR-0045 A5 are still Pending.
+FL-0015
+FL-0038
+FL-0076
+FL-0079
+FL-0094
+FL-0095
+FL-0097
+FL-0101
+FL-0104
+FL-0105
+FL-0147
+FL-0151
+FL-0154
+FL-0164
+FL-0167
+FL-0261
+FL-0266
+FL-0274
+FL-0276
+FL-0279
+FL-0283
+# Proposed carried in part: the carrier cell itself limits the cover
+> The carrier is live, and the cell says it covers part of the finding or a fact beside it. The part the cell says is "nowhere" has no other carrier.
+FL-0069
+FL-0136
+FL-0169
+FL-0249
+FL-0253
+FL-0516
+FL-0525
+FL-0685
+FL-0692
+FL-0694
+FL-0700
+FL-0702
+FL-0707
