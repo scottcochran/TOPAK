@@ -19,8 +19,8 @@ reading in the file as first committed and is moved into this head. The first li
 progress notes from the run, kept with the blank lines around them.
 
 **Nothing in it has been checked.** Its quotations, counts and citations of the corpus and of the literature are the
-model's own and have not been compared with either. It does not say which commit of `main` it read. What it finds is
-not entered in the findings ledger; `findings/ledger.tsv` says what is.
+model's own and have not been compared with either. It does not say which commit of `main` it read. A few of its
+points were entered in the findings ledger by hand; `findings/ledger.tsv` says which, and the rest are not entered.
 
 <!-- BEGIN READING -->
 
