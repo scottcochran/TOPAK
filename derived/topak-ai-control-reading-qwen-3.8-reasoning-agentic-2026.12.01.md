@@ -1,5 +1,28 @@
-Prompt:
-Reaad the AI-control literature against the attached TOPAK repo corpus. Take your time. Be pedantic. Be thorough. Assess TOPAK as a design not in the context of a deployment.
+# TOPAK — Read against the AI-control literature by Qwen 3.8 reasoning, agentic run (2026.12.01)
+
+**2026.12.01** · derived · **an outside model's reading, as received**, not a record: it decides nothing, and where it
+and the records disagree, the records win · run by the custodian, as an agent
+
+This is what an outside model, Qwen 3.8 in its reasoning mode, wrote when the custodian gave it one prompt on
+2026.12.01 and let it work as an agent. By its own account it cloned the repository and fetched the literature itself;
+its closing *Sources* paragraph lists what it used. Its companion is the same prompt run without tools: [the plain
+reading](topak-ai-control-reading-qwen-3.8-reasoning-2026.12.01.md).
+
+**The prompt**, as the custodian typed it:
+
+> Reaad the AI-control literature against the attached TOPAK repo corpus. Take your time. Be pedantic. Be thorough.
+> Assess TOPAK as a design not in the context of a deployment.
+
+**What is the same and what is not.** The reading is the text between the two marker comments below, as the model
+returned it. Nothing between the markers has been edited, and its lines are not wrapped. The prompt stood above the
+reading in the file as first committed and is moved into this head. The first lines of the reading are the model's
+progress notes from the run, kept with the blank lines around them.
+
+**Nothing in it has been checked.** Its quotations, counts and citations of the corpus and of the literature are the
+model's own and have not been compared with either. It does not say which commit of `main` it read. What it finds is
+not entered in the findings ledger; `findings/ledger.tsv` says what is.
+
+<!-- BEGIN READING -->
 
 Repo located. Cloning it now and splitting the deep read across three parallel passes while I pull the AI-control literature baseline.
 
@@ -173,3 +196,5 @@ But the mechanism register says: "Not followed: a task, and so **the refusal of 
 The one thing it does not do is what you asked me to do: read the control literature against itself. It read one paper to §5.1, declined the comparison as out of scope, and refused to borrow the word. Having made the comparison, my finding is that **TOPAK should not call itself control** — it is a blocking-and-mitigation architecture with a deliberately capped detection layer, and the cap is where the control literature's entire measurement apparatus lives. But it should stop declining FL-0126, because the comparison is what would surface defect 2 above. The refusal to borrow the word is scrupulous; the refusal to do the arithmetic that would follow from borrowing it is the gap.
 
 **Sources:** [TOPAK README](https://github.com/scottcochran/TOPAK), `narrative/theory-of-operation.md` (rev 16), `checkpoints/topak-genesis-checkpoint-G12-2026.11.16.md`, `AI_SAFETY_README.md`, `AI_ALIGNMENT_README.md`, `SECURITY.md`, `mechanism/README.md`, `mechanism/GAPS-AND-ASSUMPTIONS.md`, `decisions/ADR-0007.md`, `decisions/ADR-0039.md`, `derived/topak-critical-review-2026.09.16.md`, `derived/scenarios-2026.11.12/README.md`, `findings/README.md` · [Greenblatt et al., ICML 2024](https://proceedings.mlr.press/v235/greenblatt24a.html) · [arXiv:2312.06942](https://arxiv.org/html/2312.06942v1) · [GDM AI Control Roadmap, arXiv:2607.13087](https://arxiv.org/html/2607.13087v1) · [arXiv:2602.20628](https://arxiv.org/html/2602.20628v1) · [FORGE, arXiv:2602.16708](https://arxiv.org/html/2602.16708v4) · [AgentRFC, arXiv:2603.23801](https://arxiv.org/html/2603.23801v1) · [ABE, Zenodo](https://zenodo.org/records/23823408/files/CC-RP-001_ABE_v0.5_EXACT_FROZEN_SHA256_28d0.pdf?download=1) · [Nguyen & Nguyen, Minds and Machines 2026](https://link.springer.com/content/pdf/10.1007/s11023-026-09783-y.pdf)
+
+<!-- END READING -->

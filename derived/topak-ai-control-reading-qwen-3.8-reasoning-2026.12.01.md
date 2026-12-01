@@ -1,5 +1,28 @@
-Prompt:
-Reaad the AI-control literature against the attached TOPAK repo corpus. Take your time. Be pedantic. Be thorough. Assess TOPAK as a design not in the context of a deployment.
+# TOPAK — Read against the AI-control literature by Qwen 3.8 reasoning, an outside model (2026.12.01)
+
+**2026.12.01** · derived · **an outside model's reading, as received**, not a record: it decides nothing, and where it
+and the records disagree, the records win · run by the custodian, without tools
+
+This is what an outside model, Qwen 3.8 in its reasoning mode, wrote when the custodian gave it the corpus and one
+prompt on 2026.12.01. It worked from the files attached to the prompt, and its own second and third paragraphs say
+which it read and which reached it only as excerpts. Its companion is the same prompt run in the model's agentic mode:
+[the agentic reading](topak-ai-control-reading-qwen-3.8-reasoning-agentic-2026.12.01.md).
+
+**The prompt**, as the custodian typed it:
+
+> Reaad the AI-control literature against the attached TOPAK repo corpus. Take your time. Be pedantic. Be thorough.
+> Assess TOPAK as a design not in the context of a deployment.
+
+**What is the same and what is not.** The reading is the text between the two marker comments below, as the model
+returned it. Nothing between the markers has been edited, and its lines are not wrapped. The prompt stood above the
+reading in the file as first committed and is moved into this head.
+
+**Nothing in it has been checked.** Its quotations, counts and citations of the corpus and of the literature are the
+model's own and have not been compared with either. It does not say which commit of `main` it read. What it finds is
+not entered in the findings ledger; `findings/ledger.tsv` says what is.
+
+<!-- BEGIN READING -->
+
 # TOPAK read against the AI‑control literature — a design assessment
 
 **Corpus read:** `scottcochran/TOPAK` at `main`, state of record G12 (2026.11.16), narrative ToO rev 16. I read: `README.md`, `AI_SAFETY_README.md`, `AI_ALIGNMENT_README.md`, `narrative/theory-of-operation.md` (excerpt), `checkpoints/topak-genesis-checkpoint-G12-2026.11.16.md` (excerpt), `mechanism/GAPS-AND-ASSUMPTIONS.md` (excerpt), `floor/README.md`, `spec/README.md` (excerpt), `decisions/README.md`, ADR‑0007, ADR‑0035 (excerpt), ADR‑0039 (excerpt), ADR‑0045 (excerpt), ADR‑0068, `findings/README.md`, `derived/README.md` (excerpt), `derived/scenarios-2026.11.12/FINDINGS_TOPAK.md` (excerpt), `derived/topak-schelling-points-2026.11.13.md`.
@@ -143,3 +166,5 @@ None of this is a reason to discount the corpus. G12 §8 is a model of what a de
 **Recommended next steps, in leverage order, all consistent with records in force:** (1) draft the planted‑record fold and decide LP‑4; (2) ratify or withdraw ADR‑0035 and add the focal‑agreement clause; (3) draft the deterministic canonicalizer with its loss as a declared, measured parameter; (4) draft the effect‑confirmation module with the separate‑channel probe and the same‑channel mutation; (5) resolve ADR‑0068 finding 1 — attested identity or owned assumption for T‑0068‑4, ‑7, ‑8, ‑9; (6) draft `SubtractionReach` and `RecoveryPath`, because fail‑closed is a design choice with a body count in the corpus's own inventory; (7) make the Greenblatt comparison a record rather than a declined finding (FL‑0126), since it has already been written; (8) move the prover pin per ADR‑0077.
 
 If you want the full pass — the 79 records individually, the modules, the Lean packages, the reference's Rust, and `topak-boundaries-sequence-assessment-2026.11.14.md` which would not load — that needs Agentic mode; four of the files above reached me only as excerpts and my claims about them are limited to what those excerpts contained.
+
+<!-- END READING -->
