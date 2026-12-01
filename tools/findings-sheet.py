@@ -23,6 +23,10 @@ Keys
 A line whose decision is `-` belongs to a row with a `same_as`; it is decided by the row it names, and cannot be
 set here. A group line decides the group's rows whose own line is empty.
 
+Each field's name is bold where the field starts (statement, against, evidence, carrier, proposed, each check, and
+the sheet's decision, ref and note), in the lower pane and in the full row, so the eye finds where one ends and the
+next begins. The words shown are unchanged.
+
 Pasted text is one event and never keystrokes. In an edit field it is inserted where the cursor is, with each line
 break and the space around it made one space, so text copied from a wrapped screen goes in whole. Anywhere else it
 is ignored and the sheet says so: a paste sets no decision and moves nothing.
@@ -297,7 +301,8 @@ class View:
                 f"{warn:<10} {row['cells'].get('statement', '')}")
         return text[:width]
 
-    def detail(self, line, width):
+    def items(self, line):
+        """What the lower pane says of a line, one item to a string, each field under its name."""
         out = []
         if line is None:
             return ["No line matches the filter."]
@@ -321,10 +326,10 @@ class View:
             if row.get("note"):
                 out.append("Note (the selection maker's): " + row["note"])
             out += ["", f"decision: {line['decision'] or '(none)'}", f"ref: {line['ref']}", f"note: {line['note']}"]
-        wrapped = []
-        for o in out:
-            wrapped += textwrap.wrap(o.replace("**", ""), width=max(20, width - 1)) or [""]
-        return wrapped
+        return [o.replace("**", "") for o in out]
+
+    def detail(self, line, width):
+        return [text for text, _ in wrap_items(self.items(line), width - 1)]
 
     def draw(self, scr):
         h, w = scr.getmaxyx()
@@ -350,10 +355,34 @@ class View:
                 attr |= curses.A_BOLD
             put(scr, 1 + k, 0, self.label(line, w - 1).ljust(w - 1), attr)
         put(scr, 1 + list_h, 0, "─" * (w - 1), curses.A_DIM)
-        for k, text in enumerate(self.detail(self.line(), w)[: h - 3 - list_h]):
-            put(scr, 2 + list_h + k, 0, text)
+        for k, (text, name) in enumerate(wrap_items(self.items(self.line()), w - 1)[: h - 3 - list_h]):
+            put_named(scr, 2 + list_h + k, 0, text, name)
         put(scr, h - 1, 0, self.msg[: w - 1].ljust(w - 1), curses.A_REVERSE)
         scr.refresh()
+
+
+# A field's name at the start of an item: the row's cells, the sheet's three, a check's label, the row or group.
+NAME = re.compile(r"(?:statement|against|evidence|carrier|proposed|decision|ref|note|Tied rows|The group line"
+                  r"|Note \(the selection maker's\)|(?:- )?CK-\d+(?: \([^)]*\))?):|FL-\d{4}\b|Group \S+:")
+
+
+def wrap_items(items, width):
+    """Each item wrapped to the width, as (text, n): n is the length of the field name the item begins with, on its
+    first line only, so that a name is marked where a field starts and never where a wrapped line happens to."""
+    out = []
+    for item in items:
+        m = NAME.match(item)
+        lines = textwrap.wrap(item, width=max(20, width)) or [""]
+        out.append((lines[0], m.end() if m and lines[0].startswith(m.group(0)) else 0))
+        out += [(text, 0) for text in lines[1:]]
+    return out
+
+
+def put_named(scr, y, x, text, name):
+    """A line whose first `name` characters are a field's name: the name in bold, to anchor the eye."""
+    put(scr, y, x, text)
+    if name:
+        put(scr, y, x, text[:name], curses.A_BOLD)
 
 
 def put(scr, y, x, text, attr=0):
@@ -503,11 +532,9 @@ def pager(scr, title, lines):
         h, w = scr.getmaxyx()
         scr.erase()
         put(scr, 0, 0, title.ljust(w), curses.A_REVERSE)
-        wrapped = []
-        for o in lines:
-            wrapped += textwrap.wrap(o, width=max(20, w - 2)) or [""]
-        for k, text in enumerate(wrapped[top:top + h - 2]):
-            put(scr, 1 + k, 0, text)
+        wrapped = wrap_items(lines, w - 2)
+        for k, (text, name) in enumerate(wrapped[top:top + h - 2]):
+            put_named(scr, 1 + k, 0, text, name)
         put(scr, h - 1, 0, " up/down, PgUp/PgDn to scroll; q, Esc or Enter to go back".ljust(w - 1), curses.A_REVERSE)
         scr.refresh()
         ch = scr.get_wch()
@@ -609,7 +636,7 @@ def handle(view, scr, ch):
                 view.cur = hit
                 view.msg = f"found: {q}"
     elif ch in ("\n", "\r", curses.KEY_ENTER) and line:
-        pager(scr, f" {line['id']} ", view.detail(line, 200))
+        pager(scr, f" {line['id']} ", view.items(line))
     elif ch == "v":
         view.msg = "checking as apply would, on a copy…"
         view.draw(scr)
@@ -694,7 +721,11 @@ class FakeScreen:
         self.cells = {}
 
     def addnstr(self, y, x, text, n, attr=0):
-        self.cells[y] = text[:n]
+        text = text[:n]
+        row = self.cells.get(y, "").ljust(x)
+        self.cells[y] = row[:x] + text + row[x + len(text):]
+        if attr & curses.A_BOLD:
+            self.bold = getattr(self, "bold", []) + [text]
 
     def refresh(self):
         pass
@@ -848,6 +879,20 @@ def selftest():
         check("typed keys still go in one at a time", prompt(scr, " ref: ", "") == "xzy")
         scr = Input(FakeScreen(24, 100, keys=["\x1b", "[", "9", "9", "~", GAP, "a", GAP, "\n"]))
         check("an escape sequence the tool does not know is dropped whole", prompt(scr, " ref: ", "") == "a")
+        # field names are bold, where a field starts and nowhere else
+        vb = View(Sheet(d))
+        vb.cur = 1
+        scr = FakeScreen(40, 60)
+        vb.draw(scr)
+        bold = getattr(scr, "bold", [])
+        check("the lower pane shows each field's name in bold",
+              all(name in bold for name in ("statement:", "proposed:", "decision:", "ref:", "note:"))
+              and any(b.startswith("FL-") for b in bold) and "CK-3:" in bold and "CK-8 (if declined):" in bold)
+        check("the text of the screen is what it was", "statement: " in scr.screen() and "decision: " in scr.screen())
+        long = wrap_items(["evidence: " + "word " * 30 + "note: not a field here"], 40)
+        check("a name is marked on a field's first line only, never on a wrapped one",
+              long[0][1] == len("evidence:") and all(n == 0 for _, n in long[1:]) and len(long) > 2)
+        check("a line that names no field is not marked", wrap_items(["plain text: with a colon"], 40)[0][1] == 0)
         quit_scr = FakeScreen(24, 100, keys=["q", "\n"])
         check("q with unsaved changes asks, and q again quits without saving", handle(v, quit_scr, "q") is False)
         check("the unsaved change was not written", Sheet(d).lines[1]["decision"] == "applied")
