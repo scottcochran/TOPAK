@@ -5,8 +5,7 @@ disagree, the records win · the custodian's, drafted with the assistant · read
 
 This is the text the custodian submitted to DARPA Special Notice DARPA-SN-27-17 (FLASH) on 2026.11.30, in answer
 to a request for information. A request for information is not a funding application: nothing was asked for and
-nothing received. The earlier drafts, of 2026.11.10 and 2026.11.20, were not sent; they are in this repository's
-pull requests #69 and #100 and not on `main`.
+nothing received.
 
 **What is the same and what is not.** The response is the text between the two marker comments below. It is the
 custodian's own source for the submitted PDF, copied here on 2026.12.01 with one change: on the *Technical
