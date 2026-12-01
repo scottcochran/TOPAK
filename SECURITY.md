@@ -98,3 +98,6 @@ and at any tagged checkpoint.
 
 Out of scope: third-party reference material (not part of this repository,
 see [NOTICE](NOTICE)); the upstream tools the design uses at its reference
+implementation and in its checks, such as the TLA+ tools, Lean, Cedar and
+OPA. A defect in one of those belongs with its own project. A defect in how
+this repository uses one of them is in scope.
