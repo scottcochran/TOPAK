@@ -38,10 +38,11 @@ None submitted.
 - **DARPA Special Notice DARPA-SN-27-17 (FLASH).** The custodian answered this request for information on
   2026.11.30. A request for information is not a funding application: nothing was asked for and nothing received.
   The text as sent is [in this repository](derived/topak-flash-rfi-response-2026.11.30.md).
-- **tla-kit, on Manifund.** On 2026.11.27 the custodian posted an application on Manifund for
-  [tla-kit](https://github.com/scottcochran/tla-kit), a toolkit for AI-assisted TLA+ verification. tla-kit is a
+- **tla-kit, on Manifund.** On 2026.11.27 the custodian posted
+  [an application on Manifund](https://manifund.org/projects/tla-kit-ai-assisted-formal-verification-you-can-check-from-decision-to-proof)
+  for [tla-kit](https://github.com/scottcochran/tla-kit), a toolkit for AI-assisted TLA+ verification. tla-kit is a
   separate project in its own repository. It was built to check TOPAK's proofs and released on its own, and TOPAK's
-  TLA+ checks run in its image. The application asks for a minimum of $20,500 and at most $59,000, for one to three
-  months of the custodian's time on tla-kit. Its scope excludes any change to TOPAK's records or modules. It is
-  listed here because the same person would be paid and TOPAK uses what the work would produce. Status: posted,
-  not decided.
+  TLA+ checks run in its image. The application asks for a minimum of $20,500 and at most $59,000, most of it for one
+  to three months of the custodian's time on tla-kit. Its scope excludes any change to TOPAK's records or modules. It
+  is listed here because the same person would be paid and TOPAK uses what the work would produce. Status, read from
+  the post on 2026.12.01: a proposal, with nothing offered yet.
