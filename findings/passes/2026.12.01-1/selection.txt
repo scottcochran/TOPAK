@@ -1,0 +1,9 @@
+by: assistant, 2026.12.01
+filter: rows the line comparison could not check, read again against main at 8a21243, where what the finding asks for is now there or the finding names its own carrier
+# Proposed applied: what was missing is there
+> FL-0826 was open and FL-0222 partly addressed; both are regraded appears addressed. Derived documents written after G12 are unmeasured until the next cut, as every new file is.
+FL-0222
+FL-0826
+# Proposed carried: the finding names its own open-list item
+> FL-0908's carrier cell was none. Its statement says the defect is G12 item 119 and already on the open list, so the cell now names that item.
+FL-0908
