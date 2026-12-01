@@ -2,7 +2,8 @@
 
 `ledger.tsv` is the one list of findings made against this repository: what was found, how each finding stands, and
 what the custodian decided about it. The rule is ADR-0078, which is **Proposed and not in force**. Until it is
-ratified this directory is a draft built to that record, and nothing in it is a disposition.
+ratified this directory is a draft built to that record, and the dispositions in it were made under a rule that is
+not yet in force.
 
 It is a living file. It changes between cuts, a checkpoint's manifest measures it, and it is not a record: it
 decides nothing about the design, and a row changes no record.
@@ -142,8 +143,9 @@ three tables of its annex at fixed digests:
 Part II of the register, one row for each derived document, is not seeded: such a row describes a document, and
 what Part II found is what item 11 says.
 
-- **Every seeded row is graded at `bbda621`**, the review's pin, and none has a disposition. Nothing was regraded:
-  what has been answered since is not reflected, and `--counts` reports every seeded row as stale.
+- **Every seeded row was graded at `bbda621`**, the review's pin, and had no disposition when it was seeded. Since
+  then rows have been regraded and dispositioned at passes (`findings/passes/`). `tools/findings-lint.py --counts`
+  says how the rows stand now, and reports as stale each row still graded behind the latest cut.
 - **Six rows have a `same_as`**, for the three groups the register's §5 item 9 calls the same item. The readers'
   findings that met a known defect again are linked in `note` on both rows, and are not merged.
 - `tools/findings-seed.py --check` rebuilds the seed and compares the Found columns of those rows.
@@ -171,3 +173,13 @@ titles "Suggested entries, none made".
 - **A suggested entry's `note` names the findings its source names for it.** Nothing is merged.
 - **Not entered:** a finding a document states only in prose, with no identifier; and anything from the six later
   documents that have neither an identified finding nor a suggested-entries section.
+
+**FL-0939 to FL-0942**, entered 2026.12.01, are four points from the two readings of the AI-control literature by an
+outside model, `derived/topak-ai-control-reading-qwen-3.8-reasoning-2026.12.01.md` and its `-agentic-` companion.
+
+- **They were entered by hand, at the custodian's instruction, and chosen by the assistant.** The readings give their
+  points no identifiers, so `source_id` is the line and `tools/findings-rows.py --check` does not rebuild these rows.
+- **The rest of the two readings is not entered.** Most of it restates findings that already have rows.
+- **Each is graded as its source states it.** Where the row's `evidence` names a line of the tree, the assistant
+  opened that line and it says what the reading quotes. Nothing else in the row was checked.
+

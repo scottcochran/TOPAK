@@ -105,17 +105,25 @@ real principal is `Contained`" ([G12](checkpoints/topak-genesis-checkpoint-G12-2
 
 ## 7. What this paper has not done
 
-- **The AI-control literature has been read in one paper, and not against the corpus.** Greenblatt, Shlegeris,
-  Sachan and Roger (arXiv:2312.06942, 2023) ask whether safety techniques "still ensure safety if the model is
-  itself intentionally trying to subvert them", which is close to TOPAK's premise. Their method is different. They
+- **The AI-control literature has been read in one paper, and against the corpus on one question only.** Greenblatt,
+  Shlegeris, Sachan and Roger (arXiv:2312.06942, 2023) ask whether safety techniques "still ensure safety if the model
+  is itself intentionally trying to subvert them", which is close to TOPAK's premise. Their method is different. They
   measure a protocol's safety against a red team's attacks, on one task, where TOPAK states theorems of a
-  specification. They also assume a weaker model that can be trusted, and TOPAK trusts no model. An earlier
-  assessment noted the comparison as not made, and that note was declined as out of scope on 2026.11.30 (FL-0126).
-  This paper does not call TOPAK "control", so as not to borrow that literature's word before the comparison is
-  made.
-- **The two outside papers were read in part**, by the assistant, from their arXiv text, on 2026.12.01: the
-  Off-Switch Game through its Section 6.1, and the AI-control paper through its Section 5.1. Nothing here rests on
-  the rest of either.
+  specification. They also assume a weaker model that can be trusted, and TOPAK trusts no model. One reading in this
+  repository does take that paper against the corpus: [the Schelling-points reading of
+  2026.11.13](derived/topak-schelling-points-2026.11.13.md), whose §4 reads its results on untrusted monitoring
+  against the cell Observer and suggests entries, none made. That is one question, collusion between an agent and its
+  monitor. The wider comparison is not made. An earlier assessment left it out, and the note of that omission was
+  declined as out of scope on 2026.11.30 (FL-0126); what was declined is the note, not the comparison. This paper does
+  not call TOPAK "control", so as not to borrow that literature's word before the wider comparison is made.
+- **Two readings by an outside model are in the repository, unchecked.** On 2026.12.01 the custodian gave Qwen 3.8 the
+  corpus and asked it to read the AI-control literature against it. Both answers are in `derived/` as received
+  ([one](derived/topak-ai-control-reading-qwen-3.8-reasoning-2026.12.01.md),
+  [two](derived/topak-ai-control-reading-qwen-3.8-reasoning-agentic-2026.12.01.md)). Nothing in them has been compared
+  with the literature they cite, and this paper rests on neither.
+- **The two outside papers were read in part**, by the assistant, from their arXiv text, on 2026.12.01: the Off-Switch
+  Game through its Section 6.1, and the AI-control paper through its Section 5.1. Nothing here rests on the rest of
+  either. The Schelling-points reading says in its own §9 which parts of the AI-control paper it used.
 - **Two of the four interfaces in §5 rest on Proposed records**, as the table says. Nothing here is a claim that
   they are in force.
 - **No independent reader has seen this**, as with the rest of the corpus.
