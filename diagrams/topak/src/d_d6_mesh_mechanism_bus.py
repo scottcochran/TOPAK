@@ -5,9 +5,12 @@ Drawn 2026.10.09 against G11. Amended 2026.11.17 against G12, Batch 40 and ToO r
 the footer said so until the next amendment).
 Amended 2026.12.02: where §5 is drawn for two lineages, ADR-0017 A1 (pending with ADR-0081, Proposed; not applied)
 would make the archetype's count three, and ADR-0035 §5, which the static check cites at R8, is at R10 and says what
-three lineages would ask of the clear edges. Both are marked in amber in the card that cites ADR-0035 §5; ADR-0055
-was not revised and everything else is drawn as it was. PENDING, PROPOSED and QUOTED below are compared with the
-records at build time.
+three lineages would ask of the clear edges. Both are marked in amber in the card that cites ADR-0035 §5, and
+everything else is drawn as it was. PENDING, PROPOSED and QUOTED below are compared with the records at build time.
+Brought to pin 532ea06 the same day: ADR-0055 is at R4 (a revision dependent on ADR-0081, Proposed), a note in §5 on
+three lineages that changes no rule and nothing of `Mesh.tla`. The diagram had said §5 was not revised; it now says
+what the note says, in the same card, the History table has R4, and the strip and the subtitle give R4. A quote must
+now stand outside struck text.
 """
 import re
 
@@ -25,13 +28,25 @@ W = 3200
 # Proposed, with the revision given as the last row of its History; every string in QUOTED must be in its record.
 # When one is applied, withdrawn, added or reworded the build stops, until the diagram is read against the record.
 PENDING = {"ADR-0017": ("A1",)}     # three lineages where the decision says two (with ADR-0081)
-PROPOSED = {"ADR-0035": "R10", "ADR-0055": "R3", "ADR-0081": None}
+PROPOSED = {"ADR-0035": "R10", "ADR-0055": "R4", "ADR-0081": None}
 QUOTED = {
     "ADR-0035": ("which a workflow whose clear edges are not bipartite cannot meet. ⟨R10⟩ With three (ADR-0081 §2, "
                  "Proposed) the clear-edge graph has to be three-colourable",),
     "ADR-0017": ('"requires two lineages" is to read "requires three lineages"', "(ADR-0081 §2, Proposed)"),
     "ADR-0081": ("**A workflow may have odd cycles.**",),
-    "ADR-0055": ("graph** under the deployment's two lineages",),
+    "ADR-0055": ("graph** under the deployment's two lineages",
+                 # §5's note, ⟨R4⟩, and History row R4
+                 "⟨R4⟩ **With three lineages** (ADR-0081 §2, Proposed; ADR-0035 §5 ⟨R10⟩, Proposed) the clear edges "
+                 "would have to form a 3-colourable graph, and an odd cycle of clear edges could be seated.",
+                 "This section's heading, its 2-coloured graph and its two lineages are the archetype as accepted "
+                 "(ADR-0017), and `Mesh.tla`'s promotion gate, `Alternates`, is a 2-colouring. They stand until "
+                 "ADR-0081 and ADR-0017 A1 take force. This revision changes no rule of this record and nothing of "
+                 "`Mesh.tla`.",
+                 "| R4 | Revision (dependent on ADR-0081, Proposed) | **A note on three lineages.** §5: with three "
+                 "lineages the clear edges would have to form a 3-colourable graph; the 2-coloured graph of this "
+                 "section stands as the archetype accepted today. No rule, property or module changes | ADR-0081 "
+                 "§2; ADR-0035 R10 | Drafted 2026.12.02 by the assistant at the custodian's direction, not "
+                 "reviewed |"),
 }
 PEND = "[[amber|pending, not applied]]"
 
@@ -55,7 +70,7 @@ def _expect():
                 raise M.CorpusError(f"{rel}: {ID} expects it Proposed, at {PROPOSED[rec] or 'any revision'}; its "
                                     f"Status line says {st and st.group(1)} and its last revision is {revs[-1:]}: "
                                     f"read the record again and amend {ID}")
-        flat = " ".join(t.split())
+        flat = re.sub(r"~~.*?~~", "", " ".join(t.split()))     # what the record says now: struck text is not it
         for q in QUOTED.get(rec, ()):
             if q not in flat:
                 raise M.CorpusError(f"{rel}: {ID} takes {q!r} from it, and the record no longer says it")
@@ -90,7 +105,7 @@ def build():
     c = Canvas(
         ID, "A workflow may be a mesh: a budget makes it end, the activation is the unit, and the mechanism is "
             "the bus",
-        "ADR-0055 (Proposed 2026.10.07, at R3) widens ADR-0054 (Proposed; its DAG is drawn in C9). A workflow "
+        "ADR-0055 (Proposed 2026.10.07, at R4) widens ADR-0054 (Proposed; its DAG is drawn in C9). A workflow "
         "declares its kind; a `mesh` may have cycles and does not load without an **activation budget** the "
         "promotion votes on, every lease charged to it, the orchestrator's rounds included. A node may run more than "
         "once, so the unit of attributes, routes and findings becomes the **activation**, with its causal history. "
@@ -100,10 +115,10 @@ def build():
         "reference follows the record under ADR-0033 A16, pending, on a floor stage that is not in force (G12 §1.1, "
         "§2.9, §3, §7 item 101, §8; G11 item 102, as at G12; ToO rev 16 §2.11). **Since G12**: §5's two lineages "
         "are the accepted archetype's; ADR-0017 A1 (pending, with ADR-0081, Proposed) would make them three, and "
-        "ADR-0035 ⟨R10⟩ says what three would ask of the clear edges. Both are marked in amber under §5, and "
-        "neither is in force.",
+        "ADR-0035 ⟨R10⟩ says what three would ask of the clear edges; ADR-0055 ⟨R4⟩ is a note in §5 that says the "
+        "same and changes no rule. All three are marked in amber under §5, and none is in force.",
         W, "ADR-0055 (Proposed; provenance note, status note, Context, Decision §1–§11, Options considered, "
-        "Consequences, Findings 1–6, Open obligations, History R1–R3); ADR-0054 (Proposed) Context, §1–§5, §7–§9, "
+        "Consequences, Findings 1–6, Open obligations, History R1–R4); ADR-0054 (Proposed) Context, §1–§5, §7–§9, "
         "D-0054-1; ADR-0005 (Kafka is transport); ADR-0024 §2; ADR-0031 §2, A2; ADR-0035 §5 R8, R10 (Proposed; "
         "History R10); "
         "ADR-0017 A1 (pending, with its Pending line); ADR-0081 §2 (Proposed); "
@@ -128,7 +143,7 @@ def build():
     px0 = X0 + 140
     px = px0
     for lab, key, extra, pill in [
-            ("ADR-0055", "proposed", "C1 · R3", None),
+            ("ADR-0055", "proposed", "C1 · R4", None),
             ("ADR-0054", "proposed", "C1–C4 · drawn in C9", None),
             ("ADR-0055's dependent entries", "open", "not drafted (§11)", None),
             ("ADR-0035 §5", "proposed", "R8, R10; the 2-colour entry not drafted", None),
@@ -563,7 +578,13 @@ def build():
             "graph has to be three-colourable\"; ADR-0081 §2 reads it as \"A workflow may have odd cycles.\"",
             "[[amber|ADR-0017 A1]], " + PEND + " (with ADR-0081 §2, Proposed): \"requires two lineages\" would read "
             "\"requires three lineages\". Until it is applied the deployment's two lineages are the accepted count, "
-            "ADR-0055 §5 is not revised, and every sketch above is drawn for two. E6 draws that design."],
+            "and every sketch above is drawn for two. E6 draws that design.",
+            "[[amber|ADR-0055 ⟨R4⟩, 2026.12.02]]: a revision of this Proposed record, dependent on ADR-0081 "
+            "(Proposed), not in force. §5 now carries a note: with three lineages \"the clear edges would have to "
+            "form a 3-colourable graph, and an odd cycle of clear edges could be seated.\" The section's heading, "
+            "its 2-coloured graph and its two lineages \"are the archetype as accepted (ADR-0017)\", `Mesh.tla`'s "
+            "promotion gate, `Alternates`, \"is a 2-colouring\", and they \"stand until ADR-0081 and ADR-0017 A1 "
+            "take force\". It \"changes no rule of this record and nothing of `Mesh.tla`.\""],
          "amber", {}),
         ("A cycle repeats what alternation cannot stop", [
             "Alternation keeps a trigger from crossing one clear hop into its own lineage. **It does not stop it "
@@ -1006,6 +1027,11 @@ def build():
          "`spec/Mesh-proof-results-2026.11.11.txt` (`4447b8e426f6dd79`), `spec/Mesh-proof-cert-results-2026.11.11.txt` "
          "(`38a0b61ae1bf2872`), `spec/proof-scan-results-2026.11.11.txt` (`78a6725f818e8c5d`); written 2026.11.11 by "
          "the assistant at the custodian's direction, not reviewed", "Recorded"],
+        {"cells": ["R4", "Revision (dependent on ADR-0081, Proposed)", "**A note on three lineages.** §5: with three "
+                   "lineages the clear edges would have to form a 3-colourable graph; the 2-coloured graph of this "
+                   "section stands as the archetype accepted today. No rule, property or module changes",
+                   "ADR-0081 §2; ADR-0035 R10", "Drafted 2026.12.02 by the assistant at the custodian's direction, "
+                   "not reviewed"], "accent": "amber"},
     ], size=13, accent="amber") + 24
 
     # open obligations

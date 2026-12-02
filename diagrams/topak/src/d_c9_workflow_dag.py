@@ -7,8 +7,13 @@ R7; the footer said so until the next amendment).
 Amended 2026.12.02: ADR-0035 (Proposed) is at R10, and R10, a revision dependent on ADR-0081 (Proposed), says what
 three lineages would ask of a workflow's clear edges; it is drawn in §6 beside what R8 says of two, as a revision of
 a Proposed record. ADR-0017 A1 and ADR-0039 A5 (pending with ADR-0081, not applied) are marked where they bear on
-§6 and §7. Nothing else is changed, and ADR-0054 itself was not revised. PENDING, PROPOSED and QUOTED below are
-compared with the records at build time.
+§6 and §7. Nothing else is changed. PENDING, PROPOSED and QUOTED below are compared with the records at build time.
+Brought to pin 532ea06 the same day. The diagram had said that ADR-0054 §6 was not revised and that no entry was
+drafted for the edge clause of ADR-0039 A3, and both stopped being true with no check to say so: ADR-0054 is at R8,
+a note in §6 on three lineages that changes no rule, and ADR-0039 R6, a revision to pending A5, carries the edge
+clause in a note under ⟨A3⟩'s pending text. Both sentences are restated from the records. Added so that the like is
+caught: ADR-0054 in PROPOSED with its last revision, LAST_R for ADR-0039, the two notes and ADR-0081's sentences
+on them in QUOTED, and a quote must now stand outside struck text.
 """
 import re
 
@@ -28,7 +33,8 @@ PENDING = {
     "ADR-0017": ("A1",),               # three lineages where the decision says two (with ADR-0081)
     "ADR-0039": ("A5", "A4", "A3"),    # A5: every declared cell Observer (ADR-0081); A4: ADR-0080's; A3: ADR-0054's
 }
-PROPOSED = {"ADR-0035": "R10", "ADR-0081": None}
+PROPOSED = {"ADR-0035": "R10", "ADR-0054": "R8", "ADR-0081": None}
+LAST_R = {"ADR-0039": "R6"}     # an accepted record's last R row: R6 is a revision to pending A5, drawn in §7
 QUOTED = {
     "ADR-0035": ("With two lineages the Thinkers along clear edges alternate, which a workflow whose clear edges "
                  "are not bipartite cannot meet. ⟨R10⟩ With three (ADR-0081 §2, Proposed) the clear-edge graph has "
@@ -36,10 +42,25 @@ QUOTED = {
                  "not.",),
     "ADR-0017": ('"requires three lineages"', "(ADR-0081 §2, Proposed)"),
     "ADR-0039": ('"granted only if every declared cell Observer\'s `mark(o, r)` is at or beyond the seal"',
-                 "(ADR-0081 §3, Proposed)"),
+                 "(ADR-0081 §3, Proposed)",
+                 # the note History row R6 added under ⟨A3⟩'s pending text, and the row
+                 "*Pending ⟨A5⟩, not applied. **⟨A3⟩'s pending clause would follow** (ADR-0081 §3, Proposed). Where "
+                 "⟨A3⟩'s pending text above has an edge \"enabled only when a cell Observer of the node's cell has a "
+                 "mark at or beyond that round's seal\", it would read: only when every declared cell Observer of "
+                 "the node's cell has. This takes force only where both ⟨A3⟩ and ⟨A5⟩ do.*",
+                 "| R6 | Revision (to pending A5) | **A5 reaches ⟨A3⟩'s pending clause.**"),
+    "ADR-0054": ("⟨R8⟩ **With three lineages** (ADR-0081 §2, Proposed; ADR-0035 §5 ⟨R10⟩, Proposed) the condition "
+                 "is that the clear-edge graph can be coloured with three colours, which admits an odd cycle, and "
+                 "each cell takes its two cell Observers from the two lineages its Thinker is not. The paragraph "
+                 "above is the archetype as accepted (ADR-0017): it stands until ADR-0081 and ADR-0017 A1 take "
+                 "force.",
+                 "This revision changes no rule of this record.",
+                 "| R8 | Revision (dependent on ADR-0081, Proposed) | **A note on three lineages.**"),
     "ADR-0081": ("ADR-0039's A3 (pending, with ADR-0054) has an edge enabled when a cell Observer has read to the "
                  "seal. It would read every cell Observer.",
-                 "**ADR-0054's seating rule** with three lineages (§2), once that record is read."),
+                 "*ADR-0039 R6 carries it.*",
+                 "ADR-0054 §6 and ADR-0055 §5 were read and each has a note (ADR-0054 R8, ADR-0055 R4). Neither "
+                 "record's rule or module is changed"),
 }
 PEND = "[[amber|pending, not applied]]"
 
@@ -63,7 +84,12 @@ def _expect():
                 raise M.CorpusError(f"{rel}: {ID} expects it Proposed, at {PROPOSED[rec] or 'any revision'}; its "
                                     f"Status line says {st and st.group(1)} and its last revision is {revs[-1:]}: "
                                     f"read the record again and amend {ID}")
-        flat = " ".join(t.split())
+        if rec in LAST_R:
+            revs = re.findall(r"^\| (R\d+) \|", t[t.index("\n## History"):], re.M)
+            if revs[-1:] != [LAST_R[rec]]:
+                raise M.CorpusError(f"{rel}: {ID} expects its last R row to be {LAST_R[rec]}, and it is "
+                                    f"{revs[-1:]}: read the new row and what it changed, and amend {ID}")
+        flat = re.sub(r"~~.*?~~", "", " ".join(t.split()))     # what the record says now: struck text is not it
         for q in QUOTED.get(rec, ()):
             if q not in flat:
                 raise M.CorpusError(f"{rel}: {ID} takes {q!r} from it, and the record no longer says it")
@@ -122,14 +148,16 @@ def build():
                "and, since 2026.11.11, proved** (`Workflow_proof.tla`, certified, 11 LS4 steps; ADR-0054 R7; G12 "
                "§2.9, §3), which ratifies nothing (G12 §8). **Since G12**: ADR-0035 ⟨R10⟩ (2026.12.02, a revision of "
                "a Proposed record, dependent on ADR-0081, Proposed) says what three lineages would ask of the clear "
-               "edges; it is marked in amber in §6, and ADR-0039 A5 (pending) in §7.",
+               "edges; it is marked in amber in §6 with ADR-0054 ⟨R8⟩, a note there that changes no rule, and "
+               "ADR-0039 A5 (pending) in §7.",
                W, "ADR-0054 provenance (K1–K9), Context, Decision §1–§12 (the attribute table, the orchestrator table, "
-               "§10's table), Options, Consequences, Findings 1–7, Open obligations, History R1–R7; the dependent "
+               "§10's table), Options, Consequences, Findings 1–7, Open obligations, History R1–R8; the dependent "
                "amendments ADR-0015 A1, ADR-0024 A4, ADR-0031 A4, ADR-0037 A5, ADR-0039 A3, ADR-0040 A2 (§1, §3, §4, "
                "§6), ADR-0041 A4 (§1, §4, §5; R3), ADR-0042 A3 (§5), ADR-0043 A3 (§1, §2), ADR-0047 A1 (§1, §4), each "
                "with its Pending line and History row; ADR-0035 §5 R8, R10 (Proposed; History R8, R10); ADR-0081 §2, "
                "§3, Open obligations (Proposed); ADR-0017 A1 and ADR-0039 §2 A5 (pending, each with its Pending "
-               "line); ADR-0024 A3 and ADR-0050 (provisional, B34); "
+               "line) and ADR-0039 History R6 (a revision to pending A5); "
+               "ADR-0024 A3 and ADR-0050 (provisional, B34); "
                "ADR-0033 §4 and its addenda A16 (`11aaf6a`, `SHA256SUMS-REF-2026.10.08`) and A17 (`749d54f`, "
                "`SHA256SUMS-REF-2026.10.09`); ADR-0055 §1 (Proposed; D6); spec/Workflow.tla (a72973b5878e9468), "
                "spec/Workflow-rows.txt, spec/Workflow-results-2026.10.08.txt (95b998f616da1875); spec/Workflow_proof.tla "
@@ -598,9 +626,12 @@ def build():
             "[[amber|ADR-0035 ⟨R10⟩, 2026.12.02]]: a revision of a Proposed record, dependent on ADR-0081 "
             "(Proposed), not in force. With three lineages \"the clear-edge graph has to be three-colourable, and "
             "each cell takes its Observers from the two lineages its Thinker is not\" (ADR-0035 §5).",
-            "[[amber|ADR-0017 A1]], " + PEND + ": the archetype's two lineages would read three. ADR-0054 §6 still "
-            "says two and is not revised: its seating rule with three is an open obligation of ADR-0081. E6 draws "
-            "that design.",
+            "[[amber|ADR-0017 A1]], " + PEND + ": the archetype's two lineages would read three.",
+            "[[amber|ADR-0054 ⟨R8⟩, 2026.12.02]]: a revision of this Proposed record, dependent on ADR-0081 "
+            "(Proposed), not in force. §6 now carries a note: with three lineages the clear-edge graph \"can be "
+            "coloured with three colours, which admits an odd cycle\"; the paragraph on two \"is the archetype as "
+            "accepted (ADR-0017): it stands until ADR-0081 and ADR-0017 A1 take force.\" \"This revision changes "
+            "no rule of this record.\" E6 draws that design.",
         ], "violet", {"status": "proposed", "status_extra": "ADR-0035 R8, R10 · declared, D-0054-1"}),
     ]
     h5 = max(c.card(0, 0, w5, t, b, draw=False, size=13.5, status=k.get("status")) for t, b, _, k in specs)
@@ -618,7 +649,11 @@ def build():
         "**Cost**: a node's Observer's lag, at every step of a workflow (Consequences).",
         "[[amber|ADR-0039 A5]], " + PEND + " (with ADR-0081 §3, Proposed): §2's next round would be \"granted only "
         "if every declared cell Observer's `mark(o, r)` is at or beyond the seal\". ADR-0081 §3 says this edge "
-        "clause (A3) would follow and read every cell Observer; no entry is drafted for it. E6 draws that design.",
+        "clause (A3) would follow and read every cell Observer, and ADR-0039 R6, a revision to pending A5 "
+        "(2026.12.02), carries it in a note under ⟨A3⟩'s pending text: where that has an edge \"enabled only when a "
+        "cell Observer of the node's cell has a mark at or beyond that round's seal\", it would read \"only when "
+        "every declared cell Observer of the node's cell has\". It takes force \"only where both ⟨A3⟩ and ⟨A5⟩ "
+        "do\". E6 draws that design.",
     ], accent="pink", size=13.5)
     rx5 = X0 + lw_ + 50
     rw5 = X1 - rx5
