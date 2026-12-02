@@ -173,6 +173,8 @@ titles "Suggested entries, none made".
 - **A suggested entry's `note` names the findings its source names for it.** Nothing is merged.
 - **Not entered:** a finding a document states only in prose, with no identifier; and anything from the six later
   documents that have neither an identified finding nor a suggested-entries section.
+- **The six documents are the ones in the table above.** A seventh, entered 2026.12.02, is described below;
+  `tools/findings-rows.py --check` holds its rows to coverage, each item to a row, and does not rebuild them.
 
 **FL-0939 to FL-0942**, entered 2026.12.01, are four points from the two readings of the AI-control literature by an
 outside model, `derived/topak-ai-control-reading-qwen-3.8-reasoning-2026.12.01.md` and its `-agentic-` companion.
