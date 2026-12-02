@@ -1,0 +1,11 @@
+# presentation: 883698b2a6cbc5069bf3a82e9ec09e25b76858c4f2ef5f3a6ef927b586ca30b6
+# channel: custodian
+# Fill `channel` (how and by whom this sheet was filled), then decision, ref and note on each line
+# to decide. decision is applied, declined or carried; empty decides nothing;
+# `-` is a same_as row.
+line	id	group	decision	ref	note
+1	FL-0939	1	applied	commit fb0998eab9 (2026.12.02, "AI_SAFETY_README.md: say what an accepter cannot be shown, and…"), which last wrote AI_SAFETY_README.md:72, AI_SAFETY_README.md:73	
+2	FL-0940	1	applied	commit fb0998eab9 (2026.12.02, "AI_SAFETY_README.md: say what an accepter cannot be shown, and…"), which last wrote AI_SAFETY_README.md:133, AI_SAFETY_README.md:134, AI_SAFETY_README.md:135	
+3	group:2	2			
+4	FL-0942	2	carried	the debt its carrier names: open-list item 93, not closed in any cut to G12; ADR-0047 open obligations	
+5	FL-0941	3			
