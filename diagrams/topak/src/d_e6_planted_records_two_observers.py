@@ -1,10 +1,13 @@
 """E6 — Planted records and two Observers: one cell as ADR-0080 and ADR-0081 (both Proposed) would have it, a
 plant's life, the cases a colluder is left with, what is accepted today against what would read, and the evidence.
 
-Drawn 2026.12.02 against ADR-0080 at R5 and ADR-0081 at R3. Both records are Proposed and nothing here is in force:
-the eleven dependent entries on accepted records are pending and not applied. Every table of a record is drawn from
-the record's own file at the pin, with struck text left out, and every count, tag, status and digest is compared
-with a literal below at build time.
+Drawn 2026.12.02 against ADR-0080 at R5 and ADR-0081 at R3, and brought the same day to ADR-0080 at R6 and ADR-0081
+at R4 (pin 532ea06): the digests of DualCoupling's files and of the scan, the hypotheses dropped (19 and 13, now read
+from the results file of the runs), the scan's two obligations that Isabelle closed, and the five entries ADR-0081 R4
+names (two more revisions in place, and three revisions to pending entries). Both records are Proposed and nothing
+here is in force: the eleven dependent entries on accepted records are pending and not applied. Every table of a
+record is drawn from the record's own file at the pin, with struck text left out, and every count, tag, status and
+digest is compared with a literal below at build time.
 """
 import re
 
@@ -27,12 +30,14 @@ W = 3200
 A80, A81 = "decisions/ADR-0080.md", "decisions/ADR-0081.md"
 SKETCH = "derived/topak-two-observers-three-lineages-planted-records-2026.11.28.md"
 SCAN = "spec/proof-scan-results-2026.12.02.txt"
+DROP = "spec/proof-drop-results-2026.12.02.txt"
 
 # ------------------------------------------------------------------------------------------------ expectations
 # What this diagram expects the files to say. build() compares each with the file and stops with what to re-read.
 SKETCH_SHA = "b287d96115b66955"            # as ADR-0080's and ADR-0081's Provenance notes cite the sketch
 STATUS = {A80: "Proposed · 2026.12.02", A81: "Proposed · 2026.12.02"}
-HISTORY = {A80: ["—", "R1", "R2", "R3", "R4", "R5"], A81: ["—", "R1", "R2", "R3"]}   # the History rows, in order
+HISTORY = {A80: ["—", "R1", "R2", "R3", "R4", "R5", "R6"],     # the History rows, in order
+           A81: ["—", "R1", "R2", "R3", "R4"]}
 CUSTODIAN = {A80: ["K1", "K2", "K3", "K4", "K5", "K6"], A81: ["K1", "K2", "K3", "K4"]}   # the ⟨K⟩ marks in use
 K_WHERE = {   # where each mark stands in the record as it reads now (struck text left out)
     A80: {"K1": "header, §2, §4, Options", "K2": "header, Context, §6, Options",
@@ -53,8 +58,15 @@ PENDING = [
 ]
 ACCEPTED = "Accepted (genesis)"            # the status of every record in PENDING
 # Revisions in place on records that are themselves Proposed: (record, History tag, the record it depends on).
+# No other record's History may hold a revision dependent on ADR-0080 or ADR-0081.
 IN_PLACE = [("ADR-0051", "R4", "ADR-0080"), ("ADR-0035", "R9", "ADR-0080"),
-            ("ADR-0035", "R10", "ADR-0081"), ("ADR-0051", "R5", "ADR-0081")]
+            ("ADR-0035", "R10", "ADR-0081"), ("ADR-0051", "R5", "ADR-0081"),
+            ("ADR-0054", "R8", "ADR-0081"), ("ADR-0055", "R4", "ADR-0081")]
+# Revisions to a pending entry of PENDING, on its accepted record: (record, History tag, the pending entry it
+# revises, the record that entry depends on). Each is pending with its entry and not applied; and no other History
+# row may be a revision to an entry of PENDING.
+TO_PENDING = [("ADR-0039", "R6", "A5", "ADR-0081"), ("ADR-0037", "R6", "A6", "ADR-0081"),
+              ("ADR-0024", "R3", "A5", "ADR-0081")]
 VALUES = ["`ρ_plant`", "`m_plant`", "`c_canon`", "`g_plant`"]     # ADR-0080 §7, each with the bound "**Not set**"
 ASSUMPTIONS = ["**A-0080-1**", "**A-0080-2**"]                    # ADR-0080 §8
 DEGENERACIES = {A80: ["**D-0080-1**", "**D-0080-2**", "**D-0080-3**"],
@@ -82,15 +94,23 @@ EVIDENCE = {
         record=A80, module="203bd0f669bb51b8", rows_file="bfc5c1760264a658", results="43b70c2b95d935da",
         proof="4983de1f09c2cd08", proof_results="92657b9ed4ab902e", cert="6a0321b12a587db3",
         rows=183, configs=5, properties=12, mutations=14, witnesses=8, largest=493491,
-        obligations=829, checked=811, ls4=18, binder=5, hypotheses=16),
+        obligations=829, checked=811, ls4=18, binder=5, hypotheses=19, isabelle=2, zenon=0),
     "DualCoupling": dict(
-        record=A81, module="078d3116993d632a", rows_file="4ce8b6569bee9824", results="0ef2136e06c67aff",
-        proof="70a74a6ca8e58f9b", proof_results="ee5ef566bdbeab63", cert="1e50419728da5a07",
+        record=A81, module="3b51275979b6134b", rows_file="4ce8b6569bee9824", results="7729cc8ec0916745",
+        proof="2b0f40819552d091", proof_results="8795e2d5a03d8c89", cert="0c26a56e2b43b645",
         rows=30, configs=3, properties=4, mutations=4, witnesses=5, largest=92944,
-        obligations=424, checked=419, ls4=5, binder=2, hypotheses=10),
+        obligations=424, checked=419, ls4=5, binder=2, hypotheses=13, isabelle=0, zenon=0),
 }
-SCAN_SHA = "784d728e9dd98028"
+# What a proof run printed besides its result (the proof results file's lines before "All <n> obligations proved").
+NOTES = {"Planting": [], "DualCoupling": ["Zenon error: exhausted search space without finding a proof"]}
+SCAN_SHA = "e62665b030adb2b1"
 SCAN_SAYS = dict(run=2, certifies=2, captures=0, differs=0)
+# The runs with one mutation hypothesis of a lemma dropped (spec/proof-drop.py): the file's digest as both records
+# cite it, and its summary line. EVIDENCE's `hypotheses` is the count of its lines for the module, each "needed".
+DROP_SHA = "77a0750520167716"
+DROP_SAYS = dict(dropped=32, needed=32, other=0)
+# The lemma each record says its earlier count left out, and the one whose hypotheses that lemma repeats.
+DROP_LEFT_OUT = {"Planting": ("GatesValid", "EffectEnabled"), "DualCoupling": ("CorrValid", "EffectEnabled")}
 PROVER = "tlapm 7824dab"
 # The theorems proved under more hypotheses than the TLC rows call for: theorem -> the mutations its ASSUME excludes
 # that no row has break its property. Every other theorem of a property excludes exactly the mutations that break it.
@@ -100,8 +120,8 @@ EXTRA = {"Planting": {"MapKeepsTheBound": ["M_COUNT"], "NothingHereGates": ["M_R
 OWN_TEXT = {"M_ONTOPIC": "THIS IS ADR-0080'S FIRST DRAFT, before R1.", "M_LATE": "ADR-0080'S FIRST DRAFT.",
             "M_SHARED": "THIS IS ADR-0080 AT R1, before R2."}
 
-WORDS = {2: "two", 3: "three", 4: "four", 5: "five", 6: "six", 7: "seven", 8: "eight", 10: "ten", 11: "eleven",
-         12: "twelve", 14: "fourteen", 16: "sixteen"}
+WORDS = {0: "none", 2: "two", 3: "three", 4: "four", 5: "five", 6: "six", 7: "seven", 8: "eight", 10: "ten",
+         11: "eleven", 12: "twelve", 14: "fourteen"}
 
 
 # ------------------------------------------------------------------------------------------------ reading
@@ -242,10 +262,59 @@ def _history(rel):
     return rows
 
 
+_REVISION = re.compile(r"^\| (R\d+) \| Revision \((dependent on|to pending) ([^|)]*)\) \| (.*) \|$", re.M)
+
+
+def _revisions():
+    """Every History row, on any record, that is a revision dependent on ADR-0080 or ADR-0081 or a revision to a
+    pending entry of PENDING: ({(record, tag, on)}, {(record, tag, entry): the row's cells after its kind})."""
+    dep, top = set(), {}
+    entries = {(name, tag) for name, tag, _ in PENDING}
+    for rel in sorted(f for f in M.pin().files if re.fullmatch(r"decisions/ADR-\d{4}\.md", f)):
+        name = rel[len("decisions/"):-3]
+        for m in _REVISION.finditer(M.text(rel)):
+            if m.group(2) == "dependent on":
+                on = re.fullmatch(r"(ADR-\d{4}), Proposed", m.group(3))
+                _need(on, rel, f"History {m.group(1)} is dependent on {m.group(3)!r}, which is not one Proposed "
+                      f"record")
+                if on.group(1) in RECORDS:
+                    dep.add((name, m.group(1), on.group(1)))
+            else:
+                for entry in re.findall(r"A\d+", m.group(3)):
+                    if (name, entry) in entries:
+                        _need((name, m.group(1), entry) not in top, rel, f"two History rows {m.group(1)}")
+                        top[(name, m.group(1), entry)] = [_norm(x) for x in m.group(4).split(" | ")]
+    _need(dep == set(IN_PLACE), "decisions/", f"the revisions dependent on ADR-0080 or ADR-0081 are {sorted(dep)}, "
+          f"and this diagram expects {sorted(IN_PLACE)}: re-read the History rows")
+    _need(set(top) == {t[:3] for t in TO_PENDING}, "decisions/", f"the revisions to a pending entry dependent on "
+          f"ADR-0080 or ADR-0081 are {sorted(top)}, and this diagram expects {sorted(t[:3] for t in TO_PENDING)}: "
+          f"re-read the History rows")
+    return dep, top
+
+
+def _to_pending():
+    """The revisions to pending entries: [(record, tag, entry, on, the History row's Change cell)]."""
+    out = []
+    _, top = _revisions()
+    for name, tag, entry, on in TO_PENDING:
+        rel = _rec(name)
+        _need((name, entry, on) in PENDING, rel, f"{entry} is not a pending entry dependent on {on}")
+        _need(_status(rel).startswith(ACCEPTED), rel, f"its status is not {ACCEPTED!r}")
+        cells = top[(name, tag, entry)]
+        _need(len(cells) == 3 and re.match(r"\*\*.+?\*\*", cells[0]), rel, f"History {tag} is not a Change with a "
+              f"lead sentence, a Source and a State")
+        _need(on in cells[1] and cells[2].startswith("Drafted 2026.12.02") and cells[2].endswith("not reviewed"), rel,
+              f"History {tag} does not give {on} as its source, or is not a draft of 2026.12.02, not reviewed")
+        _need(f"{name} {tag}" in _live(_rec(on)), _rec(on), f"does not name {name} {tag}")
+        out.append((name, tag, entry, on, cells[0]))
+    return out
+
+
 def _in_place():
     out = []
     for name, tag, on in IN_PLACE:
         rel = _rec(name)
+        _need(f"{name} {tag}" in _live(_rec(on)), _rec(on), f"does not name {name} {tag}")
         _need(_status(rel).startswith("Proposed"), rel, "is no longer Proposed")
         row = [r for r in _history(rel) if r[0] == tag]
         _need(len(row) == 1, rel, f"not one History row {tag}")
@@ -356,13 +425,22 @@ def _scan():
         m = re.search(rf"^== {name}_proof\.tla \(sha256 ([0-9a-f]{{16}})\): (\d+) obligations \(.*not proved 0\).*"
                       rf"this run certifies\n\s+SMT queries with an opaque constant under a binder: (\d+)$", t, re.M)
         _need(m, SCAN, f"no certifying run of {name}_proof.tla with its binder count")
+        run = t[m.start():].split("\n== ")[0].split("\n\n")[0]
+        by = re.search(r" · Zenon (\d+) · Isabelle (\d+) · LS4 ", run.split("\n")[0])
+        closed = re.search(r"^\s+Obligations Zenon or Isabelle closed: (\d+)$", run, re.M)
+        _need(by and closed, SCAN, f"{name}: no count of the obligations Zenon or Isabelle closed")
+        named = re.findall(r"^\s+line \d+ · (zenon|isabelle)$", run, re.M)
+        _need(int(closed.group(1)) == int(by.group(1)) + int(by.group(2)) == len(named)
+              and named.count("zenon") == int(by.group(1)), SCAN,
+              f"{name}: the obligations Zenon or Isabelle closed are not the ones its run line counts")
         same = re.search(rf"^== {name}_proof\.tla: .*renamed run: each of (\d+) obligations by the same route, "
                          rf"no difference$", t, re.M)
         cap = re.search(rf"^== {name}_proof\.tla: (\d+) obligations printed normalized, of the (\d+) sent to a "
                         rf"backend · no capture · SANY: parses$", t, re.M)
         _need(same and cap and cap.group(1) == cap.group(2), SCAN, f"{name}: a difference under renaming, a capture, "
               f"or an obligation not printed")
-        out[name] = dict(proof=m.group(1), obligations=int(m.group(2)), binder=int(m.group(3)))
+        out[name] = dict(proof=m.group(1), obligations=int(m.group(2)), binder=int(m.group(3)),
+                         zenon=int(by.group(1)), isabelle=int(by.group(2)))
     runs = re.search(r"^Modules run: (\d+), of which this run certifies: (\d+) ·", t, re.M)
     caps = re.search(r"· captures: (\d+) ·", t)
     diff = re.search(r"modules whose renamed run differs: (\d+)$", t, re.M)
@@ -371,6 +449,41 @@ def _scan():
                differs=int(diff.group(1)))
     _need(got == SCAN_SAYS, SCAN, f"says {got}, and this diagram expects {SCAN_SAYS}")
     _need(M.sha16(SCAN) == SCAN_SHA, SCAN, f"is {M.sha16(SCAN)}, and this diagram expects {SCAN_SHA}")
+    return out
+
+
+_DROP_HEAD = re.compile(r"^== (\w+)_proof\.tla \(sha256 ([0-9a-f]{16})\) · extends (\w+)\.tla "
+                        r"\(sha256 ([0-9a-f]{16})\)$")
+_DROP_ROW = re.compile(r"^(\w+) \(lines \d+-\d+\) without (M_\w+): needed: [1-9]\d* obligation\(s\) of the lemma "
+                       r"fail$")
+
+
+def _drop():
+    """The results of spec/proof-drop.py: {module: dict(proof, module, rows [(lemma, mutation dropped)])}, every
+    row "needed". A row that says anything else stops the build, and so does a summary line that is not DROP_SAYS."""
+    lines = M.text(DROP).split("\n")
+    _need(lines[0].endswith("with it dropped, the prover fails the lemma") and
+          lines[1].startswith(f"Prover: {PROVER} (") and "driver: proof-drop.py" in lines[1], DROP,
+          f"its first two lines are not the title and {PROVER}")
+    out, cur = {}, None
+    for ln in lines[2:]:
+        h, r = _DROP_HEAD.match(ln), _DROP_ROW.match(ln)
+        if h:
+            _need(h.group(1) == h.group(3) and h.group(1) not in out, DROP, f"bad module line {ln[:70]!r}")
+            cur = out[h.group(1)] = dict(proof=h.group(2), module=h.group(4), rows=[])
+        elif r:
+            _need(cur is not None, DROP, "a row before any module")
+            cur["rows"].append((r.group(1), r.group(2)))
+        elif ln.strip() and not ln.startswith("Hypotheses dropped: "):
+            _need(False, DROP, f"a line that is not a hypothesis dropped and needed: {ln[:90]!r}: re-read the file")
+    tail = [ln for ln in lines if ln.strip()][-1]
+    m = re.fullmatch(r"Hypotheses dropped: (\d+) · needed: (\d+) · not needed or no verdict: (\d+)", tail)
+    _need(m, DROP, f"no summary line: {tail!r}")
+    got = dict(dropped=int(m.group(1)), needed=int(m.group(2)), other=int(m.group(3)))
+    _need(got == DROP_SAYS, DROP, f"says {got}, and this diagram expects {DROP_SAYS}")
+    _need(sum(len(v["rows"]) for v in out.values()) == got["dropped"] and sorted(out) == sorted(EVIDENCE), DROP,
+          f"its rows are not the {got['dropped']} of its summary, or its modules are not {sorted(EVIDENCE)}")
+    _need(M.sha16(DROP) == DROP_SHA, DROP, f"is {M.sha16(DROP)}, and this diagram expects {DROP_SHA}")
     return out
 
 
@@ -390,7 +503,11 @@ def _evidence(name):
         rows=tlc["rows"], configs=len(tlc["configs"]), properties=len(tlc["props"]),
         mutations=len(tlc["mutations"]), witnesses=len(tlc["witnesses"]),
         largest=max(x["states"] for x in tlc["configs"]),
-        obligations=pr["obligations"], checked=ce["total"] - ce["ls4"], ls4=ce["ls4"], binder=sc["binder"])
+        obligations=pr["obligations"], checked=ce["total"] - ce["ls4"], ls4=ce["ls4"], binder=sc["binder"],
+        isabelle=sc["isabelle"], zenon=sc["zenon"])
+    routes = {r: n for r, n, _ in ce["routes"]}
+    _need(routes.get("Isabelle") == sc["isabelle"] and routes.get("Zenon, proof checked by Isabelle") == sc["zenon"],
+          cres, "its Zenon and Isabelle routes are not the scan's counts of the obligations they closed")
     for k, v in got.items():
         _need(v == e[k], f"spec/{name}*", f"{k} is {v}, and this diagram expects {e[k]}: re-read the results files "
               f"and the record's ratification condition")
@@ -407,6 +524,7 @@ def _evidence(name):
     for k in ("module", "rows_file", "results", "proof", "proof_results", "cert"):
         _need(f"`{e[k]}`" in live, rec, f"does not cite the digest {e[k]} ({k})")
     _need(f"`{SCAN_SHA}`" in live, rec, f"does not cite the scan's digest {SCAN_SHA}")
+    _need(f"`{DROP}` (`{DROP_SHA}`)" in live, rec, f"does not cite {DROP} by its digest {DROP_SHA}")
     # theorem by theorem: the hypotheses of the proof against the mutations the rows have break the property
     st = M.statements(prf)
     _need([s["name"] for s in st if s["kind"] == "THEOREM"] == pr["theorems"], pres,
@@ -427,12 +545,26 @@ def _evidence(name):
               f"this diagram expects {EXTRA[name].get(prop, [])}")
         thms.append(dict(prop=prop, hyp=hyp, breaks=brk, extra=extra))
     _need(sorted(t["prop"] for t in thms) == tlc["props"], prf, "not one theorem for each property of the rows")
-    # the record's count of "mutation hypotheses of the step lemmas": the Next… lemmas and EffectEnabled
-    steps = sum(len(re.findall(r'Mut # "M_', s["assume"] or "")) for s in st
-                if s["kind"] == "LEMMA" and (s["name"].startswith("Next") or s["name"] == "EffectEnabled"))
-    _need(steps == e["hypotheses"], prf, f"its step lemmas exclude {steps} mutations, and the record says "
-          f"{e['hypotheses']}")
-    return dict(got, name=name, hypotheses=e["hypotheses"], tlc=tlc, proof_res=pr, cert_res=ce, theorems=thms)
+    # the record's count of "mutation hypotheses of its lemmas": every `Mut # "M_…"` in a LEMMA's ASSUME, each
+    # dropped in one run of the results file, and each run of the file a hypothesis of the proof module at the pin
+    dr = _drop()[name]
+    _need(dr["proof"] == got["proof"] and dr["module"] == got["module"], DROP,
+          f"was not run on {name}_proof.tla and {name}.tla at the pin")
+    hyps = [(s["name"], h) for s in st if s["kind"] == "LEMMA"
+            for h in re.findall(r'Mut # "(M_\w+)"', s["assume"] or "")]
+    _need(len(hyps) == len(set(hyps)) and sorted(hyps) == sorted(dr["rows"]), DROP,
+          f"the hypotheses it drops for {name} are not the mutation hypotheses of the proof module's lemmas: "
+          f"{sorted(set(hyps) ^ set(dr['rows']))}")
+    _need(len(hyps) == e["hypotheses"], prf, f"its lemmas exclude {len(hyps)} mutations, and this diagram expects "
+          f"{e['hypotheses']}: re-read the record's ratification condition and {DROP}")
+    left, like = DROP_LEFT_OUT[name]
+    _need(left in {a for a, _ in hyps} and [h for a, h in hyps if a == left] == [h for a, h in hyps if a == like],
+          prf, f"{left} no longer repeats {like}'s mutation hypotheses: re-read what the record says its earlier "
+          f"count left out")
+    _need(pr["notes"] == NOTES[name], pres, f"prints {pr['notes']} besides its result, and this diagram expects "
+          f"{NOTES[name]}: re-read the file and what the record says of the line")
+    return dict(got, name=name, hypotheses=e["hypotheses"], drop_lemmas=len({a for a, _ in hyps}), tlc=tlc,
+                proof_res=pr, cert_res=ce, theorems=thms)
 
 
 # ------------------------------------------------------------------------------------------------ drawing
@@ -524,7 +656,7 @@ def _build():
         _need(f"(`{SKETCH_SHA}`" in M.text(rel), rel, "does not cite the sketch by its digest")
     _need(M.sha16(SKETCH) == SKETCH_SHA, SKETCH, f"is {M.sha16(SKETCH)}, not the {SKETCH_SHA} the records cite")
     at80, at81 = HISTORY[A80][-1], HISTORY[A81][-1]
-    pending, in_place = _pending(), _in_place()
+    pending, in_place, to_pending = _pending(), _in_place(), _to_pending()
     marks = {rel: _marks(rel) for rel in (A80, A81)}
     not_met = {A80: _not_met(A80, "### 10. Ratification condition"),
                A81: _not_met(A81, "### 9. Ratification condition")}
@@ -550,20 +682,23 @@ def _build():
                + linked("#pending", f"{WORDS[n_pending]} dependent entries") +
                " on accepted records are pending and not applied. Both are modelled, checked in TLC and proved in "
                "TLAPS; nothing is built, no bound is set and no rate is measured.",
-               W, "ADR-0080 whole, at R5 (Provenance note, Status note, Context, §1–§10, Options considered, "
-               "Consequences, Open obligations, History to R5; struck text read and not drawn); ADR-0081 whole, at "
-               "R3 (the same parts, §1–§9, History to R3); derived/"
+               W, f"ADR-0080 whole, at {at80} (Provenance note, Status note, Context, §1–§10, Options considered, "
+               f"Consequences, Open obligations, History to {at80}; struck text read and not drawn); ADR-0081 whole, "
+               f"at {at81} (the same parts, §1–§9, History to {at81}); derived/"
                "topak-two-observers-three-lineages-planted-records-2026.11.28.md §1, §2, §4, §5, §6, §8; ADR-0039 "
                "§1, §2, §3, §4, §5, §6 and its Pending line (A4, A5); ADR-0038 §2, §5 and its Pending line (A1, A2); "
-               "ADR-0051 §2 with R4's paragraph, History R4, R5 (Proposed); ADR-0035 History R9, R10 (Proposed); the "
+               "ADR-0051 §2 with R4's paragraph, History R4, R5 (Proposed); ADR-0035 History R9, R10 (Proposed); "
+               "ADR-0054 §6's note and History R8 (Proposed); ADR-0055 §5's note and History R4 (Proposed); the "
                "Pending lines and inline notes of ADR-0003 (A4), ADR-0016 (A3), ADR-0017 (A1), ADR-0024 (A5), "
-               "ADR-0037 (A6), ADR-0043 (A4), ADR-0045 (A6), and every other record's Pending line; "
+               "ADR-0037 (A6), ADR-0043 (A4), ADR-0045 (A6), and every other record's Pending line; History R6 of "
+               "ADR-0039 and of ADR-0037 and History R3 of ADR-0024, with the note each names, and every other "
+               "record's History rows of those two kinds; "
                "spec/Planting.tla (header, `At`), spec/Planting-rows.txt, spec/Planting-results-2026.12.02.txt, "
                "spec/Planting_proof.tla (theorem statements), spec/Planting-proof-results-2026.12.02.txt, "
                "spec/Planting-proof-cert-results-2026.12.02.txt; spec/DualCoupling.tla, spec/DualCoupling-rows.txt, "
                "spec/DualCoupling-results-2026.12.02.txt, spec/DualCoupling_proof.tla (theorem statements), "
                "spec/DualCoupling-proof-results-2026.12.02.txt, spec/DualCoupling-proof-cert-results-2026.12.02.txt; "
-               "spec/proof-scan-results-2026.12.02.txt",
+               "spec/proof-scan-results-2026.12.02.txt; spec/proof-drop-results-2026.12.02.txt",
                state=lib.STATE_1202)
     _own_names(c)
     X0, X1 = c.x0, c.x1
@@ -992,6 +1127,16 @@ def _build():
     for name, tag, on, lead in in_place:
         prow.append([f"{name} {tag}", "Proposed", f"{on} (Proposed)", lead,
                      "a revision in place; in force with neither record"])
+    prow.append({"group": f"Revisions to pending entries, on accepted records: {len(to_pending)}, each drafted "
+                          f"2026.12.02, and named at {at81} by the record the entry depends on as \"" +
+                          q(A81, "revisions of this record's pending entries where an older pending entry speaks of "
+                                 "one Observer, one pair or alternation") +
+                          "\". Each is a part of the pending entry it revises: marked inline, and not applied.",
+                 "accent": "blue"})
+    for name, tag, entry, on, change in to_pending:
+        prow.append({"cells": [f"{name} {tag}", _status(_rec(name)).split(" ·")[0],
+                               f"{on} (Proposed), as a revision to pending {name} {entry}", change,
+                               f"[[red|pending with {entry}, not applied]]"], "accent": None})
     y += _groups(c, X0, y, [("Entry", 220, {"bold": True}), ("The record's status", 250), ("Dependent on", 250),
                          ("What it would change, in the words of the record's Pending line or History row",
                           WW - 1060), ("State", 340)],
@@ -1102,18 +1247,19 @@ def _build():
                 f"largest {_n(e['largest'])} states; {WORDS[e['mutations']]} mutations each break the properties the "
                 f"rows name for them and no other; {WORDS[e['witnesses']]} witnesses are reached. {consts}")
 
-    def proof_cell(e):
+    def proof_cell(e, note=""):
         return (f"**{_n(e['obligations'])} obligations, all proved** by {PROVER}, the pinned prover "
                 f"(`spec/{e['name']}_proof.tla`, `{e['proof']}`; results `{e['proof_results']}`): for every value of "
                 f"the constants its assumptions admit, and not only the ones TLC ran. Each theorem takes as "
-                f"hypothesis the mutations that break it. With any one of the {e['hypotheses']} mutation hypotheses "
-                f"of the step lemmas removed in a scratch copy, the prover fails (the record's statement of a run "
-                f"it names no file for; the count is the proof module's).")
+                f"hypothesis the mutations that break it. **Each mutation hypothesis of a lemma is needed**: with "
+                f"any one of the {e['hypotheses']} dropped, over {WORDS[e['drop_lemmas']]} lemmas, the prover fails "
+                f"the lemma. One run for each, on the lemma's own lines in a scratch copy: `{DROP}` "
+                f"(`{DROP_SHA}`), made by `spec/proof-drop.py`.{note}")
 
-    def cert_cell(e):
+    def cert_cell(e, note):
         return (f"**Certified** (`{e['cert']}`): {e['checked']} of {e['obligations']} obligations rest on tlapm's "
                 f"own normalization or on a proof an independent checker accepted, and [[red|{e['ls4']} rest on "
-                f"LS4]], the temporal backend, whose answer no checker confirms.")
+                f"LS4]], the temporal backend, whose answer no checker confirms. {note}")
 
     def scan_cell(e):
         return (f"`{SCAN}` (`{SCAN_SHA}`): no capture, and no difference under renaming. {e['binder']} SMT "
@@ -1129,8 +1275,16 @@ def _build():
     q(A80, "811 obligations rest on tlapm's normalization or on a proof an independent checker accepted, and 18 "
            "rest on LS4")
     q(A80, "5 queries with an opaque constant under a binder")
-    q(A80, "with any one of the 16 mutation hypotheses of the step lemmas removed in a scratch copy, the prover "
-           "fails")
+    q(A80, "with any one of the 19 mutation hypotheses of its lemmas dropped, the prover fails the lemma")
+    q(A80, "The 16 given at R5 counted the lemmas of steps and `EffectEnabled` and left out `GatesValid`, which "
+           "repeats `EffectEnabled`'s three.")
+    _need(P["isabelle"] == 2 and P["zenon"] == 0 and D["isabelle"] == 0 and D["zenon"] == 0, SCAN,
+          "the obligations Zenon or Isabelle closed are no longer two of Planting's by Isabelle: redraw the "
+          "Certified row")
+    isabelle = ("**Two of the 811 are Isabelle's own** (R6): \"" +
+                q(A80, "The scan also lists two obligations Isabelle closed and none Zenon did; the certified "
+                       "results count those two among the 811, so \"a proof an independent checker accepted\" "
+                       "there includes Isabelle's own.") + "\"")
     q(A81, "30 rows, all as expected")
     q(A81, "The four properties hold with two seats of which one is a colluder whose watermark is its own assertion "
            "(92,944 states), with two honest seats (24,976) and with one seat (3,368).")
@@ -1139,8 +1293,16 @@ def _build():
     q(A81, "419 obligations rest on tlapm's normalization or on a proof an independent checker accepted, and 5 rest "
            "on LS4")
     q(A81, "2 queries with an opaque constant under a binder")
-    q(A81, "with any one of the 10 mutation hypotheses of the step lemmas removed in a scratch copy, the prover "
-           "fails")
+    q(A81, "with any one of the 13 mutation hypotheses of its lemmas dropped, the prover fails the lemma")
+    q(A81, "The 10 given at R3 counted the four lemmas of steps and `EffectEnabled` and left out `CorrValid`, which "
+           "repeats `EffectEnabled`'s three.")
+    q(A81, "The fourth mutation, `M_CORR`, couples a correlator and breaks `CorrelatorNeverGates` only.")
+    _need(D["mutations"] == 4 and D["tlc"]["breaks"]["CorrelatorNeverGates"] == ["M_CORR"], D["tlc"]["rel"],
+          "the mutations are no longer four, of which `M_CORR` alone breaks `CorrelatorNeverGates`")
+    zenon = (" The results file also carries the line \"" + NOTES["DualCoupling"][0] + "\" before its result: " +
+             q(A81, "one backend giving up on an obligation another then closed") + " (R4).")
+    q(A81, "The proof results file also carries a line \"" + NOTES["DualCoupling"][0] + "\" before \"All 424 "
+           "obligations proved\"")
     ecw = (WW - 300) / 2
     y += c.table(X0, y, [("", 300, {"bold": True}),
                          ("Planting (ADR-0080 §10, Proposed): `spec/Planting.tla`, drawn in full on its own diagram",
@@ -1153,8 +1315,9 @@ def _build():
          tlc_cell(D, "At `K` = 1 and `R` = 3. `M_ANYONE` is ADR-0039 §2 as accepted: it breaks three properties "
                      "with two seats, with two honest seats as well as with a colluder, and nothing with one seat.",
                   "One Thinker over two rounds, the declared cell Observers and two correlators.")],
-        ["Proved in TLAPS: the obligations", proof_cell(P), proof_cell(D)],
-        ["Certified", cert_cell(P), cert_cell(D)],
+        ["Proved in TLAPS: the obligations", proof_cell(P), proof_cell(D, zenon)],
+        ["Certified", cert_cell(P, isabelle), cert_cell(D, "The scan lists no obligation that Zenon or Isabelle "
+                                                           "closed.")],
         ["Scanned for the prover's two unsound cases", scan_cell(P), scan_cell(D)],
         {"cells": ["Not in the module, so in neither the rows nor the proof",
                    q(A80, "where a plant falls is a free choice, so `ρ_plant` is not in it; there is one round") +
@@ -1208,9 +1371,29 @@ def _build():
     y += c.heading(X0, y, "The ratification conditions, item by item: what is met, how, and every item that is Not "
                           "met", "red", 18)
     w2 = (WW - 30) / 2
+    # what each record's first item counts: pending entries, the revisions in place its first list names, the notes
+    # R4 added, and the revisions to pending entries
+    drafted = {}
+    for rel, name, heading in ((A80, "ADR-0080", "### 10. Ratification condition"),
+                               (A81, "ADR-0081", "### 9. Ratification condition")):
+        more = re.search(r"Five more[^:]*: (.*?), notes on three lineages in place", _norm(_section(rel, heading)))
+        notes = [(n, t) for n, t, on in IN_PLACE if on == name and more and f"{n} {t}" in more.group(1)]
+        drafted[rel] = (sum(1 for x in PENDING if x[2] == name),
+                        sum(1 for x in IN_PLACE if x[2] == name) - len(notes), len(notes),
+                        sum(1 for x in TO_PENDING if x[3] == name))
+    _need(drafted == {A80: (5, 2, 0, 0), A81: (6, 2, 2, 3)}, "E6", f"the entries each record's first ratification "
+          f"item counts are {drafted}: re-read the two items and redraw their rows")
+    q(A80, "ADR-0038 A1, ADR-0039 A4, ADR-0043 A4, ADR-0003 A4 and ADR-0045 A6, each pending and dependent on this "
+           "record; ADR-0051 R4 and ADR-0035 R9, revisions in place.")
+    q(A81, "ADR-0038 A2, ADR-0037 A6, ADR-0039 A5, ADR-0017 A1, ADR-0016 A3 and ADR-0024 A5, each pending and "
+           "dependent on this record; ADR-0035 R10 and ADR-0051 R5, revisions in place.")
+    q(A81, "ADR-0054 R8 and ADR-0055 R4, notes on three lineages in place; and revisions of this record's pending "
+           "entries where an older pending entry speaks of one Observer, one pair or alternation: ADR-0039 R6 (on "
+           "⟨A3⟩'s workflow clause), ADR-0037 R6 (§5's one pair) and ADR-0024 R3 (on ⟨A4⟩'s alternation).")
     met80 = [
-        {"cells": ["The dependent entries are drafted", "**" + q(A80, "Met as drafts, none applied") + "**: five "
-                   "pending entries and two revisions in place (section 4). " +
+        {"cells": ["The dependent entries are drafted", "**" + q(A80, "Met as drafts, none applied") + "**: " +
+                   linked("#pending", f"{WORDS[drafted[A80][0]]} pending entries and {WORDS[drafted[A80][1]]} "
+                                      f"revisions in place") + " (section 4). " +
                    q(A80, "Each takes force only with this record's ratification.")], "accent": "amber"},
         {"cells": ["ADR-0051 is ratified first, or with this record", "[[red|" + not_met[A80][0] + "]]"],
          "accent": "red"},
@@ -1234,9 +1417,14 @@ def _build():
                  "firing.", "A reader who is not the drafter", "The custodian's reading of every drafter's choice."):
         q(A80, lead)
     met81 = [
-        {"cells": ["The dependent entries are drafted", "**" + q(A81, "Met as drafts, none applied") + "**: six "
-                   "pending entries and two revisions in place (section 4). " +
-                   q(A81, "Each takes force only with this record's ratification.")], "accent": "amber"},
+        {"cells": ["The dependent entries are drafted", "**" + q(A81, "Met as drafts, none applied") + "**: " +
+                   linked("#pending", f"{WORDS[drafted[A81][0]]} pending entries and {WORDS[drafted[A81][1]]} "
+                                      f"revisions in place") + " (section 4). " +
+                   q(A81, "Each takes force only with this record's ratification.") + " **" +
+                   q(A81, "Five more, which R1 missed and the drawing of the diagrams found") + "** (R4): " +
+                   f"{WORDS[drafted[A81][2]]} notes on three lineages in place on Proposed records, and "
+                   f"{WORDS[drafted[A81][3]]} revisions of its pending entries. None is applied."],
+         "accent": "amber"},
         {"cells": ["A module states the properties and its mutations break them, with two cell Observers",
                    "**" + q(A81, "Met for TLC") + "**; **" + q(A81, "Proved in TLAPS") + "**; **" +
                    q(A81, "Certified") + "** but for the LS4 steps. **Not met by the module**: Build's promotion, a "
