@@ -82,7 +82,7 @@ def list_at(root, commit, rel_dir):
 # in code font opens itself, a TLA+ name that
 # one module defines its definition, a commit or merged pull request its page. Every link out is at a commit, never a
 # branch: PIN_LINKS, or the diagram's own when it reads its files at a pin (PIN_LINKS = PIN_G12 in H9).
-PIN_LINKS = "532ea06a96d9437c1164486f6c11e6920d6fb1f0"      # pull request #144 after its corrections,
+PIN_LINKS = "3007f8010551e29bc883b1a75ad755a60d76e97c"      # pull request #144 after its corrections,
 # 2026.12.02: ADR-0080 at R6 and ADR-0081 at R4 (Proposed), their pending entries, Planting.tla and DualCoupling.tla,
 # and the ledger with FL-0943 to FL-0983. On main when that pull request merges.
 # The Theory of Operation is one file, rewritten at each revision; a revision is read at its tag.

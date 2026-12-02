@@ -482,7 +482,7 @@
   ],
   "links": 2,
   "links_out": 37,
-  "links_ext": 231
+  "links_ext": 232
  },
  "C2": {
   "file": "C2-alphabets-by-seat-2026.10.05.svg",
@@ -887,8 +887,8 @@
    "output"
   ],
   "links": 109,
-  "links_out": 29,
-  "links_ext": 351
+  "links_out": 30,
+  "links_ext": 356
  },
  "C10": {
   "file": "C10-user-scope-2026.10.05.svg",
@@ -1225,8 +1225,8 @@
    "x"
   ],
   "links": 94,
-  "links_out": 43,
-  "links_ext": 300
+  "links_out": 46,
+  "links_ext": 308
  },
  "D7": {
   "file": "D7-intent-boundary-and-governor-2026.10.05.svg",
@@ -1358,7 +1358,7 @@
   ],
   "links": 48,
   "links_out": 75,
-  "links_ext": 150
+  "links_ext": 151
  },
  "E3": {
   "file": "E3-correlator-folds-2026.10.05.svg",
@@ -1533,9 +1533,9 @@
    "theorems",
    "values"
   ],
-  "links": 34,
-  "links_out": 41,
-  "links_ext": 235
+  "links": 36,
+  "links_out": 42,
+  "links_ext": 261
  },
  "F1": {
   "file": "F1-persona-lift-lineage-2026.10.05.svg",
@@ -1899,9 +1899,9 @@
    "ADR-0080",
    "ADR-0081"
   ],
-  "links": 139,
+  "links": 148,
   "links_out": 52,
-  "links_ext": 183
+  "links_ext": 198
  },
  "H3": {
   "file": "H3-verification-map-2026.10.05.svg",
@@ -2303,7 +2303,7 @@
  },
  "H12": {
   "file": "H12-findings-ledger-2026.10.05.svg",
-  "title": "The findings ledger at the pin: 942 rows of eighteen columns in three parts. 87 applied, 25 declined, 162 carried and still owed, 668 with no disposition, each made under a rule that is not yet in force",
+  "title": "The findings ledger at the pin: 983 rows of eighteen columns in three parts. 87 applied, 25 declined, 162 carried and still owed, 709 with no disposition, each made under a rule that is not yet in force",
   "records": [
    "ADR-0078"
   ],
@@ -2343,6 +2343,7 @@
    "disposition",
    "entered",
    "evidence",
+   "f972e5c",
    "fb0998e",
    "graded",
    "id",
@@ -2359,13 +2360,13 @@
    "state",
    "statement"
   ],
-  "links": 114,
+  "links": 115,
   "links_out": 39,
-  "links_ext": 195
+  "links_ext": 201
  },
  "H13": {
   "file": "H13-findings-ledger-moves-2026.10.05.svg",
-  "title": "What moved in the findings ledger since it was seeded: two instructions in session and 9 passes wrote 274 dispositions, 4 rows were entered and 34 regraded, between 2026.11.29 and the pin. No checkpoint has measured the ledger yet",
+  "title": "What moved in the findings ledger since it was seeded: two instructions in session and 9 passes wrote 274 dispositions, 45 rows were entered and 34 regraded, between 2026.11.29 and the pin. No checkpoint has measured the ledger yet",
   "records": [],
   "anchors": [
    "ba7fefd",
@@ -2382,7 +2383,7 @@
   ],
   "links": 0,
   "links_out": 28,
-  "links_ext": 76
+  "links_ext": 81
  },
  "H14": {
   "file": "H14-disposition-loop-2026.10.05.svg",
@@ -2403,7 +2404,7 @@
   ],
   "links": 10,
   "links_out": 31,
-  "links_ext": 108
+  "links_ext": 109
  },
  "I1": {
   "file": "I1-seats-2026.10.05.svg",
@@ -3313,7 +3314,7 @@
   ],
   "links": 102,
   "links_out": 28,
-  "links_ext": 142,
+  "links_ext": 143,
   "module": [
    "spec/Observers.tla",
    "spec/Observers_proof.tla"
@@ -3373,7 +3374,7 @@
   ],
   "links": 130,
   "links_out": 62,
-  "links_ext": 249,
+  "links_ext": 250,
   "module": [
    "spec/Coupling.tla",
    "spec/Coupling_proof.tla"
@@ -3449,7 +3450,7 @@
   ],
   "links": 237,
   "links_out": 61,
-  "links_ext": 285,
+  "links_ext": 286,
   "module": [
    "spec/RunCoupling.tla",
    "spec/RunCoupling_proof.tla"
@@ -3537,7 +3538,7 @@
   ],
   "links": 158,
   "links_out": 80,
-  "links_ext": 184,
+  "links_ext": 185,
   "module": [
    "spec/Correlator.tla",
    "spec/Correlator_proof.tla"
@@ -3604,7 +3605,7 @@
   ],
   "links": 175,
   "links_out": 35,
-  "links_ext": 180,
+  "links_ext": 181,
   "module": [
    "spec/Emergency.tla",
    "spec/Emergency_proof.tla"
@@ -3730,7 +3731,7 @@
   ],
   "links": 382,
   "links_out": 38,
-  "links_ext": 179,
+  "links_ext": 180,
   "module": [
    "spec/Coupling_live.tla",
    "spec/Coupling_live_proof.tla"
@@ -3821,7 +3822,7 @@
   ],
   "links": 139,
   "links_out": 62,
-  "links_ext": 219,
+  "links_ext": 220,
   "module": [
    "spec/Emergency_live.tla",
    "spec/Emergency_live_proof.tla"
@@ -3866,6 +3867,7 @@
    "UnreadBoundedEachAlways",
    "certification",
    "condition",
+   "drops",
    "m-anyone-honest-admit",
    "m-anyone-honest-grant",
    "m-anyone-honest-unread",
@@ -3885,9 +3887,9 @@
    "unmutated",
    "witnesses"
   ],
-  "links": 158,
-  "links_out": 26,
-  "links_ext": 167,
+  "links": 183,
+  "links_out": 32,
+  "links_ext": 193,
   "module": [
    "spec/DualCoupling.tla",
    "spec/DualCoupling_proof.tla"
@@ -3993,6 +3995,7 @@
    "WIs",
    "certification",
    "condition",
+   "drops",
    "m-couple-gates-any",
    "m-rawnumber-cite-any",
    "matrix",
@@ -4010,9 +4013,9 @@
    "unmutated",
    "witnesses"
   ],
-  "links": 289,
-  "links_out": 39,
-  "links_ext": 241,
+  "links": 312,
+  "links_out": 44,
+  "links_ext": 276,
   "module": [
    "spec/Planting.tla",
    "spec/Planting_proof.tla"

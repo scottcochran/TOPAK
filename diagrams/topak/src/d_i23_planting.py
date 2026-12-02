@@ -224,9 +224,10 @@ def build():
           and "among the 811" in R_ISABELLE and STILL_NOT in R_NOT,
           "the obligations Isabelle closed: re-read ADR-0080 §10's sentence on them")
     _need(ev["proof"]["notes"] == [], "the proof results now carry a line besides their result")
-    _need(rec.count("theorem-premise-binding") == 1 and "rows for it in `spec/theorem-premise-binding`" in R_OPEN
+    _need(rec.count("theorem-premise-binding") == 2 and "rows for it in `spec/theorem-premise-binding`" in R_OPEN
+          and "rows in `spec/theorem-premise-binding` are" in rec     # the History row of this revision
           and P.PREMISES.startswith("spec/theorem-premise-binding."),
-          "ADR-0080 names the binding's file elsewhere than in Open obligations: re-read what is owed")
+          "ADR-0080 names the binding's file elsewhere than in Open obligations and row R6: re-read what is owed")
     _need(not [r for r in P.md_table(P.PREMISES, P.PREMISE_HEAD) if NAME in r[1]], "the binding now has rows")
     _need(NAME not in M.text(M.LEAN_LATER) and "nothing is built" in rec, "Lean now names the module, or the "
           "Status note changed")

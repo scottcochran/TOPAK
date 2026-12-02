@@ -1129,8 +1129,9 @@ def _build():
                      "a revision in place; in force with neither record"])
     prow.append({"group": f"Revisions to pending entries, on accepted records: {len(to_pending)}, each drafted "
                           f"2026.12.02, and named at {at81} by the record the entry depends on as \"" +
-                          q(A81, "revisions of this record's pending entries where an older pending entry speaks of "
-                                 "one Observer, one pair or alternation") +
+                          q(A81, "revisions of this record's pending entries where an older pending entry, or in "
+                                 "ADR-0037's case a section of accepted text, speaks of one Observer, one pair "
+                                 "or alternation") +
                           "\". Each is a part of the pending entry it revises: marked inline, and not applied.",
                  "accent": "blue"})
     for name, tag, entry, on, change in to_pending:
@@ -1294,13 +1295,15 @@ def _build():
            "on LS4")
     q(A81, "2 queries with an opaque constant under a binder")
     q(A81, "with any one of the 13 mutation hypotheses of its lemmas dropped, the prover fails the lemma")
-    q(A81, "The 10 given at R3 counted the four lemmas of steps and `EffectEnabled` and left out `CorrValid`, which "
-           "repeats `EffectEnabled`'s three.")
+    q(A81, "The 10 given at R3 counted the three lemmas of steps that take a mutation hypothesis (`NextInvU`, "
+           "`NextNoAdmit`, `NextNoGrant`) and `EffectEnabled`, and left out `CorrValid`, which repeats "
+           "`EffectEnabled`'s three.")
     q(A81, "The fourth mutation, `M_CORR`, couples a correlator and breaks `CorrelatorNeverGates` only.")
     _need(D["mutations"] == 4 and D["tlc"]["breaks"]["CorrelatorNeverGates"] == ["M_CORR"], D["tlc"]["rel"],
           "the mutations are no longer four, of which `M_CORR` alone breaks `CorrelatorNeverGates`")
     zenon = (" The results file also carries the line \"" + NOTES["DualCoupling"][0] + "\" before its result: " +
-             q(A81, "one backend giving up on an obligation another then closed") + " (R4).")
+             q(A81, "one backend giving up on an obligation. Every obligation is proved, so another backend closed it; "
+                    "the file does not say which obligation or which backend.") + " (R4)")
     q(A81, "The proof results file also carries a line \"" + NOTES["DualCoupling"][0] + "\" before \"All 424 "
            "obligations proved\"")
     ecw = (WW - 300) / 2
@@ -1388,8 +1391,9 @@ def _build():
     q(A81, "ADR-0038 A2, ADR-0037 A6, ADR-0039 A5, ADR-0017 A1, ADR-0016 A3 and ADR-0024 A5, each pending and "
            "dependent on this record; ADR-0035 R10 and ADR-0051 R5, revisions in place.")
     q(A81, "ADR-0054 R8 and ADR-0055 R4, notes on three lineages in place; and revisions of this record's pending "
-           "entries where an older pending entry speaks of one Observer, one pair or alternation: ADR-0039 R6 (on "
-           "⟨A3⟩'s workflow clause), ADR-0037 R6 (§5's one pair) and ADR-0024 R3 (on ⟨A4⟩'s alternation).")
+           "entries where an older pending entry, or in ADR-0037's case a section of accepted text, speaks of one "
+           "Observer, one pair or alternation: ADR-0039 R6 (on ⟨A3⟩'s workflow clause), ADR-0037 R6 (§5's one pair) "
+           "and ADR-0024 R3 (on ⟨A4⟩'s alternation).")
     met80 = [
         {"cells": ["The dependent entries are drafted", "**" + q(A80, "Met as drafts, none applied") + "**: " +
                    linked("#pending", f"{WORDS[drafted[A80][0]]} pending entries and {WORDS[drafted[A80][1]]} "

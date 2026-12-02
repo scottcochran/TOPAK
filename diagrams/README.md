@@ -83,7 +83,7 @@ own key takes that key as its id: a record (`H2-adr-map-2026.10.05.svg#ADR-0057`
 the sources' own names, so a link stays good when a layout changes.
 
 **The pins.** Every link out opens `github.com/scottcochran/TOPAK/blob/<commit>/…` at a commit, never a branch:
-`PIN_LINKS` in [`topak/src/lib.py`](topak/src/lib.py) (`1f9bdc0`, the head of pull request #144, 2026.12.02), or
+`PIN_LINKS` in [`topak/src/lib.py`](topak/src/lib.py) (`3007f80`, pull request #144 after its corrections, 2026.12.02), or
 `PIN_G12` for H9, which reads its files there; the Theory of Operation at its revision's tag (`PIN_TOO_REV14`
 to `16`). Lines are found in the file at that commit with git ([`topak/src/sources.py`](topak/src/sources.py)), not in
 the tree, so a link lands on the line it was made for after the file moves on. A heading of a Markdown file is opened
@@ -292,27 +292,32 @@ read their files at `PIN_G12`, did not change. No diagram draws ADR-0078 or A5. 
 release: every SVG's checksum matches the tree at the tag, and the Pages site names the tag.
 
 **Pin moved, thirteen diagrams drawn and thirteen amended, 2026.12.02; not yet released.** `PIN_LINKS` moved from
-`5fe7095` to `1f9bdc0`, the head of pull request #144 before any diagram work, which drafts ADR-0080 and ADR-0081
-(Proposed), adds pending entries to eleven records, and adds `Planting.tla` and `DualCoupling.tla` with their proofs.
-The family is 85 diagrams. **New:** E6, the design of those two records; H12 and H13, the findings ledger at the pin
-and what has moved in it since it was seeded; H14, the disposition loop of ADR-0079; and nine module diagrams, I15 to
-I23: `Observers`, `Coupling`, `RunCoupling`, `Correlator`, `Emergency`, `Coupling_live`, `Emergency_live`,
-`DualCoupling` and `Planting`. **Amended:** G1, for ADR-0045's pending A6, with an expectation that names the pending
-notes below “Not rows, and why”; H2, which now reaches ADR-0081; H1, with `findings/` and the root documents added
-since G12; B7, B5, C1, C9, D6, E1, E2 and F1, each for the pending entries or Proposed revisions on the records it
-draws; E3, for ADR-0051 at R5; and B11, moved from `PIN_G12` to the family's pin and re-read against ADR-0069's
-revisions R4 to R8 and the `checks` and `results` workflows as they are. Each pending entry is drawn in amber, tagged,
-as pending and not applied; the accepted text stays drawn as in force. **A new declaration, `NAME_FILES`**
-([`topak/src/lib.py`](topak/src/lib.py)): a TLA+ name opens its definition only when one module defines it, and the
-two new modules define `NeverNamed` and `CorrelatorNeverGates`, which `Correlator.tla` and `Coupling.tla` also define.
-E3, H3 and G3 each declare the module their names are of, and a name opens there when exactly one declared module
-defines it; a diagram that declares nothing is treated as before. **Not changed, and stated as of G12:** the counts of
-proof modules on G1, G3, H6, H11 and E4, the count tiles on B7 and H1, and four tiles on H2 whose records have since
-been revised (ADR-0035, ADR-0051, ADR-0069, ADR-0077). H9 still reads at `PIN_G12`. **H13 has no earlier cut to
-compare with:** the ledger was seeded on 2026.11.29, after G12, so it shows everything since the seed and what the
-next cut owes. Checked: 85 diagrams build with no error or warning; two rounds under `PYTHONHASHSEED` 0 and 1 give the
-same bytes; `check-links.py` accepts 28,736 links. `check-heading-anchors.py` found no failing file in one full run at
-the pin before the new diagrams were drawn, and was not run to completion after: GitHub did not serve every page.
+`5fe7095` to `3007f80`, a commit of pull request #144, which drafts ADR-0080 and ADR-0081 (Proposed), adds pending
+entries to eleven records, adds `Planting.tla` and `DualCoupling.tla` with their proofs, and enters forty-one findings
+in the ledger. It moved three times in the day: to `1f9bdc0` before any diagram was drawn, then to `532ea06` and to
+`3007f80` as the two records were corrected (ADR-0080 to R6, ADR-0081 to R4) and the ledger gained FL-0943 to FL-0983.
+Each move stopped the diagrams whose recorded expectations the change touched, nine and then three, and each was
+re-read against the new text. The family is 85 diagrams. **New:** E6, the design of those two records; H12 and H13,
+the findings ledger at the pin and what has moved in it since it was seeded; H14, the disposition loop of ADR-0079;
+and nine module diagrams, I15 to I23: `Observers`, `Coupling`, `RunCoupling`, `Correlator`, `Emergency`,
+`Coupling_live`, `Emergency_live`, `DualCoupling` and `Planting`. **Amended:** G1, for ADR-0045's pending A6, with an
+expectation that names the pending notes below “Not rows, and why”; H2, which now reaches ADR-0081; H1, with
+`findings/` and the root documents added since G12; B7, B5, C1, C9, D6, E1, E2 and F1, each for the pending entries or
+Proposed revisions on the records it draws; E3, for ADR-0051 at R5; and B11, moved from `PIN_G12` to the family's pin
+and re-read against ADR-0069's revisions R4 to R8 and the `checks` and `results` workflows as they are. Each pending
+entry is drawn in amber, tagged, as pending and not applied; the accepted text stays drawn as in force. **A new
+declaration, `NAME_FILES`** ([`topak/src/lib.py`](topak/src/lib.py)): a TLA+ name opens its definition only when one
+module defines it, and the two new modules define `NeverNamed` and `CorrelatorNeverGates`, which `Correlator.tla` and
+`Coupling.tla` also define. E3, H3 and G3 each declare the module their names are of, and a name opens there when
+exactly one declared module defines it; a diagram that declares nothing is treated as before. **What the drawing
+found** is `derived/topak-diagram-batch-findings-2026.12.02.md`, forty-one findings against the records, the modules
+and the ledger, none fixed. **Not changed, and stated as of G12:** the counts of proof modules on G1, G3, H6, H11 and
+E4, the count tiles on B7 and H1, and four tiles on H2 whose records have since been revised (ADR-0035, ADR-0051,
+ADR-0069, ADR-0077). H9 still reads at `PIN_G12`. **H13 has no earlier cut to compare with:** the ledger was seeded on
+2026.11.29, after G12, so it shows everything since the seed and what the next cut owes. Checked: 85 diagrams build
+with no error or warning; two rounds under `PYTHONHASHSEED` 0 and 1 give the same bytes; `check-links.py` accepts
+28,948 links. `check-heading-anchors.py` found no failing file in one full run at the pin before the new diagrams were
+drawn, and was not run to completion after: GitHub did not serve every page.
 
 | Id | Diagram | What it shows |
 |---|---|---|

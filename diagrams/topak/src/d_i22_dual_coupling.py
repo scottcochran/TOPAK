@@ -102,24 +102,26 @@ R_SCAN = ("no capture, no difference under renaming, and 2 queries with an opaqu
 R_NEEDED = ("Each hypothesis is needed: with any one of the 13 mutation hypotheses of its lemmas dropped, the prover "
             "fails the lemma: `spec/proof-drop-results-2026.12.02.txt` (`77a0750520167716`), made by "
             "`spec/proof-drop.py`.")
-R_NEEDED_R3 = ("The 10 given at R3 counted the four lemmas of steps and `EffectEnabled` and left out `CorrValid`, "
-               "which repeats `EffectEnabled`'s three.")
+R_NEEDED_R3 = ("The 10 given at R3 counted the three lemmas of steps that take a mutation hypothesis (`NextInvU`, "
+               "`NextNoAdmit`, `NextNoGrant`) and `EffectEnabled`, and left out `CorrValid`, which repeats "
+               "`EffectEnabled`'s three.")
 R_KIT = "In the tla-kit image `tools/TLA-KIT-PIN` names, under that image's prover, the outcome is the same count."
 R_KIT_RUN = ("That was one run on the drafter's machine on 2026.12.02, with `tools/check-proofs.sh` in the image, "
              "and no file records it; the `proofs` job of the `results` workflow makes the same comparison on every "
              "pull request.")
 # the one line the proof results carry besides their result
 ZENON = "Zenon error: exhausted search space without finding a proof"
-R_ZENON_WHY = ("one backend giving up on an obligation another then closed, as in `Coupling-proof-results` and "
-               "`RunCoupling-proof-results`.")
+R_ZENON_WHY = ("one backend giving up on an obligation. Every obligation is proved, so another backend closed it; "
+               "the file does not say which obligation or which backend. `Coupling-proof-results` and "
+               "`RunCoupling-proof-results` carry the same line.")
 R_ZENON = (f"The proof results file also carries a line \"{ZENON}\" before \"All 424 obligations proved\": " +
            R_ZENON_WHY)
 R_STILL = "Still not in the module or the proof: Build's promotion, a lineage, `Consult`."
 # §9's first item: the entries R4 added, and the revision each names as that record's last History row
 R_FIVE = ("Five more, which R1 missed and the drawing of the diagrams found: ADR-0054 R8 and ADR-0055 R4, notes on "
-          "three lineages in place; and revisions of this record's pending entries where an older pending entry "
-          "speaks of one Observer, one pair or alternation: ADR-0039 R6 (on ⟨A3⟩'s workflow clause), ADR-0037 R6 "
-          "(§5's one pair) and ADR-0024 R3 (on ⟨A4⟩'s alternation).")
+          "three lineages in place; and revisions of this record's pending entries where an older pending entry, or "
+          "in ADR-0037's case a section of accepted text, speaks of one Observer, one pair or alternation: ADR-0039 "
+          "R6 (on ⟨A3⟩'s workflow clause), ADR-0037 R6 (§5's one pair) and ADR-0024 R3 (on ⟨A4⟩'s alternation).")
 FIVE = {"ADR-0054": "R8", "ADR-0055": "R4", "ADR-0039": "R6", "ADR-0037": "R6", "ADR-0024": "R3"}
 R_OPEN = ("The module (§9), and a successor to ADR-0039 §8's. Written and checked in TLC. Owed: Build's promotion in "
           "it (it is proved since R3), and rows for it in `spec/theorem-premise-binding`.")
@@ -194,9 +196,10 @@ def build():
     _need(len(rows) == 30 and ev["proof"]["obligations"] == 424 and ce["certified"] and ce["ls4"] == 5
           and ce["total"] - ce["ls4"] == 419 and len(sc["binder"]) == 2 and len(L.split(ev, PROPS)[1]) == 5,
           "ADR-0081 §9's counts")
-    _need(rec.count("theorem-premise-binding") == 1 and "rows for it in `spec/theorem-premise-binding`" in R_OPEN
+    _need(rec.count("theorem-premise-binding") == 2 and "rows for it in `spec/theorem-premise-binding`" in R_OPEN
+          and "rows in `spec/theorem-premise-binding` are" in rec     # the History row of this revision
           and P.PREMISES.startswith("spec/theorem-premise-binding."),
-          "ADR-0081 names the binding's file elsewhere than in Open obligations: re-read what is owed")
+          "ADR-0081 names the binding's file elsewhere than in Open obligations and row R4: re-read what is owed")
     _need(not [r for r in P.md_table(P.PREMISES, P.PREMISE_HEAD) if NAME in r[1]], "the binding now has rows")
     _need(ev["proof"]["notes"] == [ZENON] and f"All {ev['proof']['obligations']} obligations proved" in R_ZENON,
           "the proof results' lines besides its result: re-read ADR-0081 §9's sentence on them")
@@ -214,8 +217,10 @@ def build():
           and N_STEP + HYP["CorrValid"] == N_HYP, "ADR-0081 §9's account of R3's count")
     _need(dr["sha"] == CITES[DROPS] and L.DROP_RUNNER in R_NEEDED, "the drop results' digest")
     nexts = [s_["name"] for s_ in ev["statements"] if s_["kind"] == "LEMMA" and s_["name"].startswith("Next")]
-    _need(nexts == ["NextShape"] + [n_ for n_ in HYP if n_.startswith("Next")] and len(nexts) == 4
-          and "the four lemmas of steps" in R_NEEDED_R3, "the lemmas of steps: re-read ADR-0081 §9's account of R3")
+    took = [n_ for n_ in HYP if n_.startswith("Next")]
+    _need(nexts == ["NextShape"] + took and len(took) == 3
+          and "the three lemmas of steps that take a mutation hypothesis (" + ", ".join(f"`{n_}`" for n_ in took) + ")"
+          in R_NEEDED_R3, "the lemmas of steps: re-read ADR-0081 §9's account of R3")
     _need(DROP_NOT in re.sub(r"\s+", " ", M.text(L.DROP_RUNNER)), f"{L.DROP_RUNNER} no longer says what it does not "
           "show")
 
@@ -386,8 +391,7 @@ def build():
                  assumptions_note="`Declared` any set, `Honest` any subset of it") + 14
     y += c.para(X0, y, WW, f"\"{R_PROVED}\" \"{R_CERT}\" (ADR-0081 §9; the counts compared at build time) Of the "
                 f"line the run also printed, the record says since {REVISION}: \"{R_ZENON_WHY}\" (ADR-0081 §9; that "
-                "the line is the file's only one besides its result is compared at build time. Which obligation it "
-                "was, and which backend closed it, the file does not say.)", 13.5, "muted") + 50
+                "the line is the file's only one besides its result is compared at build time.)", 13.5, "muted") + 50
 
     # ---- what is not proved
     y = P.band(c, X0, y, "What is not proved: the hypotheses each theorem takes, beside the mutations TLC has break "
@@ -422,8 +426,7 @@ def build():
                 f"hypothesis are {len([n_ for n_ in HYP if n_.startswith('Next')])} and carry "
                 f"{sum(k for n_, k in HYP.items() if n_.startswith('Next'))}, `EffectEnabled` "
                 f"{HYP['EffectEnabled']}, which is R3's {N_STEP}, and `CorrValid` {HYP['CorrValid']}: {N_HYP}. "
-                "[[red|The record's \"four lemmas of steps\" are three that take such a hypothesis]]: the fourth "
-                "lemma of a step, `NextShape`, takes none. A "
+                "The record names the three; the fourth lemma of a step, `NextShape`, takes none. A "
                 "failed obligation is the prover not finding a proof without the hypothesis. The file's driver "
                 f"says of itself: \"{DROP_NOT}\" (`{L.DROP_RUNNER}`)", 13.5, "muted") + 50
 
