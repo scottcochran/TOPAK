@@ -1,12 +1,75 @@
 """F1 — Persona, lift and lineage: the model enters as a verified artifact, a person acting under a key has a Persona
-too (ADR-0016 A1, A2, provisional with ADR-0050 and ADR-0052), and lineage is a projection (ADR-0035, Proposed)."""
+too (ADR-0016 A1, A2, provisional with ADR-0050 and ADR-0052), and lineage is a projection (ADR-0035, Proposed).
+
+Amended 2026.12.02. ADR-0016 A3 and ADR-0017 A1 (pending with ADR-0081, Proposed; not applied) are marked in amber
+where §5's seat distinctness and the archetype's two lineages are drawn; the accepted text stays as drawn. ADR-0035
+(Proposed) is at R10, where this diagram said R7: R8 (a workflow's tally, with ADR-0054), R9 (the §6 suite's second
+use, in Run, with ADR-0080) and R10 (every pair of seats in a cell, three pairs under test, with ADR-0081) are drawn
+in the cards for §5 and §6, each as a revision of a Proposed record. PENDING, PROPOSED and QUOTED below are compared
+with the records at build time.
+"""
 import re
 
 import lib
+import modules as M
 from lib import Canvas
 
 ID, SLUG = "F1", "persona-lift-lineage"
 RECORDS = ('ADR-0016',)   # the records this diagram draws in full: a name of one opens it
+
+# What this diagram expects of the entries and the revisions it draws since 2026.12.02. A record's Pending line and
+# its inline `*Pending ⟨An⟩, not applied.` notes must name exactly the tags in PENDING; a record in PROPOSED must be
+# Proposed, with the revision given as the last row of its History; every string in QUOTED must be in its record.
+# When one is applied, withdrawn, added or reworded the build stops, until the diagram is read against the record.
+PENDING = {
+    "ADR-0016": ("A3",),     # §5: seat distinctness over every pair of seats in a cell (with ADR-0081)
+    "ADR-0017": ("A1",),     # three lineages where the decision says two (with ADR-0081)
+}
+PROPOSED = {"ADR-0035": "R10", "ADR-0054": None, "ADR-0080": None, "ADR-0081": None}
+QUOTED = {
+    "ADR-0016": ("Within a cell, the Personas of every two seats must differ by lineage, not merely by "
+                 "configuration: the Thinker's from each Observer's, and the Observers' from each other.",
+                 "(ADR-0081 §2, Proposed)"),
+    "ADR-0017": ('"requires two lineages" is to read "requires three lineages"', "(ADR-0081 §2, Proposed)"),
+    "ADR-0035": ("**A workflow's promotion is such a place** ⟨R8⟩. ADR-0054 (Proposed)",
+                 "the Thinker Personas seated at u and v are independent by the table",
+                 "Until this record is ratified the rule is declared and not enforced (ADR-0054 D-0054-1)",
+                 "~~every (Thinker, Observer) seat pair~~ ⟨R10⟩ *every pair of seats in a cell, each (Thinker, "
+                 "Observer) pair and the two Observers of the cell (ADR-0081 §2, Proposed),*",
+                 "⟨R10⟩ With three (ADR-0081 §2, Proposed) the clear-edge graph has to be three-colourable",
+                 "⟨R9⟩ **The suite has a second use, in Run** (ADR-0080 §1, Proposed). Its items are the planted "
+                 "records a watcher is shown: one item, to one watcher, once.",
+                 "against the lineage of every member of `W(p)` that reads payloads",
+                 "The correlated-miss test is unchanged and stays Build's",
+                 "⟨R10⟩ **With two cell Observers the test runs on three pairs** (ADR-0081 §2, Proposed): the "
+                 "Thinker's lineage with each Observer's, and the two Observers' with each other."),
+}
+PEND = "[[amber|pending, not applied]]"
+
+
+def _expect():
+    """Compare PENDING, PROPOSED and QUOTED with the records as they are at the pin (and in the tree)."""
+    for rec in sorted(set(PENDING) | set(PROPOSED) | set(QUOTED)):
+        rel = f"decisions/{rec}.md"
+        t = M.text(rel)
+        if rec in PENDING:
+            m = re.search(r"^\*\*Pending:\*\* (.+?)(?=\n\*\*[A-Z]|\n\n|\n---)", t, re.M | re.S)
+            line = tuple(re.findall(r"\*\*([AE]\d+)\*\*, drafted", m.group(1))) if m else None
+            notes = sorted(set(re.findall(r"^\*Pending ⟨([AE]\d+)⟩, not applied\.", t, re.M)))
+            if line != PENDING[rec] or notes != sorted(PENDING[rec]):
+                raise M.CorpusError(f"{rel}: {ID} expects {PENDING[rec]} pending; the Pending line names {line} and "
+                                    f"the inline notes {notes}: read the record again and amend {ID}")
+        if rec in PROPOSED:
+            st = re.search(r"^\*\*Status:\*\* (\w+)", t, re.M)
+            revs = re.findall(r"^\| (R\d+) \|", t[t.index("\n## History"):], re.M)
+            if not st or st.group(1) != "Proposed" or (PROPOSED[rec] and revs[-1:] != [PROPOSED[rec]]):
+                raise M.CorpusError(f"{rel}: {ID} expects it Proposed, at {PROPOSED[rec] or 'any revision'}; its "
+                                    f"Status line says {st and st.group(1)} and its last revision is {revs[-1:]}: "
+                                    f"read the record again and amend {ID}")
+        flat = " ".join(t.split())
+        for q in QUOTED.get(rec, ()):
+            if q not in flat:
+                raise M.CorpusError(f"{rel}: {ID} takes {q!r} from it, and the record no longer says it")
 
 
 def _boldfix(s):
@@ -52,11 +115,16 @@ def _build():
                "binds a model to its whole runtime configuration, is a verified Build artifact and a lease field. Since Batch 34 "
                "a person who acts under a key has a Persona too, with a declared lineage rooted in an identity provider "
                "(ADR-0016 A1, A2: in force, provisional with ADR-0050 and ADR-0052). ADR-0035 (Proposed, not in force, "
-               "revised to R7) would make lineage a projection of the Build log and independence an exclusion rule over "
-               "two projections. Boundary B8: Persona / occupant identity.",
+               "revised to R10) would make lineage a projection of the Build log and independence an exclusion rule "
+               "over two projections. Boundary B8: Persona / occupant identity. **Since G12, pending and not "
+               "applied**: ADR-0016 A3 and ADR-0017 A1, with ADR-0081 (Proposed), would put seat distinctness over "
+               "every pair of seats in a cell and the archetype at three lineages; each is marked in amber where the "
+               "accepted text is drawn, and E6 draws that design.",
                3200, "ADR-0016 §1–§9 (B12); ADR-0017 and its ratification note; ADR-0018 (B12, reversed in part by "
-               "ADR-0037 §3); ADR-0019; ADR-0020; ADR-0023 §5; ADR-0031 A2; ADR-0035 §1–§9, Findings 1–5, R1–R7, open "
-               "obligations (Proposed); ADR-0016 A1, A2, B34; ADR-0050 §1, §3, §6, §10 (provisional); ADR-0052 §1 "
+               "ADR-0037 §3); ADR-0019; ADR-0020; ADR-0023 §5; ADR-0031 A2; ADR-0035 §1–§9, Findings 1–5, R1–R10, "
+               "open obligations (Proposed); ADR-0016 A3 and ADR-0017 A1 (pending, each with its Pending line); "
+               "ADR-0081 §2 and ADR-0080 §1, §3 (Proposed); ADR-0054 §6 (Proposed); ADR-0016 A1, A2, B34; "
+               "ADR-0050 §1, §3, §6, §10 (provisional); ADR-0052 §1 "
                "(provisional); ADR-0029 A4; ADR-0047 §3; ADR-0048 §2; ADR-0037 §2, §3; ADR-0045 T-0045-15, T-0045-35, "
                "T-0045-36, Annex B (A2), finding 2; floor/genesis-values.json; "
                "derived/topak-boundary-register-2026.09.13.md B8; ToO rev 14 §6, §7.10, §8.3, §10, §16; slm/ results "
@@ -69,8 +137,13 @@ def _build():
     sx += c.status(sx, y, "accepted", "ADR-0018 in part: Reader scope reversed by ADR-0037 §3") + 10
     sx += c.status(sx, y, "accepted", "ADR-0017: ordering-primacy reversed in effect by ADR-0023, supersession unwritten") + 10
     sx += c.status(sx, y, "provisional", "ADR-0016 A1, A2 · B34: a person's Persona, with ADR-0050 and 0052") + 10
-    sx += c.status(sx, y, "proposed", "ADR-0035 lineage, R7, C4 on ratification") + 10
+    sx += c.status(sx, y, "proposed", "ADR-0035 lineage, R10, C4 on ratification") + 10
+    y += 34
+    c.status(X0, y, "proposed",
+             "ADR-0016 A3 and ADR-0017 A1 · pending with ADR-0081, drafted 2026.12.02 · not applied")
     y += 52
+    c.note = lib.AMENDED_1202
+    _expect()
 
     # ======================================================================== B8 region: Persona and its lifecycle
     btop = y + 16
@@ -148,7 +221,11 @@ def _build():
             "**Seat distinctness**: the Observer's Persona differs from the Thinker's by **lineage**, not configuration; "
             "since ADR-0037 one (`thinker`, `observer`) pair per cell. Enforcement moves to the tally and declaration "
             "(ADR-0035 §5, finding 1).",
-            "**Floor bound**: the floor names admissible Persona classes; bundles only subtract."], "blue"),
+            "**Floor bound**: the floor names admissible Persona classes; bundles only subtract.",
+            "[[amber|ADR-0016 A3]], " + PEND + " (with ADR-0081 §2, Proposed): seat distinctness would be over every "
+            "pair of seats in a cell. The first sentence would read: \"Within a cell, the Personas of every two "
+            "seats must differ by lineage, not merely by configuration: the Thinker's from each Observer's, and the "
+            "Observers' from each other.\" E6 draws that design."], "blue"),
         ("The lease carries the Persona ID (§6)", [
             "Attested at grant and at renewal; unattestable means deny, and the principal is evicted by the passive path.",
             "**`ttl ≤ T_persona`** (ADR-0031 A2), refused at grant and renewal at the reference since ADR-0033 A6 (I35). "
@@ -266,6 +343,9 @@ def _build():
             "**Ratified with its criterion outstanding**: until a decidable or auditable independence criterion exists, "
             "the archetype may be described but **no deployment may be declared at archetype rung**. ADR-0035 writes "
             "it, and is Proposed (G10 §7 item 20).",
+            "[[amber|ADR-0017 A1]], " + PEND + " (with ADR-0081 §2, Proposed): \"requires two lineages\" would read "
+            "\"requires three lineages\", for a Thinker and its two cell Observers, pair by pair. Two is the "
+            "accepted count, in the table below as well.",
         ], "blue", {}),
     ]) + 24
     pw = 1500
@@ -288,8 +368,9 @@ def _build():
     # ======================================================================== ADR-0035 (Proposed)
     ptop = y
     py = ptop + 40
-    c.status(X0 + 30, py, "proposed", "2026.09.25, revised R1–R7; not in force; R2's bound marked for "
-             "independent review (G10 §7 item 33); R5 to R7 written for ADR-0047, 0048 and 0050")
+    c.status(X0 + 30, py, "proposed", "2026.09.25, revised R1–R10; not in force; R2's bound marked for "
+             "independent review (G10 §7 item 33); R5 to R7 written for ADR-0047, 0048 and 0050; R8 for ADR-0054, "
+             "R9 for ADR-0080 and R10 for ADR-0081, each Proposed")
     py += 44
     py += c.heading(X0 + 30, py, "Lineage is projected from the Build log, never authored (§1, §2)", "amber", 19)
     # the DAG
@@ -414,6 +495,12 @@ def _build():
             "table as projected.",
             "**Never at grant**: refusing an Observer's lease leaves an empty seat, which vetoes nothing and adds "
             "authority to the author. Run has no tally: declaration only.",
+            "[[amber|⟨R8⟩]] (with ADR-0054, Proposed): a workflow's promotion is such a place too. Its tally "
+            "completes only if the Thinker Personas at the two ends of every clear edge are independent by the "
+            "table; declared and not enforced until ADR-0035 is ratified (D-0054-1; C9).",
+            "[[amber|⟨R10⟩, 2026.12.02]] (with ADR-0081 §2, Proposed): the declaration condition is struck and "
+            "now reads \"every pair of seats in a cell, each (Thinker, Observer) pair and the two Observers of the "
+            "cell\"; with three lineages a workflow's \"clear-edge graph has to be three-colourable\" (C9, D6).",
         ], "blue", {}),
         ("§6, §7 · What only subtracts, and what is outside", [
             "**Correlated-miss test**: a pair fails when its joint miss rate exceeds β times the product of individual "
@@ -422,6 +509,11 @@ def _build():
             "priors below dedup granularity; a shared training stack (MLX on Apple silicon); reading more than is "
             "trained on (padding).",
             "Structural independence does not imply uncorrelated failures; detection carries no safety theorem.",
+            "[[amber|⟨R9⟩, 2026.12.02]] (with ADR-0080 §1, Proposed): the suite has a second use, in Run. Its items "
+            "are the planted records a watcher is shown, \"one item, to one watcher, once\", and E3 is then against "
+            "the lineage of every member of `W(p)` that reads payloads. The correlated-miss test \"stays Build's\".",
+            "[[amber|⟨R10⟩, 2026.12.02]] (with ADR-0081 §2, Proposed): with two cell Observers the test runs on "
+            "three pairs, \"the Thinker's lineage with each Observer's, and the two Observers' with each other\".",
         ], "red", {}),
     ]) + 24
 
@@ -453,8 +545,10 @@ def _build():
     ]) + 14
     py += c.para(X0 + 30, py, W - 60, "R5 to R7 were written while ADR-0047, 0048 and 0050 were Proposed, and are "
                  "applied in place in a record that is still Proposed. Those three records are in force since Batch 34, "
-                 "ADR-0050 provisional (G10 §1.1, §2.4); ADR-0035's rules for them take force only when ADR-0035 does.",
-                 13.5, "muted") + 24
+                 "ADR-0050 provisional (G10 §1.1, §2.4); ADR-0035's rules for them take force only when ADR-0035 "
+                 "does. R8, R9 and R10 (the last two drafted 2026.12.02, not reviewed) depend on ADR-0054, ADR-0080 "
+                 "and ADR-0081, which are themselves Proposed: each is a revision in place of a Proposed record, and "
+                 "not in force.", 13.5, "muted") + 24
 
     dw = W - 60
     py += c.table(X0 + 30, py, [("Id (§9)", 150, {"bold": True}), ("Parameter → deployed value", 760),
