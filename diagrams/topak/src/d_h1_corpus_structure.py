@@ -8,7 +8,11 @@ the diagram did not show: a row of cards below Layer 4 for `findings/` (`ledger.
 and `README.md`; built to ADR-0078, which is Proposed), `AI_SAFETY_README.md`, `AI_ALIGNMENT_README.md` and
 `FUNDING.md`, and the root files the diagram had never drawn; and two rows in section 4's layout table. Nothing
 else is changed: every statement of G12 stands as drawn. What the new parts say is compared with the files at the
-pin when the diagram is built (`_check`)."""
+pin when the diagram is built (`_check`).
+
+Brought the same day from `1f9bdc0` to the pin `532ea06`, where the ledger holds 41 more rows, from a seventh later
+derived document (`LEDGER`, `LEDGER_PARTS`, `LATER_SOURCES`). The commit the new parts name is the pin's, read from
+`lib.PIN_LINKS`."""
 import re
 
 import lib
@@ -32,9 +36,13 @@ FINDINGS_TOP = ("README.md", "ledger.tsv", "not-entered.tsv", "passes")
 PASS_FILES = ("pass.txt", "presentation.md", "selection.txt", "sheet.tsv")
 PASSES = ("2026.11.29-1", "2026.11.30-1", "2026.11.30-2", "2026.11.30-3", "2026.12.01-1", "2026.12.01-2",
           "2026.12.01-3", "2026.12.02-1", "2026.12.02-2")
-LEDGER = {"rows": 942, "first": "FL-0001", "last": "FL-0942", "applied": 87, "declined": 25, "carried": 162,
-          "undecided": 668}
-LEDGER_PARTS = {"seed": 829, "later documents": 109, "by hand": 4}     # findings/README.md: the seed; rows after it
+LEDGER = {"rows": 983, "first": "FL-0001", "last": "FL-0983", "applied": 87, "declined": 25, "carried": 162,
+          "undecided": 709}
+LEDGER_PARTS = {"seed": 829, "later documents": 150, "by hand": 4}     # findings/README.md: the seed; rows after it
+# the rows entered by hand, and their sources; every other row after the seed is from a later derived document
+BY_HAND = ("FL-0939", "FL-0942", ("derived/topak-ai-control-reading-qwen-3.8-reasoning-2026.12.01.md",
+                                  "derived/topak-ai-control-reading-qwen-3.8-reasoning-agentic-2026.12.01.md"))
+LATER_SOURCES = 7      # six listed in the README's table, and the one of its last paragraph (2026.12.02)
 NOT_ENTERED = 6                                                          # lines under the header
 # sentences drawn in quotation marks, each to be found in its file (bold marks and line breaks aside)
 QUOTES = {
@@ -50,6 +58,8 @@ QUOTES = {
         "The first 829 rows are the self review of 2026.11.11",
         "FL-0830 to FL-0938",
         "FL-0939 to FL-0942",
+        "FL-0943 to FL-0983, entered 2026.12.02, are DF-1 to DF-41 of "
+        "`derived/topak-diagram-batch-findings-2026.12.02.md`",
     ),
     "AI_SAFETY_README.md": (
         "# TOPAK — AI Safety Position",
@@ -116,6 +126,17 @@ def _check():
            "declined": disp.count("declined"), "carried": disp.count("carried"), "undecided": disp.count("")}
     _need(got == LEDGER, f"findings/ledger.tsv counts {got}, recorded {LEDGER}")
     _need(sum(LEDGER_PARTS.values()) == LEDGER["rows"], "LEDGER_PARTS does not add up to the ledger's rows")
+    after = rows[LEDGER_PARTS["seed"]:]
+    hand = [r for r in after if BY_HAND[0] <= r[0] <= BY_HAND[1]]
+    later = [r for r in after if not BY_HAND[0] <= r[0] <= BY_HAND[1]]
+    parts = {"seed": LEDGER_PARTS["seed"], "later documents": len(later), "by hand": len(hand)}
+    _need(parts == LEDGER_PARTS, f"findings/ledger.tsv: its rows fall into {parts}, recorded {LEDGER_PARTS}")
+    _need({r[2] for r in hand} == set(BY_HAND[2]),
+          "findings/ledger.tsv: the sources of the rows entered by hand moved")
+    srcs = sorted({r[2] for r in later})
+    _need(len(srcs) == LATER_SOURCES and all(x.startswith("derived/") for x in srcs),
+          f"findings/ledger.tsv: the rows after the seed that are not by hand are from {srcs}, recorded "
+          f"{LATER_SOURCES} derived documents")
     ne = [ln for ln in M.text("findings/not-entered.tsv").split("\n") if ln]
     _need(ne[0].split("\t") == ["source", "source_id", "reason"] and len(ne) - 1 == NOT_ENTERED,
           f"findings/not-entered.tsv has {len(ne) - 1} lines under its header, recorded {NOT_ENTERED}")
@@ -172,7 +193,8 @@ def build():
                "spec/lean/README.md, mechanism/lean/README.md, floor/lean/README.md; the tree at 1988f93 (2026.11.17): "
                "spec/*.tla, tools/, skills/, .github/workflows/, .github/rulesets/README.md, derived/; "
                "spec/Paxos-results-2026.11.14.txt header; shasum -c of SHA256SUMS-G11, -G12, -REF-2026.11.16 and "
-               "-REF-2026.11.16b at 1988f93. Amended 2026.12.02 from: the tree's top level at 1f9bdc0 and at "
+               "-REF-2026.11.16b at 1988f93. Amended 2026.12.02 from: the tree's top level at "
+               + lib.PIN_LINKS[:7] + " and at "
                "4cbb883; findings/README.md, findings/ledger.tsv, findings/not-entered.tsv, findings/passes/; "
                "ADR-0078 (Proposed) Status line, §4, §7; ADR-0079 (Proposed) Status line; ADR-0029 Pending line (A5); "
                "AI_SAFETY_README.md, AI_ALIGNMENT_README.md, FUNDING.md, ADOPTERS_GUIDE_README.md, SECURITY.md and "
@@ -703,14 +725,16 @@ def beside_the_layers(c, X0, y, W):
     """The 2026.12.02 amendment: what the tree's top level holds that the four layers above do not show. Returns the
     row's bottom."""
     n = LEDGER
+    LATER_NAMED = {7: "seven"}[LATER_SOURCES]
     items = [
         (0.36, "`findings/`: the findings ledger", [
             "`findings/ledger.tsv`: \"the one list of findings made against this repository: what was found, how "
             "each finding stands, and what the custodian decided about it\". One row a finding, in three parts, each "
-            f"with its own writer: Found, State, Disposition (ADR-0078 §4). **{n['rows']} rows** at `1f9bdc0`, "
+            f"with its own writer: Found, State, Disposition (ADR-0078 §4). **{n['rows']} rows** at "
+            f"`{lib.PIN_LINKS[:7]}`, "
             f"`{n['first']}` to `{n['last']}`: a seed of {LEDGER_PARTS['seed']} from the self review of 2026.11.11, "
-            f"{LEDGER_PARTS['later documents']} from six later derived documents, {LEDGER_PARTS['by hand']} entered "
-            "by hand.",
+            f"{LEDGER_PARTS['later documents']} from {LATER_NAMED} later derived documents, "
+            f"{LEDGER_PARTS['by hand']} entered by hand.",
             "`findings/not-entered.tsv`: \"lists the items that are deliberately not rows, each with its reason\"; "
             f"{NOT_ENTERED} lines.",
             "`findings/passes/`: a directory for each pass at which rows were dispositioned through "
@@ -767,7 +791,8 @@ def beside_the_layers(c, X0, y, W):
     c.region(X0, top, W, bottom - top, "Beside the layers, 2026.12.02 · the findings ledger (ADR-0078, Proposed), "
              "and root documents that are not records", "amber", dash="10 6", sw=2, size=15)
     ph = c.para(X0, bottom + 12, W, "Added to the tree since this diagram was amended on 2026.11.17 (the top level "
-                "at `4cbb883` against `1f9bdc0`): `findings/`, `AI_SAFETY_README.md`, `AI_ALIGNMENT_README.md` and "
+                f"at `4cbb883` against `{lib.PIN_LINKS[:7]}`): `findings/`, `AI_SAFETY_README.md`, "
+                "`AI_ALIGNMENT_README.md` and "
                 "`FUNDING.md`. No checkpoint has been cut since, `SHA256SUMS-G12` holds none of them, and "
                 "`manifests/EXCLUDE` names none of them. The four layers above are as drawn against G12.",
                 14, "muted")

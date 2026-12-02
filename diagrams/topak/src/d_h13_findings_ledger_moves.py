@@ -5,7 +5,11 @@ session, each pass under `findings/passes/` in order, the rows entered, the regr
 the next cut, the first that will measure the ledger, owes under ADR-0078 §7.
 
 Read at build time: the ledger at the pin and at the commit it reached `main` at, every pass directory at the pin, and
-the ledger at each pass's own commit. Each is compared with the literals below, in both directions."""
+the ledger at each pass's own commit. Each is compared with the literals below, in both directions.
+
+Drawn 2026.12.02 at `1f9bdc0`, and brought the same day to the pin `532ea06`, where the ledger holds 41 more rows,
+entered on 2026.12.02 after the last pass (`ENTRIES`, `BATCH_CELLS`): rows entered, and no pass. They are the last
+line of the running totals. One of them, DF-40 of its source, states the damage to pass `2026.11.30-3`."""
 import re
 
 import findings as F
@@ -24,10 +28,10 @@ CUT = ("SHA256SUMS-G12", "2026.11.16", "0a1bc8d")
 SEEDED = ("ee92b93", "2026.11.29", 938, "30ba0f44906dc756")
 SEED_ROWS, LATER_ROWS = 829, 109
 SEED_STATES = {"open": 805, "partly addressed": 58, "appears addressed": 51, "superseded": 7, "cannot tell": 17}
-PIN_ROWS, PIN_DIGEST = 942, "2eb048623a39ff20"
-PIN_STATES = {"open": 775, "partly addressed": 56, "appears addressed": 87, "superseded": 7, "cannot tell": 17}
-PIN_DISP = {"applied": 87, "declined": 25, "carried": 162, F.NONE: 668}
-PIN_COUNTED = {"applied": 87, "declined": 25, "carried": 168, F.NONE: 662}
+PIN_ROWS, PIN_DIGEST = 983, "3a41588c896c1f84"
+PIN_STATES = {"open": 816, "partly addressed": 56, "appears addressed": 87, "superseded": 7, "cannot tell": 17}
+PIN_DISP = {"applied": 87, "declined": 25, "carried": 162, F.NONE: 709}
+PIN_COUNTED = {"applied": 87, "declined": 25, "carried": 168, F.NONE: 703}
 STALE = 869
 SERIOUS_OWED = 23
 # dispositions written before the presenter existed (ADR-0079 Context and §7 BF-1): the `disposed` cell, kind, rows
@@ -49,10 +53,29 @@ PASSES = [
     ("2026.12.02-2", "2026.12.02", "02f9750", 8, 3, 0, 0, 4, "custodian", "713bb1236263c7f3", 0, 0, 942, 672, 0),
 ]
 DAMAGED = "2026.11.30-3"     # the pass whose channel line is not a channel (reported as a finding)
-# rows entered since the ledger reached main: first, last, date (findings/README.md, "Rows after the seed")
-ENTERED = (939, 942, "2026.12.01")
+# rows entered since the ledger reached main, in order: first, last, date, how (findings/README.md, "Rows after the
+# seed", its last two paragraphs)
+ENTRIES = [(939, 942, "2026.12.01", "by hand"),
+           (943, 983, "2026.12.02", "from one derived document")]
+ENTERED = ENTRIES[0]
+ENTERED_ALL = 45
+# the entries no pass has presented a ledger holding: they close the running totals, after the last pass
+AFTER_LAST_PASS = [ENTRIES[1]]
 ENTERED_NOW = [("FL-0939", "appears addressed", "applied"), ("FL-0940", "appears addressed", "applied"),
                ("FL-0941", "open", ""), ("FL-0942", "partly addressed", "carried")]
+# the rows of 2026.12.02: their source, its first and last identifier, the commit they are graded at, and how every
+# one of them stands: kind, severity, state, carrier, proposed, disposition, disposed, ref, same_as
+BATCH = ("derived/topak-diagram-batch-findings-2026.12.02.md", "DF-1", "DF-41", "f972e5c")
+BATCH_CELLS = ("finding", "ungraded", "open", "none", "", "", "", "", "")
+BATCH_README = ("**FL-0943 to FL-0983**, entered 2026.12.02, are DF-1 to DF-41 of "
+                "`derived/topak-diagram-batch-findings-2026.12.02.md`: what drawing and amending twenty-five "
+                "diagrams that day found in the records, the modules and the ledger. `tools/findings-rows.py "
+                "--rows` built them from the document, and each is graded as its source states it, at the commit "
+                "that added the document, and by no second reader.")
+# the item of that document that states the damaged pass, and how its row's statement begins
+DAMAGE_STATED = ("DF-40", "Pass `2026.11.30-3` is damaged as committed. `findings/passes/2026.11.30-3/sheet.tsv` has "
+                          "the channel line `# channel: heckpoint G12\")`, and several `ref` cells are cut short or "
+                          "run together.")
 # cells that differ, column by column, between the ledger as it reached main and the ledger at the pin
 CHANGED = {"id": 0, "entered": 0, "source": 0, "source_id": 0, "kind": 0, "severity": 0, "statement": 0, "against": 0,
            "state": 34, "checked_at": 34, "evidence": 34, "carrier": 8,
@@ -156,9 +179,30 @@ def read_all():
     regraded_ids = {r["id"] for r in regraded}
     # the rows entered since
     new = [r for r in rows if r["id"] not in was]
-    _expect([r["id"] for r in new], [F.fl(i) for i in range(ENTERED[0], ENTERED[1] + 1)], "the rows entered since")
-    _expect({r["entered"] for r in new}, {ENTERED[2]}, "the date they were entered")
-    _expect([(r["id"], r["state"], r["disposition"]) for r in new], ENTERED_NOW, "how the rows entered since stand")
+    _expect(ENTRIES[0][0], SEEDED[2] + 1, "the first row entered since", "H13's literals")
+    _expect([r["id"] for r in new], [F.fl(i) for a_, b_, _, _ in ENTRIES for i in range(a_, b_ + 1)],
+            "the rows entered since")
+    _expect(len(new), ENTERED_ALL, "the number of rows entered since")
+    for a_, b_, date, _ in ENTRIES:
+        _expect({r["entered"] for r in F.span(rows, a_, b_)}, {date},
+                f"the date {F.fl(a_)} to {F.fl(b_)} were entered")
+    _expect([(r["id"], r["state"], r["disposition"]) for r in F.span(rows, *ENTERED[:2])], ENTERED_NOW,
+            "how the rows entered on 2026.12.01 stand")
+    batch = d["batch"] = F.span(rows, *ENTRIES[1][:2])
+    _expect({r["source"] for r in batch}, {BATCH[0]}, "the source of the rows entered on 2026.12.02")
+    _expect([r["source_id"] for r in batch], [f"DF-{i}" for i in range(1, len(batch) + 1)],
+            "the identifiers of the rows entered on 2026.12.02")
+    _expect((batch[0]["source_id"], batch[-1]["source_id"]), BATCH[1:3], "the first and last of them")
+    _expect({r["checked_at"][:7] for r in batch}, {BATCH[3]}, "the commit they are graded at")
+    _expect({tuple(r[k] for k in ("kind", "severity", "state", "carrier", "proposed", "disposition", "disposed",
+                                  "ref", "same_as")) for r in batch}, {BATCH_CELLS},
+            "how the rows entered on 2026.12.02 stand")
+    F.need(_fold(BATCH_README) in _fold(F.read(F.README)), F.README,
+           "its paragraph on the rows entered on 2026.12.02 is not the one H13 quotes: re-read it, and amend H13")
+    stated = [r for r in batch if r["source_id"] == DAMAGE_STATED[0]]
+    F.need(len(stated) == 1 and stated[0]["statement"].startswith(DAMAGE_STATED[1]), F.LEDGER,
+           f"the row for {DAMAGE_STATED[0]} of {BATCH[0]} no longer states the damaged pass as H13 quotes it: "
+           "re-read it, and amend H13")
     # the dispositions made in session
     for cell, kind, k in SESSION:
         got = [r for r in rows if r["disposed"] == cell]
@@ -222,7 +266,7 @@ def build():
     in_session = sum(k for _, _, k in SESSION)
     nreg = sum(REGRADES.values())
     c = Canvas(ID, f"What moved in the findings ledger since it was seeded: two instructions in session and "
-               f"{len(PASSES)} passes wrote {decided} dispositions, {ENTERED[1] - ENTERED[0] + 1} rows were entered "
+               f"{len(PASSES)} passes wrote {decided} dispositions, {ENTERED_ALL} rows were entered "
                f"and {nreg} regraded, between {SEEDED[1]} and the pin. No checkpoint has measured the ledger yet",
                f"**There is no earlier cut to compare with.** The last checkpoint is G12 ({CUT[1]}, `{CUT[2]}`), and "
                f"the ledger did not exist then: it reached `main` on {SEEDED[1]} at `{SEEDED[0]}`, with {SEEDED[2]} "
@@ -271,8 +315,8 @@ def build():
     y += 10
 
     # ================================================================== the picture: from G12 to G13
-    y = F.band(c, X0, y, "From G12 to the cut that is owed: the seed, two instructions in session, nine passes, and "
-               "the pin", status="proposed", extra="both records")
+    y = F.band(c, X0, y, "From G12 to the cut that is owed: the seed, two instructions in session, nine passes, the "
+               "rows entered, and the pin", status="proposed", extra="both records")
     gap = 70
     n5 = 5
     cw = (WW - (n5 - 1) * gap) / n5
@@ -312,7 +356,9 @@ def build():
             "the custodian filled the sheet; the presenter checked and wrote (" + linked(h14, "H14") + ").",
             f"**{nreg} rows were regraded first**, from open or partly addressed to appears addressed, each then "
             "applied at a pass. A regrade changes a state and is no disposition.",
-            f"**{ENTERED[1] - ENTERED[0] + 1} rows were entered** on {ENTERED[2]}, by hand.",
+            f"**{ENTERED_ALL} rows were entered**: " + " and ".join(
+                f"{b_ - a_ + 1} on {date}, {how}" for a_, b_, date, how in ENTRIES) + ". The "
+            f"{ENTRIES[1][1] - ENTRIES[1][0] + 1} came after the last pass, and no pass has presented them.",
         ]),
         ("The pin · 2026.12.02", "teal", {}, [
             f"**{PIN_ROWS} rows** (`{PIN_DIGEST}`): {PIN_DISP['applied']} applied, {PIN_DISP['declined']} declined, "
@@ -384,7 +430,9 @@ def build():
                 "at its right are applied · declined · carried · no disposition. The totals are built up from the "
                 "ledger as it reached `main`, the two instructions and each pass's result line, in the order of the "
                 "dates in `disposed` and of the passes' names, and the last has to equal the ledger at the pin. The "
-                "rows entered on 2026.12.01 are placed before the first pass that presented a ledger holding them. "
+                "rows entered on 2026.12.01 are placed before the first pass that presented a ledger holding them; "
+                "the rows entered on 2026.12.02 are placed last, since no pass has presented a ledger holding them. "
+                "Entering rows is no pass and decides nothing: the bar grows by rows with no disposition. "
                 "A carried row stays in the red: it is decided and still owed.", 14, "muted") + 12
     moves = [("the ledger reaches `main`, " + SEEDED[1], 0, 0, 0, SEEDED[2])]
     a = dd = cc = 0
@@ -393,13 +441,22 @@ def build():
         cc += k if kind == "carried" else 0
         dd += k if kind == "declined" else 0
         moves.append((f"instruction in session: \"accept all {kind}\", {k} rows", a, dd, cc, n))
+    queue = list(ENTRIES)
     for x in PASSES:
-        if x[12] != n:
-            moves.append((f"{x[12] - n} rows entered, {ENTERED[2]}", a, dd, cc, x[12]))
-            n = x[12]
+        while n < x[12]:
+            F.need(queue, "H13's literals", f"pass {x[0]} presented a ledger of {x[12]} rows and ENTRIES does not "
+                                            "reach it: re-read the ledger at that commit")
+            a_, b_, date, how = queue.pop(0)
+            n += b_ - a_ + 1
+            moves.append((f"{b_ - a_ + 1} rows entered, {date}, {how}", a, dd, cc, n))
+        _expect(n, x[12], f"the rows of the ledger pass {x[0]} presented", "H13's literals")
         a, dd, cc = a + x[5], dd + x[6], cc + x[7]
         what = ", ".join(f"{v} {k}" for k, v in zip(F.DISPOSITIONS, x[5:8]) if v)
         moves.append((f"pass `{x[0]}`: {what}", a, dd, cc, n))
+    _expect(queue, AFTER_LAST_PASS, "the entries no pass has presented", "H13's literals")
+    for a_, b_, date, how in queue:
+        n += b_ - a_ + 1
+        moves.append((f"{b_ - a_ + 1} rows entered, {date}, {how}: no pass since", a, dd, cc, n))
     _expect({"applied": a, "declined": dd, "carried": cc, F.NONE: n - a - dd - cc}, PIN_DISP,
             "the running totals' last line", "H13's literals")
     _expect(n, PIN_ROWS, "the running totals' rows", "H13's literals")
@@ -485,6 +542,9 @@ def build():
             "**It is the only pass decided by group line**: 7 group lines, 19 rows. The decisions themselves agree "
             "with the result line. Nothing is corrected here: a pass directory is not edited once it is on `main` "
             "(PL-4), and \"A wrong decision is changed by a later pass\".",
+            f"**A row of the ledger now states it**: {DAMAGE_STATED[0]} of `{BATCH[0]}`, entered 2026.12.02, open "
+            "and with no disposition. It adds that `tools/findings-lint.py` and `tools/findings-present.py check` "
+            "\"both pass it\".",
         ], "red", {"tint": False, "dash": "6 4"}),
     ], size=S) + 60
 
@@ -531,19 +591,32 @@ def build():
                  f"{CHANGED['carrier']} rows, since a row is carried only with a carrier that is not `none`.",
                  13.5, "muted")
     x3 = X0 + 2 * (w3 + g)
-    c.text(x3, y + 16, f"**Rows entered since**: {F.fl(ENTERED[0])} to {F.fl(ENTERED[1])}, {ENTERED[2]}", 15, "ink")
+    batch = D["batch"]
+    c.text(x3, y + 16, f"**Rows entered since**: {ENTERED_ALL}, in {len(ENTRIES)} entries, "
+           f"{F.fl(ENTRIES[0][0])} to {F.fl(ENTRIES[-1][1])}", 15, "ink")
     by_id = {r["id"]: r for r in D["rows"]}
-    erows = []
+    erows = [{"group": f"{F.fl(ENTERED[0])} to {F.fl(ENTERED[1])} · {ENTERED[1] - ENTERED[0] + 1} rows · entered "
+                       f"{ENTERED[2]} · {ENTERED[3]}", "accent": "brown"}]
     for i, st, dp in ENTERED_NOW:
         r = by_id[i]
         erows.append([i, r["statement"], f"{st} at `{r['checked_at'][:7]}`", dp or "none"])
+    erows.append({"group": f"{F.fl(ENTRIES[1][0])} to {F.fl(ENTRIES[1][1])} · {len(batch)} rows · entered "
+                           f"{ENTRIES[1][2]} · {ENTRIES[1][3]}", "accent": "teal"})
+    erows.append([f"{len(batch)} rows", f"{BATCH[1]} to {BATCH[2]} of `{BATCH[0]}`: \"what drawing and amending "
+                  "twenty-five diagrams that day found in the records, the modules and the ledger\"",
+                  f"every one {BATCH_CELLS[2]} at `{BATCH[3]}`", "none"])
     t3 = c.table(x3, y + 32, [("Row", 100, {"bold": True}), ("Statement, in the source's words", w3 - 480),
                               ("State", 220), ("Disposition", 160)], erows, size=S, accent="grey")
     b3 = y + 32 + t3 + 14
-    b3 += c.card(x3, b3, w3, "The only rows entered since the ledger reached `main`", [
+    b3 += c.card(x3, b3, w3, "The two entries since the ledger reached `main`", [
         f"**{F.fl(ENTERED[0])} to {F.fl(ENTERED[1])}** are \"four points from the two readings of the AI-control "
         "literature by an outside model\", \"entered by hand, at the custodian's instruction, and chosen by the "
-        "assistant\" (`findings/README.md`). They are the only rows entered since the ledger reached `main`.",
+        "assistant\" (`findings/README.md`). Three of the four have since been decided at a pass.",
+        f"**{F.fl(ENTRIES[1][0])} to {F.fl(ENTRIES[1][1])}** are one row for each item of the document, "
+        f"{BATCH[1]} to {BATCH[2]}: \"`tools/findings-rows.py --rows` built them from the document, and each is "
+        "graded as its source states it, at the commit that added the document, and by no second reader\". Every "
+        f"one is kind `{BATCH_CELLS[0]}`, `{BATCH_CELLS[1]}`, `{BATCH_CELLS[2]}`, with carrier `{BATCH_CELLS[3]}`, "
+        "no proposal and no disposition: **rows entered, and no pass**.",
         f"**{F.fl(SEED_ROWS + 1)} to {F.fl(SEEDED[2])}**, the {LATER_ROWS} rows from the derived documents dated "
         f"after 2026.11.11, were entered on {SEEDED[1]}, the day of the seed, and were already in the ledger at "
         f"`{SEEDED[0]}` (" + linked(poster_link("H12", "by-source"), "H12, by source") + ").",
