@@ -105,7 +105,7 @@ CONDITION = [
      ["Not met: nothing is built."], "red"),
     ("A reader who is not the drafter", ["Not met."], "red"),
     ("The custodian's reading of every drafter's choice.", ["Not met."], "red")]
-ELSEWHERE = []
+ELSEWHERE = ["E6", "H2"]
 N_HYP = 10   # the Mut # hypotheses of the Next... lemmas and EffectEnabled, counted at build time
 
 

@@ -163,7 +163,7 @@ MODULES = {
         extends="spec/Emergency.tla", rows="spec/Emergency_live-rows.txt",
         live="spec/Emergency_live-results-2026.10.07.txt"),
     # Drawn 2026.12.02 (I22, I23). Their TLC results are live-gen-results.sh's, which tlc() does not read: tlc is
-    # None, and `live` and `rows` name the files live_results() and live_rows() read (the end of this file).
+    # None, and `live` and `rows` name the files rows_results() and rows_file() read (the end of this file).
     "DualCoupling": dict(
         module="spec/DualCoupling.tla", proof="spec/DualCoupling_proof.tla", tlc=None, shape=None, section=None,
         live="spec/DualCoupling-results-2026.12.02.txt", rows="spec/DualCoupling-rows.txt",
@@ -864,41 +864,6 @@ def live_rows(path):
             _need(eq and k and v, path, f"line {i + 1}: {kv!r} is not CONST=value")
             if k == "states":
                 _need(v.isdigit(), path, f"line {i + 1}: states={v!r}")
-# ---------------------------------------------------------------------------------------------- live-gen-results.sh
-# The fourth shape, of the modules built since October: spec/live-gen-results.sh runs a rows file (<M>-rows.txt)
-# and writes a title, a "Module:" line, a "Runner:" line and an "expected:" line, then one section per row,
-#   "=== <row> · Mut=<m> · <CONST=value ...> · SPECIFICATION <S> · INVARIANT|PROPERTY|DEADLOCK <P>"
-# with TLC's own output, closed by a verdict line
-#   "→ HOLDS|VIOLATED (expected <V>: as expected)[ · <n> distinct states (expected <n>: as expected)]"
-# and, last, "Rows: <n> · as expected: <n> · not as expected: <names|none> · ERROR: <names|none>".
-_ROWS_KINDS = ("INVARIANT", "PROPERTY", "DEADLOCK")
-_ROWS_VERDICT = re.compile(r"^→ (HOLDS|VIOLATED|ERROR)"
-                           r"(?: \(expected (HOLDS|VIOLATED): (as expected|NOT AS EXPECTED)\))?"
-                           r"(?: · (\d+) distinct states \(expected (\d+): (as expected|NOT AS EXPECTED)\))?(.*)$")
-
-
-def rows_file(path):
-    """A rows file of spec/live-gen-results.sh. Returns dict(file, run (its "# Run:" line, or None), expected (its
-    "# expected:" line without the "# ", or None), rows [dict(name, mut, spec, kind, prop, expected, consts
-    {CONST: value} (the row's own overrides), states (the count it expects, or None))])."""
-    out = dict(file=path, run=None, expected=None, rows=[])
-    for ln in text(path).split("\n"):
-        if ln.startswith("# Run: ") and out["run"] is None:
-            out["run"] = ln[len("# Run: "):]
-        if ln.startswith("# expected: ") and out["expected"] is None:
-            out["expected"] = ln[2:]
-        if ln.startswith("#"):
-            continue
-        p = ln.split("#")[0].split()
-        if not p:
-            continue
-        _need(len(p) >= 6 and p[3] in _ROWS_KINDS and p[5] in ("HOLDS", "VIOLATED"), path,
-              f"row does not parse: {ln[:80]!r}")
-        consts, states = {}, None
-        for kv in p[6:]:
-            k, sep, v = kv.partition("=")
-            _need(sep and k not in consts, path, f"row {p[0]}: bad CONST=value {kv!r}")
-            if k == "states":
                 states = int(v)
             else:
                 consts[k] = v
@@ -906,7 +871,6 @@ def rows_file(path):
                                 states=states, comment=comment.strip() if sep else None, before=before,
                                 line=i + 1))
         before = []
-                                states=states))
     _need(out["rows"], path, "no rows")
     names = [r["name"] for r in out["rows"]]
     _need(len(set(names)) == len(names), path, "a row name twice")
@@ -993,6 +957,56 @@ def live_results(path):
           and out["summary"]["bad"] == [x["name"] for x in out["rows"]
                                         if not x["as_expected"] and x["verdict"] != "ERROR"], path,
           "the 'Rows: …' line does not count the sections")
+    return out
+
+
+
+# ---------------------------------------------------------------------------------------------- live-gen-results.sh
+# The fourth shape, of the modules built since October: spec/live-gen-results.sh runs a rows file (<M>-rows.txt)
+# and writes a title, a "Module:" line, a "Runner:" line and an "expected:" line, then one section per row,
+#   "=== <row> · Mut=<m> · <CONST=value ...> · SPECIFICATION <S> · INVARIANT|PROPERTY|DEADLOCK <P>"
+# with TLC's own output, closed by a verdict line
+#   "→ HOLDS|VIOLATED (expected <V>: as expected)[ · <n> distinct states (expected <n>: as expected)]"
+# and, last, "Rows: <n> · as expected: <n> · not as expected: <names|none> · ERROR: <names|none>".
+_ROWS_KINDS = ("INVARIANT", "PROPERTY", "DEADLOCK")
+_ROWS_VERDICT = re.compile(r"^→ (HOLDS|VIOLATED|ERROR)"
+                           r"(?: \(expected (HOLDS|VIOLATED): (as expected|NOT AS EXPECTED)\))?"
+                           r"(?: · (\d+) distinct states \(expected (\d+): (as expected|NOT AS EXPECTED)\))?(.*)$")
+
+
+def rows_file(path):
+    """A rows file of spec/live-gen-results.sh. Returns dict(file, run (its "# Run:" line, or None), expected (its
+    "# expected:" line without the "# ", or None), rows [dict(name, mut, spec, kind, prop, expected, consts
+    {CONST: value} (the row's own overrides), states (the count it expects, or None))])."""
+    out = dict(file=path, run=None, expected=None, rows=[])
+    for ln in text(path).split("\n"):
+        if ln.startswith("# Run: ") and out["run"] is None:
+            out["run"] = ln[len("# Run: "):]
+        if ln.startswith("# expected: ") and out["expected"] is None:
+            out["expected"] = ln[2:]
+        if ln.startswith("#"):
+            continue
+        p = ln.split("#")[0].split()
+        if not p:
+            continue
+        _need(len(p) >= 6 and p[3] in _ROWS_KINDS and p[5] in ("HOLDS", "VIOLATED"), path,
+              f"row does not parse: {ln[:80]!r}")
+        consts, states = {}, None
+        for kv in p[6:]:
+            k, sep, v = kv.partition("=")
+            _need(sep and k not in consts, path, f"row {p[0]}: bad CONST=value {kv!r}")
+            if k == "states":
+                states = int(v)
+            else:
+                consts[k] = v
+        out["rows"].append(dict(name=p[0], mut=p[1], spec=p[2], kind=p[3], prop=p[4], expected=p[5], consts=consts,
+                                states=states))
+    _need(out["rows"], path, "no rows")
+    names = [r["name"] for r in out["rows"]]
+    _need(len(set(names)) == len(names), path, "a row name twice")
+    return out
+
+
 def rows_results(path):
     """A results file of spec/live-gen-results.sh. Returns dict(file, title, head [its lines before the first
     section], module (name, sha16), runner sha16, rows_file (name, sha16), defaults {CONST: value}, expected (the

@@ -155,7 +155,7 @@ MODULE_QUOTES = ["every admit in the round, of any kind; what R bounds",
                  "The count is over the ghost: what happened, not what the mechanism numbered",
                  "K < R (ADR-0039 §1); MaxRound = 2 for the sums below"]
 PROOF_QUOTES = ["it is a state lemma proved by ExpandENABLED and lifted by PTL"]
-ELSEWHERE = ["E2", "G3", "H3"]
+ELSEWHERE = ["E2", "E6", "G3", "H3"]
 
 
 def _need(cond, what):

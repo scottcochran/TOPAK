@@ -2,7 +2,7 @@
 file run row by row, each section closed by a verdict line, rows that differ by their constants as well as by their
 mutation, and a record that is Proposed. Used by I22 (DualCoupling) and I23 (Planting), drawn 2026.12.02.
 
-Reads through modules.py (live_rows, live_results, evidence) and draws with modpage.py's helpers. The verdicts are
+Reads through modules.py (rows_file, rows_results, evidence) and draws with modpage.py's helpers. The verdicts are
 drawn in the files' own words, HOLDS and VIOLATED. Not a diagram itself: the generator imports only d_*.py.
 """
 import pathlib

@@ -718,7 +718,8 @@ def beside_the_layers(c, X0, y, W):
             "the selection and `pass.txt`. \"A pass directory is not edited once it is on `main`\". "
             f"**{len(PASSES)} passes**, 2026.11.29 to 2026.12.02; by the diagram's count of the `disposition` "
             f"column, {n['applied']} rows applied, {n['declined']} declined, {n['carried']} carried and "
-            f"{n['undecided']} undecided.",
+            f"{n['undecided']} undecided, as the cells are written: six rows defer to another row (`same_as`) and have "
+            f"none of their own, and the lint counts those under the row they name (H12).",
             "`findings/README.md`: what gets a row, the columns, who writes what, a pass, adding a row, the checks "
             "and the seed. Four scripts under `tools/` run in the `checks` workflow; \"They read form.\"",
             "**A living file, not a record**: \"it decides nothing about the design, and a row changes no record\". "

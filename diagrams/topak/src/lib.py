@@ -41,8 +41,8 @@ STATE_G12 = ("State of record: Genesis Checkpoint G12 (2026.11.16), with Batch 4
              "Operation rev 16 · drawn 2026.11.17")
 # After G12 and before G13: the diagrams drawn or amended on 2026.12.02 with pull request #144. No checkpoint was cut;
 # what moved is on main or in that pull request, and every record named as new is Proposed.
-AMENDED_1202 = ("amended 2026.12.02, after Genesis Checkpoint G12 (2026.11.16) and before the next cut: ADR-0078 to "
-                "ADR-0081 are Proposed, and their dependent entries are pending")
+AMENDED_1202 = ("amended 2026.12.02, after Genesis Checkpoint G12 (2026.11.16) and Theory of Operation rev 16 and "
+                "before the next cut: ADR-0078 to ADR-0081 are Proposed, and their dependent entries are pending")
 STATE_1202 = ("State of record: Genesis Checkpoint G12 (2026.11.16), with Batch 40 (2026.11.17) · narrative: Theory of "
               "Operation rev 16 · drawn 2026.12.02, after G12: ADR-0078 to ADR-0081 are Proposed")
 
@@ -81,7 +81,7 @@ def list_at(root, commit, rel_dir):
 # that diagram, its proof module the diagram's theorems, except on the module's own diagram. Any other file or directory
 # in code font opens itself, a TLA+ name that
 # one module defines its definition, a commit or merged pull request its page. Every link out is at a commit, never a
-# branch: PIN_LINKS, or the diagram's own when it reads its files at a pin (PIN_LINKS = PIN_G12 in B11 and H9).
+# branch: PIN_LINKS, or the diagram's own when it reads its files at a pin (PIN_LINKS = PIN_G12 in H9).
 PIN_LINKS = "1f9bdc0ebd71eaa89ccb9afa01b97b5f501a208c"      # the head of PR #144, 2026.12.02: ADR-0080 and
 # ADR-0081 (Proposed), their pending entries on eleven records, Planting.tla and DualCoupling.tla. On main when that
 # pull request merges.

@@ -15,8 +15,10 @@ Three workflows, adapted from gov-tla's, which adapted them from riemann-diagram
   committed SVGs and manifest. It also fails on any link `check-links.py` rejects (§ Links). The script is fetched
   from riemann-diagrams at a pinned commit and checked by its sha256. Many diagrams read results files, records and specs at build time, so a change elsewhere in the corpus
   that a diagram reads fails this check until the diagram is amended. A diagram whose files have moved on since it
-  was drawn reads them with git at a pin in [`topak/src/lib.py`](topak/src/lib.py) instead: B11 and H9 read theirs
-  at `PIN_G12`, the merge of PR #86 (2026.11.17), and moving a pin is an amendment of those diagrams.
+  was drawn reads them with git at a pin in [`topak/src/lib.py`](topak/src/lib.py) instead: H9 reads its files
+  at `PIN_G12`, the merge of PR #86 (2026.11.17), and moving a pin is an amendment of that diagram. B11 read its
+  files there until 2026.12.02, when it was amended to the family's pin; it still reads at `PIN_G12` to check what it
+  says of how it was first drawn.
 - **`release.yml`** runs when the custodian pushes an annotated `diagrams-vMAJOR.MINOR.PATCH` tag on `main`. The
   prefix keeps it apart from the corpus's own tags (`G<n>`, `REF-`, `ToO-rev`, `glossary-`). It runs
   `diagrams.yml` on the tag, then creates a GitHub release. The release holds the SVGs and `pins.json`, which
@@ -82,7 +84,7 @@ the sources' own names, so a link stays good when a layout changes.
 
 **The pins.** Every link out opens `github.com/scottcochran/TOPAK/blob/<commit>/…` at a commit, never a branch:
 `PIN_LINKS` in [`topak/src/lib.py`](topak/src/lib.py) (`1f9bdc0`, the head of pull request #144, 2026.12.02), or
-`PIN_G12` for B11 and H9, which read their files there; the Theory of Operation at its revision's tag (`PIN_TOO_REV14`
+`PIN_G12` for H9, which reads its files there; the Theory of Operation at its revision's tag (`PIN_TOO_REV14`
 to `16`). Lines are found in the file at that commit with git ([`topak/src/sources.py`](topak/src/sources.py)), not in
 the tree, so a link lands on the line it was made for after the file moves on. A heading of a Markdown file is opened
 in the rendered file, at the anchor GitHub gives it (`…G12-2026.11.16.md#22-the-policy-floor`), so a section is read
@@ -289,23 +291,28 @@ read their files at `PIN_G12`, did not change. No diagram draws ADR-0078 or A5. 
 `diagrams-v0.4.0` on `ee92b93`, from run 46233190309: 72 SVGs with `pins.json` and `SHA256SUMS`. Checked after the
 release: every SVG's checksum matches the tree at the tag, and the Pages site names the tag.
 
-**Pin moved 2026.12.02, not yet released: links, one amended diagram, and a rule for a name two modules define.**
-`PIN_LINKS` moved from `5fe7095` to `1f9bdc0`, the head of pull request #144, which drafts ADR-0080 and ADR-0081
+**Pin moved, thirteen diagrams drawn and thirteen amended, 2026.12.02; not yet released.** `PIN_LINKS` moved from
+`5fe7095` to `1f9bdc0`, the head of pull request #144 before any diagram work, which drafts ADR-0080 and ADR-0081
 (Proposed), adds pending entries to eleven records, and adds `Planting.tla` and `DualCoupling.tla` with their proofs.
-Seventy diagrams change, sixty-nine of them in their links only. **G1 is amended**: ADR-0045 gained a pending
-amendment, A6, below “Not rows, and why”, and G1 draws that card from the record, so it now draws A6 as a line of its
-own and its lead and sources name it; an expectation in the diagram names the pending notes below that paragraph and
-stops the build if they change. **A new declaration, `NAME_FILES`** ([`topak/src/lib.py`](topak/src/lib.py)): a TLA+
-name opens its definition only when one module defines it, and the two new modules define `NeverNamed` and
-`CorrelatorNeverGates`, which `Correlator.tla` and `Coupling.tla` also define. E3, H3 and G3 each wrote one of those
-names and would have lost the link. Each now declares the module its names are of, and a name opens there when exactly
-one declared module defines it; a diagram that declares nothing is treated as before. B11 and H9 read their files at
-`PIN_G12` and did not change. No diagram draws ADR-0080, ADR-0081 or either new module. Not amended, and still as the
-records in force have them: the diagrams that say five correlations (E1, E3) and two lineages (C1, C9, D6), which the
-pending entries would change only on ratification. Checked: 72 diagrams build with no error or warning; two rounds
-under `PYTHONHASHSEED` 0 and 1 give the same bytes; `check-links.py` accepts every link; `check-heading-anchors.py`
-found no failing file in one full run at the pin (103 files, 765 headings); two later runs each failed to fetch one or
-two pages from GitHub and compared the rest; the four heading links G1 gained after the full run were checked by hand.
+The family is 85 diagrams. **New:** E6, the design of those two records; H12 and H13, the findings ledger at the pin
+and what has moved in it since it was seeded; H14, the disposition loop of ADR-0079; and nine module diagrams, I15 to
+I23: `Observers`, `Coupling`, `RunCoupling`, `Correlator`, `Emergency`, `Coupling_live`, `Emergency_live`,
+`DualCoupling` and `Planting`. **Amended:** G1, for ADR-0045's pending A6, with an expectation that names the pending
+notes below “Not rows, and why”; H2, which now reaches ADR-0081; H1, with `findings/` and the root documents added
+since G12; B7, B5, C1, C9, D6, E1, E2 and F1, each for the pending entries or Proposed revisions on the records it
+draws; E3, for ADR-0051 at R5; and B11, moved from `PIN_G12` to the family's pin and re-read against ADR-0069's
+revisions R4 to R8 and the `checks` and `results` workflows as they are. Each pending entry is drawn in amber, tagged,
+as pending and not applied; the accepted text stays drawn as in force. **A new declaration, `NAME_FILES`**
+([`topak/src/lib.py`](topak/src/lib.py)): a TLA+ name opens its definition only when one module defines it, and the
+two new modules define `NeverNamed` and `CorrelatorNeverGates`, which `Correlator.tla` and `Coupling.tla` also define.
+E3, H3 and G3 each declare the module their names are of, and a name opens there when exactly one declared module
+defines it; a diagram that declares nothing is treated as before. **Not changed, and stated as of G12:** the counts of
+proof modules on G1, G3, H6, H11 and E4, the count tiles on B7 and H1, and four tiles on H2 whose records have since
+been revised (ADR-0035, ADR-0051, ADR-0069, ADR-0077). H9 still reads at `PIN_G12`. **H13 has no earlier cut to
+compare with:** the ledger was seeded on 2026.11.29, after G12, so it shows everything since the seed and what the
+next cut owes. Checked: 85 diagrams build with no error or warning; two rounds under `PYTHONHASHSEED` 0 and 1 give the
+same bytes; `check-links.py` accepts 28,736 links. `check-heading-anchors.py` found no failing file in one full run at
+the pin before the new diagrams were drawn, and was not run to completion after: GitHub did not serve every page.
 
 | Id | Diagram | What it shows |
 |---|---|---|
@@ -356,6 +363,7 @@ two pages from GitHub and compared the rest; the four heading links G1 gained af
 | E3 | [Correlator folds](topak/E3-correlator-folds-2026.10.05.svg) | ADR-0051 (Proposed, not built): what the correlator folds over, its tiers and correlations, findings, misses and the mark, its relation to `W(p)` and `K`, `Correlator.tla`, and collusion still failing open |
 | E4 | [Stalls that end](topak/E4-stalls-that-end-2026.10.05.svg) | Liveness stated for the first time (2026.10.07): why a stall that never ends is safe; the liveness plan's tiers at G11; liveness in extensions, not successors; `Emergency_live` (two `ENABLED` invariants, proved and certified, and proved in Lean) and `Coupling_live` (four leads-to properties checked by TLC under A12's fairness, not proved); `M_HBLIVE`, caught only by `GrantStallEnds`; why the proofs are owed; what is not stated; the `-deadlock` audit |
 | E5 | [Revocation and ticks](topak/E5-revocation-and-ticks-2026.10.05.svg) | ADR-0063 and ADR-0064 (Proposed): the watermark loop and the `K_up` accounts, §4's argument as revised (R1), a cut link failing closed; ticks numbered from the charter, the two rules on a vote, the premise and the governor's residual; the two bounds compared; `Outstanding` (no clock) and `PlaneClock` (discrete time) |
+| E6 | [Planted records and two Observers](topak/E6-planted-records-two-observers-2026.10.05.svg) | ADR-0080 and ADR-0081 (both Proposed): one cell with a reading stage, plants in each watcher's own reading, two cell Observers of three lineages and two correlators; a plant's life; what a colluder would have to do; accepted text against how it would read, with the eleven pending entries; the four values, none set; what is claimed and assumed; the evidence and every item not met |
 | **F · Model** | | |
 | F1 | [Persona, lift and lineage](topak/F1-persona-lift-lineage-2026.10.05.svg) | The Persona, a person's Persona (provisional) and what the reference has instead, the split lift, and the lineage projection with ADR-0035 R5–R7 (Proposed) |
 | **G · Trust and variation** | | |
@@ -375,6 +383,9 @@ two pages from GitHub and compared the rest; the four heading links G1 gained af
 | H9 | [The specification graph](topak/H9-specification-graph-2026.10.05.svg) | ADR-0057 and ADR-0058 (Proposed): open layers, the eight edge types ordered by what each leaves to a person, pins and premises, the checker's lists; the graph's layers and seventeen of its edges read from `specification-graph.json` at build time, stale ones red; a deployment's declaration against the archetype's |
 | H10 | [User documentation is a derived layer](topak/H10-documentation-layer-2026.10.05.svg) | ADR-0071 to ADR-0073 (Proposed): the corpus's revisions as the source, the gates and the store, the document set for every role (43 documents, the diagram's count), the service as a rebuildable projection, the reader over the public API alone; nothing built |
 | H11 | [TLA+ checks in the tla-kit image](topak/H11-tla-kit-image-2026.10.05.svg) | ADR-0077 (Proposed): the image as a pin by published digest, the proofs job, the prover pin's move by its own pull request; what the tree holds today (the jar and TLAPS pins, the CI workflows) beside what the record proposes, every §7 item but one not met |
+| H12 | [The findings ledger](topak/H12-findings-ledger-2026.10.05.svg) | ADR-0078 (Proposed): `findings/ledger.tsv` at the pin, its eighteen columns and who writes each, the rows by source, kind, severity, state and disposition in both counting conventions, what the lint holds a disposition to, the High and Medium-High rows still owed, and the record clause by clause |
+| H13 | [What moved in the findings ledger](topak/H13-findings-ledger-moves-2026.10.05.svg) | Everything that has moved in the ledger since it was seeded on 2026.11.29: the instructions in session, each pass in order, the rows entered, the regrades and the running totals; there is no earlier cut to compare with, and what the next cut owes under ADR-0078 §7 |
+| H14 | [The disposition loop](topak/H14-disposition-loop-2026.10.05.svg) | ADR-0079 (Proposed): select, present, decide, check, write, commit, coloured by who may do each; the twelve checks and whether each refuses or warns; what a pass leaves and is held to; the five programs |
 | I1 | [`Seats.tla`](topak/I1-seats-2026.10.05.svg) | ADR-0037 §9's module, drawn whole, opening with its mechanism and read at build time: the machine, `OnlyThinkersAuthor` (§4) and `OneSeatPerPrincipal` (§1), `M_KIND` and `M_SEAT` by property, three witnesses, every statement of `Seats_proof.tla` (110 obligations, certified with 3 on LS4), the Lean encoding, mirror and graph check, the binding's premises, `SeatsModel.lean`, and the kinds and acts of §4 the frozen module does not model |
 | I2 | [`RunSeats.tla`](topak/I2-run-seats-2026.10.05.svg) | ADR-0043 §8's module: four seats in two domains, `OnlyThinkersActuate`, `ObserversConsultAndReport` (ADR-0043 §2) and `NoNameCrossesDomains` (ADR-0040 §2), `M_KIND`, `M_DOMAIN` and the provisional column `M_OBSEMIT` by property, three witnesses, every statement of `RunSeats_proof.tla` (147 obligations, certified with 4 on LS4), the Lean encoding, and each seat's alphabet against ADR-0043 §2's table |
 | I3 | [`FloorComposition.tla`](topak/I3-floor-composition-2026.10.05.svg) | ADR-0030's verified floor tier: the decision, the four policies and the havoc bundle, five properties (§1, §3 and the envelope), four mutations by property, three witnesses, ADR-0030 §9's table compared row by row, 171 obligations certified with 6 on LS4, the Lean encoding, mirror and graph check, `FloorRefinement.lean`; the binding's §4 for `BundleCannotWriteFloorInputs`, a finding |
@@ -389,6 +400,15 @@ two pages from GitHub and compared the rest; the four heading links G1 gained af
 | I12 | [`Lease_A1.tla`](topak/I12-lease-a1-2026.10.05.svg) | The successor carrying ADR-0031 A1: the four definitions A1 changed and the two it added, the same machine at rungs 0 to 3, `M_LOWER`, ADR-0031 §8's table compared, 200 obligations certified with 5 on LS4, the Lean encoding |
 | I13 | [`Labels.tla`](topak/I13-labels-2026.10.05.svg) | ADR-0047's labels on Run's ingress: the Listener, the clear set, the floor's three forbids over the ghost truth, the four tools, every property by every mutation beside the header's "must break", the four rows the proof found, 651 obligations certified with 14 on LS4 |
 | I14 | [`ToolList.tla`](topak/I14-tool-list-2026.10.05.svg) | ADR-0048's tool list: the grant, the opening record and a promotion mid-round, five properties over what the Thinker was told, every property by every mutation, six witnesses, ADR-0048 §8's figures and digests compared, 215 obligations certified with 7 on LS4 |
+| I15 | [`Observers.tla`](topak/I15-observers-2026.10.05.svg) | ADR-0038 §8: two cells and a correlator, `W(t)` and reach, two properties by two mutations, the proofs, the certified run and the Lean re-encoding, with ADR-0038's pending A1 and A2 shown as pending |
+| I16 | [`Coupling.tla`](topak/I16-coupling-2026.10.05.svg) | ADR-0039 §8: `live(o)` and the cross-round grant, three properties by four mutations, the premise-corrections rows, the proofs and the Lean model, with ADR-0039's pending A3, A4 and A5 shown as pending |
+| I17 | [`RunCoupling.tla`](topak/I17-run-coupling-2026.10.05.svg) | ADR-0042 §8 and ADR-0041 §2: three actions and three counters, five properties by six mutations, the corrected `SealCountsEffects` entry, the proofs |
+| I18 | [`Correlator.tla`](topak/I18-correlator-2026.10.05.svg) | ADR-0051 §10 (Proposed, at R5): three of the five correlations, all 22 TLC rows, the proof and the certified run, and what R4 and R5 say of `planted-past`, which is not in this module |
+| I19 | [`Emergency.tla`](topak/I19-emergency-2026.10.05.svg) | ADR-0052 §9 (Accepted, provisional): the seven mutations by six properties, eight witnesses, the dropped lemma, the Lean re-encoding and its graph check |
+| I20 | [`Coupling_live.tla`](topak/I20-coupling-live-2026.10.05.svg) | Extends `Coupling.tla`: four leads-to properties, each checked by TLC under the fairness its row names and none proved; the safety theorems and the certified run |
+| I21 | [`Emergency_live.tla`](topak/I21-emergency-live-2026.10.05.svg) | Extends `Emergency.tla`: two invariants over `ENABLED`, with no fairness and no leads-to, checked by TLC, proved, certified, and proved in Lean of the encoding |
+| I22 | [`DualCoupling.tla`](topak/I22-dual-coupling-2026.10.05.svg) | ADR-0081 §9 (Proposed): coupling to every declared seat, four properties by four mutations, `M_ANYONE` as ADR-0039 §2 as accepted, which breaks with two honest Observers; what is not proved and what the module does not model |
+| I23 | [`Planting.tla`](topak/I23-planting-2026.10.05.svg) | ADR-0080 §10 (Proposed): twelve properties by fourteen mutations, the three mutations that are the record's own earlier text, the two places the module changed the record; what is not proved and what the module does not model |
 
 ### Regenerating
 

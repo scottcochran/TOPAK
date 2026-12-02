@@ -133,7 +133,7 @@ CONDITION = [
      ["Not met: nothing is built, and the reference has no read ACL (I8)."], "red"),
     ("A reader who is not the drafter", ["Not met."], "red"),
     ("The custodian's reading of every drafter's choice.", ["Not met."], "red")]
-ELSEWHERE = []
+ELSEWHERE = ["E3", "E6", "H2"]
 N_HYP = 16   # the Mut # hypotheses of the Next... lemmas and EffectEnabled, counted at build time
 
 
