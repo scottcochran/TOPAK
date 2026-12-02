@@ -2252,7 +2252,7 @@
   "anchors": [],
   "links": 0,
   "links_out": 43,
-  "links_ext": 275
+  "links_ext": 276
  },
  "I1": {
   "file": "I1-seats-2026.10.05.svg",
@@ -2297,7 +2297,7 @@
   ],
   "links": 76,
   "links_out": 40,
-  "links_ext": 182,
+  "links_ext": 183,
   "module": [
    "spec/Seats.tla",
    "spec/Seats_proof.tla"
@@ -2362,7 +2362,7 @@
   ],
   "links": 108,
   "links_out": 18,
-  "links_ext": 141,
+  "links_ext": 142,
   "module": [
    "spec/RunSeats.tla",
    "spec/RunSeats_proof.tla"
@@ -2421,7 +2421,7 @@
   ],
   "links": 162,
   "links_out": 43,
-  "links_ext": 208,
+  "links_ext": 209,
   "module": [
    "spec/FloorComposition.tla",
    "spec/FloorComposition_proof.tla"
@@ -2463,7 +2463,7 @@
   ],
   "links": 51,
   "links_out": 28,
-  "links_ext": 109,
+  "links_ext": 110,
   "module": [
    "spec/FloorRouting.tla",
    "spec/FloorRouting_proof.tla"
@@ -2530,7 +2530,7 @@
   ],
   "links": 91,
   "links_out": 44,
-  "links_ext": 179,
+  "links_ext": 180,
   "module": [
    "spec/RulesFloorNV_rev5.tla",
    "spec/RulesFloorNV_rev5_proof.tla"
@@ -2552,7 +2552,7 @@
   ],
   "links": 8,
   "links_out": 28,
-  "links_ext": 74,
+  "links_ext": 75,
   "module": [
    "spec/RulesFloorBase.tla"
   ]
@@ -2626,7 +2626,7 @@
   ],
   "links": 145,
   "links_out": 56,
-  "links_ext": 193,
+  "links_ext": 194,
   "module": [
    "spec/Confinement.tla",
    "spec/Confinement_proof.tla"
@@ -2719,7 +2719,7 @@
   ],
   "links": 166,
   "links_out": 65,
-  "links_ext": 193,
+  "links_ext": 194,
   "module": [
    "spec/Confinement_A1.tla",
    "spec/Confinement_A1_proof.tla"
@@ -2823,7 +2823,7 @@
   ],
   "links": 10,
   "links_out": 20,
-  "links_ext": 50,
+  "links_ext": 51,
   "module": [
    "spec/ConfinementRefinement.tla"
   ]
@@ -2871,7 +2871,7 @@
   ],
   "links": 56,
   "links_out": 36,
-  "links_ext": 108,
+  "links_ext": 109,
   "module": [
    "spec/RunConfinement.tla",
    "spec/RunConfinement_proof.tla"
@@ -2908,7 +2908,7 @@
   ],
   "links": 65,
   "links_out": 27,
-  "links_ext": 96,
+  "links_ext": 97,
   "module": [
    "spec/Lease.tla"
   ]
@@ -2972,7 +2972,7 @@
   ],
   "links": 132,
   "links_out": 32,
-  "links_ext": 154,
+  "links_ext": 155,
   "module": [
    "spec/Lease_A1.tla",
    "spec/Lease_A1_proof.tla"
@@ -3064,7 +3064,7 @@
   ],
   "links": 161,
   "links_out": 40,
-  "links_ext": 147,
+  "links_ext": 148,
   "module": [
    "spec/Labels.tla",
    "spec/Labels_proof.tla"
@@ -3118,7 +3118,7 @@
   ],
   "links": 79,
   "links_out": 16,
-  "links_ext": 103,
+  "links_ext": 104,
   "module": [
    "spec/ToolList.tla",
    "spec/ToolList_proof.tla"

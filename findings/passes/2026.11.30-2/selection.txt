@@ -1,0 +1,6 @@
+by: assistant, 2026.11.30
+filter: the rows the assistant proposes to decline after reading every undecided row's checks against main at 25515b5
+# Proposed declined
+> Two rows only. FL-0828 cannot be applied, because the documents are frozen. FL-0126 is a note of what an assessment left out. Each proposal ends with a sentence for ref.
+FL-0126
+FL-0828

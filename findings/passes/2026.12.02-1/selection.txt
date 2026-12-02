@@ -1,0 +1,12 @@
+by: assistant, 2026.12.02
+filter: the four rows entered on 2026.12.01 from the two outside readings of the AI-control literature, FL-0939 to FL-0942
+# Proposed applied: the safety paper was corrected in fb0998e
+> Both rows are regraded appears addressed at fb0998e. Each change is to AI_SAFETY_README.md only: §4 now says what an accepter cannot be shown, and commitment 3 names the assumption beside it. Read the two new sentences before applying; they are the assistant's wording in the custodian's paper.
+FL-0939
+FL-0940
+# Proposed carried: the carrier FL-0006 has
+> Open-list item 93 and ADR-0047's open obligations, looked up on 2026.12.02: item 93 is not closed in any cut to G12 and the record is unchanged.
+FL-0942
+# Nothing can be proposed
+> The row's proposed cell says why, and what would carry it together with FL-0891 and FL-0892. Leave the line empty to decide nothing.
+FL-0941

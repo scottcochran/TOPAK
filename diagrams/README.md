@@ -81,18 +81,18 @@ own key takes that key as its id: a record (`H2-adr-map-2026.10.05.svg#ADR-0057`
 the sources' own names, so a link stays good when a layout changes.
 
 **The pins.** Every link out opens `github.com/scottcochran/TOPAK/blob/<commit>/…` at a commit, never a branch:
-`PIN_LINKS` in [`topak/src/lib.py`](topak/src/lib.py) (`ffd02f1`, main on 2026.11.20), or `PIN_G12` for B11 and
-H9, which read their files there; the Theory of Operation at its revision's tag (`PIN_TOO_REV14` to `16`). Lines are
-found in the file at that commit with git ([`topak/src/sources.py`](topak/src/sources.py)), not in the tree, so a link
-lands on the line it was made for after the file moves on. A heading of a Markdown file is opened in the rendered
-file, at the anchor GitHub gives it (`…G12-2026.11.16.md#22-the-policy-floor`), so a section is read as the record
-shows it. The rendered file anchors headings only, so a History row, a table row, an item or a finding is opened as
-plain text at its line (`?plain=1#L…`), which GitHub highlights. A wrong anchor would open the top of the file and
-fail no check, so [`check-heading-anchors.py`](check-heading-anchors.py) compares every linked heading with
+`PIN_LINKS` in [`topak/src/lib.py`](topak/src/lib.py) (`5fe7095`, the commit of pull request #113, 2026.11.29), or
+`PIN_G12` for B11 and H9, which read their files there; the Theory of Operation at its revision's tag (`PIN_TOO_REV14`
+to `16`). Lines are found in the file at that commit with git ([`topak/src/sources.py`](topak/src/sources.py)), not in
+the tree, so a link lands on the line it was made for after the file moves on. A heading of a Markdown file is opened
+in the rendered file, at the anchor GitHub gives it (`…G12-2026.11.16.md#22-the-policy-floor`), so a section is read
+as the record shows it. The rendered file anchors headings only, so a History row, a table row, an item or a finding
+is opened as plain text at its line (`?plain=1#L…`), which GitHub highlights. A wrong anchor would open the top of the
+file and fail no check, so [`check-heading-anchors.py`](check-heading-anchors.py) compares every linked heading with
 GitHub's rendered page at the pin; it needs the network, and is run by hand after a pin moves. A file with a heading
-whose anchor cannot be told from its source (a link, HTML or emphasis in it) keeps plain lines throughout; none
-has one today. Commits and merged pull requests are opened at their own pages, which do
-not move. Moving `PIN_LINKS` regenerates every diagram; it changes links, not drawings.
+whose anchor cannot be told from its source (a link, HTML or emphasis in it) keeps plain lines throughout; none has
+one today. Commits and merged pull requests are opened at their own pages, which do not move. Moving `PIN_LINKS`
+regenerates every diagram; it changes links, not drawings.
 
 **The manifest and the second run.** [`topak/manifest.json`](topak/manifest.json) lists every diagram's anchors,
 the records it draws in full and its links by kind. A diagram links to another's anchor only when the committed
@@ -278,6 +278,16 @@ custodian:
 `ToolList.tla` has no binding rows either, but ADR-0048 already lists those as owed. Thirteen other diagrams that
 name these modules (B3, B8, C3, C4, C6, C7, D1, G1, G2, G3, H3, H5, H9) now open I7 to I14. 92 links move, and no
 drawing does. The "where else" check now reads drawn text only, so a link to a module's definition is not a mention.
+The release is the tag `diagrams-v0.3.0` on `18e143d`, the merge of pull request #107, from run 45855954193: 74
+assets. Checked after the release: all 73 checksums pass, every SVG equals the tree at the tag, and the Pages site
+names the tag.
+
+**Pin moved 2026.11.29, released as `diagrams-v0.4.0`: links only.** `PIN_LINKS` moved from `ffd02f1` to `5fe7095`,
+the first commit of pull request #113, because ADR-0029 gained a pending amendment, A5, and I6 reads that record at
+the pin and checks it equal to the tree. 70 diagrams' links changed, and no drawing or text did. B11 and H9, which
+read their files at `PIN_G12`, did not change. No diagram draws ADR-0078 or A5. The release is the tag
+`diagrams-v0.4.0` on `ee92b93`, from run 46233190309: 72 SVGs with `pins.json` and `SHA256SUMS`. Checked after the
+release: every SVG's checksum matches the tree at the tag, and the Pages site names the tag.
 
 | Id | Diagram | What it shows |
 |---|---|---|
