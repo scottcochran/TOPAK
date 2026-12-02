@@ -1,6 +1,6 @@
 # TOPAK — AI Safety Position
 
-**2026.11.28**, revised 2026.12.01 · DRAFT · a statement of position, not a record: it decides nothing, and where it
+**2026.11.28**, revised 2026.12.02 · DRAFT · a statement of position, not a record: it decides nothing, and where it
 and the records disagree, the records win
 
 **Drafted by the assistant** at the custodian's request, and edited by the custodian. The position is the
@@ -69,8 +69,8 @@ sign: a quorum votes the bounds an agent works inside, and a person's own act is
 effect in the records that address one.
 
 What TOPAK adds is that the decision is explicit. The bounds are written down, voted, and enforced as written, and
-what happens inside them is recorded. Someone who accepts a risk through TOPAK can be shown exactly what they
-accepted.
+what happens inside them is recorded. Someone who accepts a risk through TOPAK can be shown exactly which bounds
+they accepted. They cannot be shown how much risk is left inside those bounds: the corpus has no measure of it.
 
 That is all it adds. A deployment is not made acceptable by running on TOPAK.
 
@@ -130,7 +130,9 @@ A reader should not have to find this by searching.
 1. This corpus stays public under open licenses.
 2. Every source of its funding is listed in [FUNDING.md](FUNDING.md), from the day an application is submitted.
 3. No record will be accepted that lets an agent reach an irreversible effect except by a person's own act, and
-   within bounds set in advance.
+   within bounds set in advance. This commits what the records decide. It does not make that person's act an
+   informed one: the design assumes a trained person who can see what the act requires
+   ([ADR-0068](decisions/ADR-0068.md), Proposed), and §6 says what the mechanism cannot check about them.
 4. The corpus will always state how far its claims are established, as the Theory of Operation already
    requires.
 
