@@ -183,3 +183,8 @@ outside model, `derived/topak-ai-control-reading-qwen-3.8-reasoning-2026.12.01.m
 - **Each is graded as its source states it.** Where the row's `evidence` names a line of the tree, the assistant
   opened that line and it says what the reading quotes. Nothing else in the row was checked.
 
+**FL-0943 to FL-0983**, entered 2026.12.02, are DF-1 to DF-41 of `derived/topak-diagram-batch-findings-2026.12.02.md`:
+what drawing and amending twenty-five diagrams that day found in the records, the modules and the ledger.
+`tools/findings-rows.py --rows` built them from the document, and each is graded as its source states it, at the
+commit that added the document, and by no second reader. The document says of each item whether the assistant checked
+it.
