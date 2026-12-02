@@ -1,10 +1,117 @@
-"""E1 — Observer topology: a cell Observer per cell, a correlator across cells, the watched-by relation is the ACL."""
+"""E1 — Observer topology: a cell Observer per cell, a correlator across cells, the watched-by relation is the ACL.
+
+Amended 2026.12.02: ADR-0038 gained two pending amendments, A1 (with ADR-0080, Proposed: `W(p)` over a read on the
+reading) and A2 (with ADR-0081, Proposed: two cell Observers per cell as the archetype value), and ADR-0043 gained A4
+(with ADR-0080: the Observer reads through the reading stage). None is applied, so the accepted text stays drawn as it
+was and each entry is an amber note beside what it would change. ADR-0051's R4 names a sixth correlation as
+ADR-0080's; the correlator's card says so once. What the diagram expects of the records is below `ID`."""
 import re
 
 import lib
+import modules as M
 from lib import Canvas
 
 ID, SLUG = "E1", "observer-topology"
+
+# ---- what the diagram expects the records to say; the build compares each with the record at the pin, both ways.
+# Every pending tag of each record: {tag: (the Proposed record it depends on, the sections its inline notes are in,
+# what its notes say that the diagram repeats)}. A tag applied, withdrawn or added stops the build.
+PENDING = {
+    "decisions/ADR-0038.md": {
+        "A1": ("ADR-0080", ("2",), (
+            "holds a read authorization on the reading of `p`'s current round topic (ADR-0080 §5)",
+            "The relation, its members and its lookup are unchanged.")),
+        "A2": ("ADR-0081", ("5",), (
+            "Two cell Observers per cell is the archetype value (ADR-0081's D-0081-1 counts down from it, and "
+            "ADR-0037's D-0037-1 from one). More is a deployment choice.",
+            "The rest of the bullet stands, the monotone sentence included.")),
+    },
+    "decisions/ADR-0043.md": {
+        "A4": ("ADR-0080", ("4",), (
+            "The Observer reads through the reading stage, in canonical form, and its mark is over its reading",
+            "(ADR-0080 §2, §5 and §6, Proposed)",
+            "what the profile `c_canon` removes, the Observer does not read",
+            "holds of the round topic, and of the reading only as far as the profile keeps it")),
+        "A3": ("ADR-0054", ("1", "2"), ()),    # not drawn here: the orchestrator's entry (ADR-0054, Proposed)
+    },
+}
+STALE_ROWS = {}    # History rows that read Pending for a tag the Pending line has as ratified: none in these two
+# The accepted text the pending entries would change, still in the records as drawn here.
+ACCEPTED = {
+    "decisions/ADR-0038.md": (
+        "is the set of `observer` seats whose lease holds a read authorization on `p`'s current round topic (0003.3)",
+        "**One cell Observer per cell is the archetype value** (ADR-0037 D-0037-1 counts down from it)"),
+    "decisions/ADR-0043.md": (
+        "its payload holds the inputs and the result in full whatever was delivered to the Thinker",),
+}
+# ADR-0051 (Proposed) is at R5, and its R4 row names the sixth correlation the correlator's card points to.
+REVISIONS_0051 = ["—", "R1", "R2", "R3", "R4", "R5"]
+R4_SAYS = "**A sixth correlation, `planted-past`, is named.**"
+R4_KEEPS = "The title, §1's count and §10's module are not changed."
+
+
+def _need(cond, what):
+    if not cond:
+        raise M.CorpusError(f"E1: {what}")
+
+
+def _flat(s):
+    return " ".join(s.split())
+
+
+def _record(rel):
+    """What a record says of its own state at the pin: its Status word, the tags its Pending line holds as pending
+    (bold there), its History rows by tag in order, and its inline pending notes as {tag: [(section, text)]}."""
+    t = M.text(rel)
+    status = re.search(r"^\*\*Status:\*\* (\w+)", t, re.M)
+    pend = re.search(r"^\*\*Pending:\*\* (.*)$", t, re.M)
+    _need(status and pend and t.count("\n## History\n") == 1, f"{rel}: no Status line, Pending line or History")
+    hist = {}
+    for ln in t.split("\n## History\n", 1)[1].splitlines():
+        m = re.match(r"\| (—|[A-Z]+\d+) \|", ln)
+        if m:
+            _need(m.group(1) not in hist, f"{rel}: History has {m.group(1)} twice")
+            hist[m.group(1)] = [x.strip() for x in ln.strip().strip("|").split(" | ")]
+    notes, sec = {}, None
+    for para in t.split("\n\n"):
+        h = re.match(r"#+ (?:(\d+)\. )?", para)
+        if h:
+            sec = h.group(1)
+        m = re.match(r"\*Pending ⟨([A-Z]\d+)⟩, not applied\. ", para)
+        if m:
+            notes.setdefault(m.group(1), []).append((sec, _flat(para[m.end():])))
+    _need(sum(len(v) for v in notes.values()) == len(re.findall(r"^\*Pending ⟨", t, re.M)),
+          f"{rel}: a pending note that does not open its paragraph")
+    return {"text": _flat(t), "status": status.group(1), "pending_line": pend.group(1), "history": hist,
+            "pending": re.findall(r"\*\*([A-Z]\d+)\*\*", pend.group(1)), "notes": notes}
+
+
+def _expected():
+    """Every literal above against the records at the pin, in both directions."""
+    for rel, expect in PENDING.items():
+        r = _record(rel)
+        again = f"read {rel}'s Pending line, inline notes and History again, and redraw what E1 says is pending"
+        _need(sorted(r["pending"]) == sorted(expect), f"{rel}: pending on its Pending line are {r['pending']}, "
+              f"not {sorted(expect)}: {again}")
+        rows = sorted(t for t, cells in r["history"].items() if cells[-1].startswith("**Pending**"))
+        _need(rows == sorted(set(expect) | set(STALE_ROWS.get(rel, ()))), f"{rel}: History rows whose State is "
+              f"Pending are {rows}: {again}")
+        got = {t: [sec for sec, _ in v] for t, v in r["notes"].items()}
+        _need(got == {t: list(e[1]) for t, e in expect.items()}, f"{rel}: inline pending notes are at {got}: {again}")
+        for tag, (dep, _, says) in expect.items():
+            _need(re.search(rf"\*\*{tag}\*\*, drafted [\d.]+, dependent on {dep} \(Proposed\)", r["pending_line"]),
+                  f"{rel}: the Pending line no longer has {tag} as dependent on {dep} (Proposed): {again}")
+            _need(_record(f"decisions/{dep}.md")["status"] == "Proposed", f"{dep} is no longer Proposed: {again}")
+            whole = " ".join(text for _, text in r["notes"][tag])
+            for q in says:
+                _need(q in whole, f"{rel}: {tag}'s note no longer says {q!r}: {again}")
+        for q in ACCEPTED.get(rel, ()):
+            _need(q in r["text"], f"{rel} no longer says {q!r}: the accepted text E1 draws has changed")
+    r = _record("decisions/ADR-0051.md")
+    _need(r["status"] == "Proposed" and list(r["history"]) == REVISIONS_0051, "ADR-0051 is no longer Proposed with "
+          f"History {REVISIONS_0051}: read its new row and what E1's correlator card says of it")
+    _need(R4_SAYS in r["history"]["R4"][2] and R4_KEEPS in r["history"]["R4"][2], "ADR-0051's R4 row no longer says "
+          "what E1 repeats of it")
 
 
 def _boldfix(s):
@@ -34,20 +141,29 @@ def build():
 
 
 def _build():
+    _expected()
     c = Canvas(ID, "Observer topology: one `observer` seat per cell, a correlator across cells, and `W(p)` is the ACL",
                "ADR-0038 (Accepted (genesis) 2026.09.29, Batch 13, confirmation required C3 and C4) supersedes ADR-0008: "
                "the shared Observer group becomes the correlator with a narrower job, each cell gets its own Observer, "
                "placement keeps ADR-0008's colocation rule on fault-domain grounds, and Observers combine by any-of with "
-               "no quorum. Every finding is still deny-only (ADR-0007): nothing here touches the admit path.",
-               3000, "ADR-0038 §1–§8, Options, Consequences, Findings 1–4, History R1–R3, B13, B18, B25; ADR-0008 "
+               "no quorum. Every finding is still deny-only (ADR-0007): nothing here touches the admit path. "
+               "**Since G12, two amendments are pending and not applied**: A1 (with ADR-0080, Proposed) and A2 (with "
+               "ADR-0081, Proposed), drafted 2026.12.02. The accepted text is in force and is what is drawn; each "
+               "pending entry is an amber note beside what it would change, and E6 draws the proposed design whole.",
+               3000, "ADR-0038 §1–§8, Options, Consequences, Findings 1–4, History R1–R3, B13, B18, B25, A1 and A2 "
+               "(pending), its Pending line; ADR-0080 §5 and ADR-0081 §1 (both Proposed), as those notes cite them; "
+               "ADR-0008 "
                "(Superseded); ADR-0007; ADR-0016 §5; ADR-0024 §2, §5 and A2; ADR-0035 §5 (Proposed); ADR-0037 §1–§3; "
-               "ADR-0039 §2, §4, §5, A2 (B34); ADR-0043 §4 and A1 (B34); ADR-0046 A1; ADR-0047 §5; ADR-0048 §2; "
-               "ADR-0050 §6; ADR-0051 (Proposed); ADR-0052 §4; spec/Observers.tla and Observers-results-2026.09.29.txt; "
+               "ADR-0039 §2, §4, §5, A2 (B34); ADR-0043 §4 and A1 (B34), A4 (pending) and its Pending line; ADR-0046 "
+               "A1; ADR-0047 §5; ADR-0048 §2; "
+               "ADR-0050 §6; ADR-0051 (Proposed, at R5; History R4); ADR-0052 §4; spec/Observers.tla and "
+               "Observers-results-2026.09.29.txt; "
                "spec/Observers_proof.tla, Observers-proof-results-2026.10.02.txt and "
                "Observers-proof-cert-results-2026.10.04.txt; spec/proof-certification.md §9; "
                "mechanism/GAPS-AND-ASSUMPTIONS.md I8, I45; mechanism/crates/topak-node/tests/e2e.rs "
                "(`labels_bound_what_a_round_may_send_after_what_it_has_read`); ToO rev 14 §2.10, §3.3, §5.1, §7.10; "
                "G10 §2.5, §7 items 43, 45, 46, 49, 97, §8")
+    c.note = lib.AMENDED_1202
     X0, X1 = c.x0, c.x1
     y = c.y
     sx = X0
@@ -87,7 +203,18 @@ def _build():
     devA_h = 30 + th + 14 + rh + 18
     devB_h = max(devA_h, 30 + oh + 18)
     devA_h = devB_h
-    cell_y = top + 46
+    # ADR-0038 A2, pending: a band above the cells, which stay drawn with the one cell Observer of the accepted text
+    a2_title = "Pending, not applied · ADR-0038 A2 (with ADR-0081, Proposed): the archetype would have two cell " \
+               "Observers per cell"
+    a2_body = [
+        "Drafted 2026.12.02; it takes force only with ADR-0081's ratification. §5's \"One cell Observer per cell is "
+        "the archetype value\" would read \"Two cell Observers per cell is the archetype value (ADR-0081's D-0081-1 "
+        "counts down from it, and ADR-0037's D-0037-1 from one)\". \"More is a deployment choice\" and the monotone "
+        "sentence stand. **The accepted text is in force, and it is what is drawn below: one cell Observer per "
+        "cell.** The design with two is drawn whole in E6."]
+    a2_y = top + 36
+    a2_h = c.card(ix0, a2_y, ix1 - ix0, a2_title, a2_body, "amber", size=14, bullets=False, tint=False, dash="6 4")
+    cell_y = a2_y + a2_h + 40
     dev_y = cell_y + 40
     topic_y = dev_y + devB_h + 74
     tph = c.card(0, 0, CW - 2 * dpad, "Round topic of t1 · read ACL (0003.3)", [
@@ -133,7 +260,9 @@ def _build():
         "Compromise costs **cross-cell detection only**; every cell Observer still works. It reads every cell's "
         "payloads, so it is the one place an injection in any cell can arrive.",
         "**What it computes is drafted, not built**: ADR-0051 (Proposed) names five correlations as folds over facts "
-        "and a judgment tier beside them. The reference's correlator computes nothing (D-0051-1). See E3.",
+        "and a judgment tier beside them. The reference's correlator computes nothing (D-0051-1). Its R4 "
+        "(2026.12.02) names a sixth, `planted-past`, as ADR-0080's (Proposed), and leaves the five as they are. "
+        "See E3.",
     ]
     ch = c.card(0, 0, corr_w - 40, "Correlator corr", corr_body, "pink", draw=False, size=14)
     c.region(corr_x, cy0, corr_w, ch + 54, "device C (not shared with any member of W(p))", "grey", dash="5 4",
@@ -161,6 +290,14 @@ def _build():
         "enforced (`mechanism/` I8). Operators and emergency seats add readers that nothing gates: the mechanism has "
         "no read path for topics (G10 item 46).",
     ], "teal", size=14)
+    # ADR-0038 A1, pending: below the card whose first sentence it would change
+    lh += 16 + c.card(ix0, cy0 + lh + 16, sidew, "Pending, not applied · ADR-0038 A1 (with ADR-0080, Proposed): "
+                      "`W(p)` would be over a read on the reading", [
+        "Drafted 2026.12.02; it takes force only with ADR-0080's ratification. The first sentence above would read: "
+        "`W(p)` is the set of `observer` seats whose lease \"holds a read authorization on the reading of `p`'s "
+        "current round topic (ADR-0080 §5)\". \"The relation, its members and its lookup are unchanged.\" Until "
+        "then `W(p)` is over the round topic, as drawn. E6 draws the reading stage.",
+    ], "amber", size=14, bullets=False, tint=False, dash="6 4")
     rx = corr_x + corr_w + 60
     rh2 = c.card(rx, cy0, ix1 - rx, "§4 · Placement: ADR-0008's rule, carried forward for seats", [
         "**No** `observer` **seat shares a device with a Thinker it watches.**",
@@ -228,6 +365,10 @@ def _build():
             "sequence number, so the mark does not assert it was read.",
             "An item delivered to an `observer` seat as a handle makes it a facts-only reader for that item, and the "
             "deployment declares it (ADR-0038 §3).",
+            "[[amber|ADR-0043 A4 · pending, not applied]] (with ADR-0080 §2, §5 and §6, Proposed): the Observer "
+            "would read through the reading stage, in canonical form, and its mark would be over its reading. \"In "
+            "full\" would hold of the round topic, and of the reading only as far as the profile keeps it: what the "
+            "profile `c_canon` removes, the Observer does not read.",
         ], "pink", "accepted", "C4"),
         ("An emergency seat is not coupled to an Observer (ADR-0039 A2; ADR-0052 §4)", [
             "`R3-observer-live` is a forbid on a `thinker` seat; an `emergency` seat is not one, so **no exemption is "
