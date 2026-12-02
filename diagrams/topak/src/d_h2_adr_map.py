@@ -9,7 +9,14 @@ on, Relates to, Carries a debt against) in a table beside it; the twelve depende
 records marked pending, in amber, on those records' tiles (0003, 0016, 0017, 0024, 0029, 0037, 0038, 0039, 0043,
 0045); and the counts of 2026.12.02 stated beside the counts at G12, which stay as drawn. Nothing else is changed:
 the tiles of ADR-0035, 0051, 0069 and 0077, revised since 2026.11.17, are as drawn then, and the diagram says so.
-What is drawn of the four records is compared with the files at the pin when the diagram is built (`_check`)."""
+What is drawn of the four records is compared with the files at the pin when the diagram is built (`_check`).
+
+Brought to pin 532ea06 the same day: ADR-0080 is at R6 and ADR-0081 at R4; ADR-0081's debts name ADR-0054 and
+ADR-0055, each revised in place (R8, R4: a note on three lineages), so six older Proposed records are revised since
+G12 and their tiles are as drawn then; and three accepted records gained a row "Revision (to pending An)" (ADR-0024
+R3, ADR-0037 R6, ADR-0039 R6). Those three revise amendments already pending and are not amendments: the table
+beside the lowest band lists them apart, as REVPENDING_1202, and the count of pending amendments is unchanged.
+ADR-0037 A6's entry is in its Pending line's new words, which the table reads from the line."""
 import math
 import re
 
@@ -277,7 +284,7 @@ HEADER_1202 = {
     80: {"Depends on": (3, 7, 38, 39, 42, 43, 51), "Relates to": (10, 35, 37, 45, 46, 48, 81),
          "Carries a debt against": (3, 33, 35, 38, 39, 43, 45, 51)},
     81: {"Depends on": (7, 16, 17, 37, 38, 39), "Relates to": (24, 35, 46, 51, 54, 80),
-         "Carries a debt against": (16, 17, 24, 33, 35, 37, 38, 39, 51)},
+         "Carries a debt against": (16, 17, 24, 33, 35, 37, 38, 39, 51, 54, 55)},
 }
 # the amendments pending on accepted records and dependent on one of the four (each accepted record's Pending line)
 PENDING_1202 = {
@@ -292,7 +299,15 @@ INPLACE_1202 = {
     78: (("ADR-0069", "R5"), ("ADR-0069", "R6"), ("ADR-0069", "R7"), ("ADR-0069", "R8")),
     79: (),
     80: (("ADR-0035", "R9"), ("ADR-0051", "R4")),
-    81: (("ADR-0035", "R10"), ("ADR-0051", "R5")),
+    81: (("ADR-0035", "R10"), ("ADR-0051", "R5"), ("ADR-0054", "R8"), ("ADR-0055", "R4")),
+}
+# History rows of kind "Revision (to pending An)" on accepted records, where An is one of PENDING_1202's: a revision
+# of an amendment already pending, not a new amendment, so it adds nothing to the count of pending. (record, row, An)
+REVPENDING_1202 = {
+    78: (),
+    79: (),
+    80: (),
+    81: (("ADR-0024", "R3", "A5"), ("ADR-0037", "R6", "A6"), ("ADR-0039", "R6", "A5")),
 }
 # what each one's "Carries a debt against" line leaves undrafted, in that line's words
 OWED_1202 = {
@@ -301,9 +316,9 @@ OWED_1202 = {
     80: "owed: an ADR-0033 addendum, \"when the reference follows any of it\"",
     81: "owed: an ADR-0033 addendum, \"when the reference follows any of it\"",
 }
-# the last R row of each record's History: the four, and the four older Proposed records revised since 2026.11.17
-LAST_R = {35: "R10", 51: "R5", 69: "R8", 77: "R2", 78: "R9", 79: "R4", 80: "R5", 81: "R3"}
-REVISED_SINCE_G12 = (35, 51, 69, 77)        # Proposed records drawn at G12 whose files differ at this diagram's pin
+# the last R row of each record's History: the four, and the six older Proposed records revised since 2026.11.17
+LAST_R = {35: "R10", 51: "R5", 54: "R8", 55: "R4", 69: "R8", 77: "R2", 78: "R9", 79: "R4", 80: "R6", 81: "R4"}
+REVISED_SINCE_G12 = (35, 51, 54, 55, 69, 77)    # Proposed records drawn at G12 whose files differ at this pin
 # counts: as stated of G12 with Batch 40 (read at lib.PIN_G12), and as they are at this diagram's pin
 COUNTS_G12 = {"files": 76, "accepted": 47, "provisional": 2, "proposed": 27, "superseded": 1, "tombstone": 1,
               "pending": 15}
@@ -314,6 +329,9 @@ INDEX_COUNTS_1202 = {"rows": 81, "accepted": 47, "confirmation": 29, "proposed":
 # the figures the two tiles quote (ADR-0080 R4, R5; ADR-0081 R2, R3)
 PROOFS_1202 = {80: ("spec/Planting.tla", "spec/Planting_proof.tla", 829),
                81: ("spec/DualCoupling.tla", "spec/DualCoupling_proof.tla", 424)}
+# ADR-0081 §9 ⟨R4⟩, on the three rows of REVPENDING_1202, which the paragraph under the table repeats
+REVPENDING_SAID = ("ADR-0039 R6 (on ⟨A3⟩'s workflow clause), ADR-0037 R6 (§5's one pair) and ADR-0024 R3 (on ⟨A4⟩'s "
+                   "alternation)")
 _PEND = re.compile(r"\*\*(A\d+)\*\*, drafted \d{4}\.\d\d\.\d\d(?: \([^)]*\))?, dependent on ADR-(\d{4})"
                    r"(?: and ADR-\d{4})? \(Proposed\)(?:: (.*?), marked inline and not applied)?")
 
@@ -412,6 +430,9 @@ def _check():
                   f"{rel}: {field!r} names {_named(f.get(field, ''))}, recorded {want}")
         _need(tuple(int(x) for x in R[n][3].split(", ")) == HEADER_1202[n]["Depends on"],
               f"ADR-{n:04d}'s tile does not list its Depends on line")
+        said = re.search(r'"([^"]+)"', OWED_1202[n])
+        _need(not said or said.group(1) in re.sub(r"~~.*?~~", "", f.get("Carries a debt against", "")),
+              f"{rel}: 'Carries a debt against' no longer says {said and said.group(1)!r}, which OWED_1202 quotes")
     for n, (mod, proof, obl) in PROOFS_1202.items():
         t = _flat(M.text(f"decisions/ADR-{n:04d}.md"))
         _need(f"`{mod}`" in t and re.search(rf"`{re.escape(proof)}`, {obl} obligations, all proved", t)
@@ -426,6 +447,7 @@ def _check():
         _need(rs and rs[-1] == want, f"ADR-{n:04d}: the last R row is {rs[-1:]}, recorded {want}")
     # pending amendments and revisions in place, over every record
     pend, inplace, what = {n: [] for n in NEW_1202}, {n: [] for n in NEW_1202}, {}
+    revpend = []
     for rel in _records(pin):
         t = M.text(rel)
         rec = rel[10:18]
@@ -441,10 +463,18 @@ def _check():
         for r, on in re.findall(r"^\| (R\d+) \| Revision \(dependent on ADR-(\d{4}), Proposed\) \| ", t, re.M):
             if int(on) in inplace:
                 inplace[int(on)].append((rec, r))
+        for r, a in re.findall(r"^\| (R\d+) \| Revision \(to pending (A\d+)\) \| ", t, re.M):
+            revpend.append((rec, r, a))
     for n in NEW_1202:
         _need(tuple(sorted(pend[n])) == PENDING_1202[n], f"pending on ADR-{n:04d}: {sorted(pend[n])}")
         _need(tuple(sorted(inplace[n], key=lambda x: (x[0], int(x[1][1:])))) == INPLACE_1202[n],
               f"revisions in place dependent on ADR-{n:04d}: {sorted(inplace[n])}")
+    for n in NEW_1202:
+        mine = tuple(x for x in sorted(revpend) if (x[0], x[2]) in PENDING_1202[n])
+        _need(mine == REVPENDING_1202[n], f"History rows 'Revision (to pending An)' for an amendment pending on "
+              f"ADR-{n:04d} are {mine}, recorded {REVPENDING_1202[n]}: read each row, and say what it is")
+    _need(REVPENDING_SAID in _flat(re.sub(r"~~.*?~~", "", M.text("decisions/ADR-0081.md"), flags=re.S)),
+          "decisions/ADR-0081.md §9 no longer says of its three revisions to pending entries what H2 repeats")
     _need(sum(len(v) for v in PENDING_1202.values()) == COUNTS_1202["pending"] - COUNTS_G12["pending"],
           "the pending amendments since G12 are not the difference of the two counts")
     # the Proposed records drawn at G12 whose tiles are left as drawn then
@@ -544,8 +574,9 @@ def build():
                "Depends on, Relates to and Carries a debt against lines and the History rows of ADR-0078 to "
                "ADR-0081; the Pending lines of ADR-0003, 0016, 0017, 0024, 0029, 0037, 0038, 0039, 0043 and 0045 and their "
                "History rows for the pending amendments; the History rows of ADR-0035 (R9, R10), ADR-0051 (R4, R5), "
-               "ADR-0069 (R4 to R8) and ADR-0077 (R1, R2); the Status and Pending lines of every record at 1f9bdc0 "
-               "and at 4cbb883")
+               "ADR-0054 (R8), ADR-0055 (R4), ADR-0069 (R4 to R8) and ADR-0077 (R1, R2); the History rows of kind "
+               "\"Revision (to pending An)\" of ADR-0024 (R3), ADR-0037 (R6) and ADR-0039 (R6); the Status and "
+               f"Pending lines of every record at {lib.PIN_LINKS[:7]} and at {lib.PIN_G12[:7]}")
     c.note = lib.AMENDED_1202
     X0 = c.x0
     tw, ig, rp = 330, 20, 22       # tile width, inner gap, region padding
@@ -774,6 +805,7 @@ def since_g12_block(c, lx, ly, gw, what):
     by _check). Returns its bottom."""
     g, n = COUNTS_G12, COUNTS_1202
     new = sum(len(v) for v in PENDING_1202.values())
+    six = {6: "Six"}[len(REVISED_SINCE_G12)]       # the card names each of them: a seventh needs the sentence re-read
     ly += c.heading(lx, ly, "After G12, as it stands on 2026.12.02: no checkpoint is cut, and no batch is made",
                     "ink", 19)
     cw_ = 640
@@ -787,9 +819,10 @@ def since_g12_block(c, lx, ly, gw, what):
         f"**{n['pending']} amendments pending**: the {g['pending']} left after Batch 40, every one still pending, "
         f"and **{new} drafted since**, in the table beside this card. All {n['pending']} are on a Proposed record, "
         "marked inline and **not applied**: the accepted text is what is in force.",
-        f"Four Proposed records drawn at G12 were revised since 2026.11.17 and **their tiles are as drawn then**: "
-        f"ADR-0035 (to {LAST_R[35]}) and ADR-0051 (to {LAST_R[51]}), by the revisions in place named below; "
-        f"ADR-0069 (to {LAST_R[69]}); ADR-0077 (to {LAST_R[77]}).",
+        f"{six} Proposed records drawn at G12 were revised since 2026.11.17 and **their tiles are as drawn then**: "
+        f"ADR-0035 (to {LAST_R[35]}), ADR-0051 (to {LAST_R[51]}), ADR-0054 (to {LAST_R[54]}) and ADR-0055 (to "
+        f"{LAST_R[55]}), by the revisions in place named below; ADR-0069 (to {LAST_R[69]}); ADR-0077 (to "
+        f"{LAST_R[77]}).",
         "The ledger itself is drawn on H12 and H13, the disposition loop on H14, planted records and the second "
         "cell Observer on E6.",
     ], accent="amber", size=13.5, status="proposed", status_extra="the four records")
@@ -816,6 +849,9 @@ def since_g12_block(c, lx, ly, gw, what):
             ent.append(f"[[amber|pending]]: {pend}")
         if inpl:
             ent.append(f"in place, on Proposed records: {inpl}")
+        if REVPENDING_1202[k]:
+            ent.append("revisions of those pending entries, not new amendments: "
+                       + ", ".join(f"{rec} {r} (to {a})" for rec, r, a in REVPENDING_1202[k]))
         ent.append(OWED_1202[k])
         hrows.append({"cells": [f"**ADR-{k:04d}**", _adrs(h["Depends on"]), _adrs(h["Relates to"]),
                                 _adrs(h["Carries a debt against"]), "; ".join(ent)], "accent": "amber"})
@@ -826,5 +862,9 @@ def since_g12_block(c, lx, ly, gw, what):
     ph = c.para(lx, ly + 12, gw, "Each list is the records its header line names, struck text left out; the line "
                 "itself gives the sections. ADR-0080 and ADR-0081 name each other under Relates to and neither "
                 "depends on the other, so no edge joins them; ADR-0079 depends on ADR-0078, the one edge in the "
-                "band.", 13.5, "muted")
+                "band. ADR-0024 R3, ADR-0037 R6 and ADR-0039 R6 are History rows of kind \"Revision (to pending "
+                "An)\": each revises an amendment already pending by a note, on ⟨A4⟩'s alternation, on §5's one "
+                "pair and on ⟨A3⟩'s workflow clause (ADR-0081 §9 ⟨R4⟩); none is a new amendment, and the pending "
+                f"count stays {n['pending']}.",
+                13.5, "muted")
     return ly + 12 + ph

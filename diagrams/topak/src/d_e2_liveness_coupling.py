@@ -6,7 +6,11 @@ Amended 2026.12.02: ADR-0039 gained two pending amendments, A4 (with ADR-0080, P
 numbers and condition 3 through the map, four bounds in the values file, LP-4 decided) and A5 (with ADR-0081,
 Proposed: coupling to every declared cell Observer, for an admit, the next round's grant and a promotion, and the
 availability sentence reversed). Neither is applied, so the accepted text stays drawn as it was and each entry is an
-amber note beside what it would change. What the diagram expects of the record is below `ID`."""
+amber note beside what it would change. What the diagram expects of the record is below `ID`.
+Brought to pin 532ea06 the same day: ADR-0039 gained History row R6, a revision to pending A5 and not a new
+amendment, and with it a third `Pending ⟨A5⟩` note in §2, under ⟨A3⟩'s pending text: a workflow's edge would wait on
+every declared cell Observer's coverage. E2 draws no workflow edge (A3 is ADR-0054's and is C9's to draw), so the
+note is expected, in NOT_DRAWN, and not drawn, as A3 is; the sources name R6 for what it is."""
 import re
 
 import lib
@@ -31,7 +35,7 @@ PENDING = {
             "Planted records in Run are decided by ADR-0080.",
             "detection fails open against a colluding Observer that can tell a planted record from a real one "
             "(ADR-0080, A-0080-1)")),
-        "A5": ("ADR-0081", ("2", "2", "3", "6", "7", "8"), (
+        "A5": ("ADR-0081", ("2", "2", "2", "3", "6", "7", "8"), (
             "\"for at least one cell Observer `o` in its cell\" is to read \"for every cell Observer seat "
             "declared for "
             "its cell\"",
@@ -55,6 +59,22 @@ PENDING = {
             "This condition was met as written and is not reopened.")),
         "A3": ("ADR-0054", ("2",), ()),    # not drawn here: coverage at a workflow's edge (ADR-0054, Proposed)
     },
+}
+# Inline pending notes the diagram expects and does not draw: {tag: (section, which of the tag's notes in that
+# section, what it opens with, what it ends with)}. A5's third note in §2 (History R6) is on ⟨A3⟩'s pending clause,
+# coverage at a workflow's edge, and E2 draws no workflow edge. If it is reworded, read it and decide again.
+NOT_DRAWN = {
+    "decisions/ADR-0039.md": {
+        "A5": ("2", 2, "**⟨A3⟩'s pending clause would follow** (ADR-0081 §3, Proposed). Where ⟨A3⟩'s pending text "
+               "above has an edge \"enabled only when a cell Observer of the node's cell has a mark at or beyond "
+               "that round's seal\", it would read: only when every declared cell Observer of the node's cell has.",
+               "This takes force only where both ⟨A3⟩ and ⟨A5⟩ do.*"),
+    },
+}
+# History rows that revise a pending entry and are not amendments themselves: {row: (its Kind cell, what its Change
+# cell opens with)}. Every row whose Kind is "Revision (to pending …)" must be here, and each tag must be pending.
+REVISES_PENDING = {
+    "decisions/ADR-0039.md": {"R6": ("Revision (to pending A5)", "**A5 reaches ⟨A3⟩'s pending clause.**")},
 }
 # History rows that read Pending for a tag the Pending line has as ratified: A1's row, ratified in Batch 20 (B20).
 STALE_ROWS = {"decisions/ADR-0039.md": ("A1",)}
@@ -126,6 +146,21 @@ def _expected():
             whole = " ".join(text for _, text in r["notes"][tag])
             for q in says:
                 _need(q in whole, f"{rel}: {tag}'s note no longer says {q!r}: {again}")
+        for tag, (sec, k, opens, ends) in NOT_DRAWN.get(rel, {}).items():
+            mine = [text for s_, text in r["notes"][tag] if s_ == sec]
+            _need(len(mine) > k and mine[k].startswith(opens) and mine[k].endswith(ends),
+                  f"{rel}: {tag}'s note {k + 1} in §{sec}, which E2 expects and does not draw, is not as recorded: "
+                  f"{again}, and decide again whether E2 draws it")
+        revs = {t: (cells[1], cells[2]) for t, cells in r["history"].items()
+                if cells[1].startswith("Revision (to pending")}
+        want = REVISES_PENDING.get(rel, {})
+        _need(sorted(revs) == sorted(want) and all(revs[t][0] == k_ and revs[t][1].startswith(o)
+                                                   for t, (k_, o) in want.items()),
+              f"{rel}: History rows that revise a pending entry are {sorted(revs)}, each with its Kind and "
+              f"Change: {[revs[t][0] for t in sorted(revs)]}: {again}")
+        for t, (k_, _) in want.items():
+            _need(re.fullmatch(r"Revision \(to pending (A\d+)\)", k_).group(1) in expect,
+                  f"{rel}: {t} revises an entry E2 does not have as pending: {again}")
         for q in ACCEPTED.get(rel, ()):
             _need(q in r["text"], f"{rel} no longer says {q!r}: the accepted text E2 draws has changed")
     _need(ADR_0024_A5 in _record("decisions/ADR-0024.md")["pending_line"], "ADR-0024's Pending line no longer has "
@@ -171,7 +206,9 @@ def _build():
                "ADR-0081, Proposed), drafted 2026.12.02. The accepted text is in force and is what is drawn; each "
                "pending entry is an amber note beside what it would change, and E6 draws the proposed design whole.",
                3000, "ADR-0039 §1–§8, Options, Findings 1–4, History R1–R5, A1, A2, B14, B20, B25, B34, A4 and A5 "
-               "(pending), its Pending line; ADR-0080 §2, §3, §4, §7, §8 and ADR-0081 §3, §6, §8, §9 (both "
+               "(pending), R6 (a revision to pending A5: its note on ⟨A3⟩'s pending clause, coverage at a "
+               "workflow's edge, is not drawn here; C9), its Pending line; "
+               "ADR-0080 §2, §3, §4, §7, §8 and ADR-0081 §3, §6, §8, §9 (both "
                "Proposed), "
                "as those notes cite them; ADR-0024 A5 (pending), by its Pending line; ADR-0042 §1–§8, "
                "A1, A2 (B20; §6 B30); ADR-0041 §2; ADR-0032 §1–§6 (B5); ADR-0007; ADR-0024 §2; ADR-0026 W1; ADR-0030 A3; "

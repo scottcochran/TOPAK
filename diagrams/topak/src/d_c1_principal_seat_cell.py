@@ -6,6 +6,10 @@ Amended 2026.12.02: ADR-0081 (Proposed) would seat two cell Observers in a cell,
 diagram draws are pending and not applied, so the accepted text stays drawn as it is and each entry is marked in
 amber where it would land: ADR-0017 A1, ADR-0016 A3, ADR-0037 A6, ADR-0038 A1 and A2, ADR-0003 A4. PENDING, PROPOSED
 and QUOTED below are compared with the records at build time.
+Brought to pin 532ea06 the same day: the note under the degeneracy table said ADR-0037 A6 was "a note below this
+table and no more", and ADR-0037 R6, a revision to pending A6, gave it a second note, under §5: three pairs of seats
+where that section has one. The sentence is restated from the record; LAST_R and three quotes are added to catch the
+like.
 """
 import re
 
@@ -21,7 +25,8 @@ ID, SLUG = "C1", "principal-seat-cell"
 PENDING = {
     "ADR-0017": ("A1",),         # three lineages where the decision says two (with ADR-0081)
     "ADR-0016": ("A3",),         # §5: seat distinctness over every pair of seats in a cell (with ADR-0081)
-    "ADR-0037": ("A6", "A5"),    # A6: a pointer below §8's table to D-0081-1; A5: the `orchestrator` kind (ADR-0054)
+    # A6: a pointer below §8's table to D-0081-1, and since R6 three pairs where §5 has one; A5: `orchestrator`
+    "ADR-0037": ("A6", "A5"),
     "ADR-0038": ("A1", "A2"),    # A1: `W(p)` over a read on the reading (ADR-0080); A2: two cell Observers (ADR-0081)
     "ADR-0003": ("A4",),         # no `observer` seat reads a round topic itself (with ADR-0080)
 }
@@ -31,7 +36,12 @@ QUOTED = {
     "ADR-0016": ("Within a cell, the Personas of every two seats must differ by lineage",
                  "the Observers' from each other", "(ADR-0081 §2, Proposed)"),
     "ADR-0037": ('D-0037-1\'s parameter, "1 or more → 0", stands',
-                 "a cell with one cell Observer is declared as ADR-0081's D-0081-1", "No row here changes"),
+                 "a cell with one cell Observer is declared as ADR-0081's D-0081-1", "No row here changes",
+                 # the note History row R6 added under §5, and the row
+                 "*Pending ⟨A6⟩, not applied. **Three pairs where this section has one** (ADR-0081 §2, Proposed; "
+                 "ADR-0016 A3). With two cell Observers a cell has three pairs of seats to cover",
+                 'This section\'s heading and its "exactly one pair to cover in each cell" would read three',
+                 "| R6 | Revision (to pending A6) | **A6 reaches §5.**"),
     "ADR-0038": ("Two cell Observers per cell is the archetype value (ADR-0081's D-0081-1 counts down from it, and "
                  "ADR-0037's D-0037-1 from one)", "(ADR-0081 §1, Proposed)",
                  "read authorization on the reading of `p`'s current round topic (ADR-0080 §5)"),
@@ -41,6 +51,7 @@ QUOTED = {
 }
 # The Proposed records those entries depend on, named here as Proposed (None: at whatever revision).
 PROPOSED = {"ADR-0080": None, "ADR-0081": None}
+LAST_R = {"ADR-0037": "R6"}     # an accepted record's last R row: R6 revises pending A6 (under §8's table)
 PEND = "[[amber|pending, not applied]]"
 
 
@@ -63,6 +74,11 @@ def _expect():
                 raise M.CorpusError(f"{rel}: {ID} expects it Proposed, at {PROPOSED[rec] or 'any revision'}; its "
                                     f"Status line says {st and st.group(1)} and its last revision is {revs[-1:]}: "
                                     f"read the record again and amend {ID}")
+        if rec in LAST_R:
+            revs = re.findall(r"^\| (R\d+) \|", t[t.index("\n## History"):], re.M)
+            if revs[-1:] != [LAST_R[rec]]:
+                raise M.CorpusError(f"{rel}: {ID} expects its last R row to be {LAST_R[rec]}, and it is "
+                                    f"{revs[-1:]}: read the new row and what it changed, and amend {ID}")
         flat = " ".join(t.split())
         for q in QUOTED.get(rec, ()):
             if q not in flat:
@@ -90,7 +106,8 @@ def build():
                "spec/Seats.tla and spec/Seats-results-2026.09.29.txt; spec/Seats_proof.tla, "
                "Seats-proof-results-2026.10.02.txt and Seats-proof-cert-results-2026.10.04.txt; ADR-0037 B25; ADR-0046 A1; "
                "ADR-0033 A7 (B29), A11, A12; pending, with ADR-0081 §1, §2, §8 "
-               "(Proposed): ADR-0017 A1, ADR-0016 A3, ADR-0037 A6, ADR-0038 A2, each with its Pending line; pending, "
+               "(Proposed): ADR-0017 A1, ADR-0016 A3, ADR-0037 A6 (and History R6, a revision to it), ADR-0038 A2, "
+               "each with its Pending line; pending, "
                "with ADR-0080 §5 (Proposed): ADR-0038 A1, ADR-0003 A4; "
                "mechanism topak-core rules.rs (`SeatDecl`), types.rs (`SeatKind`), "
                "control.rs (`Seating`); G10 §1.2, §3, §7 items 40, 43, 64, 85; G11 §1.1, §2.3, §7 items 41, 97, 101, 106")
@@ -501,10 +518,12 @@ def build():
                 "would be the archetype value in ADR-0038 §5, where this table draws the accepted one `observer` "
                 "seat per cell. E6 draws the design.", 14, "ink")
     n2 = c.para(X0 + half + 40, y, half,
-                "[[amber|ADR-0037 A6]], " + PEND + " (with ADR-0081 §1 and §8, Proposed): a note below this table "
-                "and no more. No row here changes, and D-0037-1's parameter, \"1 or more → 0\", stands; a cell "
+                "[[amber|ADR-0037 A6]], " + PEND + " (with ADR-0081 §1 and §8, Proposed): a note below this table. "
+                "No row here changes, and D-0037-1's parameter, \"1 or more → 0\", stands; a cell "
                 "with one cell Observer would be declared as ADR-0081's D-0081-1, which is the archetype as accepted "
-                "today.", 14, "ink")
+                "today. Since R6 (2026.12.02, a revision to the pending entry, with ADR-0081 §2) A6 has a second "
+                "note, under §5: with two cell Observers a cell has three pairs of seats to cover, and §5's "
+                "\"exactly one pair to cover in each cell\" would read three.", 14, "ink")
     y += max(n1, n2) + 24
     c.para(X0, y, X1 - X0,
            "Every row writes \"none\" under \"theorems voided\" and states the real loss in prose: ADR-0023 §6's "
