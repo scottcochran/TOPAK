@@ -1,6 +1,7 @@
 """The bands of a module's diagram (family I) for a module whose TLC results are spec/live-gen-results.sh's: a rows
 file run row by row, each section closed by a verdict line, rows that differ by their constants as well as by their
 mutation, and a record that is Proposed. Used by I22 (DualCoupling) and I23 (Planting), drawn 2026.12.02.
+The drop results (spec/proof-drop.py) are read by drops() and drawn by drop_table().
 
 Reads through modules.py (rows_file, rows_results, evidence) and draws with modpage.py's helpers. The verdicts are
 drawn in the files' own words, HOLDS and VIOLATED. Not a diagram itself: the generator imports only d_*.py.
@@ -170,6 +171,7 @@ def current(s):
     s = re.sub(r"⟨R\d+⟩", "", s)
     s = s.replace("*", "")
     s = re.sub(r"\s+", " ", s)
+    s = re.sub(r"\( ", "(", s)      # a struck run dropped just inside a bracket leaves a space there
     return re.sub(r" ([,.;:)])", r"\1", s).strip()
 
 
@@ -474,6 +476,85 @@ def scan_table(c, x, y, w, ev, sc):
                           (f"What `{_base(sc['file'])}` says of this module", 1760),
                           ("What the build compared, and the file's own words", w - 2180)], rows, size=13.5,
                    accent="blue", anchor="scan")
+
+
+# ---------------------------------------------------------------------------------------------- the drops
+DROP_RUNNER = "spec/proof-drop.py"
+_DROP_HEAD = "TOPAK — each mutation hypothesis of a lemma is needed: with it dropped, the prover fails the lemma"
+
+
+def drops(rel, ev):
+    """What spec/proof-drop.py's file says of the module: dict(file, sha, title, prover (its line), head (the
+    module's own == line), rows [dict(lemma, first, last, mut, failed)], lemmas {lemma: [(mut, failed)]} in the
+    file's order, total (its last line), dropped (the count over every module in the file), modules [the proof
+    modules it ran]). Compared both ways: the digests it names with the files at the pin, its prover with the
+    proof run's, and its rows with every `Mut # "M_X"` hypothesis of every LEMMA of the proof module, in order,
+    each lemma at the line the file gives. Every row must read "needed", and the last line must count the rows."""
+    name = ev["name"]
+    prf = ev["files"]["proof"]
+    lines = M.text(rel).rstrip("\n").split("\n")
+    _need(lines[0] == _DROP_HEAD, rel, "line 1 is not the drop results' title")
+    m = re.fullmatch(r"Prover: (tlapm \w+ \(binary sha256 [0-9a-f]{16}\)) · driver: proof-drop\.py \(sha256 "
+                     r"([0-9a-f]{16})\) · each run: tlapm --toolbox <first> <last> on a scratch copy", lines[1])
+    _need(m, rel, "line 2 is not the prover line")
+    _need(ev["proof"]["prover"].startswith(m.group(1) + " · "), rel, "its prover is not the proof run's")
+    _need(M.sha16(DROP_RUNNER) == m.group(2), rel, f"cites {DROP_RUNNER} as {m.group(2)}")
+    out = dict(file=rel, sha=M.sha16(rel), title=lines[0], prover=lines[1], rows=[], lemmas={}, modules=[])
+    n_all, mine = 0, False
+    for ln in lines[2:-1]:
+        h = re.fullmatch(r"== (\w+)\.tla \(sha256 ([0-9a-f]{16})\) · extends (\w+)\.tla \(sha256 "
+                         r"([0-9a-f]{16})\)", ln)
+        if h:
+            out["modules"].append(h.group(1) + ".tla")
+            mine = h.group(1) == f"{name}_proof"
+            if mine:
+                _need(h.group(3) == name and h.group(2) == ev["sha"][prf]
+                      and h.group(4) == ev["sha"][ev["files"]["module"]], rel, f"its digests of {name}")
+                out["head"] = ln[3:]
+            continue
+        if not ln.strip():
+            continue
+        r = re.fullmatch(r"(\w+) \(lines (\d+)-(\d+)\) without (M_\w+): (.+)", ln)
+        _need(r, rel, f"a line that is neither a module's nor a drop's: {ln[:60]!r}")
+        n_all += 1
+        v = re.fullmatch(r"needed: (\d+) obligation\(s\) of the lemma fail", r.group(5))
+        _need(v and int(v.group(1)) > 0, rel, f"{r.group(1)} without {r.group(4)}: {r.group(5)}")
+        if mine:
+            out["rows"].append(dict(lemma=r.group(1), first=int(r.group(2)), last=int(r.group(3)), mut=r.group(4),
+                                    failed=int(v.group(1))))
+    _need("head" in out, rel, f"no section for {name}_proof.tla")
+    stm = {s["name"]: s for s in ev["statements"] if s["kind"] == "LEMMA"}
+    want = [(s["name"], mt) for s in ev["statements"] if s["kind"] == "LEMMA" for mt in excluded(s)]
+    _need([(r["lemma"], r["mut"]) for r in out["rows"]] == want, rel,
+          f"its drops are not every mutation hypothesis of every lemma of {_base(prf)}, in order")
+    for r in out["rows"]:
+        _need(stm[r["lemma"]]["line"] == r["first"] <= r["last"], rel, f"{r['lemma']} is not at line {r['first']}")
+        out["lemmas"].setdefault(r["lemma"], []).append((r["mut"], r["failed"]))
+    t = re.fullmatch(r"Hypotheses dropped: (\d+) · needed: (\d+) · not needed or no verdict: (\d+)", lines[-1])
+    _need(t and int(t.group(1)) == int(t.group(2)) == n_all and t.group(3) == "0", rel,
+          "its last line does not count its rows, or a hypothesis is not needed")
+    out["total"], out["dropped"] = t.group(0), n_all
+    return out
+
+
+def drop_table(c, x, y, w, ev, dr):
+    """The drop results of the module, a row for each lemma that takes a mutation hypothesis: where the file has
+    it, and for each hypothesis dropped the obligations of the lemma the prover then fails."""
+    stm = {s["name"]: s for s in ev["statements"]}
+    rows = []
+    for lem, ds in dr["lemmas"].items():
+        r0 = next(r for r in dr["rows"] if r["lemma"] == lem)
+        rows.append([f"`{lem}`", f"lines {r0['first']} to {r0['last']}", f"`{stm[lem]['assume']}`",
+                     "\n".join(f"without `{mt}`: **needed**, {k} obligation{'s' if k != 1 else ''} of the lemma "
+                               f"fail{'' if k != 1 else 's'}" for mt, k in ds), str(len(ds))])
+    rows.append({"cells": ["**The module**", "", f"{dr['head']}",
+                           f"**{len(dr['rows'])}** dropped, each needed. The file's last line, over the "
+                           f"{len(dr['modules'])} proof modules it ran: \"{dr['total']}\"", f"**{len(dr['rows'])}**"],
+                 "accent": "teal"})
+    return c.table(x, y, [("Lemma", 300, {}), ("Its lines (the file)", 260),
+                          ("Its hypotheses (the proof module)", 1100),
+                          (f"With one mutation hypothesis dropped (`{_base(dr['file'])}`)", w - 1880),
+                          ("Dropped", 220)], rows, size=13.5, accent="teal", anchor="drops")
 
 
 def elsewhere(c, x, y, w, ev, ids):

@@ -4,9 +4,15 @@ properties and fourteen mutations, three of which are the record's own earlier t
 two places; checked by TLC in five settings of the two watchers, proved and certified by TLAPS, with two theorems
 that take one more hypothesis each than the TLC rows call for.
 
+Drawn 2026.12.02 at pin 1f9bdc0 against ADR-0080 R5, and brought the same day to pin 532ea06 and ADR-0080 R6: the scan
+has a new digest; the hypotheses dropped are 19, drawn lemma by lemma from spec/proof-drop-results-2026.12.02.txt
+(modlive.drops); the record's sentences on the two obligations Isabelle closed, on the tla-kit run and on what is owed
+are R6's, and §10's first item is drawn as R6 corrected it. The module, its proof module and their results did not
+move.
+
 Built on modpage.py's bands (family I) and modlive.py's, for results made by spec/live-gen-results.sh. Every row's
-verdict, the rows file's expected line, the header's "fails" lists, the proof module's hypotheses and ADR-0080 §10's
-figures and digests are compared with the files at build time."""
+verdict, the rows file's expected line, the header's "fails" lists, the proof module's hypotheses, the drop results
+and ADR-0080 §10's figures and digests are compared with the files at build time."""
 import re
 
 import lib
@@ -22,6 +28,7 @@ W = 3400
 
 REC = "decisions/ADR-0080.md"
 SCAN = "spec/proof-scan-results-2026.12.02.txt"
+DROPS = "spec/proof-drop-results-2026.12.02.txt"
 COND = "### 10. Ratification condition"
 H, V = L.H, L.V
 PROPS = ["PlantNeverAdmits", "PlantUnreadByThinker", "SilenceOnPlantIsCounted", "AnswerChargesNoThinker",
@@ -69,12 +76,13 @@ HEAD_NOT = ["Where a plant falls is nondeterministic, so the planting rate is ab
             "the model.", "A correlator's lag in reporting it is not modeled."]
 HEAD_KINDS = ("\"diligent\" finds against a plant before its mark is G past it and finds against nothing else; "
               "\"silent\" never finds; \"any\" may find against anything or nothing.")
-# ADR-0080 §10 at R5, as the record cites the files
+# ADR-0080 §10 at R6, as the record cites the files
 CITES = {"spec/Planting.tla": "203bd0f669bb51b8", "spec/Planting-rows.txt": "bfc5c1760264a658",
          "spec/Planting-results-2026.12.02.txt": "43b70c2b95d935da", "spec/Planting_proof.tla": "4983de1f09c2cd08",
          "spec/Planting-proof-results-2026.12.02.txt": "92657b9ed4ab902e",
-         "spec/Planting-proof-cert-results-2026.12.02.txt": "6a0321b12a587db3", SCAN: "784d728e9dd98028"}
-REVISION = "R5"
+         "spec/Planting-proof-cert-results-2026.12.02.txt": "6a0321b12a587db3", SCAN: "e62665b030adb2b1",
+         DROPS: "77a0750520167716"}
+REVISION = "R6"
 STATUS_LINE = "**Status:** Proposed · 2026.12.02"
 # runs of ADR-0080 as it reads now (struck text and revision marks dropped), each compared at build time
 R_TLC = ("183 rows, all as expected: one Thinker in one round and two watchers that read payloads, the first "
@@ -114,11 +122,33 @@ R_CERT = ("811 obligations rest on tlapm's normalization or on a proof an indepe
 R_SCAN = ("no capture, no difference under renaming, and 5 queries with an opaque constant under a binder, each the "
           "QED step of an inductive lemma and each, on the drafter's reading of the step, the step's primed goal, "
           "which names no variable bound around it.")
-R_NEEDED = ("Each hypothesis is needed: with any one of the 16 mutation hypotheses of the step lemmas removed in a "
-            "scratch copy, the prover fails.")
+R_ISABELLE = ("The scan also lists two obligations Isabelle closed and none Zenon did; the certified results count "
+              "those two among the 811, so \"a proof an independent checker accepted\" there includes Isabelle's "
+              "own.")
+R_NEEDED = ("Each hypothesis is needed: with any one of the 19 mutation hypotheses of its lemmas dropped, the prover "
+            "fails the lemma: `spec/proof-drop-results-2026.12.02.txt` (`77a0750520167716`), made by "
+            "`spec/proof-drop.py`.")
+R_NEEDED_R5 = ("The 16 given at R5 counted the lemmas of steps and `EffectEnabled` and left out `GatesValid`, which "
+               "repeats `EffectEnabled`'s three.")
 R_KIT = "In the tla-kit image `tools/TLA-KIT-PIN` names, under that image's prover, the outcome is the same count."
+R_KIT_RUN = ("That was one run on the drafter's machine on 2026.12.02, with `tools/check-proofs.sh` in the image, "
+             "and no file records it; the `proofs` job of the `results` workflow makes the same comparison on every "
+             "pull request.")
 R_STILL = "What the module does not hold (above) the proof does not either: A-0080-1 is not a property of it."
-R_OPEN = "The module (§10). Written and checked in TLC. Owed: a planting rate, more than one round and a proof."
+R_OPEN = ("The module (§10). Written and checked in TLC. Owed: a planting rate and more than one round (it is proved "
+          "since R5), and rows for it in `spec/theorem-premise-binding`.")
+# §10's first item as R6 corrected it, and the two pending entries its corrected counts are of (their own words)
+R_FIRST = ("The dependent entries are drafted: ADR-0038 §2, ADR-0039 §1 and §5, ADR-0043 §4, ADR-0003, ADR-0045 (two "
+           "rows), ADR-0039 §1's values file (four bounds), and revisions of ADR-0051 and ADR-0035 §6 while they are "
+           "Proposed.")
+R_FIRST_MET = ("Met as drafts, none applied: ADR-0038 A1, ADR-0039 A4, ADR-0043 A4, ADR-0003 A4 and ADR-0045 A6, "
+               "each pending and dependent on this record; ADR-0051 R4 and ADR-0035 R9, revisions in place. The four "
+               "bounds are in ADR-0039 A4, on §1's values file, and no entry is made on ADR-0010. Each takes force "
+               "only with this record's ratification.")
+PENDING_SAY = {
+    "decisions/ADR-0045.md": "*Pending ⟨A6⟩, not applied. **Two rows, and one component that is not a row**",
+    "decisions/ADR-0039.md": "*Pending ⟨A4⟩, not applied. **The values file gains four bounds**"}
+STILL_NOT = "where a plant falls is a free choice, so `ρ_plant` is not in it; there is one round"   # a run of R_NOT
 R_REFERENCE = "no planting, which is the reference today"
 CONDITION = [
     ("The dependent entries are drafted", ["Met as drafts, none applied"], "amber"),
@@ -134,7 +164,14 @@ CONDITION = [
     ("A reader who is not the drafter", ["Not met."], "red"),
     ("The custodian's reading of every drafter's choice.", ["Not met."], "red")]
 ELSEWHERE = ["E3", "E6", "H2"]
-N_HYP = 16   # the Mut # hypotheses of the Next... lemmas and EffectEnabled, counted at build time
+N_HYP = 19   # the Mut # hypotheses of the proof module's lemmas, counted at build time and in the drop results
+# the lemmas that take them and how many each: the Next... lemmas and EffectEnabled carry R5's 16, GatesValid 3
+HYP = {"NextAdmits": 1, "NextTopic": 1, "NextCharge": 1, "NextAside": 1, "NextCanon": 2, "NextOwn": 2, "NextCite": 1,
+       "NextCount": 1, "NextAnswering": 1, "NextMap": 2, "EffectEnabled": 3, "GatesValid": 3}
+N_STEP = 16  # ADR-0080 §10: "The 16 given at R5"
+# spec/proof-drop.py's own words on what its file does not show
+DROP_NOT = ("What it does not show: that a theorem's hypothesis is needed where the lemma it cites has none (a state "
+            "lemma lifted by PTL), and anything about a hypothesis that is not a mutation.")
 
 
 def _need(cond, what):
@@ -170,7 +207,8 @@ def build():
     for rel, sha in CITES.items():
         _need(f"`{rel}` (`{sha}`)" in rec and M.sha16(rel) == sha, f"ADR-0080 §10's digest of {rel}")
     for s in (R_TLC, R_COUNTS, R_OWN, R_NAMES, R_ADDED, R_CHANGED, R_S3, R_S3_WHY, R_S8, R_NOT, R_PROVED, R_MORE,
-              R_CERT, R_SCAN, R_NEEDED, R_KIT, R_STILL, R_OPEN, R_REFERENCE):
+              R_CERT, R_SCAN + " " + R_ISABELLE + " " + R_NEEDED + " " + R_NEEDED_R5, R_KIT + " " + R_KIT_RUN,
+              R_STILL, R_OPEN, R_REFERENCE, R_FIRST + " " + R_FIRST_MET):
         _need(s in rec, f"ADR-0080 no longer reads {s[:60]!r}")
     ce = ev["cert"]
     sc = L.scan(SCAN, ev)
@@ -179,14 +217,31 @@ def build():
           and len(BREAKS) == 14 and len(wit) == 8 and ev["proof"]["obligations"] == 829 and ce["certified"]
           and ce["ls4"] == 18 and ce["total"] - ce["ls4"] == 811 and len(sc["binder"]) == 5,
           "ADR-0080 §10's counts")
-    _need("theorem-premise-binding" not in raw, "ADR-0080 now names the binding: re-read what is owed")
+    for rel, words in PENDING_SAY.items():
+        _need(words in M.text(rel), f"{rel} no longer reads {words[:50]!r}: re-read ADR-0080 §10's first item")
+    routes = {r.split(",")[0]: k for r, k, _ in ce["routes"]}
+    _need([be for _, be in sc["closed"]] == ["isabelle"] * 2 and routes["Isabelle"] == 2 and routes["Zenon"] == 0
+          and "among the 811" in R_ISABELLE and STILL_NOT in R_NOT,
+          "the obligations Isabelle closed: re-read ADR-0080 §10's sentence on them")
+    _need(ev["proof"]["notes"] == [], "the proof results now carry a line besides their result")
+    _need(rec.count("theorem-premise-binding") == 1 and "rows for it in `spec/theorem-premise-binding`" in R_OPEN
+          and P.PREMISES.startswith("spec/theorem-premise-binding."),
+          "ADR-0080 names the binding's file elsewhere than in Open obligations: re-read what is owed")
     _need(not [r for r in P.md_table(P.PREMISES, P.PREMISE_HEAD) if NAME in r[1]], "the binding now has rows")
     _need(NAME not in M.text(M.LEAN_LATER) and "nothing is built" in rec, "Lean now names the module, or the "
           "Status note changed")
     _need(M.definition("spec/Correlator.tla", "NeverNamed") and M.definition(mod, "NeverNamed"), "NeverNamed")
     hyp = [(s["name"], len(L.excluded(s))) for s in ev["statements"] if s["kind"] == "LEMMA" and L.excluded(s)]
-    _need(sum(k for n_, k in hyp if n_.startswith("Next") or n_ == "EffectEnabled") == N_HYP
-          and f"any one of the {N_HYP} mutation hypotheses" in R_NEEDED, "the step lemmas' mutation hypotheses")
+    dr = L.drops(DROPS, ev)
+    _need(dict(hyp) == HYP == {n_: len(d) for n_, d in dr["lemmas"].items()} and sum(HYP.values()) == N_HYP
+          == len(dr["rows"]) and f"any one of the {N_HYP} mutation hypotheses of its lemmas" in R_NEEDED,
+          "the lemmas' mutation hypotheses, in the proof module, the drop results and ADR-0080 §10")
+    _need(sum(k for n_, k in hyp if n_.startswith("Next") or n_ == "EffectEnabled") == N_STEP
+          and f"The {N_STEP} given at R5" in R_NEEDED_R5 and HYP["GatesValid"] == HYP["EffectEnabled"] == 3
+          and N_STEP + HYP["GatesValid"] == N_HYP, "ADR-0080 §10's account of R5's count")
+    _need(dr["sha"] == CITES[DROPS] and L.DROP_RUNNER in R_NEEDED, "the drop results' digest")
+    _need(DROP_NOT in re.sub(r"\s+", " ", M.text(L.DROP_RUNNER)), f"{L.DROP_RUNNER} no longer says what it does not "
+          "show")
 
     c = Canvas(ID,
                "`Planting.tla`: planted records in a watcher's reading, the reading's own numbers and its map, and "
@@ -196,15 +251,17 @@ def build():
                "read at build time: a plant, a heartbeat that settles it, a finding and the map; the twelve "
                "properties; every property by every mutation, beside what the header says fails; the rows at other "
                "kinds of watcher; the witnesses; every theorem and lemma, and the two theorems that take one more "
-               "hypothesis than the TLC rows call for; the certified run and the scan; and ADR-0080 §10's figures "
-               "and digests, compared. **ADR-0080 is Proposed, and its dependent entries are pending: nothing here "
-               "is in force. What is checked or proved is of the module, not of the reference.**",
+               "hypothesis than the TLC rows call for; the certified run, the scan and the drop results; and "
+               "ADR-0080 §10's figures and digests, compared. **ADR-0080 is Proposed, and its dependent entries are "
+               "pending: nothing here is in force. What is checked or proved is of the module, not of the "
+               "reference.**",
                W,
                f"spec/Planting.tla (its header, every definition); spec/Planting_proof.tla (its header, every "
                f"THEOREM and LEMMA); {res['rows_file']}; {res['file']}; {ev['files']['proof_results']}; "
-               f"{ev['files']['cert']}; {SCAN}; {P.PREMISES} (its theorem table); ADR-0080 Status, Deployment "
-               f"position, §3, §8, §10 (R5), Open obligations, History. Every file read at the pin its links open, "
-               f"and checked equal to the tree",
+               f"{ev['files']['cert']}; {SCAN}; {DROPS}; {L.DROP_RUNNER} (its docstring); {P.PREMISES} (its theorem "
+               f"table); ADR-0080 Status, Deployment position, §3, §8, §10 ({REVISION}), Open obligations, History; "
+               f"ADR-0045 (pending A6) and ADR-0039 (pending A4), each at its Pending note's first words. Every file "
+               f"read at the pin its links open, and checked equal to the tree",
                state=lib.STATE_1202)
     X0, X1 = c.x0, c.x1
     WW = X1 - X0
@@ -402,31 +459,48 @@ def build():
             f"\"{R_SCAN}\"",
             "The file gives the count and the lines. The build finds each line to be the `BY` of a top-level QED "
             "step. That each is \"the step's primed goal\" is the drafter's reading, which no file records.",
-            f"The file lists {len(sc['closed'])} obligations Isabelle closed; the record's sentence on the scan "
-            "does not speak of them."], "amber", {}),
-        ("Two runs the record reports, with no results file", [
-            f"\"{R_NEEDED}\" (ADR-0080 §10) The record cites no file for it. Counted at build time, the lemmas' "
-            "hypotheses that exclude a mutation: " + ", ".join(f"`{n_}` {k}" for n_, k in hyp) + f". The "
-            f"`Next…` lemmas and `EffectEnabled` carry {N_HYP} of them, the record's figure, on the diagram's "
-            "reading of \"step lemmas\".",
-            f"\"{R_KIT}\" (ADR-0080 §10) The record cites no file for it."], "red", {}),
+            f"\"{R_ISABELLE}\" (ADR-0080 §10, added at {REVISION}) The file lists {len(sc['closed'])}, each "
+            f"`isabelle`, and the certified results' routes give Isabelle {routes['Isabelle']} and Zenon "
+            f"{routes['Zenon']} (compared at build time)."], "amber", {}),
+        ("A run the record reports, with no results file", [
+            f"\"{R_KIT}\" \"{R_KIT_RUN}\" (ADR-0080 §10, the second sentence added at {REVISION})",
+            "No file in the tree records that run, as the record says, so nothing here compares it."], "red", {}),
     ], size=13.5) + 50
+
+    # ---- the drops
+    y = P.band(c, X0, y, "Each mutation hypothesis of a lemma, dropped: the prover then fails the lemma "
+                         f"(`{DROPS[5:]}`)")
+    y += L.drop_table(c, X0, y, WW, ev, dr) + 14
+    y += c.para(X0, y, WW, f"\"{R_NEEDED}\" \"{R_NEEDED_R5}\" (ADR-0080 §10, {REVISION}) Counted at build time in "
+                "the proof module and compared with the file, both ways: the `Next…` lemmas that take a mutation "
+                f"hypothesis are {len([n_ for n_ in HYP if n_.startswith('Next')])} and carry "
+                f"{sum(k for n_, k in HYP.items() if n_.startswith('Next'))}, `EffectEnabled` "
+                f"{HYP['EffectEnabled']}, which is R5's {N_STEP}, and `GatesValid` {HYP['GatesValid']}: {N_HYP}. A "
+                "failed obligation is the prover not finding a proof without the hypothesis. The file's driver "
+                f"says of itself: \"{DROP_NOT}\" (`{L.DROP_RUNNER}`)", 13.5, "muted") + 50
 
     # ---- the condition
     y = P.band(c, X0, y, "ADR-0080 §10, the ratification condition: nine items, and where each stands",
                status="proposed")
-    y += L.condition_table(c, X0, y, WW, REC, COND, CONDITION, "ADR-0080 §10") + 50
+    y += L.condition_table(c, X0, y, WW, REC, COND, CONDITION, "ADR-0080 §10") + 14
+    y += c.para(X0, y, WW, f"The first item in full, as it reads at {REVISION}: \"{R_FIRST}\" \"{R_FIRST_MET}\" "
+                f"(ADR-0080 §10) {REVISION} corrected its ask to two rows on ADR-0045 and four bounds on ADR-0039 "
+                "§1's values file. The pending entries say the same of themselves: ADR-0045's pending A6 begins "
+                "\"Two rows, and one component that is not a row\", and ADR-0039's pending A4 on §1 \"The values "
+                "file gains four bounds\" (each compared at build time). Both are pending, and not applied.", 13.5,
+                "muted") + 50
 
     # ---- what is owed
     y = P.band(c, X0, y, "What is owed")
     y += P.row_cards(c, X0, y, WW, 30, [
-        ("No rows in the binding", [
+        ("No rows in the binding, and the record owes them", [
             f"`{P.PREMISES[5:]}`'s theorem table has no row whose \"Checked in\" names `Planting.tla` (checked at "
-            "build time), and ADR-0080 does not name the binding among what it owes (checked)."], "red", {}),
+            f"build time). Since {REVISION} ADR-0080 names them among what it owes: \"rows for it in "
+            "`spec/theorem-premise-binding`\" (Open obligations)."], "red", {}),
         ("The record's open obligation on the module", [
-            f"\"{R_OPEN}\" (ADR-0080, Open obligations)",
-            "That line is as R4 left it. ADR-0080 §10 at R5 says \"Proved in TLAPS\"; a planting rate and more "
-            "than one round are still not in the module."], "amber", {}),
+            f"ADR-0080, Open obligations: \"{R_OPEN}\"",
+            f"{REVISION} changed the line: a proof is no longer owed, and rows in the binding are. A planting rate "
+            f"and more than one round are still not in the module: \"{STILL_NOT}\" (ADR-0080 §10)"], "amber", {}),
         ("Not re-encoded, not built", [
             f"The Lean results the family draws (`{M.LEAN_LATER[10:]}`) do not name the module (checked at build "
             "time).", "\"nothing is built\" (ADR-0080, Status note)."], "grey", {}),
@@ -438,6 +512,6 @@ def build():
     y = P.band(c, X0, y, "The digests: every file drawn whose digest is cited, and every place that cites it")
     P.digests(c, X0, y, WW, ev, extra=[
         (rel, sha, "ADR-0080 §10") for rel, sha in CITES.items() if rel not in ev["sha"]],
-        note="ADR-0080 §10 cites the module, the rows file, the three results files, the proof module and the scan "
-             "by digest, each compared at build time.")
+        note="ADR-0080 §10 cites the module, the rows file, the three results files, the proof module, the scan and "
+             "the drop results by digest, each compared at build time.")
     return c
