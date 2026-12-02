@@ -1,8 +1,15 @@
 """E3 — The correlator's detection function: five folds over facts, a judgment tier, a store keyed by round (ADR-0051,
-Proposed, not built)."""
+Proposed, not built).
+
+Amended 2026.12.02: ADR-0051 is at R5. R4 (dependent on ADR-0080, Proposed) names a sixth correlation, `planted-past`,
+as ADR-0080's, and leaves the title's and §1's "five" and §10's module as they were; R5 (dependent on ADR-0081,
+Proposed) is a note under §9 on two correlators. The diagram draws the record in full, so it gains both paragraphs
+and both History rows, read from the record at the pin and drawn as the record words them, and it still says five
+wherever the record does. What it expects of the record's state is below `NAME_FILES`."""
 import re
 
 import lib
+import modules as M
 from lib import Canvas, text_width, linked
 
 ID, SLUG = "E3", "correlator-folds"
@@ -11,6 +18,82 @@ RECORDS = ('ADR-0051',)   # the records this diagram draws in full: a name of on
 NAME_FILES = ("spec/Correlator.tla",)
 
 W = 3200
+
+# ---- what the diagram expects the records to say; the build compares each with the record at the pin, both ways
+ADR = "decisions/ADR-0051.md"
+REVISIONS = ["—", "R1", "R2", "R3", "R4", "R5"]   # ADR-0051's History, every row in order: the record is at R5
+PENDING = []                                       # its Pending line: none
+PROPOSED = (ADR, "decisions/ADR-0080.md", "decisions/ADR-0081.md")   # each record's Status line says Proposed
+# The record still counts five: its title and §2's heading (R4: "not changed by this revision").
+STILL_FIVE = ("five correlations a second reader can recompute", "### 2. The five correlations")
+# R4's paragraph in §2 and R5's in §9 are drawn whole, as the record words them; these are where each starts and
+# ends.
+R4_SECTION, R4_STARTS = "2", "**A sixth correlation, `planted-past`, is ADR-0080's** (Proposed)"
+R4_ENDS = "The title's and §1's \"five\" are not changed by this revision, and §10's module has no planted record."
+R5_SECTION, R5_STARTS = "9", "**Two correlators is ADR-0081's archetype value as well** (its §4, Proposed)"
+R5_ENDS = "What makes two facts-only correlators independent is open there and here (finding 5)."
+R4_KIND, R5_KIND = "Revision (dependent on ADR-0080, Proposed)", "Revision (dependent on ADR-0081, Proposed)"
+PLANTING = "spec/Planting.tla"    # ADR-0080's module: that record names it and ADR-0051 does not
+
+
+def _need(cond, what):
+    if not cond:
+        raise M.CorpusError(f"E3: {what}")
+
+
+def _record(rel):
+    """What a record says of its own state at the pin: its Status word, the tags its Pending line holds as pending
+    (bold there), its History rows by tag in order, and its paragraphs that open with a revision tag, as
+    {tag: [(section, text)]}."""
+    t = M.text(rel)
+    status = re.search(r"^\*\*Status:\*\* (\w+)", t, re.M)
+    pend = re.search(r"^\*\*Pending:\*\* (.*)$", t, re.M)
+    _need(status and pend and t.count("\n## History\n") == 1, f"{rel}: no Status line, Pending line or History")
+    hist = {}
+    for ln in t.split("\n## History\n", 1)[1].splitlines():
+        m = re.match(r"\| (—|[A-Z]+\d+) \|", ln)
+        if m:
+            _need(m.group(1) not in hist, f"{rel}: History has {m.group(1)} twice")
+            hist[m.group(1)] = [x.strip() for x in ln.strip().strip("|").split(" | ")]
+    marked, sec = {}, None
+    for para in t.split("\n\n"):
+        h = re.match(r"#+ (?:(\d+)\. )?", para)
+        if h:
+            sec = h.group(1)
+        m = re.match(r"⟨(R\d+)⟩ ", para)
+        if m:
+            marked.setdefault(m.group(1), []).append((sec, " ".join(para[m.end():].split())))
+    return {"text": t, "status": status.group(1), "pending": re.findall(r"\*\*([A-Z]\d+)\*\*", pend.group(1)),
+            "pending_line": pend.group(1), "history": hist, "marked": marked}
+
+
+def _expected():
+    """The record's state, checked against the literals above; returns R4's and R5's paragraphs and History rows."""
+    r = _record(ADR)
+    for rel in PROPOSED:
+        _need(_record(rel)["status"] == "Proposed", f"{rel} is no longer Proposed: read it and redraw E3's status")
+    _need(list(r["history"]) == REVISIONS, f"ADR-0051's History is {list(r['history'])}, not {REVISIONS}: read "
+          "the new row and bring E3 to that revision")
+    _need(r["pending"] == PENDING and (PENDING or r["pending_line"] == "none."), "ADR-0051's Pending line is "
+          f"{r['pending_line'][:80]!r}: draw what is pending")
+    for s in STILL_FIVE:
+        _need(s in r["text"], f"ADR-0051 no longer says {s!r}: read its title, §1 and §2 before E3 says five")
+    out = {}
+    for tag, sec, starts, ends, kind in (("R4", R4_SECTION, R4_STARTS, R4_ENDS, R4_KIND),
+                                         ("R5", R5_SECTION, R5_STARTS, R5_ENDS, R5_KIND)):
+        got = r["marked"].get(tag, [])
+        _need(len(got) == 1 and got[0][0] == sec, f"ADR-0051 has {len(got)} paragraphs opening ⟨{tag}⟩, expected "
+              f"one, in §{sec}")
+        _need(got[0][1].startswith(starts) and got[0][1].endswith(ends), f"ADR-0051's ⟨{tag}⟩ paragraph no "
+              "longer starts and ends as E3 expects: read it again")
+        row = r["history"][tag]
+        _need(len(row) == 5 and row[1] == kind, f"ADR-0051's History row {tag} is not five cells of kind {kind!r}")
+        out[tag] = (got[0][1], row)
+    _need(sorted(t for t in r["marked"] if t not in ("R1", "R2", "R3")) == ["R4", "R5"], "ADR-0051 has paragraphs "
+          f"opening with {sorted(r['marked'])}: E3 draws R4's and R5's only")
+    _need(PLANTING in _record("decisions/ADR-0080.md")["text"] and "Planting" not in r["text"],
+          f"{PLANTING} is no longer named by ADR-0080 and not by ADR-0051")
+    return out
 
 
 def _boldfix(s):
@@ -52,17 +135,23 @@ def _row(c, x, y, w, cards, gap=24, size=14):
 
 
 def _build():
+    rev = _expected()
     c = Canvas(ID, "The correlator's detection function: " + linked("#folds", "five folds over facts") + ", a judgment tier, and a store that never "
                    "outlives its sources",
-               "ADR-0051 (Proposed 2026.10.04, at R3) answers ADR-0038's finding 1, \"the correlator has inputs but no "
+               "ADR-0051 (Proposed 2026.10.04, at R5) answers ADR-0038's finding 1, \"the correlator has inputs but no "
                "function\". It splits the function in two: five correlations, each a named fold over facts with a fixed "
                "definition that a second reader can recompute, and a judgment tier over payloads that no record can "
                "specify. Every finding only subtracts, takes effect by any-of, and waits on nothing: no admit and no "
-               "promotion waits on a correlator. **Everything drawn here is Proposed and not built at the reference**, "
+               "promotion waits on a correlator. R4 and R5 (2026.12.02, not reviewed) depend on ADR-0080 and "
+               "ADR-0081, both Proposed: R4 names a sixth correlation, `planted-past`, as ADR-0080's and leaves this "
+               "record's five as they are; R5 notes that two correlators is ADR-0081's archetype value as well. "
+               "**Everything drawn here is Proposed and not built at the reference**, "
                "where the correlator computes nothing (D-0051-1); `spec/Correlator.tla` is proved and certified, which "
                "is a claim about the module and not about any running correlator (G10 §7 items 43, 97).",
-               W, "ADR-0051 (Proposed; R1–R3: Context, §1–§10, Options, Consequences, Findings 1–8, Open obligations, "
-               "History); ADR-0038 §1–§6, findings 1–3; ADR-0039 §1, §4, §5; ADR-0042 §2, §3, A1, A2; ADR-0043 §4, A1; "
+               W, "ADR-0051 (Proposed; R1–R5: Context, §1–§10, Options, Consequences, Findings 1–8, Open obligations, "
+               "History; its Status and Pending lines); ADR-0080 §3, §4, §7, §10 and ADR-0081 §4 (both Proposed), "
+               "as ADR-0051 R4 and R5 cite them; "
+               "ADR-0038 §1–§6, findings 1–3; ADR-0039 §1, §4, §5; ADR-0042 §2, §3, A1, A2; ADR-0043 §4, A1; "
                "ADR-0047 §4, §5, §9, F1–F3 (floor `R5`–`R7`, ADR-0041 A1); ADR-0048 §2; ADR-0049 §4; ADR-0035 §6 "
                "(Proposed); ADR-0037 §3; ADR-0015; ADR-0003 A2; ADR-0005 §2; ADR-0006; ADR-0007; ADR-0046 A1; "
                "spec/Correlator.tla, spec/Correlator-results-2026.10.04.txt (22 rows), spec/Correlator_proof.tla, "
@@ -70,6 +159,7 @@ def _build():
                "spec/proof-certification.md §8, §9; mechanism/crates/topak-node/src/mechanism.rs (`record_denial`); "
                "decisions/ searched for ADR-0051's dependent entries; ToO rev 14 §5.1, §5.4; G10 §1.1, §2.9, §7 items "
                "22, 43–48, 97, §8")
+    c.note = lib.AMENDED_1202
     X0, X1 = c.x0, c.x1
     Wd = X1 - X0
     y = c.y
@@ -77,11 +167,12 @@ def _build():
     # ---- status strip
     c.text(X0, y + 15, "Status", 15, "faint", bold=True)
     px = X0 + 80
-    for lab, key, extra in [("ADR-0051", "proposed", "C4 on ratification · R3"),
+    for lab, key, extra in [("ADR-0051", "proposed", "C4 on ratification · R5"),
                             ("the correlator's folds at the reference", "notbuilt", "D-0051-1 is the reference today"),
                             ("ADR-0038", "accepted", "C3, C4"), ("ADR-0039", "accepted", "C4"),
                             ("ADR-0047, ADR-0049", "accepted", "C4 · Batch 34"),
-                            ("ADR-0035 §6", "proposed", "")]:
+                            ("ADR-0035 §6", "proposed", ""),
+                            ("ADR-0080, ADR-0081", "proposed", "2026.12.02 · R4 and R5 depend on them")]:
         c.text(px, y + 15, lab, 13.5, "ink", bold=True)
         px += text_width(lab, 13.5, True) + 8
         px += c.status(px, y, key, extra) + 24
@@ -148,7 +239,10 @@ def _build():
         "`marked-past`: an Observer whose mark passed a record another watcher found against.",
         "`distance-drift`: one cell's Reader distance departing from other cells on the same Persona.",
         "**A fold with a fixed definition**: given the same facts, every correlator computes the same result; no model "
-        "is needed."], accent="amber", size=13.5, tint=False, dash="6 4")
+        "is needed.",
+        "**A sixth, `planted-past`, is named at R4 and is ADR-0080's** (Proposed), not one of this record's five: it "
+        "takes a row in §2's table only with that record (§2, R4, drawn below)."],
+        accent="amber", size=13.5, tint=False, dash="6 4")
     my += t1 + 18
     t2 = c.card(xb + 20, my, cw - 40, "Tier 2 · Judgment (§4): not specified, and no record can", [
         "Fragmented intent, a coordination signature: whatever the correlator's Persona concludes from payloads. Its "
@@ -354,6 +448,13 @@ def _build():
     h2 += 14 + c.para(X0 + hw + 40, y + h2 + 14, hw, "\"(Proposed)\" is the record's text of 2026.10.04. **ADR-0047 and "
                       "ADR-0049 were ratified in Batch 34** (G10 §1), so §10's \"ratified first, or `carried-label` is "
                       "left out\" no longer holds the correlation back.", 13.5, "muted")
+    h2 += 16 + c.card(X0 + hw + 40, y + h2 + 16, hw, "A sixth correlation is named, and it is ADR-0080's (§2, R4, "
+                      "2026.12.02)", [
+        rev["R4"][0],
+        "Drawn as the record words it. The table above is unchanged and holds five rows. `" + PLANTING + "` is "
+        "ADR-0080's module (ADR-0080 §10), not this record's; that record's design is drawn whole in E6."],
+        accent="amber", size=13.5, status="proposed", status_extra="ADR-0080 · R4 depends on it · not reviewed",
+        tint=False, bullets=False)
     y += max(h1, h2) + 40
 
     # definitions of the four other folds
@@ -443,7 +544,10 @@ def _build():
          "None"],
     ], size=13.5, accent="amber") + 10
     y += c.para(X0, y, Wd, "A table that turns a correlation `off` is not a degeneracy. It is declared in the bundle and "
-                "visible in it.", 13.5, "muted") + 36
+                "visible in it.", 13.5, "muted") + 14
+    y += c.card(X0, y, Wd, "Two correlators, as ADR-0081 has them too (§9, R5, 2026.12.02)", [rev["R5"][0]],
+                accent="amber", size=13.5, status="proposed",
+                status_extra="ADR-0081 · R5 depends on it · not reviewed", tint=False, bullets=False) + 36
 
     c.text(X0, y + 18, "Options considered", 17, "amber", bold=True)
     y += 30
@@ -514,6 +618,8 @@ def _build():
          "(`9f20a44f783dfd92`). The certified route passes too: 445 obligations rest on `tlapm`'s normalization or a "
          "checked proof and 10 on LS4 (`spec/Correlator-proof-cert-results-2026.10.04.txt`, `48eaeb0ed25ceb1a`). No "
          "decision text changes", "`spec/Correlator_proof.tla`; `spec/proof-cert.sh`", "Proposed"],
+        rev["R4"][1],
+        rev["R5"][1],
     ], size=13, accent="amber") + 70
 
     # ======================================================================== D. the module
@@ -523,7 +629,11 @@ def _build():
                 "rounds, one item, one send (two in one witness row), one or two shared targets. **Every property is "
                 "stated over the module's own state; `CarriedCoversSplitPath` over ghost truth**: which bytes are really "
                 "an attacker's. Mutations and witnesses are behaviours and stay with TLC; the proof is over every set of "
-                "Thinkers, targets and correlators and every bound.", 14, "muted") + 18
+                "Thinkers, targets and correlators and every bound.", 14, "muted") + 10
+    y += c.para(X0, y, Wd, "**Not in this module: `planted-past`** (§2, R4). §10's module has no planted record. "
+                "`" + PLANTING + "` is ADR-0080's module (ADR-0080 §10, Proposed), not this record's, and is "
+                "drawn with "
+                "that record in E6.", 14, "amber") + 18
     y += c.table(X0, y, [("Property (module name)", Wd * 0.15, {"mono": True}), ("What it says", Wd * 0.33),
                          ("Mutation that must break it", Wd * 0.27), ("TLC (2026.10.04)", Wd * 0.13),
                          ("Proof", Wd * 0.12)], [
