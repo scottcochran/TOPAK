@@ -43,10 +43,10 @@ An opaque constant under a binder is sound when the term it stands for mentions 
   Coupling_live_proof.tla (sha256 9efafeccf705dde2): 7 lines (7 Spec => []P, P a bare name)
   Coupling_proof.tla (sha256 9c37a36c2e607d54): 8 lines (7 Spec => []P, P a bare name)
     268: ENABLED · PROVE  ENABLED GrantT
-  DualCoupling.tla (sha256 078d3116993d632a): 5 lines (2 [] between CASE arms; 1 [][A]_v, the box of an action)
-    174: ENABLED · (tLive /\ seq < R /\ \A o \in Declared : LiveO(o)) => ENABLED Effect
-    183: ENABLED · NeverEnabledWithCorrsDown == ~(ENABLED Effect /\ \A c \in Corrs : ~cUp[c])   \* an effect is enabled with both correlators down
-  DualCoupling_proof.tla (sha256 70a74a6ca8e58f9b): 10 lines (9 Spec => []P, P a bare name)
+  DualCoupling.tla (sha256 3b51275979b6134b): 5 lines (2 [] between CASE arms; 1 [][A]_v, the box of an action)
+    175: ENABLED · (tLive /\ seq < R /\ \A o \in Declared : LiveO(o)) => ENABLED Effect
+    184: ENABLED · NeverEnabledWithCorrsDown == ~(ENABLED Effect /\ \A c \in Corrs : ~cUp[c])   \* an effect is enabled with both correlators down
+  DualCoupling_proof.tla (sha256 2b0f40819552d091): 10 lines (9 Spec => []P, P a bare name)
     390: ENABLED · PROVE  ENABLED Effect
   Emergency.tla (sha256 1abae9beb82b00fa): 1 lines (1 [][A]_v, the box of an action)
   Emergency_live.tla (sha256 9685c67b42910b85): 3 lines (1 [][A]_v, the box of an action)
@@ -150,7 +150,7 @@ An opaque constant under a binder is sound when the term it stands for mentions 
   lines with an untranslated operator, outside comments: 691, of which listed in full: 64
 
 2. Runs
-== DualCoupling_proof.tla (sha256 70a74a6ca8e58f9b): 424 obligations (trivial 290 · SMT 129 · Zenon 0 · Isabelle 0 · LS4 5 · not proved 0) · 3 results reused · tlapm exit 0 · this run certifies
+== DualCoupling_proof.tla (sha256 2b0f40819552d091): 424 obligations (trivial 290 · SMT 129 · Zenon 0 · Isabelle 0 · LS4 5 · not proved 0) · 3 results reused · tlapm exit 0 · this run certifies
    SMT queries with an opaque constant under a binder: 2
      line 175 · q-17afe0fc00f7dd5a · content 571f3f0c0cff20ff · h815c3
      line 310 · q-f9c611869cbcfca3 · content 2b6bad9ecb53eeb1 · h9c871

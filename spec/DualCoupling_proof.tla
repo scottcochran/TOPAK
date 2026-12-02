@@ -31,7 +31,7 @@
 (* lifted by PTL.                                                                *)
 (*                                                                               *)
 (* UnreadBoundedEach is stated for MaxRound = 2, as Coupling.tla's is: its       *)
-(* PriorUnread names round 1. The lemma PastMark says more, for every round.     *)
+(* PriorUnread names round 1. The invariant PastMark says more, for every round. *)
 (*                                                                               *)
 (* DualCoupling.tla is cited by digest in ADR-0081 and is not edited; this       *)
 (* module extends it. The mutations and the witnesses stay with TLC; the lemmas  *)
