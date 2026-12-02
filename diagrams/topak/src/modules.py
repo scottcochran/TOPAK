@@ -120,6 +120,23 @@ MODULES = {
         tlc="spec/ToolList-results-2026.10.04.txt", shape="log", section=None,
         proof_results="spec/ToolList-proof-results-2026.10.04.txt",
         cert="spec/ToolList-proof-cert-results-2026.10.04.txt", lean=None, mirror=None, graph=False),
+    "Observers": dict(
+        module="spec/Observers.tla", proof="spec/Observers_proof.tla",
+        tlc="spec/Observers-results-2026.09.29.txt", shape="pipe", section=None,
+        proof_results="spec/Observers-proof-results-2026.10.02.txt",
+        cert="spec/Observers-proof-cert-results-2026.10.04.txt",
+        lean="spec/lean/TopakSpec/Observers.lean", mirror=None, graph=False),
+    "Coupling": dict(
+        module="spec/Coupling.tla", proof="spec/Coupling_proof.tla",
+        tlc="spec/Coupling-results-2026.09.29.txt", shape="pipe", section=None,
+        proof_results="spec/Coupling-proof-results-2026.10.02.txt",
+        cert="spec/Coupling-proof-cert-results-2026.10.04.txt",
+        lean="spec/lean/TopakSpec/Coupling.lean", mirror=None, graph=False),
+    "RunCoupling": dict(
+        module="spec/RunCoupling.tla", proof="spec/RunCoupling_proof.tla",
+        tlc="spec/RunCoupling-results-2026.09.29.txt", shape="pipe", section=None,
+        proof_results="spec/RunCoupling-proof-results-2026.10.02.txt",
+        cert="spec/RunCoupling-proof-cert-results-2026.10.04.txt", lean=None, mirror=None, graph=False),
 }
 
 
