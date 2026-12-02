@@ -1,0 +1,16 @@
+by: assistant, 2026.12.02
+filter: the eight suggested entries of derived/topak-schelling-points-2026.11.13.md §8, FL-0882 to FL-0889, none made and none decided
+# Proposed carried: the carrier names the debt
+> Open-list item 51 (honeypot validation, Open, last stated at G9) and ADR-0037's open obligations, which name LP-4. They hold the decision on LP-4. The move into Run is the entry's own and no list names it.
+FL-0885
+# Proposed carried in part: a record's open obligation covers one side
+> Each carrier is live and covers part of the entry: where it would be decided, or one of the places it names. The idea each entry adds (a focal point, a coordination capacity, a focal-agreement clause) is named in no record. Carry them only if that part is enough for you; otherwise leave the lines empty.
+FL-0882
+FL-0883
+FL-0884
+# Nothing can be proposed
+> No open-list item, record entry or gaps row names any of these. One open-list item at the next cut for the reading's eight entries, as G12 item 122 is for the scenario inventory, would carry all eight whole. Leave the lines empty to decide nothing.
+FL-0886
+FL-0887
+FL-0888
+FL-0889
