@@ -34,7 +34,7 @@ def evidence(name):
     ev = M.evidence(name)
     m = M.MODULES[name]
     f = m["live"]
-    res, want = M.live_results(f), M.live_rows(m["rows"])
+    res, want = M.rows_results(f), M.rows_file(m["rows"])
 
     def cite(rel, sha):
         got = M.sha16(rel)

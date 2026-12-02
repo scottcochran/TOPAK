@@ -784,13 +784,13 @@ def trace_results(rel):
 # with TLC's own output, closed by a verdict line
 #   "→ HOLDS|VIOLATED (expected <V>: as expected)[ · <n> distinct states (expected <n>: as expected)]"
 # and, last, "Rows: <n> · as expected: <n> · not as expected: <names|none> · ERROR: <names|none>".
-_LIVE_ROW_KINDS = ("INVARIANT", "PROPERTY", "DEADLOCK")
-_LIVE_VERDICT = re.compile(r"^→ (HOLDS|VIOLATED|ERROR)"
+_ROWS_KINDS = ("INVARIANT", "PROPERTY", "DEADLOCK")
+_ROWS_VERDICT = re.compile(r"^→ (HOLDS|VIOLATED|ERROR)"
                            r"(?: \(expected (HOLDS|VIOLATED): (as expected|NOT AS EXPECTED)\))?"
                            r"(?: · (\d+) distinct states \(expected (\d+): (as expected|NOT AS EXPECTED)\))?(.*)$")
 
 
-def live_rows(path):
+def rows_file(path):
     """A rows file of spec/live-gen-results.sh. Returns dict(file, run (its "# Run:" line, or None), expected (its
     "# expected:" line without the "# ", or None), rows [dict(name, mut, spec, kind, prop, expected, consts
     {CONST: value} (the row's own overrides), states (the count it expects, or None))])."""
@@ -805,7 +805,7 @@ def live_rows(path):
         p = ln.split("#")[0].split()
         if not p:
             continue
-        _need(len(p) >= 6 and p[3] in _LIVE_ROW_KINDS and p[5] in ("HOLDS", "VIOLATED"), path,
+        _need(len(p) >= 6 and p[3] in _ROWS_KINDS and p[5] in ("HOLDS", "VIOLATED"), path,
               f"row does not parse: {ln[:80]!r}")
         consts, states = {}, None
         for kv in p[6:]:
@@ -823,7 +823,7 @@ def live_rows(path):
     return out
 
 
-def live_results(path):
+def rows_results(path):
     """A results file of spec/live-gen-results.sh. Returns dict(file, title, head [its lines before the first
     section], module (name, sha16), runner sha16, rows_file (name, sha16), defaults {CONST: value}, expected (the
     "expected: ..." line), rows [dict(name, mut, consts {CONST: value}, spec, kind, prop, verdict, expected,
@@ -854,7 +854,7 @@ def live_results(path):
         parts = lines[i][4:].split(" · ")
         _need(len(parts) in (4, 5) and parts[1].startswith("Mut="), path, f"section line {i + 1} does not parse")
         sp = re.fullmatch(r"SPECIFICATION (\w+)", parts[-2])
-        kp = re.fullmatch(rf"({'|'.join(_LIVE_ROW_KINDS)}) (\w+)", parts[-1])
+        kp = re.fullmatch(rf"({'|'.join(_ROWS_KINDS)}) (\w+)", parts[-1])
         _need(sp and kp, path, f"section line {i + 1} does not end 'SPECIFICATION <S> · <kind> <P>'")
         consts = {}
         for kv in (parts[2].split() if len(parts) == 5 else []):
@@ -862,7 +862,7 @@ def live_results(path):
             _need(sep and k not in consts, path, f"section line {i + 1}: bad CONST=value {kv!r}")
             consts[k] = v
         name, prop = parts[0], kp.group(2)
-        vs = [_LIVE_VERDICT.match(ln) for ln in body if ln.startswith("→ ")]
+        vs = [_ROWS_VERDICT.match(ln) for ln in body if ln.startswith("→ ")]
         _need(len(vs) == 1 and vs[0] and not vs[0].group(7), path, f"section {name}: not one verdict line")
         v = vs[0]
         ok = any(ln.strip() == "Model checking completed. No error has been found." for ln in body)
