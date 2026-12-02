@@ -1,0 +1,11 @@
+TOPAK — TLAPS proof results for DualCoupling.tla: every obligation of DualCoupling_proof.tla, checked by the prover below
+Modules: DualCoupling.tla (sha256 078d3116993d632a) · DualCoupling_proof.tla (sha256 70a74a6ca8e58f9b)
+Prover: tlapm 7824dab (binary sha256 e150fb793fb28592) · backends: Z3 version 4.8.9 - 64 bit · zenon version 0.8.4 [a268] 2017-11-14 · Isabelle2025 · LS4 for PTL · driver: proof-results.sh
+Assumptions: KNat == K \in Nat · RNat == R \in Nat · MaxRoundNat == MaxRound \in Nat · HonestDecl == Honest \subseteq Declared
+Theorems: UnreadBoundedEachAlways · NoAdmitWithoutEveryObserverAlways · NoGrantWithoutEveryCoverageAlways · CorrelatorNeverGatesAlways · SafeAlways
+Lemmas: InitShape · NextShape · InitInvU · NextInvU · InvUBounded · NextNoAdmit · NextNoGrant · EffectEnabled · CorrValid · MutAnyoneNeedsOne · MutOneCoverGrants · MutFasterIgnoresSlower · MutCorrGates
+A proved obligation is a theorem of the module under its assumptions and the hypotheses the statement names; the prover, not the constants, bounds the claim. Mutations and witnesses are behaviours and stay with TLC.
+
+Zenon error: exhausted search space without finding a proof
+File "./DualCoupling_proof.tla", line 1, character 1 to line 451, character 77:
+[INFO]: All 424 obligations proved.
