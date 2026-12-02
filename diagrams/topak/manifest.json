@@ -1570,9 +1570,9 @@
    "annex-a",
    "annex-b"
   ],
-  "links": 130,
+  "links": 131,
   "links_out": 60,
-  "links_ext": 419
+  "links_ext": 426
  },
  "G2": {
   "file": "G2-deployment-lattice-2026.10.05.svg",

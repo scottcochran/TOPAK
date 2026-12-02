@@ -76,7 +76,9 @@ def list_at(root, commit, rel_dir):
 # in code font opens itself, a TLA+ name that
 # one module defines its definition, a commit or merged pull request its page. Every link out is at a commit, never a
 # branch: PIN_LINKS, or the diagram's own when it reads its files at a pin (PIN_LINKS = PIN_G12 in B11 and H9).
-PIN_LINKS = "5fe7095c3cfb108affb218fa24c5eafb3f1e2e8b"      # the commit of PR #113, 2026.11.29 (ADR-0029 A5, pending): on main when #113 merges
+PIN_LINKS = "1f9bdc0ebd71eaa89ccb9afa01b97b5f501a208c"      # the head of PR #144, 2026.12.02: ADR-0080 and
+# ADR-0081 (Proposed), their pending entries on eleven records, Planting.tla and DualCoupling.tla. On main when that
+# pull request merges.
 # The Theory of Operation is one file, rewritten at each revision; a revision is read at its tag.
 PIN_TOO_REV14 = "bd26b97375ebf1fce8821ac883a48cfe7743dc2d"  # tag ToO-rev14
 PIN_TOO_REV15 = "a77d226932854312594b92b8480d43846b50dd58"  # tag ToO-rev15
@@ -104,9 +106,10 @@ LOCAL_FAMILIES = ("I",)
 
 class _Context:
     """The diagram being built: its id, the records it draws (RECORDS), the commit its links open (PIN_LINKS), on a
-    module's diagram the files whose names its code runs open (MODULE_FILES), and its canvas, whose footer names the
-    Theory of Operation revision an unversioned "ToO §x" means."""
-    ident, records, pin, canvas, module_files = None, (), PIN_LINKS, None, ()
+    module's diagram the files whose names its code runs open (MODULE_FILES), the modules a name it writes belongs to
+    when more than one module defines the name (NAME_FILES), and its canvas, whose footer names the Theory of
+    Operation revision an unversioned "ToO §x" means."""
+    ident, records, pin, canvas, module_files, name_files = None, (), PIN_LINKS, None, (), ()
 
     def too_rev(self):
         c = self.canvas
@@ -123,6 +126,7 @@ def begin(module):
     CTX.records = tuple(getattr(module, "RECORDS", ()))
     CTX.pin = getattr(module, "PIN_LINKS", PIN_LINKS)
     CTX.module_files = tuple(getattr(module, "MODULE_FILES", ()))
+    CTX.name_files = tuple(getattr(module, "NAME_FILES", ()))
     _spans_cached.cache_clear()
 
 
@@ -630,6 +634,7 @@ class Canvas:
         self.pin = CTX.pin if CTX.ident == ident else PIN_LINKS
         self.records = CTX.records if CTX.ident == ident else ()
         self.module_files = CTX.module_files if CTX.ident == ident else ()
+        self.name_files = CTX.name_files if CTX.ident == ident else ()
         self.anchors = []  # ids of anchored groups, in the order drawn: the manifest lists them
         self.links = self.links_out = self.links_ext = 0   # made by link(): on this diagram, to another, out
         self.y = self._header()
@@ -1095,6 +1100,13 @@ class Canvas:
         d = pin.definitions().get(key) if key == raw.strip() else None
         if d:
             return pin.url(d[0], d[1]), "ext"
+        # A name more than one module defines opens nothing, unless the diagram says which modules its names are
+        # of (NAME_FILES) and exactly one of those defines it. The rule above is not loosened: with no NAME_FILES,
+        # or with two of them defining the name, it is still left as text.
+        if key == raw.strip() and self.name_files:
+            hits = [(rel, pin.defined_in(rel)[key]) for rel in self.name_files if key in pin.defined_in(rel)]
+            if len(hits) == 1:
+                return pin.url(hits[0][0], hits[0][1]), "ext"
         return None, None
 
     @staticmethod

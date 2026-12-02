@@ -81,7 +81,7 @@ own key takes that key as its id: a record (`H2-adr-map-2026.10.05.svg#ADR-0057`
 the sources' own names, so a link stays good when a layout changes.
 
 **The pins.** Every link out opens `github.com/scottcochran/TOPAK/blob/<commit>/…` at a commit, never a branch:
-`PIN_LINKS` in [`topak/src/lib.py`](topak/src/lib.py) (`5fe7095`, the commit of pull request #113, 2026.11.29), or
+`PIN_LINKS` in [`topak/src/lib.py`](topak/src/lib.py) (`1f9bdc0`, the head of pull request #144, 2026.12.02), or
 `PIN_G12` for B11 and H9, which read their files there; the Theory of Operation at its revision's tag (`PIN_TOO_REV14`
 to `16`). Lines are found in the file at that commit with git ([`topak/src/sources.py`](topak/src/sources.py)), not in
 the tree, so a link lands on the line it was made for after the file moves on. A heading of a Markdown file is opened
@@ -288,6 +288,24 @@ the pin and checks it equal to the tree. 70 diagrams' links changed, and no draw
 read their files at `PIN_G12`, did not change. No diagram draws ADR-0078 or A5. The release is the tag
 `diagrams-v0.4.0` on `ee92b93`, from run 46233190309: 72 SVGs with `pins.json` and `SHA256SUMS`. Checked after the
 release: every SVG's checksum matches the tree at the tag, and the Pages site names the tag.
+
+**Pin moved 2026.12.02, not yet released: links, one amended diagram, and a rule for a name two modules define.**
+`PIN_LINKS` moved from `5fe7095` to `1f9bdc0`, the head of pull request #144, which drafts ADR-0080 and ADR-0081
+(Proposed), adds pending entries to eleven records, and adds `Planting.tla` and `DualCoupling.tla` with their proofs.
+Seventy diagrams change, sixty-nine of them in their links only. **G1 is amended**: ADR-0045 gained a pending
+amendment, A6, below “Not rows, and why”, and G1 draws that card from the record, so it now draws A6 as a line of its
+own and its lead and sources name it; an expectation in the diagram names the pending notes below that paragraph and
+stops the build if they change. **A new declaration, `NAME_FILES`** ([`topak/src/lib.py`](topak/src/lib.py)): a TLA+
+name opens its definition only when one module defines it, and the two new modules define `NeverNamed` and
+`CorrelatorNeverGates`, which `Correlator.tla` and `Coupling.tla` also define. E3, H3 and G3 each wrote one of those
+names and would have lost the link. Each now declares the module its names are of, and a name opens there when exactly
+one declared module defines it; a diagram that declares nothing is treated as before. B11 and H9 read their files at
+`PIN_G12` and did not change. No diagram draws ADR-0080, ADR-0081 or either new module. Not amended, and still as the
+records in force have them: the diagrams that say five correlations (E1, E3) and two lineages (C1, C9, D6), which the
+pending entries would change only on ratification. Checked: 72 diagrams build with no error or warning; two rounds
+under `PYTHONHASHSEED` 0 and 1 give the same bytes; `check-links.py` accepts every link; `check-heading-anchors.py`
+found no failing file in one full run at the pin (103 files, 765 headings); two later runs each failed to fetch one or
+two pages from GitHub and compared the rest; the four heading links G1 gained after the full run were checked by hand.
 
 | Id | Diagram | What it shows |
 |---|---|---|

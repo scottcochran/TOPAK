@@ -7,6 +7,8 @@ from lib import Canvas, text_width, linked
 
 ID, SLUG = "E3", "correlator-folds"
 RECORDS = ('ADR-0051',)   # the records this diagram draws in full: a name of one opens it
+# The module a name written here is of, where another module defines the same name: `NeverNamed` is also a witness of `Planting.tla` since 2026.12.02.
+NAME_FILES = ("spec/Correlator.tla",)
 
 W = 3200
 
