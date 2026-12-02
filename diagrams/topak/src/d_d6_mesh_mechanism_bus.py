@@ -1,12 +1,65 @@
 """D6 — A workflow may be a mesh: a budget makes it end, the activation is the unit, and the mechanism is the bus
-(ADR-0055, Proposed; it widens ADR-0054, Proposed, drawn as C9)."""
+(ADR-0055, Proposed; it widens ADR-0054, Proposed, drawn as C9).
+
+Drawn 2026.10.09 against G11. Amended 2026.11.17 against G12, Batch 40 and ToO rev 16 (`Mesh_proof.tla`, ADR-0055 R3;
+the footer said so until the next amendment).
+Amended 2026.12.02: where §5 is drawn for two lineages, ADR-0017 A1 (pending with ADR-0081, Proposed; not applied)
+would make the archetype's count three, and ADR-0035 §5, which the static check cites at R8, is at R10 and says what
+three lineages would ask of the clear edges. Both are marked in amber in the card that cites ADR-0035 §5; ADR-0055
+was not revised and everything else is drawn as it was. PENDING, PROPOSED and QUOTED below are compared with the
+records at build time.
+"""
+import re
+
 import lib
+import modules as M
 from lib import Canvas, STATUS, text_width, fs
 
 ID, SLUG = "D6", "mesh-mechanism-bus"
 RECORDS = ('ADR-0055',)   # the records this diagram draws in full: a name of one opens it
 
 W = 3200
+
+# What this diagram expects of the entry and the revision it draws since 2026.12.02. A record's Pending line and its
+# inline `*Pending ⟨An⟩, not applied.` notes must name exactly the tags in PENDING; a record in PROPOSED must be
+# Proposed, with the revision given as the last row of its History; every string in QUOTED must be in its record.
+# When one is applied, withdrawn, added or reworded the build stops, until the diagram is read against the record.
+PENDING = {"ADR-0017": ("A1",)}     # three lineages where the decision says two (with ADR-0081)
+PROPOSED = {"ADR-0035": "R10", "ADR-0055": "R3", "ADR-0081": None}
+QUOTED = {
+    "ADR-0035": ("which a workflow whose clear edges are not bipartite cannot meet. ⟨R10⟩ With three (ADR-0081 §2, "
+                 "Proposed) the clear-edge graph has to be three-colourable",),
+    "ADR-0017": ('"requires two lineages" is to read "requires three lineages"', "(ADR-0081 §2, Proposed)"),
+    "ADR-0081": ("**A workflow may have odd cycles.**",),
+    "ADR-0055": ("graph** under the deployment's two lineages",),
+}
+PEND = "[[amber|pending, not applied]]"
+
+
+def _expect():
+    """Compare PENDING, PROPOSED and QUOTED with the records as they are at the pin (and in the tree)."""
+    for rec in sorted(set(PENDING) | set(PROPOSED) | set(QUOTED)):
+        rel = f"decisions/{rec}.md"
+        t = M.text(rel)
+        if rec in PENDING:
+            m = re.search(r"^\*\*Pending:\*\* (.+?)(?=\n\*\*[A-Z]|\n\n|\n---)", t, re.M | re.S)
+            line = tuple(re.findall(r"\*\*([AE]\d+)\*\*, drafted", m.group(1))) if m else None
+            notes = sorted(set(re.findall(r"^\*Pending ⟨([AE]\d+)⟩, not applied\.", t, re.M)))
+            if line != PENDING[rec] or notes != sorted(PENDING[rec]):
+                raise M.CorpusError(f"{rel}: {ID} expects {PENDING[rec]} pending; the Pending line names {line} and "
+                                    f"the inline notes {notes}: read the record again and amend {ID}")
+        if rec in PROPOSED:
+            st = re.search(r"^\*\*Status:\*\* (\w+)", t, re.M)
+            revs = re.findall(r"^\| (R\d+) \|", t[t.index("\n## History"):], re.M)
+            if not st or st.group(1) != "Proposed" or (PROPOSED[rec] and revs[-1:] != [PROPOSED[rec]]):
+                raise M.CorpusError(f"{rel}: {ID} expects it Proposed, at {PROPOSED[rec] or 'any revision'}; its "
+                                    f"Status line says {st and st.group(1)} and its last revision is {revs[-1:]}: "
+                                    f"read the record again and amend {ID}")
+        flat = " ".join(t.split())
+        for q in QUOTED.get(rec, ()):
+            if q not in flat:
+                raise M.CorpusError(f"{rel}: {ID} takes {q!r} from it, and the record no longer says it")
+
 
 def _row(c, x, y, w, specs, gap=24, size=14):
     """Cards of equal height side by side. specs: (title, body, accent, kw). Returns the height."""
@@ -45,10 +98,15 @@ def build():
         "to are entries in the consensus log. **Nothing here is in force**: `spec/Mesh.tla` is checked by TLC and, "
         "since 2026.11.11, **proved** (`Mesh_proof.tla`, certified, 8 LS4 steps; R3), which ratifies nothing, and the "
         "reference follows the record under ADR-0033 A16, pending, on a floor stage that is not in force (G12 §1.1, "
-        "§2.9, §3, §7 item 101, §8; G11 item 102, as at G12; ToO rev 16 §2.11).",
+        "§2.9, §3, §7 item 101, §8; G11 item 102, as at G12; ToO rev 16 §2.11). **Since G12**: §5's two lineages "
+        "are the accepted archetype's; ADR-0017 A1 (pending, with ADR-0081, Proposed) would make them three, and "
+        "ADR-0035 ⟨R10⟩ says what three would ask of the clear edges. Both are marked in amber under §5, and "
+        "neither is in force.",
         W, "ADR-0055 (Proposed; provenance note, status note, Context, Decision §1–§11, Options considered, "
         "Consequences, Findings 1–6, Open obligations, History R1–R3); ADR-0054 (Proposed) Context, §1–§5, §7–§9, "
-        "D-0054-1; ADR-0005 (Kafka is transport); ADR-0024 §2; ADR-0031 §2, A2; ADR-0035 §5 R8 (Proposed); "
+        "D-0054-1; ADR-0005 (Kafka is transport); ADR-0024 §2; ADR-0031 §2, A2; ADR-0035 §5 R8, R10 (Proposed; "
+        "History R10); "
+        "ADR-0017 A1 (pending, with its Pending line); ADR-0081 §2 (Proposed); "
         "ADR-0043 §1; ADR-0048 §2; ADR-0046 A1; ADR-0029 A2; ADR-0033 A16 (pending), \"Addendum — workflows and "
         "meshes\"; mechanism/GAPS-AND-ASSUMPTIONS.md I49 and its record row; spec/Mesh.tla (a5bc64953c38c9a9), mechanism/crates/topak-core/src/workflow.rs (Budget), "
         "spec/Mesh-rows.txt (23 rows), spec/Mesh-results-2026.10.07.txt (c58fa4b2e8bcc555); spec/Mesh_proof.tla "
@@ -59,7 +117,8 @@ def build():
         "ToO rev 16 §2.11. The unrolling to depth N in the budget "
         "section is drawn here from Mesh.tla's Grant and OrchGrant at N = 6, as an illustration of ADR-0055 §2",
         state=lib.STATE_G11)
-    c.note = lib.AMENDED_G12
+    c.note = lib.AMENDED_1202
+    _expect()
     X0, X1 = c.x0, c.x1
     Wd = X1 - X0
     y = c.y
@@ -72,7 +131,7 @@ def build():
             ("ADR-0055", "proposed", "C1 · R3", None),
             ("ADR-0054", "proposed", "C1–C4 · drawn in C9", None),
             ("ADR-0055's dependent entries", "open", "not drafted (§11)", None),
-            ("ADR-0035 §5", "proposed", "R8; the 2-colour entry not drafted", None),
+            ("ADR-0035 §5", "proposed", "R8, R10; the 2-colour entry not drafted", None),
             ("spec/Mesh.tla", None, "", ("Checked by TLC · proved, certified (R3) · 8 LS4 steps", "teal")),
             ("ADR-0033 A16", "draft", "pending", None),
             ("the reference at 11aaf6a", "built", "in part · on a floor stage not in force", None),
@@ -498,7 +557,13 @@ def build():
             "**Over the graph and the seatings**, at the promotion tally, where a refusal stalls (§5; ADR-0035 §5 R8, "
             "which already says a workflow whose clear edges are not bipartite cannot meet the rule).",
             "**ADR-0035 is Proposed**, so it is declared, not enforced (ADR-0054 D-0054-1). ADR-0055's entry in "
-            "ADR-0035 §5 is not drafted (§11)."],
+            "ADR-0035 §5 is not drafted (§11).",
+            "[[amber|ADR-0035 ⟨R10⟩, 2026.12.02]]: a revision of a Proposed record, dependent on ADR-0081 "
+            "(Proposed), not in force. After that sentence §5 now says that with three lineages \"the clear-edge "
+            "graph has to be three-colourable\"; ADR-0081 §2 reads it as \"A workflow may have odd cycles.\"",
+            "[[amber|ADR-0017 A1]], " + PEND + " (with ADR-0081 §2, Proposed): \"requires two lineages\" would read "
+            "\"requires three lineages\". Until it is applied the deployment's two lineages are the accepted count, "
+            "ADR-0055 §5 is not revised, and every sketch above is drawn for two. E6 draws that design."],
          "amber", {}),
         ("A cycle repeats what alternation cannot stop", [
             "Alternation keeps a trigger from crossing one clear hop into its own lineage. **It does not stop it "
