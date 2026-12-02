@@ -120,6 +120,18 @@ MODULES = {
         tlc="spec/ToolList-results-2026.10.04.txt", shape="log", section=None,
         proof_results="spec/ToolList-proof-results-2026.10.04.txt",
         cert="spec/ToolList-proof-cert-results-2026.10.04.txt", lean=None, mirror=None, graph=False),
+    # Drawn 2026.12.02 (I22, I23). Their TLC results are live-gen-results.sh's, which tlc() does not read: tlc is
+    # None, and `live` and `rows` name the files live_results() and live_rows() read (the end of this file).
+    "DualCoupling": dict(
+        module="spec/DualCoupling.tla", proof="spec/DualCoupling_proof.tla", tlc=None, shape=None, section=None,
+        live="spec/DualCoupling-results-2026.12.02.txt", rows="spec/DualCoupling-rows.txt",
+        proof_results="spec/DualCoupling-proof-results-2026.12.02.txt",
+        cert="spec/DualCoupling-proof-cert-results-2026.12.02.txt", lean=None, mirror=None, graph=False),
+    "Planting": dict(
+        module="spec/Planting.tla", proof="spec/Planting_proof.tla", tlc=None, shape=None, section=None,
+        live="spec/Planting-results-2026.12.02.txt", rows="spec/Planting-rows.txt",
+        proof_results="spec/Planting-proof-results-2026.12.02.txt",
+        cert="spec/Planting-proof-cert-results-2026.12.02.txt", lean=None, mirror=None, graph=False),
 }
 
 
@@ -762,4 +774,120 @@ def trace_results(rel):
     _need(len(out["rows"]) == out["traces"] and sum(r["steps"] for r in out["rows"]) == out["steps"], rel,
           "the summary does not count the rows")
     _need(all("0 failed" in t for t in out["tests"]), rel, "a traced suite failed")
+    return out
+
+
+# ---------------------------------------------------------------------------------------------- live-gen-results.sh
+# The fourth shape, of the modules built since October: spec/live-gen-results.sh runs a rows file (<M>-rows.txt)
+# and writes a title, a "Module:" line, a "Runner:" line and an "expected:" line, then one section per row,
+#   "=== <row> · Mut=<m> · <CONST=value ...> · SPECIFICATION <S> · INVARIANT|PROPERTY|DEADLOCK <P>"
+# with TLC's own output, closed by a verdict line
+#   "→ HOLDS|VIOLATED (expected <V>: as expected)[ · <n> distinct states (expected <n>: as expected)]"
+# and, last, "Rows: <n> · as expected: <n> · not as expected: <names|none> · ERROR: <names|none>".
+_LIVE_ROW_KINDS = ("INVARIANT", "PROPERTY", "DEADLOCK")
+_LIVE_VERDICT = re.compile(r"^→ (HOLDS|VIOLATED|ERROR)"
+                           r"(?: \(expected (HOLDS|VIOLATED): (as expected|NOT AS EXPECTED)\))?"
+                           r"(?: · (\d+) distinct states \(expected (\d+): (as expected|NOT AS EXPECTED)\))?(.*)$")
+
+
+def live_rows(path):
+    """A rows file of spec/live-gen-results.sh. Returns dict(file, run (its "# Run:" line, or None), expected (its
+    "# expected:" line without the "# ", or None), rows [dict(name, mut, spec, kind, prop, expected, consts
+    {CONST: value} (the row's own overrides), states (the count it expects, or None))])."""
+    out = dict(file=path, run=None, expected=None, rows=[])
+    for ln in text(path).split("\n"):
+        if ln.startswith("# Run: ") and out["run"] is None:
+            out["run"] = ln[len("# Run: "):]
+        if ln.startswith("# expected: ") and out["expected"] is None:
+            out["expected"] = ln[2:]
+        if ln.startswith("#"):
+            continue
+        p = ln.split("#")[0].split()
+        if not p:
+            continue
+        _need(len(p) >= 6 and p[3] in _LIVE_ROW_KINDS and p[5] in ("HOLDS", "VIOLATED"), path,
+              f"row does not parse: {ln[:80]!r}")
+        consts, states = {}, None
+        for kv in p[6:]:
+            k, sep, v = kv.partition("=")
+            _need(sep and k not in consts, path, f"row {p[0]}: bad CONST=value {kv!r}")
+            if k == "states":
+                states = int(v)
+            else:
+                consts[k] = v
+        out["rows"].append(dict(name=p[0], mut=p[1], spec=p[2], kind=p[3], prop=p[4], expected=p[5], consts=consts,
+                                states=states))
+    _need(out["rows"], path, "no rows")
+    names = [r["name"] for r in out["rows"]]
+    _need(len(set(names)) == len(names), path, "a row name twice")
+    return out
+
+
+def live_results(path):
+    """A results file of spec/live-gen-results.sh. Returns dict(file, title, head [its lines before the first
+    section], module (name, sha16), runner sha16, rows_file (name, sha16), defaults {CONST: value}, expected (the
+    "expected: ..." line), rows [dict(name, mut, consts {CONST: value}, spec, kind, prop, verdict, expected,
+    as_expected, states (distinct states found, when TLC stopped), states_expected, line)], summary dict(rows, ok,
+    notok, error)). Each section's verdict line is checked against TLC's own output in the section."""
+    lines = text(path).split("\n")
+    starts = [i for i, ln in enumerate(lines) if ln.startswith("=== ")]
+    _need(starts, path, "no '=== ' sections")
+    head = [ln for ln in lines[:starts[0]] if ln.strip()]
+    _need(len(head) == 4 and head[0].startswith("TOPAK — ") and head[3].startswith("expected: "), path,
+          "the header is not a title, a Module: line, a Runner: line and an expected: line")
+    m = re.match(r"^Module: (\w+\.tla) \(sha256 ([0-9a-f]{16})\) · ", head[1])
+    _need(m, path, "bad Module: line")
+    r = re.match(r"^Runner: live-gen-results\.sh \(sha256 ([0-9a-f]{16})\) · rows: (\S+) \(sha256 ([0-9a-f]{16})\)"
+                 r"(?: · (.*?) unless the row says otherwise)? · ", head[2])
+    _need(r, path, "bad Runner: line")
+    defaults = {}
+    for kv in (r.group(4) or "").split(" · "):
+        k, sep, v = kv.partition(" = ")
+        _need(not kv or (sep and k not in defaults), path, f"bad default {kv!r}")
+        if kv:
+            defaults[k] = v
+    out = dict(file=path, title=head[0], head=head, module=(m.group(1), m.group(2)), runner=r.group(1),
+               rows_file=(r.group(2), r.group(3)), defaults=defaults, expected=head[3], rows=[])
+    last = [ln for ln in lines[starts[-1]:] if ln.startswith("Rows: ")]
+    for n, i in enumerate(starts):
+        body = lines[i + 1:(starts[n + 1] if n + 1 < len(starts) else len(lines))]
+        parts = lines[i][4:].split(" · ")
+        _need(len(parts) in (4, 5) and parts[1].startswith("Mut="), path, f"section line {i + 1} does not parse")
+        sp = re.fullmatch(r"SPECIFICATION (\w+)", parts[-2])
+        kp = re.fullmatch(rf"({'|'.join(_LIVE_ROW_KINDS)}) (\w+)", parts[-1])
+        _need(sp and kp, path, f"section line {i + 1} does not end 'SPECIFICATION <S> · <kind> <P>'")
+        consts = {}
+        for kv in (parts[2].split() if len(parts) == 5 else []):
+            k, sep, v = kv.partition("=")
+            _need(sep and k not in consts, path, f"section line {i + 1}: bad CONST=value {kv!r}")
+            consts[k] = v
+        name, prop = parts[0], kp.group(2)
+        vs = [_LIVE_VERDICT.match(ln) for ln in body if ln.startswith("→ ")]
+        _need(len(vs) == 1 and vs[0] and not vs[0].group(7), path, f"section {name}: not one verdict line")
+        v = vs[0]
+        ok = any(ln.strip() == "Model checking completed. No error has been found." for ln in body)
+        bad = any(re.match(rf"^Error: (?:Invariant|Action property) {prop} is violated\.$|"
+                           r"^Error: Temporal properties were violated\.$|^Error: Deadlock reached\.$", ln)
+                  for ln in body)
+        _need(ok != bad and v.group(1) == ("HOLDS" if ok else "VIOLATED"), path,
+              f"section {name}: the verdict line is not what TLC's output in the section says")
+        st = [s for s in (_STATES.match(ln) for ln in body) if s]
+        _need(len(st) == 1, path, f"section {name}: not one 'states generated' line")
+        states = int(st[0].group(2))
+        _need(v.group(4) is None or int(v.group(4)) == states, path, f"section {name}: the verdict line's states")
+        out["rows"].append(dict(
+            name=name, mut=parts[1][4:], consts=consts, spec=sp.group(1), kind=kp.group(1), prop=prop,
+            verdict=v.group(1), expected=v.group(2),
+            as_expected=v.group(3) == "as expected" and v.group(6) in (None, "as expected"),
+            states=states, states_expected=int(v.group(5)) if v.group(5) else None, line=i + 1))
+    names = [x["name"] for x in out["rows"]]
+    _need(len(set(names)) == len(names), path, "a section name twice")
+    s = re.fullmatch(r"Rows: (\d+) · as expected: (\d+) · not as expected: (.+?) · ERROR: (.+)", last[0]) \
+        if len(last) == 1 else None
+    _need(s and [ln for ln in lines if ln.strip()][-1] == last[0], path, "does not end with one 'Rows: …' line")
+    out["summary"] = dict(rows=int(s.group(1)), ok=int(s.group(2)), notok=s.group(3), error=s.group(4),
+                          line=last[0])
+    _need(out["summary"]["rows"] == len(out["rows"])
+          and out["summary"]["ok"] == sum(1 for x in out["rows"] if x["as_expected"]), path,
+          "the summary does not count the sections")
     return out
