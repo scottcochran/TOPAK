@@ -83,7 +83,7 @@ own key takes that key as its id: a record (`H2-adr-map-2026.10.05.svg#ADR-0057`
 the sources' own names, so a link stays good when a layout changes.
 
 **The pins.** Every link out opens `github.com/scottcochran/TOPAK/blob/<commit>/…` at a commit, never a branch:
-`PIN_LINKS` in [`topak/src/lib.py`](topak/src/lib.py) (`3007f80`, pull request #144 after its corrections, 2026.12.02), or
+`PIN_LINKS` in [`topak/src/lib.py`](topak/src/lib.py) (`0306387`, pull request #144 after its corrections, 2026.12.02), or
 `PIN_G12` for H9, which reads its files there; the Theory of Operation at its revision's tag (`PIN_TOO_REV14`
 to `16`). Lines are found in the file at that commit with git ([`topak/src/sources.py`](topak/src/sources.py)), not in
 the tree, so a link lands on the line it was made for after the file moves on. A heading of a Markdown file is opened
@@ -292,12 +292,14 @@ read their files at `PIN_G12`, did not change. No diagram draws ADR-0078 or A5. 
 release: every SVG's checksum matches the tree at the tag, and the Pages site names the tag.
 
 **Pin moved, thirteen diagrams drawn and thirteen amended, 2026.12.02; not yet released.** `PIN_LINKS` moved from
-`5fe7095` to `3007f80`, a commit of pull request #144, which drafts ADR-0080 and ADR-0081 (Proposed), adds pending
+`5fe7095` to `0306387`, a commit of pull request #144, which drafts ADR-0080 and ADR-0081 (Proposed), adds pending
 entries to eleven records, adds `Planting.tla` and `DualCoupling.tla` with their proofs, and enters forty-one findings
-in the ledger. It moved three times in the day: to `1f9bdc0` before any diagram was drawn, then to `532ea06` and to
-`3007f80` as the two records were corrected (ADR-0080 to R6, ADR-0081 to R4) and the ledger gained FL-0943 to FL-0983.
-Each move stopped the diagrams whose recorded expectations the change touched, nine and then three, and each was
-re-read against the new text. The family is 85 diagrams. **New:** E6, the design of those two records; H12 and H13,
+in the ledger. It moved four times in the day: to `1f9bdc0` before any diagram was drawn, then to `532ea06` and to
+`3007f80` as the two records were corrected (ADR-0080 to R6, ADR-0081 to R4) and the ledger gained FL-0943 to FL-0983,
+then to `0306387`, where both records name `spec/theorem-premise-binding.md` by its file (the path check had refused
+the name without its extension). Each move stopped the diagrams whose recorded expectations the change touched, nine,
+then three, then two (I22 and I23), and each was re-read against the new text. The family is 85 diagrams.
+**New:** E6, the design of those two records; H12 and H13,
 the findings ledger at the pin and what has moved in it since it was seeded; H14, the disposition loop of ADR-0079;
 and nine module diagrams, I15 to I23: `Observers`, `Coupling`, `RunCoupling`, `Correlator`, `Emergency`,
 `Coupling_live`, `Emergency_live`, `DualCoupling` and `Planting`. **Amended:** G1, for ADR-0045's pending A6, with an

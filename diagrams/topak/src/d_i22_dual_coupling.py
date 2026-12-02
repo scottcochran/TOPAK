@@ -124,7 +124,7 @@ R_FIVE = ("Five more, which R1 missed and the drawing of the diagrams found: ADR
           "R6 (on ⟨A3⟩'s workflow clause), ADR-0037 R6 (§5's one pair) and ADR-0024 R3 (on ⟨A4⟩'s alternation).")
 FIVE = {"ADR-0054": "R8", "ADR-0055": "R4", "ADR-0039": "R6", "ADR-0037": "R6", "ADR-0024": "R3"}
 R_OPEN = ("The module (§9), and a successor to ADR-0039 §8's. Written and checked in TLC. Owed: Build's promotion in "
-          "it (it is proved since R3), and rows for it in `spec/theorem-premise-binding`.")
+          "it (it is proved since R3), and rows for it in `spec/theorem-premise-binding.md`.")
 CONDITION = [
     ("The dependent entries are drafted", ["Met as drafts, none applied"], "amber"),
     ("A module states the properties and its mutations break them",
@@ -196,9 +196,10 @@ def build():
     _need(len(rows) == 30 and ev["proof"]["obligations"] == 424 and ce["certified"] and ce["ls4"] == 5
           and ce["total"] - ce["ls4"] == 419 and len(sc["binder"]) == 2 and len(L.split(ev, PROPS)[1]) == 5,
           "ADR-0081 §9's counts")
-    _need(rec.count("theorem-premise-binding") == 2 and "rows for it in `spec/theorem-premise-binding`" in R_OPEN
-          and "rows in `spec/theorem-premise-binding` are" in rec     # the History row of this revision
-          and P.PREMISES.startswith("spec/theorem-premise-binding."),
+    _need(rec.count("`spec/theorem-premise-binding.md`") == 3
+          and "rows for it in `spec/theorem-premise-binding.md`" in R_OPEN
+          and "rows in `spec/theorem-premise-binding.md` are" in rec  # the History row of this revision, twice
+          and rec.count("theorem-premise-binding") == 3 and P.PREMISES == "spec/theorem-premise-binding.md",
           "ADR-0081 names the binding's file elsewhere than in Open obligations and row R4: re-read what is owed")
     _need(not [r for r in P.md_table(P.PREMISES, P.PREMISE_HEAD) if NAME in r[1]], "the binding now has rows")
     _need(ev["proof"]["notes"] == [ZENON] and f"All {ev['proof']['obligations']} obligations proved" in R_ZENON,
@@ -445,7 +446,7 @@ def build():
         ("No rows in the binding, and the record owes them", [
             f"`{P.PREMISES[5:]}`'s theorem table has no row whose \"Checked in\" names `DualCoupling.tla` (checked "
             f"at build time). Since {REVISION} ADR-0081 names them among what it owes: \"rows for it in "
-            "`spec/theorem-premise-binding`\" (Open obligations)."], "red", {}),
+            "`spec/theorem-premise-binding.md`\" (Open obligations)."], "red", {}),
         ("The record's open obligation on the module", [
             f"\"{R_OPEN}\" (ADR-0081, Open obligations)",
             f"{REVISION} changed the line: a proof is no longer owed, and rows in the binding are. Build's "

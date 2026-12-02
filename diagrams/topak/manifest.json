@@ -3889,7 +3889,7 @@
   ],
   "links": 183,
   "links_out": 32,
-  "links_ext": 193,
+  "links_ext": 195,
   "module": [
    "spec/DualCoupling.tla",
    "spec/DualCoupling_proof.tla"
@@ -4015,7 +4015,7 @@
   ],
   "links": 312,
   "links_out": 44,
-  "links_ext": 276,
+  "links_ext": 278,
   "module": [
    "spec/Planting.tla",
    "spec/Planting_proof.tla"

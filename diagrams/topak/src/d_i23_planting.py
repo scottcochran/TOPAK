@@ -136,7 +136,7 @@ R_KIT_RUN = ("That was one run on the drafter's machine on 2026.12.02, with `too
              "pull request.")
 R_STILL = "What the module does not hold (above) the proof does not either: A-0080-1 is not a property of it."
 R_OPEN = ("The module (§10). Written and checked in TLC. Owed: a planting rate and more than one round (it is proved "
-          "since R5), and rows for it in `spec/theorem-premise-binding`.")
+          "since R5), and rows for it in `spec/theorem-premise-binding.md`.")
 # §10's first item as R6 corrected it, and the two pending entries its corrected counts are of (their own words)
 R_FIRST = ("The dependent entries are drafted: ADR-0038 §2, ADR-0039 §1 and §5, ADR-0043 §4, ADR-0003, ADR-0045 (two "
            "rows), ADR-0039 §1's values file (four bounds), and revisions of ADR-0051 and ADR-0035 §6 while they are "
@@ -224,9 +224,10 @@ def build():
           and "among the 811" in R_ISABELLE and STILL_NOT in R_NOT,
           "the obligations Isabelle closed: re-read ADR-0080 §10's sentence on them")
     _need(ev["proof"]["notes"] == [], "the proof results now carry a line besides their result")
-    _need(rec.count("theorem-premise-binding") == 2 and "rows for it in `spec/theorem-premise-binding`" in R_OPEN
-          and "rows in `spec/theorem-premise-binding` are" in rec     # the History row of this revision
-          and P.PREMISES.startswith("spec/theorem-premise-binding."),
+    _need(rec.count("`spec/theorem-premise-binding.md`") == 3
+          and "rows for it in `spec/theorem-premise-binding.md`" in R_OPEN
+          and "rows in `spec/theorem-premise-binding.md` are" in rec  # the History row of this revision, twice
+          and rec.count("theorem-premise-binding") == 3 and P.PREMISES == "spec/theorem-premise-binding.md",
           "ADR-0080 names the binding's file elsewhere than in Open obligations and row R6: re-read what is owed")
     _need(not [r for r in P.md_table(P.PREMISES, P.PREMISE_HEAD) if NAME in r[1]], "the binding now has rows")
     _need(NAME not in M.text(M.LEAN_LATER) and "nothing is built" in rec, "Lean now names the module, or the "
@@ -497,7 +498,7 @@ def build():
         ("No rows in the binding, and the record owes them", [
             f"`{P.PREMISES[5:]}`'s theorem table has no row whose \"Checked in\" names `Planting.tla` (checked at "
             f"build time). Since {REVISION} ADR-0080 names them among what it owes: \"rows for it in "
-            "`spec/theorem-premise-binding`\" (Open obligations)."], "red", {}),
+            "`spec/theorem-premise-binding.md`\" (Open obligations)."], "red", {}),
         ("The record's open obligation on the module", [
             f"ADR-0080, Open obligations: \"{R_OPEN}\"",
             f"{REVISION} changed the line: a proof is no longer owed, and rows in the binding are. A planting rate "
