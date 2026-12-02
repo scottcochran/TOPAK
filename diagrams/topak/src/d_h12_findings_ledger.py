@@ -1,0 +1,944 @@
+"""H12 — The findings ledger at the pin (ADR-0078, Proposed, 2026.11.28, R9): what `findings/ledger.tsv` holds. Its
+eighteen columns in three parts and who writes each; its rows by source, kind, severity, state and disposition; what
+the lint holds a disposition to; the High and Medium-High rows that are neither applied nor declined; the rows graded
+behind the latest cut; `findings/not-entered.tsv`; and the record, clause by clause.
+
+Every count is recomputed at build time from the ledger at the pin (findings.py) and compared with the literals below,
+in both directions, so the diagram stops when the ledger moves. The diagram runs no tool of the repository.
+
+Drawn 2026.12.02 at `1f9bdc0`, and brought the same day to the pin `532ea06`, where the ledger holds 41 more rows:
+DF-1 to DF-41 of `derived/topak-diagram-batch-findings-2026.12.02.md`, a group of their own in the table by source
+(`BATCH`), all open and with no disposition. Three of them state what this diagram already noted of ADR-0078's text
+(`BATCH_STATES`)."""
+import re
+
+import findings as F
+from lib import Canvas, STATE_1202, linked, poster_link
+
+ID, SLUG = "H12", "findings-ledger"
+RECORDS = ('ADR-0078',)   # the records this diagram draws in full: a name of one opens it
+
+W = 3600
+S = 14
+ADR = "decisions/ADR-0078.md"
+
+# ---------------------------------------------------------------------------------------------- what is expected
+ROWS, DIGEST = 983, "3a41588c896c1f84"
+ENTERED = {"2026.11.29": 938, "2026.12.01": 4, "2026.12.02": 41}
+# the seed (findings/README.md "The seed"; ADR-0078 §9 Z-1, Z-2, Z-7): first row, last row, what
+SEED = [(1, 340, "Part I of `register.tsv`, every row but the open obligations and pending amendments"),
+        (341, 825, "the 485 findings of `findings.tsv` that a verifier confirmed"),
+        (826, 829, "the four sentences of the register's §5, item 11, about the derived documents as documents")]
+PART1_BY_DIR = {"derived": 297, "mechanism": 19, "decisions": 12, "checkpoints": 12}
+PART1_SOURCES, READER_FILES = 32, 14
+ANNEX = "derived/topak-self-review-annex-2026.11.11"
+REGISTER = "derived/topak-open-findings-register-2026.11.11.md"
+# the rows after the seed, as findings/README.md's table lists them: first, last, source, what
+LATER = [
+    (830, 881, "derived/scenarios-2026.11.12/FINDINGS_TOPAK.md", "SF-1 to SF-26, and its 26 suggested entries"),
+    (882, 889, "derived/topak-schelling-points-2026.11.13.md", "8 suggested entries"),
+    (890, 902, "derived/topak-boundaries-sequence-assessment-2026.11.14.md", "BD-1 to BD-8, and 5 suggested entries"),
+    (903, 920, "derived/topak-sici-assessment-2026.11.16.md", "SA-1 to SA-10, and 8 suggested entries"),
+    (921, 931, "derived/topak-adr-skills-comparison-2026.11.18.md", "SK-1 to SK-7, and 4 suggested entries"),
+    (932, 938, "derived/topak-shortest-path-to-poc-2026.11.26.md", "S-1 to S-3, and L-1 to L-4"),
+]
+BY_HAND = (939, 942, ["derived/topak-ai-control-reading-qwen-3.8-reasoning-2026.12.01.md",
+                      "derived/topak-ai-control-reading-qwen-3.8-reasoning-agentic-2026.12.01.md"])
+# the rows entered on 2026.12.02 (findings/README.md, its last paragraph): first, last, source, its first and last
+# identifier; then how every one of them stands: kind, severity, state, carrier, proposed, disposition, same_as
+BATCH = (943, 983, "derived/topak-diagram-batch-findings-2026.12.02.md", "DF-1", "DF-41")
+BATCH_CELLS = ("finding", "ungraded", "open", "none", "", "", "")
+BATCH_AT = "f972e5c"     # "the commit that added the document"
+BATCH_README = ("**FL-0943 to FL-0983**, entered 2026.12.02, are DF-1 to DF-41 of "
+                "`derived/topak-diagram-batch-findings-2026.12.02.md`: what drawing and amending twenty-five "
+                "diagrams that day found in the records, the modules and the ledger. `tools/findings-rows.py "
+                "--rows` built them from the document, and each is graded as its source states it, at the commit "
+                "that added the document, and by no second reader. The document says of each item whether the "
+                "assistant checked it.")
+# the items of that document that state what band 7 notes of ADR-0078's text, and how each row's statement begins
+BATCH_STATES = {"DF-21": "ADR-0078's Status note says \"No row has a disposition.\"",
+                "DF-22": "ADR-0078 §11 marks \"The custodian has dispositioned at least one row each way\" as Not "
+                         "met, and cites the ledger by the digest `30ba0f44906dc756`, 938 rows.",
+                "DF-41": "`findings/README.md` says \"*Appears addressed* is not closed: only a disposition closes a "
+                         "row.\""}
+BY_KIND = {"finding": 669, "gap": 45, "exposure": 39, "stale sentence": 72, "suggested entry": 142, "question": 16}
+BY_SEVERITY = {"High": 11, "Medium-High": 12, "Medium": 108, "Low-Medium": 192, "Low": 188, "ungraded": 472}
+BY_STATE = {"open": 816, "partly addressed": 56, "appears addressed": 87, "superseded": 7, "cannot tell": 17}
+BY_DISP = {"applied": 87, "declined": 25, "carried": 162, F.NONE: 709}            # the cells as written
+BY_DISP_COUNTED = {"applied": 87, "declined": 25, "carried": 168, F.NONE: 703}    # as the lint's --counts counts
+# rows by severity and by state against the disposition the lint counts: applied, declined, carried, none
+SEV_X_DISP = {"High": [0, 0, 10, 1], "Medium-High": [0, 0, 1, 11], "Medium": [6, 0, 17, 85],
+              "Low-Medium": [5, 0, 8, 179], "Low": [6, 1, 3, 178], "ungraded": [70, 24, 129, 249]}
+STATE_X_DISP = {"open": [0, 3, 125, 688], "partly addressed": [0, 0, 43, 13], "appears addressed": [87, 0, 0, 0],
+                "superseded": [0, 7, 0, 0], "cannot tell": [0, 15, 0, 2]}
+# C-3: High or Medium-High, neither applied nor declined
+SERIOUS_OWED = ["FL-0341", "FL-0382", "FL-0383", "FL-0439", "FL-0466", "FL-0596", "FL-0624", "FL-0625", "FL-0676",
+                "FL-0677", "FL-0678", "FL-0718", "FL-0830", "FL-0831", "FL-0832", "FL-0833", "FL-0834", "FL-0835",
+                "FL-0836", "FL-0837", "FL-0844", "FL-0851", "FL-0855"]
+SERIOUS_CARRIED = 11
+# S-4: the latest checkpoint of manifests/index.tsv, and the commits rows are graded at: rows, behind the cut
+CUT = ("SHA256SUMS-G12", "2026.11.16", "0a1bc8d")
+STALE = 869
+GRADED = {"bbda621": (796, True), "d58070e": (52, True), "f972e5c": (41, False), "25515b5": (19, False),
+          "5a77f97": (18, False), "a366bbc": (13, True), "ba7fefd": (12, False), "34e610c": (10, False),
+          "2bf7cc5": (8, True), "d0d2bca": (7, False), "fb0998e": (3, False), "8a21243": (2, False),
+          "02f3715": (1, False), "ad52395": (1, False)}
+SEED_PIN = "bbda621"
+SAME_AS = {"FL-0021": "FL-0005", "FL-0027": "FL-0001", "FL-0028": "FL-0005", "FL-0040": "FL-0005",
+           "FL-0041": "FL-0001", "FL-0046": "FL-0036"}
+CARRIER_NONE, CARRIER_NONE_UNDECIDED = 674, 623
+PROPOSED, PROPOSED_UNDECIDED = 281, 7
+NOT_ENTERED = (6, "derived/topak-adr-skills-comparison-2026.11.18.md", ["G-1", "G-2", "G-3", "G-4", "G-5", "G-6"],
+               "a claim an outside answer made about the corpus, which the document corrects; not a finding against "
+               "the tree")
+# the digests ADR-0078 cites (§9 Z-5, Z-6; §11), compared with the files at the pin
+CITES = {"tools/findings-lint.py": "505b04dab784659b", "tools/findings-seed.py": "26a54cb1ac3fb5aa",
+         "tools/findings-rows.py": "5e7dddeff5c13010", "findings/not-entered.tsv": "28254f741444f7c0"}
+# sentences the diagram quotes, each required to be in its file (whitespace folded)
+README_FIRST = ("`ledger.tsv` is the one list of findings made against this repository: what was found, how each "
+                "finding stands, and what the custodian decided about it. The rule is ADR-0078, which is **Proposed "
+                "and not in force**. Until it is ratified this directory is a draft built to that record, and the "
+                "dispositions in it were made under a rule that is not yet in force.")
+README_CLOSES = "*Appears addressed* is not closed: only a disposition closes a row."
+ADR_QUOTES = {
+    "status": "**Status:** Proposed · 2026.11.28",
+    "s3": "*Only a disposition takes a row off the undecided count, and a `carried` row is still owed (D-4). This "
+          "record does not call a row closed.*",
+    "d1": "**A disposition is the custodian's.** Anyone, the assistant included, may write a proposal in `proposed`.",
+    "d7": "**A disposition here is the drafter's own.** Until a reader who is not the author has read the "
+          "finding, an "
+          "applied or declined row is author-dispositioned",
+    # where the record's text is behind the ledger at the pin (reported as findings; nothing is edited)
+    "no_disposition": "No row has a disposition.",
+    "each_way": "**The custodian has dispositioned at least one row each way** (D-2, D-3, D-4), so that each form is "
+                "exercised before the rule is in force. **Not met.**",
+    "digest_938": "⟨R6⟩ `30ba0f44906dc756`), ~~872~~ ⟨R5⟩ *829* rows ⟨R6⟩ *of seed and 938 in all*",
+}
+A5_PENDING = ("**Pending:** **A5**, drafted 2026.11.28, dependent on ADR-0078 (Proposed): §7's debt ledger gains a "
+              "line for the findings ledger, marked inline and not applied.")
+HISTORY_TAGS = ["—", "R1", "R2", "R3", "R4", "R5", "R6", "R7", "R8", "R9"]
+
+MET = "[[green|Met]]"
+NOTMET = "[[red|Not met]]"
+BUILT = ("Built, on main since ee92b93", "teal", None)
+PENDING = ("Pending, not applied", "amber", "6 4")
+NOTINFORCE = ("Not in force", "amber", "6 4")
+NOTDONE = ("Not built", "red", "2 3")
+
+
+def M_pin():
+    return F.M.pin().commit
+
+
+def _fold(s):
+    return re.sub(r"\s+", " ", s)
+
+
+def _expect(got, want, what, rel=F.LEDGER):
+    F.need(got == want, rel, f"{what}: the file gives {got!r} and H12 expects {want!r}. Re-read it, and amend H12")
+
+
+# ---------------------------------------------------------------------------------------------- build-time reads
+def read_all():
+    d = {}
+    rows, digest = F.ledger()
+    d["rows"], d["digest"] = rows, digest
+    eff = d["eff"] = F.effective(rows)
+    _expect(len(rows), ROWS, "the number of rows")
+    _expect(digest[:16], DIGEST, "the ledger's digest")
+    _expect(F.tally(rows, "entered", list(ENTERED)), ENTERED, "rows by date entered")
+    _expect(F.tally(rows, "kind", F.KINDS), BY_KIND, "rows by kind")
+    _expect(F.tally(rows, "severity", F.SEVERITIES), BY_SEVERITY, "rows by severity")
+    _expect(F.tally(rows, "state", F.STATES), BY_STATE, "rows by state")
+    _expect(F.dispositions(rows), BY_DISP, "rows by disposition, as written")
+    _expect(F.dispositions(rows, eff), BY_DISP_COUNTED, "rows by disposition, as the lint counts them")
+    order = F.DISPOSITIONS + [""]
+    _expect({s: [sum(1 for r in rows if r["severity"] == s and eff[r["id"]] == x) for x in order]
+             for s in F.SEVERITIES}, SEV_X_DISP, "severity against disposition")
+    _expect({s: [sum(1 for r in rows if r["state"] == s and eff[r["id"]] == x) for x in order]
+             for s in F.STATES}, STATE_X_DISP, "state against disposition")
+    # the seed and the rows after it
+    _expect(SEED[-1][1] + 1, LATER[0][0], "the seed's last row", ADR)
+    part1 = F.span(rows, *SEED[0][:2])
+    d["part1_dirs"] = F.tally(part1, lambda r: r["source"].split("/")[0], list(PART1_BY_DIR))
+    _expect(d["part1_dirs"], PART1_BY_DIR, "Part I's rows by the directory of their source")
+    _expect(len({r["source"] for r in part1}), PART1_SOURCES, "Part I's sources")
+    readers = {r["source"] for r in F.span(rows, *SEED[1][:2])}
+    F.need(all(s.startswith(ANNEX + "/findings/") for s in readers), F.LEDGER,
+           "a row of FL-0341 to FL-0825 is not from the annex's findings directory")
+    _expect(len(readers), READER_FILES, "the readers' files")
+    _expect({r["source"] for r in F.span(rows, *SEED[2][:2])}, {REGISTER}, "the source of FL-0826 to FL-0829")
+    readme = F.read(F.README)
+    table = [(int(a), int(b), src, what) for a, b, src, what in
+             re.findall(r"^\| FL-(\d{4}) to FL-(\d{4}) \| `([^`]+)` \| (.+?) \|$", readme, re.M)]
+    _expect(table, LATER, "the table of rows after the seed", F.README)
+    for a, b, src, _ in LATER:
+        _expect({r["source"] for r in F.span(rows, a, b)}, {src}, f"the source of {F.fl(a)} to {F.fl(b)}")
+    _expect({r["source"] for r in F.span(rows, *BY_HAND[:2])}, set(BY_HAND[2]), "the sources of the rows "
+                                                            "entered by hand")
+    F.need(f"**{F.fl(BY_HAND[0])} to {F.fl(BY_HAND[1])}**, entered 2026.12.01" in readme, F.README,
+           "no longer lists the rows entered on 2026.12.01")
+    # the rows entered on 2026.12.02: one more later document, listed by the README in a paragraph and not its table
+    F.need(_fold(BATCH_README) in _fold(readme), F.README,
+           "its paragraph on the rows entered on 2026.12.02 is not the one H12 quotes: re-read it, and amend H12")
+    _expect(BY_HAND[1] + 1, BATCH[0], "the first row entered on 2026.12.02", F.README)
+    batch = F.span(rows, *BATCH[:2])
+    _expect({r["source"] for r in batch}, {BATCH[2]}, f"the source of {F.fl(BATCH[0])} to {F.fl(BATCH[1])}")
+    _expect([r["source_id"] for r in batch], [f"DF-{i}" for i in range(1, len(batch) + 1)],
+            "the identifiers of the rows entered on 2026.12.02")
+    _expect((batch[0]["source_id"], batch[-1]["source_id"]), BATCH[3:], "the first and last of them")
+    _expect({r["entered"] for r in batch}, {"2026.12.02"}, "the date they were entered")
+    _expect({tuple(r[k] for k in ("kind", "severity", "state", "carrier", "proposed", "disposition", "same_as"))
+             for r in batch}, {BATCH_CELLS}, "how the rows entered on 2026.12.02 stand")
+    _expect({r["checked_at"][:7] for r in batch}, {BATCH_AT}, "the commit they are graded at")
+    added = F._git("log", "--diff-filter=A", "--format=%H", M_pin(), "--", BATCH[2]).stdout.decode().split()
+    _expect([a[:7] for a in added], [BATCH_AT], "the commit that added the document", BATCH[2])
+    by_df = {r["source_id"]: r for r in batch}
+    for k, lead in BATCH_STATES.items():
+        F.need(by_df[k]["statement"].startswith(lead), F.LEDGER,
+               f"the row for {k} of {BATCH[2]} no longer begins {lead[:50]!r}: re-read it, and amend H12's band 7")
+    _expect(BATCH[1], ROWS, "the last row the README lists", F.README)
+    # C-3 and S-4
+    owed = [r["id"] for r in rows if r["severity"] in F.SERIOUS and eff[r["id"]] not in ("applied", "declined")]
+    _expect(owed, SERIOUS_OWED, "the High and Medium-High rows neither applied nor declined (C-3)")
+    _expect(sum(1 for i in owed if eff[i] == "carried"), SERIOUS_CARRIED, "those of them carried")
+    d["cut"] = F.latest_cut()
+    _expect(d["cut"], CUT, "the latest checkpoint", F.INDEX)
+    behind = F.stale(rows, d["cut"][2])
+    graded = {}
+    for r in rows:
+        graded[r["checked_at"]] = graded.get(r["checked_at"], 0) + 1
+    _expect({c[:7]: (n, behind[c]) for c, n in graded.items()}, GRADED, "the commits rows are graded at")
+    _expect(sum(n for n, b in GRADED.values() if b), STALE, "the rows graded behind the cut (S-4)", "H12's literals")
+    d["graded"] = sorted(graded.items(), key=lambda kv: (-kv[1], kv[0]))
+    d["dates"] = {c: F.commit_date(c) for c in graded}
+    d["seed_at"] = {c: sum(1 for r in rows[:SEED[-1][1]] if r["checked_at"] == c) for c in graded}
+    # the rest
+    _expect({r["id"]: r["same_as"] for r in rows if r["same_as"]}, SAME_AS, "the rows with a `same_as`")
+    _expect(sum(r["carrier"] == "none" for r in rows), CARRIER_NONE, "the rows with carrier `none`")
+    _expect(sum(r["carrier"] == "none" and not eff[r["id"]] for r in rows), CARRIER_NONE_UNDECIDED,
+            "the rows with carrier `none` and no disposition")
+    _expect(sum(bool(r["proposed"]) for r in rows), PROPOSED, "the rows with a proposal")
+    _expect(sum(bool(r["proposed"]) and not eff[r["id"]] for r in rows), PROPOSED_UNDECIDED,
+            "the rows with a proposal and no disposition")
+    ne = [ln.split("\t") for ln in F.read(F.NOT_ENTERED).strip().split("\n")]
+    _expect(ne[0], ["source", "source_id", "reason"], "the header", F.NOT_ENTERED)
+    _expect((len(ne) - 1, ne[1][0], [x[1] for x in ne[1:]], ne[1][2]), NOT_ENTERED, "its lines", F.NOT_ENTERED)
+    F.need(len({(x[0], x[2]) for x in ne[1:]}) == 1, F.NOT_ENTERED, "its lines no longer share one source and reason")
+    for rel, sha in CITES.items():
+        _expect(F.sha16(F.read(rel)), sha, "the digest ADR-0078 cites", rel)
+    # the columns, as the README's table states them, and the sentences quoted
+    cols = re.findall(r"^\| (?:\*\*\w+\*\* )?\| `(\w+)` \| (.+?) \|$", readme, re.M)
+    _expect([c for c, _ in cols], F.COLUMNS, "the table of columns", F.README)
+    d["holds"] = dict(cols)
+    folded = _fold(readme)
+    F.need(_fold(README_FIRST) in folded, F.README, "its first paragraph is not the one H12 quotes")
+    F.need(README_CLOSES in folded, F.README, "no longer says that only a disposition closes a row: amend H12's note")
+    adr = F.read(ADR)
+    afold = _fold(adr)
+    for k, q in ADR_QUOTES.items():
+        F.need(_fold(q) in afold, ADR, f"no longer says ({k}): {q[:70]!r}. Re-read it, and amend H12")
+    a29 = _fold(F.read("decisions/ADR-0029.md"))
+    F.need(A5_PENDING in a29, "decisions/ADR-0029.md", "its Pending line no longer says A5 is drafted and not "
+                                                       "applied: "
+                                                        "re-read it and ADR-0078 §7 C-5, and amend H12")
+    d["history"] = F.history_rows(ADR, adr)
+    _expect([h[0] for h in d["history"]], HISTORY_TAGS, "the History's tags", ADR)
+    for col in F.COLUMNS:
+        F.need(f"`{col}`" in adr, ADR, f"§4 no longer names the column {col}")
+    return d
+
+
+def _parts(counts, accents):
+    return [(k, n, accents[k]) for k, n in counts.items()]
+
+
+def _matrix(c, x, y, w, title, first, table, accents, rows_total):
+    """A table of counts against the disposition the lint counts. Returns its height."""
+    cw = (w - 300) / 5
+    cols = [(first, 300, {"bold": True})] + [(t, cw) for t in ["applied", "declined", "carried, still owed",
+                                                              "not dispositioned", "rows"]]
+    body = []
+    for k, cells in table.items():
+        body.append({"cells": [k] + [str(n) if n else "·" for n in cells] + [f"**{sum(cells)}**"],
+                     "accent": accents[k]})
+    tot = [sum(v[i] for v in table.values()) for i in range(4)]
+    body.append(["all rows"] + [f"**{n}**" for n in tot] + [f"**{rows_total}**"])
+    c.text(x, y + 16, title, 15, "ink", bold=True)
+    return 30 + c.table(x, y + 30, cols, body, size=S, accent="grey")
+
+
+# ---------------------------------------------------------------------------------------------- the diagram
+def build():
+    D = read_all()
+    rows, eff = D["rows"], D["eff"]
+    n = len(rows)
+    cut_name, cut_date, cut_commit = D["cut"]
+    cut_id = cut_name.split("-")[-1]
+    h13 = poster_link("H13")
+    h14 = poster_link("H14")
+    c = Canvas(ID, f"The findings ledger at the pin: {n} rows of eighteen columns in three parts. "
+                   f"{BY_DISP['applied']} "
+               f"applied, {BY_DISP['declined']} declined, {BY_DISP['carried']} carried and still owed, "
+               f"{BY_DISP[F.NONE]} with no disposition, each made under a rule that is not yet in force",
+               "ADR-0078 (**Proposed**, 2026.11.28, revised R1 to R9; C2 attaches) keeps the corpus's findings "
+               "in one "
+               "living file, `findings/ledger.tsv`: a finding stated in a frozen file, or made with no "
+               "document, gets a "
+               "row under an identifier of its own. A row has three parts with three writers. **Found** is "
+               "written once "
+               "by whoever enters the row. **State** is graded at a named commit by whoever checks the row "
+               "against the "
+               "tree. **Disposition** is the custodian's alone: applied, declined or carried, and a carried row is "
+               "still owed. `appears addressed` is a state and not a disposition. **The record is Proposed**, so the "
+               "ledger is a draft built to it, and what it holds are dispositions made under a rule not yet in "
+               "force; "
+               "each is also the drafter's own until a reader who is not the author has read the finding (§6 D-7). "
+               f"This diagram reads the ledger at its pin, `{DIGEST}`, recomputes every count and compares it with "
+               "what it expects, so it stops when the ledger moves. What moved since the ledger was seeded is "
+               + linked(h13, "H13") + "; how a disposition is made is " + linked(h14, "H14") + ".",
+               W, "ADR-0078 R9 (Proposed): provenance note (⟨K1⟩–⟨K3⟩, ⟨Q1⟩–⟨Q4⟩), Status and Status note, "
+                  "Depends on, "
+               "Relates to, Carries a debt against, Context, §1 F-1 to F-4, §2 W-1 to W-5, §3 I-1 to I-4, §4 (its "
+               "table), §5 S-1 to S-4, §6 D-1 to D-8, §7 C-1 to C-5, §8 L-1 to L-9 with As built and Not checked, §9 "
+               "Z-1 to Z-7, §10 N-1 to N-5, §11 item by item, Options considered (whole), Consequences, Open "
+               "obligations, Annex A, History (ten rows); findings/README.md (whole); ADR-0029 Pending line "
+               "(A5). Read "
+               "at build, at the pin, and compared with the literals in this diagram's source: findings/ledger.tsv "
+               "(every row and cell), findings/not-entered.tsv, findings/README.md (its first paragraph, its "
+               "table of "
+               "columns, its table of rows after the seed, its paragraph on the rows entered on 2026.12.02), "
+               "the commit that added derived/topak-diagram-batch-findings-2026.12.02.md, "
+               "manifests/index.tsv (the latest checkpoint), the commits "
+               "rows are graded at (their dates, and whether the cut contains them), and the digests of "
+               "tools/findings-lint.py, tools/findings-seed.py and tools/findings-rows.py that §9 and §11 cite. The "
+               "counts are the diagram's own recomputation by the rules of tools/findings-lint.py --counts; the "
+               "diagram does not run the lint, and L-6 and L-9 are not recomputed. Columns and cards headed as the "
+               "diagram's reading are its own; no record makes them.",
+               state=STATE_1202)
+    X0, X1 = c.x0, c.x1
+    WW = X1 - X0
+    y = c.y
+
+    y = F.status_strip(c, X0, X1, y, [
+        ("ADR-0078", "proposed", "2026.11.28 · R9 · C2"),
+        ("the rule of the ledger", NOTINFORCE, ""),
+        ("`findings/ledger.tsv`, its seed and the lint", BUILT, ""),
+        ("every disposition in it", ("made under a rule not yet in force · the drafter's own (D-7)", "amber", "6 4"),
+         ""),
+        ("ADR-0029 A5 (the debt ledger's line, C-5)", PENDING, ""),
+        ("ADR-0069 R5 to R8 (the lint in `checks`)", "proposed", "dependent revisions"),
+        ("ADR-0079 (how a disposition is made)", "proposed", ""),
+        ("a checkpoint that measures the ledger (§7)", ("None yet: G12 was cut before the ledger", "red", "2 3"), ""),
+        ("a reader who is not the drafter (ADR-0029 A2)", ("Not met", "red", "2 3"), ""),
+        ("ADR-0029 §1, §7, A2.1, A2.2, A2.5", "accepted", ""),
+    ])
+    y += c.card(X0, y, WW, "`findings/README.md`, its first paragraph, quoted whole", [
+        "\"" + README_FIRST + "\"",
+        "**Read every count below with that sentence.** A row marked applied, declined or carried was decided by the "
+        "custodian under ADR-0078 as drafted. If the record changes when it is ratified, the rows follow it or are "
+        "presented again (ADR-0079 §7 BF-1, Proposed). The `carried` rows are not yet \"carried as named debt "
+        "into the "
+        "genesis debt ledger\" (ADR-0029 A2.1): the line that would hold them is ADR-0029 A5, pending and not "
+        "applied.",
+    ], accent="amber", size=14.5, bullets=False) + 44
+
+    # ================================================================== band 1: the row
+    y = F.band(c, X0, y, "A row: eighteen columns in three parts, each with its own writer (§4; "
+                         "`findings/README.md`, "
+               "\"The columns\" and \"Who writes what\")", status="proposed")
+    cw = WW / 18
+    spans = [(0, 8, "Found", "blue"), (8, 4, "State", "teal"), (12, 4, "Disposition", "brown"), (16, 2, "", "grey")]
+    writers = [
+        ("Whoever enters the row", [
+            "**Written once.** \"Never, once merged. A correction goes in `note`\" (§4). L-1 refuses a change to a "
+            "Found column of a row already on the base, and `tools/findings-seed.py --check` and "
+            "`tools/findings-rows.py --check` rebuild these cells from the sources and compare.",
+            "`severity` is the source's own grade. \"The ledger does not regrade it.\"",
+        ], "blue", 0, 8),
+        ("Whoever checks the row against the tree", [
+            "**Rewritten \"At every check\"**, with the commit and the evidence (§5 S-2). \"A state says "
+            "nothing about "
+            "any later commit.\"",
+            "**A state is not a disposition** (§5). `appears addressed`: \"nobody but the drafter has said "
+            "so\" (S-3).",
+        ], "teal", 8, 4),
+        ("The custodian, alone (§6 D-1; ADR-0029 §1)", [
+            "**`disposition`, `disposed`, `ref`: \"Only by the custodian\".** Nothing in the file shows whose hand "
+            "wrote a cell: \"The lint reads form\" (§8, Not checked).",
+            "**`proposed` is anyone's**, the assistant's included, and decides nothing.",
+        ], "brown", 12, 6),
+    ]
+    wh = max(c.card(0, 0, k * cw - 24, t, b, draw=False, size=S) for t, b, _, _, k in writers)
+    for t, b, acc, i, k in writers:
+        c.card(X0 + i * cw + 12, y, k * cw - 24, t, b, accent=acc, size=S, h=wh)
+    sy = y + wh + 86
+    gloss = {
+        "id": "`FL-` and four digits", "entered": "the date entered", "source": "the file that states it, or "
+                                                            "`session` "
+        "and a date", "source_id": "the source's identifier, or its line", "kind": "one of six",
+        "severity": "the source's own grade", "statement": "the source's words", "against": "the place in the tree",
+        "state": "one of five", "checked_at": "the commit graded at", "evidence": "the file and line opened there",
+        "carrier": "where the corpus carries it, or `none`", "proposed": "anyone's proposal, and whose",
+        "disposition": "empty, or one of three", "disposed": "date and source of the decision",
+        "ref": "the commit or Batch; the reason; the debt's name", "same_as": "the earlier row that is the same item",
+        "note": "anything else",
+    }
+    accent_of = {}
+    for i0, k, _, acc in spans:
+        for col in F.COLUMNS[i0:i0 + k]:
+            accent_of[col] = acc
+    accent_of["proposed"] = "grey"
+    ch = max(c.card(0, 0, cw - 10, f"`{col}`", [gloss[col]], draw=False, size=12.5, tsize=14.5, bullets=False, pad=10)
+             for col in F.COLUMNS)
+    for i, col in enumerate(F.COLUMNS):
+        c.card(X0 + i * cw + 5, sy, cw - 10, f"`{col}`", [gloss[col]], accent=accent_of[col], size=12.5, tsize=14.5,
+               bullets=False, pad=10, h=ch, anchor=f"col-{col}")
+    for i0, k, lab, acc in spans[:3]:
+        c.region(X0 + i0 * cw - 1, sy - 30, k * cw + 2, ch + 44, f"{lab}: {k} columns", acc, dash=None)
+    # the writers' arrows
+    c.arrow([(X0 + 4 * cw, y + wh), (X0 + 4 * cw, sy - 34)], "blue", sw=2.4, label="writes once", lw=140)
+    c.arrow([(X0 + 10 * cw, y + wh), (X0 + 10 * cw, sy - 34)], "teal", sw=2.4, label="regrades, at a named commit",
+            lw=220)
+    c.arrow([(X0 + 14.5 * cw, y + wh), (X0 + 14.5 * cw, sy - 34)], "brown", sw=2.6,
+            label="decides: applied, declined or carried", lw=300)
+    by = sy + ch + 14 + 76
+    below = [
+        ("What the ledger is, and is not (§1; §10)", [
+            "**One file, living** (F-1, F-2): it changes between cuts, and no freeze rule matches its path. "
+            "Tab-separated, one row for each finding, no quoting.",
+            "**Not a record** (F-3): \"It decides nothing about the design, it has no History, and a row in it does "
+            "not change what any record says.\" A finding against a record is applied by that record's own typed "
+            "History row, and the ledger row then cites it (D-6).",
+        ], "amber", 0, 8),
+        ("State is graded, and ages (§5)", [
+            "**S-4**: \"Nothing obliges anyone to regrade a row.\" A row whose `checked_at` is behind the latest "
+            f"checkpoint's commit is counted as stale: {STALE} of {n} at the pin (below).",
+        ], "teal", 8, 4),
+        ("Anyone, freely (§4)", [
+            "**`proposed`**: \"Anyone's proposal for a disposition, and whose it is\". "
+            f"{PROPOSED} rows have one at the pin; {PROPOSED_UNDECIDED} of them have no disposition.",
+            "**`same_as`, `note`**: a row that is the same item as an earlier one names it, and \"the disposition is "
+            "written on it alone\" (I-4). A correction to a Found column goes in `note`.",
+        ], "grey", 12, 6),
+    ]
+    bh = max(c.card(0, 0, k * cw - 24, t, b, draw=False, size=S) for t, b, _, _, k in below)
+    for t, b, acc, i, k in below:
+        c.card(X0 + i * cw + 12, by, k * cw - 24, t, b, accent=acc, size=S, h=bh)
+    c.arrow([(X0 + 12.5 * cw, by), (X0 + 12.5 * cw, sy + ch + 4)], "grey", sw=2.2, label="proposes", lw=110)
+    c.arrow([(X0 + 17 * cw, by), (X0 + 17 * cw, sy + ch + 4)], "grey", sw=2.2, label="links and notes", lw=140)
+    y = by + bh + 30
+    y += c.legend(X0, y, [
+        ("box", "blue", "Found: what was found, in the source's words"),
+        ("box", "teal", "State: a grading at a commit"),
+        ("box", "brown", "Disposition: the custodian's decision"),
+        ("box", "grey", "anyone's: a proposal, a link, a note"),
+        ("box", "amber", "Proposed: the rule is not in force"),
+        ("box", "red", "refused, owed, or not built"),
+    ]) + 26
+    part_of = [("Found", "blue", "Whoever enters the row", "Never, once merged. A correction goes in `note`"),
+               ("State", "teal", "Whoever checks the row against the tree", "At every check"),
+               ("Disposition", "brown", "`proposed`: anyone. The other three: the custodian (§6)",
+                "Only by the custodian"),
+               ("", "grey", "Anyone", "Freely")]
+    trows = []
+    for (i0, k, lab, _), (_, acc, who, changes) in zip(spans, part_of):
+        trows.append({"group": (f"{lab} · {k} columns · written by: {who} · changes: {changes}" if lab else
+                                f"Outside the three parts · {k} columns · written by: {who} · changes: {changes}"),
+                      "accent": acc})
+        for col in F.COLUMNS[i0:i0 + k]:
+            who_col = ("anyone" if col in ("proposed", "same_as", "note") else
+                       "the custodian" if col in F.DISPOSITION else who.lower())
+            trows.append([f"`{col}`", D["holds"][col], who_col])
+    y += c.table(X0, y, [("Column", 220, {"bold": True}),
+                         ("What it holds (`findings/README.md`, \"The columns\", read at build)", WW - 220 - 560),
+                         ("Written by (§4)", 560)], trows, size=S, accent="grey") + 60
+
+    # ================================================================== band 2: the rows
+    y = F.band(c, X0, y, f"The {n} rows at the pin: by source, by disposition, by state, by severity and by kind "
+               f"(`findings/ledger.tsv`, `{DIGEST}`; §7's counts, recomputed)", status=BUILT)
+    lw_ = 1560
+    gx = X0 + lw_ + 60
+    gw = WW - lw_ - 60
+    c.text(X0, y + 16, "**By source**: the seed of the self review of 2026.11.11, and the rows entered after it "
+           "(`findings/README.md`, \"The seed\" and \"Rows after the seed\")", 15, "ink")
+
+    def now(rs):
+        t = F.dispositions(rs, eff)
+        return f"{t['applied']} · {t['declined']} · {t['carried']} · {t[F.NONE]}"
+
+    src = [{"group": f"The seed · {F.fl(SEED[0][0])} to {F.fl(SEED[-1][1])} · {SEED[-1][1]} rows · entered "
+                     f"2026.11.29",
+            "accent": "blue"}]
+    extra = {
+        0: f" ({PART1_SOURCES} sources: " + ", ".join(f"{v} under `{k}/`" for k, v in D["part1_dirs"].items()) + ")",
+        1: f" ({READER_FILES} readers' files under the annex's `findings/`)",
+        2: " (`derived/topak-open-findings-register-2026.11.11.md`; Z-7, the drafter's choice)",
+    }
+    for i, (a, b, what) in enumerate(SEED):
+        rs = F.span(rows, a, b)
+        src.append([f"{F.fl(a)} to {F.fl(b)}", what + extra[i], str(len(rs)), now(rs)])
+    later = F.span(rows, LATER[0][0], LATER[-1][1])
+    src.append({"group": f"After the seed · {F.fl(LATER[0][0])} to {F.fl(LATER[-1][1])} · {len(later)} rows · "
+                         f"entered "
+                         "2026.11.29", "accent": "teal"})
+    for a, b, s, what in LATER:
+        rs = F.span(rows, a, b)
+        src.append([f"{F.fl(a)} to {F.fl(b)}", f"`{s}`: {what}", str(len(rs)), now(rs)])
+    hand = F.span(rows, *BY_HAND[:2])
+    src.append({"group": f"Entered by hand · {F.fl(BY_HAND[0])} to {F.fl(BY_HAND[1])} · {len(hand)} rows · entered "
+                         "2026.12.01", "accent": "brown"})
+    src.append([f"{F.fl(BY_HAND[0])} to {F.fl(BY_HAND[1])}", "Four points from the two readings of the AI-control "
+                "literature by an outside model: `" + BY_HAND[2][0] + "` and its `-agentic-` companion. \"The "
+                                                            "rest of "
+                "the two readings is not entered.\"", str(len(hand)), now(hand)])
+    batch = F.span(rows, *BATCH[:2])
+    src.append({"group": f"From one more later document · {F.fl(BATCH[0])} to {F.fl(BATCH[1])} · "
+                         f"{len(batch)} rows · entered 2026.12.02", "accent": "teal"})
+    src.append([f"{F.fl(BATCH[0])} to {F.fl(BATCH[1])}", f"`{BATCH[2]}`: {BATCH[3]} to {BATCH[4]}, \"what drawing "
+                "and amending twenty-five diagrams that day found in the records, the modules and the ledger\"",
+                str(len(batch)), now(batch)])
+    src.append(["**All rows**", f"**{F.fl(1)} to {F.fl(n)}**", f"**{n}**", f"**{now(rows)}**"])
+    st = c.table(X0, y + 32, [("Rows", 210, {"bold": True}), ("Source, and what", lw_ - 210 - 90 - 250),
+                              ("Rows", 90), ("Now: applied · declined · carried · none", 250)], src, size=S,
+                 accent="grey", anchor="by-source")
+    left_bot = y + 32 + st + 14
+    for para in [
+        f"**The seed** is built by `tools/findings-seed.py` from the register and three tables of its annex at fixed "
+        f"digests. Every seeded row was graded at `{SEED_PIN}`, the review's pin, and had no disposition when it was "
+        "seeded. Part II of the register, one row for each derived document, is not seeded: the custodian answered "
+        "\"drop them\" ⟨Q4⟩.",
+        "**After the seed**: from the derived documents dated after 2026.11.11 that are on `main`, a row for each "
+        "finding a document gives its own identifier, and for each item of a section it titles \"Suggested entries, "
+        "none made\" (Z-6, the drafter's choice). Each is graded as its source states it, by no second reader.",
+        "**Entered by hand**: \"at the custodian's instruction, and chosen by the assistant\". The readings give "
+        "their points no identifiers, so `source_id` is the line and `tools/findings-rows.py --check` does not "
+        "rebuild these rows.",
+        f"**From one more later document**: {BATCH[3]} to {BATCH[4]}, each an identified finding. "
+        "\"`tools/findings-rows.py --rows` built them from the document, and each is graded as its source states it, "
+        f"at the commit that added the document, and by no second reader\": `{BATCH_AT}`. Every one is kind "
+        f"`{BATCH_CELLS[0]}`, `{BATCH_CELLS[1]}`, `{BATCH_CELLS[2]}`, with carrier `{BATCH_CELLS[3]}`, no proposal "
+        "and no disposition. \"The document says of each item whether the assistant checked it.\"",
+        "**Not entered** (README): a finding a document states only in prose, with no identifier; and anything from "
+        "the six later documents that have neither an identified finding nor a suggested-entries section. The last "
+        "column counts a row with a `same_as` under the row it names, as the lint's `--counts` does.",
+    ]:
+        left_bot += c.para(X0, left_bot, lw_, para, 13.5, "muted") + 4
+
+    gy = y
+    bars = [
+        ("By disposition, as the cells are written", _parts(BY_DISP, F.DISP_ACCENT),
+         "**A carried row is still owed** (D-4), and every cut counts it. Only applied and declined take a finding "
+         f"off what is owed: {BY_DISP['applied'] + BY_DISP['declined']} of {n}. The lint's `--counts` puts the "
+         f"{len(SAME_AS)} rows with a `same_as` under the row they name: applied {BY_DISP_COUNTED['applied']} · "
+         f"declined {BY_DISP_COUNTED['declined']} · carried {BY_DISP_COUNTED['carried']} · not dispositioned "
+         f"{BY_DISP_COUNTED[F.NONE]}."),
+        ("By state, each graded at the commit in `checked_at`", _parts(BY_STATE, F.STATE_ACCENT),
+         "**A state is a grading, not a decision.** `appears addressed` is drawn teal and `applied` green because "
+         "they are different things: at the pin the two counts happen to be equal, since L-4 lets `applied` be "
+         "written only on a row graded appears addressed or superseded."),
+        ("By severity, the source's own grade", _parts(BY_SEVERITY, F.SEV_ACCENT),
+         "**The ledger does not regrade a severity** (§4). Only the verified findings of the self review and SF-1 to "
+         "SF-26 carry one; a suggested entry, all of Part I and "
+         f"{BATCH[3]} to {BATCH[4]} are `ungraded`."),
+        ("By kind, the register's six (F-4)", _parts(BY_KIND, F.KIND_ACCENT), None),
+    ]
+    for title, parts, note in bars:
+        c.text(gx, gy + 16, title, 15, "ink", bold=True)
+        gy += 28
+        gy += F.bar(c, gx, gy, gw, parts, h=38) + 10
+        gy += F.key(c, gx, gy, parts, "rows", maxw=gw) + 6
+        if note:
+            gy += c.para(gx, gy, gw, note, 13.5, "muted")
+        gy += 20
+    y = max(left_bot, gy) + 24
+    mw = (WW - 60) / 2
+    m1 = _matrix(c, X0, y, mw, "Severity against disposition (the diagram's cross-count; a `same_as` row under "
+                               "the row "
+                 "it names)", "Severity", SEV_X_DISP, F.SEV_ACCENT, n)
+    m2 = _matrix(c, X0 + mw + 60, y, mw, "State against disposition (the diagram's cross-count)", "State",
+                 STATE_X_DISP, F.STATE_ACCENT, n)
+    y += max(m1, m2) + 60
+
+    # ================================================================== band 3: dispositions and the lint
+    y = F.band(c, X0, y, "A disposition: the custodian's, in ADR-0029 A2.1's three ways, and what the lint "
+                         "holds each "
+               "to (§6 D-1 to D-8; §8; `findings/README.md`)", status="proposed")
+    y += F.row_cards(c, X0, y, WW, 26, [
+        (f"`applied` · {BY_DISP['applied']} rows", [
+            "**\"a change answers the finding\"** (D-2).",
+            "**Held to** (L-4, L-6): the state is appears addressed or superseded; `ref` names a commit of the "
+            "repository, or a Batch (`Batch 41, ADR-0015 E2`); where it names a commit, the row's `checked_at` has "
+            "to contain it, \"so the state was graded after the change and not before\".",
+            "**Not checked**: \"that the change `applied` cites does answer the finding\". L-6 checks that the "
+            "commit "
+            "exists and came before the grading, \"and nothing more\".",
+        ], "green", {}),
+        (f"`declined` · {BY_DISP['declined']} rows", [
+            "**\"the finding is not acted on\"** (D-3). `ref` gives the reason in at least a sentence. \"This covers "
+            "a finding that is wrong, one that has been overtaken, and one the custodian chooses not to answer.\"",
+            "**Held to** (L-4): a `disposed` and a `ref`.",
+            "**\"Declining a finding does not make the sentence it was against true\"** (D-6).",
+        ], "grey", {}),
+        (f"`carried` · {BY_DISP['carried']} rows · still owed", [
+            "**\"the finding is named debt\"** (D-4). \"A carried row is still owed, and every cut counts it\".",
+            "**Held to** (L-4, L-9): `carrier` is not `none`, and names at least one thing that can carry a debt in "
+            "a form the lint can look up: `G12 item 121`, `G11 items 88, 90 and 92`, `ADR-0054 open obligations`, "
+            "`ADR-0033 A18 (pending)`, `GAPS I47`. Each one named has to be there and open.",
+            "**\"When a cut closes an item, the rows it carried need a new disposition in the same change.\"**",
+        ], "red", {"tint": False}),
+        (f"No disposition · {BY_DISP[F.NONE]} rows", [
+            "**`disposition` is empty.** The row is undecided, whatever its state: "
+            f"{STATE_X_DISP['open'][3]} are open, {STATE_X_DISP['partly addressed'][3]} partly addressed and "
+            f"{STATE_X_DISP['cannot tell'][3]} cannot be told (counted the lint's way).",
+            f"**{CARRIER_NONE} rows have carrier `none`**, {CARRIER_NONE_UNDECIDED} of them undecided: on a list, "
+            "counted at every cut, and \"visibly without a disposition\" (Consequences).",
+            f"**A row with a `same_as` has no disposition of its own** (L-5): {len(SAME_AS)} rows.",
+        ], "violet", {"dash": "6 4"}),
+        ("A changed disposition keeps the old one (D-5; L-7)", [
+            "**\"A disposition is changed only by the custodian, and `note` keeps what it was.\"** `note` gains "
+            "`was declined: <its old ref>`, or whichever it was.",
+            "**The custodian's, and the drafter's own** (D-1, D-7): \"Until a reader who is not the author has read "
+            "the finding, an applied or declined row is author-dispositioned\". \"Dispositioning every row does not "
+            "complete the review A2.1 asks for, and does not move the A2.5 line.\"",
+        ], "brown", {}),
+    ], size=S) + 24
+    lint_w = 2360
+    c.text(X0, y + 16,
+           "**The lint, `tools/findings-lint.py`** (`" + CITES["tools/findings-lint.py"] + "`, the digest "
+           "§11 cites): strict in `checks` from its first run, not ratcheted (§8, drafter's choice)", 15, "ink")
+    lt = c.table(X0, y + 32, [("Rule", 80, {"bold": True}), ("What it refuses a ledger for not holding", 1560),
+                              ("Compared with", lint_w - 80 - 1560)], [
+        ["L-1", "No row is removed, no identifier changes, and no Found column of a row already on the base changes",
+         "the base commit; with no base, it compares nothing and says so"],
+        ["L-2", "Identifiers are unique and in order (as built: `FL-0001` onward with no gap). `kind`, `severity`, "
+                "`state` and `disposition` take only the values §2 to §6 name", "the ledger alone"],
+        ["L-3", "`source` is a path in the tree or a session date, and `checked_at` is a commit of the repository",
+         "the tree and its commits"],
+        {"cells": ["L-4", "**A `disposition` has a `disposed` and a `ref`. `carried` has a `carrier` that is not "
+                          "`none`. `applied` has a `state` of appears addressed or superseded**", "the row"],
+         "accent": "brown"},
+        ["L-5", "`same_as` names a row that exists (as built: an earlier one) and has no `same_as` of its own, and a "
+                "row with a `same_as` has no `disposition`", "the ledger alone"],
+        {"cells": ["L-6 ⟨R8⟩", "**An `applied` row's `ref` names a commit of the repository or a Batch, and the "
+                               "commit in `checked_at` contains each commit `ref` names** (D-2's \"at a `checked_at` "
+                               "that contains the change\")", "the repository's commits"], "accent": "brown"},
+        {"cells": ["L-7 ⟨R8⟩", "**A disposition that changed, or was taken back, leaves `was` and the old "
+                               "disposition "
+                               "in `note`** (D-5)", "the base commit"], "accent": "brown"},
+        ["L-8 ⟨R8⟩", "No two rows have the same `source` and `source_id`, so a finding is not entered twice",
+         "the ledger alone"],
+        {"cells": ["L-9 ⟨R8⟩", "**A `carried` row's carrier names at least one open-list item, record or row of "
+                               "`mechanism/GAPS-AND-ASSUMPTIONS.md`, and each one it names is there and open**: the "
+                               "item is in a checkpoint's open list and the latest cut to state it does not close or "
+                               "discharge it; the record's file exists, and an amendment named as pending is still "
+                               "Pending in its History; the gaps row exists",
+                   "the checkpoints' open lists (G2 to G12), `decisions/`, the gaps register"], "accent": "brown"},
+        ["form", "The header is §4's eighteen columns, every row has eighteen cells, and no Found or State cell is "
+                 "empty (as built; a reading of §8 and not its words)", "the ledger alone"],
+    ], size=S, accent="grey")
+    side = F.stack(c, X0 + lint_w + 40, y, WW - lint_w - 40, [
+        ("Not checked, and the custodian's to read at review (§8)", [
+            "**That every finding in a new frozen file has a row** (W-1). The rows check covers what Z-6's "
+            "rule takes "
+            "from a later derived document. \"A finding stated only in prose has no form to read, and a frozen file "
+            "outside `derived/` is not read\".",
+            "**\"that a disposition is the custodian's (D-1). The lint reads form\".**",
+            "**\"that a state is right, or that the change `applied` cites does answer the finding.\"**",
+        ], "red", {"tint": False, "dash": "6 4"}),
+        ("Two more checks in the same step of `checks` (§8 ⟨R8⟩ ⟨K2⟩)", [
+            f"**`tools/findings-seed.py --check`** (`{CITES['tools/findings-seed.py']}`) rebuilds the seed and "
+            f"compares the Found columns of the ledger's first {SEED[-1][1]} rows.",
+            f"**`tools/findings-rows.py --check`** (`{CITES['tools/findings-rows.py']}`) requires a row, by `source` "
+            "and `source_id`, for each item Z-6's rule takes from a derived document dated after 2026.11.11, or a "
+            "line in `findings/not-entered.tsv` giving the reason there is none.",
+            "**The lint's `--selftest`** breaks a ledger of six rows thirty ways and shows each one refused.",
+        ], "teal", {}),
+        ("Four gaps the mechanisms do not close (Open obligations ⟨R8⟩)", [
+            "The lint does not bind a merge while the required-checks ruleset is disabled (G12 item 114).",
+            "Nothing compares the counts a checkpoint states with the ledger at its commit, and the cut procedure "
+            "does not know the ledger.",
+            "No column records that a reader who is not the author has read a row, so D-7's \"author-dispositioned\" "
+            "has nowhere to be lifted.",
+            "A Batch that applies a finding does not set its row.",
+        ], "red", {"tint": False}),
+    ], gap=16, size=S)
+    y = max(y + 32 + lt, side) + 60
+
+    # ================================================================== band 4: C-3
+    y = F.band(c, X0, y, f"The {len(SERIOUS_OWED)} High and Medium-High rows that are neither applied nor declined "
+               "(§7 C-3: a checkpoint lists them by identifier)", status=("Every one still owed", "red", None))
+    y += c.para(X0, y, WW, f"**All {BY_SEVERITY['High']} High and all {BY_SEVERITY['Medium-High']} Medium-High rows "
+                f"of the ledger are on this list**: none has been applied or declined. {SERIOUS_CARRIED} are "
+                f"carried, "
+                "by the custodian's instruction in session of 2026.11.29, \"accept all carried\", on G12 item 122 "
+                f"(ADR-0079 Context: \"One instruction covered eleven rows graded High or Medium-High\"); "
+                f"{len(SERIOUS_OWED) - SERIOUS_CARRIED} have no disposition. A carried row is still owed. Each "
+                "statement is the ledger's cell, which is the source's words, read at build. Every one of these rows "
+                f"is graded behind {cut_id}.", 14.5, "muted") + 14
+    by_id = {r["id"]: r for r in rows}
+    srows = []
+    for i in SERIOUS_OWED:
+        r = by_id[i]
+        dsp = eff[i]
+        srows.append({"cells": [i, r["severity"], f"`{r['source_id']}`", f"`{r['source']}`", r["statement"],
+                                f"{r['state']} at `{r['checked_at'][:7]}`",
+                                "[[red|carried, still owed]]" if dsp == "carried" else "none",
+                                r["carrier"]],
+                      "accent": F.SEV_ACCENT[r["severity"]]})
+    y += c.table(X0, y, [("Row", 100, {"bold": True}), ("Severity", 120), ("Its source's id", 120), ("Source", 520),
+                         ("Statement, in the source's words", 1440), ("State", 190), ("Disposition", 190),
+                         ("Carrier", WW - 2680)], srows, size=S, accent="red", anchor="serious") + 60
+
+    # ================================================================== band 5: S-4, and the small files
+    y = F.band(c, X0, y, f"Graded behind the latest cut: {STALE} of {n} rows are stale (§5 S-4), and the small "
+                         f"things "
+               "the ledger holds beside its rows", status=BUILT)
+    tw_ = 1700
+    c.text(X0, y + 16, f"**Rows by the commit they are graded at**, against {cut_name} (`{cut_commit}`, {cut_date}), "
+           "the last checkpoint row of `manifests/index.tsv`", 15, "ink")
+    grows = []
+    for commit, k in D["graded"]:
+        b = GRADED[commit[:7]][1]
+        s_ = D["seed_at"][commit]
+        what = ("the review's pin: every seeded row not regraded since" if commit[:7] == SEED_PIN else
+                "seeded rows, regraded" if s_ == k else
+                "rows after the seed, graded at the last commit that changed their source, or regraded")
+        grows.append({"cells": [f"`{commit[:7]}`", D["dates"][commit], str(k), str(s_), str(k - s_),
+                                "[[red|behind: stale]]" if b else "at or after the cut", what],
+                      "accent": "red" if b else "teal"})
+    grows.append(["**all**", "", f"**{n}**", f"**{SEED[-1][1]}**", f"**{n - SEED[-1][1]}**",
+                  f"**{STALE} stale · {n - STALE} not**", ""])
+    gt = c.table(X0, y + 32, [("Commit", 110, {"bold": True}), ("Its date", 110), ("Rows", 70), ("Seeded", 80),
+                              ("Later", 70), (f"Against {cut_id}", 220), ("What", tw_ - 660)], grows, size=S,
+                 accent="grey", anchor="graded")
+    rb = F.stack(c, X0 + tw_ + 40, y, WW - tw_ - 40, [
+        ("What stale means, and does not (§5 S-2, S-4; §9 Z-4)", [
+            "**\"Every state is graded at a commit, which `checked_at` names, with the file and line opened there in "
+            "`evidence`.\"** The lint counts a row as stale when the cut's commit is not contained in the commit the "
+            "row is graded at.",
+            f"**The seed is stale on arrival** (Consequences): {GRADED[SEED_PIN][0]} rows are still graded at "
+            f"`{SEED_PIN}`, the self review's pin of 2026.11.11. \"Until rows are regraded, the ledger is the "
+            "register's grading in another file.\" What G12 and Batch 40 answered is not reflected in them.",
+            "**Stale is not wrong, and not owed**: \"Nothing obliges anyone to regrade a row.\" It is counted \"so "
+            "that an old grading shows as old\". Regrading has no mechanism (ADR-0079, Open obligations).",
+        ], "teal", {"tint": False}),
+        (f"`findings/not-entered.tsv` (`{CITES['findings/not-entered.tsv']}`): {NOT_ENTERED[0]} lines", [
+            "**The items that are deliberately not rows, each with its reason** (README). An item of a later derived "
+            "document needs a row or a line there; `tools/findings-rows.py --check` fails otherwise.",
+            f"**All {NOT_ENTERED[0]} are {NOT_ENTERED[2][0]} to {NOT_ENTERED[2][-1]} of `{NOT_ENTERED[1]}`**, each "
+            f"with one reason: \"{NOT_ENTERED[3]}\".",
+        ], "grey", {"anchor": "not-entered"}),
+        (f"`same_as`: {len(SAME_AS)} rows in three groups (§3 I-4; §9 Z-3)", [
+            "**The later row names the earlier; the disposition is written on the earlier alone.** Set by the seed "
+            "from the register's §5 item 9 alone: " + "; ".join(
+                ", ".join(k for k, v in SAME_AS.items() if v == p) + f" name {p}"
+                for p in sorted(set(SAME_AS.values()))) + ".",
+            "**The readers' findings that met a known defect again are linked in `note` on both rows, and are not "
+            "merged** (drafter's choice): \"A merge hides a finding behind another row's disposition, so it is left "
+            "to a reader.\"",
+        ], "grey", {}),
+    ], gap=16, size=S)
+    y = max(y + 32 + gt, rb) + 60
+
+    # ================================================================== band 6: the record, clause by clause
+    y = F.band(c, X0, y, "The record, clause by clause: what gets a row, identifiers, what a checkpoint "
+                         "measures, and "
+               "what the ledger is not (§1 to §3, §7, §10)", status="proposed",
+               extra="R9 · nothing here is in force")
+    y += F.row_cards(c, X0, y, WW, 26, [
+        ("§2 · What gets a row: a fact is stated in one place ⟨Q1⟩", [
+            "**W-1. A finding stated in a frozen file gets a row**: a checkpoint, a derived document or directory, "
+            "the narrative archive, a process log, a results or evidence file. \"The row is where the corpus "
+            "says how "
+            "that finding stands, because the file cannot.\"",
+            "**W-2. A finding made with no document gets a row, and the row is its statement**: in a session, at the "
+            "review of a pull request, by an outside reader.",
+            "**W-3. What a living file states of itself is not copied**: a record's Open obligations and Pending "
+            "line, the rows of `mechanism/GAPS-AND-ASSUMPTIONS.md`, the errata in `checkpoints/README.md`, what a "
+            "ratcheted check prints. The custodian's answer: \"What is found.\" The ledger answers \"what has been "
+            "found\", and alone does not answer \"what is owed\".",
+            "**W-4. A finding against a living file is a finding.** **W-5.** A finding its own review dropped at "
+            "verification gets no row.",
+        ], "amber", {}),
+        ("§1 F-4 · What a finding is · §3 · Identifiers ⟨Q2⟩", [
+            "**F-4.** \"A **finding** is a statement, by a person, a model or a check, that something in the tree is "
+            "wrong, missing, stale, unbounded or undecided, made against a named place in the tree.\" Not ADR-0007's "
+            "Observer finding: a row \"enables and removes nothing\".",
+            "**I-1.** `FL-` and four digits, in the order rows are entered. \"It is never reused and never changed, "
+            "and a row is never removed.\" The custodian's answer: \"New ids\".",
+            "**I-2.** The row keeps the identifier its source gave (`CR-41`, `K1-3`, `SF-4`) in `source_id`.",
+            "**I-3. An identifier is final when its row is merged to `main`.** Two branches that each add rows take "
+            "the same numbers, and the second to merge renumbers its own; so a frozen document does not cite the "
+            "ledger identifiers of its own findings.",
+            "**I-4.** When two rows are the same item, the later names the earlier in `same_as`.",
+        ], "amber", {}),
+        ("§7 · Every checkpoint measures the ledger and states its counts ⟨Q3⟩", [
+            "**C-1.** The checkpoint's manifest measures the ledger; it is not added to `manifests/EXCLUDE`.",
+            "**C-2.** The open list states the ledger's digest at the cut, and its counts: by state, by disposition, "
+            "by severity, and the rows stale under S-4.",
+            "**C-3.** It lists by identifier every High or Medium-High row neither applied nor declined.",
+            "**C-4.** The open list no longer carries a review's findings as one item, as G12's item 121 does.",
+            "**C-5.** The genesis debt ledger gains a line: ADR-0029 A5, [[amber|pending and not applied]].",
+            "**No checkpoint has done any of this**: " + cut_id + " was cut on " + cut_date + ", before the "
+            "ledger existed. What the next cut owes is drawn on " + linked(h13, "H13") + ".",
+        ], "amber", {"status": "notbuilt", "status_extra": "no cut since the ledger"}),
+        ("§10 · What the ledger is not", [
+            "**N-1. Not an issue tracker** (drafter's choice): a file in the tree, so a manifest measures it, a "
+            "checkpoint cites it by digest, and a disposition is a signed commit on `main`.",
+            "**N-2. Not a way around private handling**: a safety finding under `SECURITY.md` has no row until the "
+            "custodian discloses it.",
+            "**N-3. Not a second register**: a later review enters its findings as rows.",
+            "**N-4. Not a committed report**: counts and views are computed from the ledger. \"The only counts "
+            "written down are a checkpoint's (C-2).\" The counts on this diagram are a view, recomputed at each "
+            "build.",
+            "**N-5. Not ADR-0070's improvement loop** ⟨K3⟩: no owner or boundary column, and a row is never called "
+            "closed (S-3). ADR-0070 (Proposed) may adopt and extend this ledger.",
+        ], "amber", {}),
+    ], size=S) + 60
+
+    # ================================================================== band 7: ratification, options, obligations
+    y = F.band(c, X0, y, "Ratification condition item by item (§11), where the record's text is behind the ledger, "
+               "the options, the obligations and the History", status="proposed",
+               extra="two of seven conditions wholly met, as the record marks them")
+    y += c.table(X0, y, [("", 50, {"bold": True}), ("Condition (§11)", 1050),
+                         ("State, as the record marks it at R9", 1300),
+                         ("The pin (the diagram's reading)", WW - 2400)], [
+        {"cells": ["1", f"**The ledger exists and holds the seed** (§9): {SEED[-1][1]} rows, each with its state at "
+                        f"`{SEED_PIN}` and no disposition",
+                   MET + ": `findings/ledger.tsv`, built by `tools/findings-seed.py`, whose `--check` passes; on "
+                   "`main` since `ee92b93`. The record cites the ledger at `30ba0f44906dc756`, 938 rows",
+                   f"The ledger is `{DIGEST}`, {n} rows. The seed script is the digest the record cites. "
+                   f"{GRADED[SEED_PIN][0]} of the {SEED[-1][1]} seeded rows are still graded at `{SEED_PIN}`; the "
+                   "rest were regraded, and rows have dispositions (" + linked(h13, "H13") + ")"],
+         "accent": "green"},
+        {"cells": ["2", "**The lint exists, runs strict in `checks`, and is shown refusing each of L-1 to L-9** on a "
+                        "change made to break it",
+                   MET + " for the lint and its refusals, by the assistant's runs, and for a run in `checks` for L-1 "
+                   "to L-5 (pull requests #113 and #114, and `main` at `ee92b93`). " + NOTMET + " for L-6 to L-9 and "
+                   "the two new checks, \"which are in `.github/workflows/checks.yml` (`402e744b879d13af`) on this "
+                   "revision's branch and have not run on GitHub\"",
+                   "The lint is the digest the record cites. Whether L-6 to L-9 have since run on GitHub is not "
+                   "something the tree records, and the diagram does not say"], "accent": "amber"},
+        {"cells": ["3", "**Every derived document dated after 2026.11.11 that states findings has its rows** (Z-6)",
+                   MET + " under Z-6's rule, for the twelve entries then on `main`: 109 rows. " + NOTMET + " for a "
+                   "finding stated only in prose, and for the documents in open pull requests",
+                   f"{len(later)} rows, {F.fl(LATER[0][0])} to {F.fl(LATER[-1][1])}; {len(hand)} entered by hand "
+                   f"on 2026.12.01; and {len(batch)} on 2026.12.02 from a document dated after the record's count, "
+                   f"{BATCH[3]} to {BATCH[4]}"], "accent": "amber"},
+        {"cells": ["4", "**The custodian has dispositioned at least one row each way** (D-2, D-3, D-4), \"so that "
+                        "each form is exercised before the rule is in force\"", NOTMET,
+                   f"[[red|The record's text is behind the ledger.]] At the pin {BY_DISP['applied']} rows are "
+                   f"applied, {BY_DISP['declined']} declined and {BY_DISP['carried']} carried. The record is not "
+                   "edited by a diagram; reported as a finding, which a row of the ledger now states (DF-22 of "
+                   f"`{BATCH[2]}`)"], "accent": "red"},
+        {"cells": ["5", "**The dependent entries of Annex A are drafted**, and the pin of ADR-0029 moved",
+                   MET + " for item 1 (ADR-0029 A5, drafted and pending) and for item 2 (ADR-0069 R5, revised again "
+                   "to R8). \"Both entries take force only with this record's ratification.\"",
+                   "ADR-0029's Pending line still names A5, \"marked inline and not applied\""], "accent": "green"},
+        {"cells": ["6", "**A reader who is not the drafter** (ADR-0029 A2)", NOTMET,
+                   "Every History row: \"not reviewed\""], "accent": "red"},
+        {"cells": ["7", "**The custodian's reading of every drafter's choice and recommendation**",
+                   "Q1 to Q4 are answered. " + NOTMET + " for the ledger's place (F-1), the closed set of three "
+                   "dispositions (§6), a strict lint (§8), no issue tracker (N-1); the lint's three readings, no "
+                   "merging of the readers' links (Z-3), four rows for item 11 (Z-7), Z-6's rule; the forms of L-6 "
+                   "to L-9 and the unbroken-series rule", "—"], "accent": "red"},
+    ], size=S, accent="amber") + 24
+    g = 30
+    w3 = (WW - 2 * g) / 3
+    b1 = F.stack(c, X0, y, w3, [
+        ("Where the record's text is behind the ledger at the pin (the diagram's reading)", [
+            "**Status note: \"No row has a disposition.\"** At the pin "
+            f"{BY_DISP['applied'] + BY_DISP['declined'] + BY_DISP['carried']} rows have one.",
+            "**§11: the disposition condition is marked Not met**, and each of the three forms has been written "
+            "(row 4 above).",
+            f"**§11 cites the ledger at `30ba0f44906dc756`, 938 rows.** At the pin it is `{DIGEST}`, {n} rows: it "
+            "is a living file, and the record names the ledger it was built with.",
+            "**`findings/README.md` says \"only a disposition closes a row\"**; the record, since R9, \"does not "
+            "call a row closed\", because a carried row is still owed (S-3).",
+            "None of these is changed here. A diagram edits no record; they were reported as findings, and rows of "
+            f"the ledger now state them: {', '.join(BATCH_STATES)} of `{BATCH[2]}`, in the order above (DF-22 states "
+            "the second and the third). Each is open, with no disposition.",
+        ], "red", {"tint": False, "dash": "6 4"}),
+        ("Annex A: two dependent entries, both drafted, neither in force", [
+            "**1. ADR-0029, amendment (dependent), on §7** (C-5 ⟨Q3⟩): drafted as A5, [[amber|pending, not "
+            "applied]]. The accepted §7 is what is in force. A5 says C3 would attach if A2.1 is read as naming each "
+            "debt in the checkpoint itself.",
+            "**2. ADR-0069, R-revision (dependent on ADR-0078, Proposed)**: drafted as R5 and revised as R6, R7 and "
+            "R8. ADR-0069 is itself Proposed.",
+        ], "amber", {}),
+    ], gap=16, size=S)
+    b2 = F.stack(c, X0 + w3 + g, y, w3, [
+        ("Open obligations", [
+            "**Four gaps the mechanisms do not close** (band above).",
+            "**Regrading the seed** at the commit of the latest checkpoint. Nothing here obliges it (S-4).",
+            "**One report over every carrier**: the ledger, each record's Open obligations and Pending line, the "
+            "gaps register and the ratchets. Not decided.",
+            "**The ledger after bootstrap**: who dispositions after epoch 0 is not decided.",
+            "**ADR-0070's F1 to F9** (G12 item 115) stay on ADR-0070 until it adopts this ledger ⟨K3⟩.",
+            "**Living records that state findings against other records** have no rows: ADR-0075 Annex A's 13, the "
+            "numbered findings of ADR-0054, ADR-0055, ADR-0057, ADR-0058 and ADR-0068, and ADR-0004's correction of "
+            "two frozen checkpoints. Not decided.",
+            "**ADR-0057, ADR-0071 and ADR-0074** were not re-read.",
+            "**What remains of Z-6**: the findings those documents state only in prose; the practice assessment's "
+            "seven items; the documents in open pull requests.",
+            "**Pointers on ratification**: `checkpoints/README.md`, `derived/README.md`, the contributing guide, "
+            "G12 item 121's successor in the next cut, and the `ratifying-records` skill.",
+        ], "red", {"tint": False, "status": "open"}),
+    ], gap=16, size=S)
+    b3 = F.stack(c, X0 + 2 * (w3 + g), y, w3, [
+        ("Consequences, negative", [
+            f"**The reading is not made shorter.** The seed has {SEED[-1][1]} rows \"and one person to disposition "
+            "them\".",
+            "**The seed is stale on arrival** (Z-4).",
+            "**A disposition is the drafter's own** (D-7), \"and reads as more than that to someone who does not "
+            "know it\".",
+            "**§2's \"every\" is not checked** (§8): a finding in prose is not.",
+            "**A cut that closes an open-list item turns the lint red** until the rows that item carried are "
+            "dispositioned again (L-9). \"That is the coupling the rule is for\".",
+            "**The carrier rule reads the checkpoints' tables by their form.**",
+            "**The ledger is not everything that is owed** (W-3).",
+            "**Known open defects are in one public file.** They are public already.",
+        ], "grey", {"tint": False}),
+        ("What is settled, and by whom (provenance note)", [
+            "**The custodian**: ⟨K1⟩ a record is drafted for how the corpus keeps its outstanding findings; ⟨K2⟩ "
+            "six mechanisms built as one change; ⟨K3⟩ the ledger is defined on its own terms, independent of "
+            "ADR-0070. ⟨Q1⟩ \"What is found.\" ⟨Q2⟩ \"New ids\" ⟨Q3⟩ \"Yes\" ⟨Q4⟩ \"drop them\".",
+            "**The drafter**: every other choice, marked where the alternative was live.",
+        ], "brown", {"tint": False}),
+    ], gap=16, size=S)
+    y = max(b1, b2, b3) + 30
+    c.text(X0, y + 16, "**Options considered, whole**", 15, "ink")
+    y += 32 + c.table(X0, y + 32, [("Option", 1100, {"bold": True}), ("Disposition", WW - 1100)], [
+        {"cells": ["Keep the practice: each review writes its own dated register",
+                   "[[red|Rejected.]] It is what the register's §5 describes: the newest one is frozen at a commit "
+                   "150 behind `main`, and nothing in it has been dispositioned"], "accent": "red"},
+        {"cells": ["Carry every finding in the checkpoint's open list",
+                   "[[red|Rejected.]] The list is written by hand at each cut and frozen between cuts. G12's runs to "
+                   "item 122, and carries a review with 485 standing findings as one item"], "accent": "red"},
+        {"cells": ["Revise the frozen documents to say how each finding stands",
+                   "[[red|Rejected.]] It ends the freeze that the records citing those files by path and digest "
+                   "rely on"], "accent": "red"},
+        {"cells": ["An issue tracker", "[[red|Rejected]] (drafter's choice). It is outside the tree: no manifest "
+                   "measures it, no checkpoint can cite it by digest, and its history is the carrier's and not the "
+                   "repository's (§10 N-1)"], "accent": "red"},
+        {"cells": ["A ledger that also indexes every Open obligation and pending amendment (the register's scope)",
+                   "[[red|Not taken]] ⟨Q1⟩. One list, and a second statement of every fact a record already states "
+                   "of itself (§2 W-3)"], "accent": "amber"},
+        {"cells": ["Key rows by the source's identifier, minting none",
+                   "[[red|Not taken]] ⟨Q2⟩. The key is not unique (§3)"], "accent": "amber"},
+        {"cells": ["The ledger as a Markdown table", f"[[red|Rejected.]] At {SEED[-1][1]} rows a table is not read, "
+                   "and its columns are not checked"], "accent": "red"},
+        {"cells": ["Ratchet the count of rows not dispositioned",
+                   "[[red|Rejected.]] A new review adds rows, and should"], "accent": "red"},
+    ], size=S, accent="grey") + 30
+    c.text(X0, y + 16, f"**History** ({len(D['history'])} rows, each \"not reviewed\"): each row's own lead, read at "
+           "build", 15, "ink")
+    hrows = []
+    for tag, kind, lead, source, state in D["history"]:
+        F.need("not reviewed" in state, ADR, f"History row {tag} no longer says not reviewed: amend H12")
+        hrows.append([tag, kind, lead, source, state])
+    y += 32 + c.table(X0, y + 32, [("Tag", 60, {"bold": True}), ("Kind", 260), ("Change, its lead", 1500),
+                                   ("Source", 980), ("State", WW - 2800)], hrows, size=S, accent="grey")
+    c.ymax = max(c.ymax, y)
+    return c

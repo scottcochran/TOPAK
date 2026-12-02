@@ -1,10 +1,170 @@
-"""E2 — Liveness coupling: progress, not presence; the effect counter; the clock model and the timing budget."""
+"""E2 — Liveness coupling: progress, not presence; the effect counter; the clock model and the timing budget.
+
+Amended 2026.10.09 against G11 (the Lean proofs of ADR-0053 and `Coupling_live.tla`); the footer said so until the
+next amendment.
+Amended 2026.12.02: ADR-0039 gained two pending amendments, A4 (with ADR-0080, Proposed: a watermark in the reading's
+numbers and condition 3 through the map, four bounds in the values file, LP-4 decided) and A5 (with ADR-0081,
+Proposed: coupling to every declared cell Observer, for an admit, the next round's grant and a promotion, and the
+availability sentence reversed). Neither is applied, so the accepted text stays drawn as it was and each entry is an
+amber note beside what it would change. What the diagram expects of the record is below `ID`.
+Brought to pin 532ea06 the same day: ADR-0039 gained History row R6, a revision to pending A5 and not a new
+amendment, and with it a third `Pending ⟨A5⟩` note in §2, under ⟨A3⟩'s pending text: a workflow's edge would wait on
+every declared cell Observer's coverage. E2 draws no workflow edge (A3 is ADR-0054's and is C9's to draw), so the
+note is expected, in NOT_DRAWN, and not drawn, as A3 is; the sources name R6 for what it is."""
 import re
 
 import lib
-from lib import Canvas, fill, fs, sonly, AMENDED_G11
+import modules as M
+from lib import Canvas, fill, fs, sonly
 
 ID, SLUG = "E2", "liveness-coupling"
+
+# ---- what the diagram expects the records to say; the build compares each with the record at the pin, both ways.
+# Every pending tag of the record: {tag: (the Proposed record it depends on, the sections its inline notes are in,
+# what its notes say that the diagram repeats)}. A tag applied, withdrawn or added stops the build.
+PENDING = {
+    "decisions/ADR-0039.md": {
+        "A4": ("ADR-0080", ("1", "1", "5"), (
+            "A heartbeat's watermark is a number in its Observer's own reading of the round",
+            "Condition 3 is to read: `seq(t) − at(o, mark(o, r)) < K`, where `at(o, m)` is the `seq` that the "
+            "mechanism's map for `o` gives for reading number `m`.",
+            "A plant has no `seq` and does not count against `K`.",
+            "Where no plant is written (ADR-0080 D-0080-1) the map is the identity and the condition is as accepted.",
+            "a minimum for `ρ_plant`, a maximum for `m_plant`, a least profile for `c_canon` and a maximum for "
+            "`g_plant`. None is set and none has a placeholder.",
+            "Planted records in Run are decided by ADR-0080.",
+            "detection fails open against a colluding Observer that can tell a planted record from a real one "
+            "(ADR-0080, A-0080-1)")),
+        "A5": ("ADR-0081", ("2", "2", "2", "3", "6", "7", "8"), (
+            "\"for at least one cell Observer `o` in its cell\" is to read \"for every cell Observer seat "
+            "declared for "
+            "its cell\"",
+            "`R3-observer-live` is unchanged: the lift computes `observerLive` over every declared seat, and a "
+            "declared seat with no lease is not live",
+            "\"granted only if every declared cell Observer's `mark(o, r)` is at or beyond the seal\"",
+            "the bound then holds for each cell Observer: at most `K` unread by the slower one",
+            "\"every cell Observer of the author's cell has a watermark\". ADR-0024 A5 carries the same change "
+            "to the "
+            "tally.",
+            "The cell's availability is the product of its Thinker's and of every cell Observer's. ADR-0038 "
+            "§5's extra "
+            "Observers lower it, because every declared one must be live (§2). Latency is set by the slower "
+            "Observer, "
+            "and heartbeats are one per `T_obs` for each.",
+            "Coupling to at least one cell Observer where two are declared is ADR-0081's D-0081-2, and its loss is "
+            "`UnreadBoundedEach`.",
+            "With one cell Observer, \"at least one\" and \"every\" are one predicate, so this section's module does "
+            "not tell the two rules apart.",
+            "ADR-0081 §9 asks for a successor with two cell Observers.",
+            "This condition was met as written and is not reopened.")),
+        "A3": ("ADR-0054", ("2",), ()),    # not drawn here: coverage at a workflow's edge (ADR-0054, Proposed)
+    },
+}
+# Inline pending notes the diagram expects and does not draw: {tag: (section, which of the tag's notes in that
+# section, what it opens with, what it ends with)}. A5's third note in §2 (History R6) is on ⟨A3⟩'s pending clause,
+# coverage at a workflow's edge, and E2 draws no workflow edge. If it is reworded, read it and decide again.
+NOT_DRAWN = {
+    "decisions/ADR-0039.md": {
+        "A5": ("2", 2, "**⟨A3⟩'s pending clause would follow** (ADR-0081 §3, Proposed). Where ⟨A3⟩'s pending text "
+               "above has an edge \"enabled only when a cell Observer of the node's cell has a mark at or beyond "
+               "that round's seal\", it would read: only when every declared cell Observer of the node's cell has.",
+               "This takes force only where both ⟨A3⟩ and ⟨A5⟩ do.*"),
+    },
+}
+# History rows that revise a pending entry and are not amendments themselves: {row: (its Kind cell, what its Change
+# cell opens with)}. Every row whose Kind is "Revision (to pending …)" must be here, and each tag must be pending.
+REVISES_PENDING = {
+    "decisions/ADR-0039.md": {"R6": ("Revision (to pending A5)", "**A5 reaches ⟨A3⟩'s pending clause.**")},
+}
+# History rows that read Pending for a tag the Pending line has as ratified: A1's row, ratified in Batch 20 (B20).
+STALE_ROWS = {"decisions/ADR-0039.md": ("A1",)}
+# The accepted text the pending entries would change, still in the record as drawn here.
+ACCEPTED = {
+    "decisions/ADR-0039.md": (
+        "**`seq(t) − mark(o, r) < K`** for `t`'s current round `r`",
+        "requires `live(o)` for at least one cell Observer `o` in its cell.**",
+        "is granted only if a cell Observer's `mark(o, r)` is at or beyond the seal of round `r`'s topic**",
+        "**A promotion completes only if the author's cell Observer has a watermark at or beyond the seal",
+        "Honeypot validation at seat admission (LP-4) is not decided anywhere.",
+        "extra Observers raise it, because any one live Observer is enough (§2)."),
+}
+ADR_0024_A5 = "**A5**, drafted 2026.12.02, dependent on ADR-0081 (Proposed)"   # on ADR-0024's Pending line
+
+
+def _need(cond, what):
+    if not cond:
+        raise M.CorpusError(f"E2: {what}")
+
+
+def _flat(s):
+    return " ".join(s.split())
+
+
+def _record(rel):
+    """What a record says of its own state at the pin: its Status word, the tags its Pending line holds as pending
+    (bold there), its History rows by tag in order, and its inline pending notes as {tag: [(section, text)]}."""
+    t = M.text(rel)
+    status = re.search(r"^\*\*Status:\*\* (\w+)", t, re.M)
+    pend = re.search(r"^\*\*Pending:\*\* (.*)$", t, re.M)
+    _need(status and pend and t.count("\n## History\n") == 1, f"{rel}: no Status line, Pending line or History")
+    hist = {}
+    for ln in t.split("\n## History\n", 1)[1].splitlines():
+        m = re.match(r"\| (—|[A-Z]+\d+) \|", ln)
+        if m:
+            _need(m.group(1) not in hist, f"{rel}: History has {m.group(1)} twice")
+            hist[m.group(1)] = [x.strip() for x in ln.strip().strip("|").split(" | ")]
+    notes, sec = {}, None
+    for para in t.split("\n\n"):
+        h = re.match(r"#+ (?:(\d+)\. )?", para)
+        if h:
+            sec = h.group(1)
+        m = re.match(r"\*Pending ⟨([A-Z]\d+)⟩, not applied\. ", para)
+        if m:
+            notes.setdefault(m.group(1), []).append((sec, _flat(para[m.end():])))
+    _need(sum(len(v) for v in notes.values()) == len(re.findall(r"^\*Pending ⟨", t, re.M)),
+          f"{rel}: a pending note that does not open its paragraph")
+    return {"text": _flat(t), "status": status.group(1), "pending_line": pend.group(1), "history": hist,
+            "pending": re.findall(r"\*\*([A-Z]\d+)\*\*", pend.group(1)), "notes": notes}
+
+
+def _expected():
+    """Every literal above against the records at the pin, in both directions."""
+    for rel, expect in PENDING.items():
+        r = _record(rel)
+        again = f"read {rel}'s Pending line, inline notes and History again, and redraw what E2 says is pending"
+        _need(sorted(r["pending"]) == sorted(expect), f"{rel}: pending on its Pending line are {r['pending']}, "
+              f"not {sorted(expect)}: {again}")
+        rows = sorted(t for t, cells in r["history"].items() if cells[-1].startswith("**Pending**"))
+        _need(rows == sorted(set(expect) | set(STALE_ROWS.get(rel, ()))), f"{rel}: History rows whose State is "
+              f"Pending are {rows}: {again}")
+        got = {t: [sec for sec, _ in v] for t, v in r["notes"].items()}
+        _need(got == {t: list(e[1]) for t, e in expect.items()}, f"{rel}: inline pending notes are at {got}: {again}")
+        for tag, (dep, _, says) in expect.items():
+            _need(re.search(rf"\*\*{tag}\*\*, drafted [\d.]+, dependent on {dep} \(Proposed\)", r["pending_line"]),
+                  f"{rel}: the Pending line no longer has {tag} as dependent on {dep} (Proposed): {again}")
+            _need(_record(f"decisions/{dep}.md")["status"] == "Proposed", f"{dep} is no longer Proposed: {again}")
+            whole = " ".join(text for _, text in r["notes"][tag])
+            for q in says:
+                _need(q in whole, f"{rel}: {tag}'s note no longer says {q!r}: {again}")
+        for tag, (sec, k, opens, ends) in NOT_DRAWN.get(rel, {}).items():
+            mine = [text for s_, text in r["notes"][tag] if s_ == sec]
+            _need(len(mine) > k and mine[k].startswith(opens) and mine[k].endswith(ends),
+                  f"{rel}: {tag}'s note {k + 1} in §{sec}, which E2 expects and does not draw, is not as recorded: "
+                  f"{again}, and decide again whether E2 draws it")
+        revs = {t: (cells[1], cells[2]) for t, cells in r["history"].items()
+                if cells[1].startswith("Revision (to pending")}
+        want = REVISES_PENDING.get(rel, {})
+        _need(sorted(revs) == sorted(want) and all(revs[t][0] == k_ and revs[t][1].startswith(o)
+                                                   for t, (k_, o) in want.items()),
+              f"{rel}: History rows that revise a pending entry are {sorted(revs)}, each with its Kind and "
+              f"Change: {[revs[t][0] for t in sorted(revs)]}: {again}")
+        for t, (k_, _) in want.items():
+            _need(re.fullmatch(r"Revision \(to pending (A\d+)\)", k_).group(1) in expect,
+                  f"{rel}: {t} revises an entry E2 does not have as pending: {again}")
+        for q in ACCEPTED.get(rel, ()):
+            _need(q in r["text"], f"{rel} no longer says {q!r}: the accepted text E2 draws has changed")
+    _need(ADR_0024_A5 in _record("decisions/ADR-0024.md")["pending_line"], "ADR-0024's Pending line no longer has "
+          "A5 as pending with ADR-0081: read it, and what E2's Build card says of the tally")
 
 
 def _boldfix(s):
@@ -34,12 +194,23 @@ def build():
 
 
 def _build():
+    _expected()
+    A4, A5 = "[[amber|A4 · pending, not applied]]", "[[amber|A5 · pending, not applied]]"
     c = Canvas(ID, "Observer liveness is progress, not presence: `live(o)`, the `K` window, and what clocks may decide",
                "ADR-0039 (Accepted (genesis) 2026.09.29, Batch 14, C4; A1 ratified Batch 20; A2 Batch 34, provisional) "
                "couples Run's effect-bearing admits under a Thinker and Build's promotion gate to a live, keeping-up cell "
                "Observer, never to the correlator, and not an emergency seat. ADR-0042 §2 makes the sequence count effects. ADR-0032 says why a local clock may be used for this and for "
-               "nothing that preserves authority. Every clause subtracts; no Observer judgment enters the admit path.",
-               3000, "ADR-0039 §1–§8, Options, Findings 1–4, History R1–R5, A1, A2, B14, B20, B25, B34; ADR-0042 §1–§8, "
+               "nothing that preserves authority. Every clause subtracts; no Observer judgment enters the admit "
+               "path. "
+               "**Since G12, two amendments are pending and not applied**: A4 (with ADR-0080, Proposed) and A5 (with "
+               "ADR-0081, Proposed), drafted 2026.12.02. The accepted text is in force and is what is drawn; each "
+               "pending entry is an amber note beside what it would change, and E6 draws the proposed design whole.",
+               3000, "ADR-0039 §1–§8, Options, Findings 1–4, History R1–R5, A1, A2, B14, B20, B25, B34, A4 and A5 "
+               "(pending), R6 (a revision to pending A5: its note on ⟨A3⟩'s pending clause, coverage at a "
+               "workflow's edge, is not drawn here; C9), its Pending line; "
+               "ADR-0080 §2, §3, §4, §7, §8 and ADR-0081 §3, §6, §8, §9 (both "
+               "Proposed), "
+               "as those notes cite them; ADR-0024 A5 (pending), by its Pending line; ADR-0042 §1–§8, "
                "A1, A2 (B20; §6 B30); ADR-0041 §2; ADR-0032 §1–§6 (B5); ADR-0007; ADR-0024 §2; ADR-0026 W1; ADR-0030 A3; "
                "ADR-0033 A13, A15; ADR-0038 §2; ADR-0043 §4 A1; ADR-0046 §4, §5, A1; ADR-0050 §6; ADR-0051 §2, §7 "
                "(Proposed); ADR-0052 §3, §4; floor/proposed/emergency-floor.cedar R3-observer-live (genesis-provisional); "
@@ -51,7 +222,7 @@ def _build():
                "mechanism/crates/topak-core/src/clock.rs; spec/lean/TopakSpec/Coupling.lean; the two Lean results files; "
                "spec/Coupling_live.tla, its 2026.10.07 results and 2026.10.08 proof and certified results; G11 §2.9, "
                "§7 item 105; ToO rev 15 §5.5")
-    c.note = AMENDED_G11
+    c.note = lib.AMENDED_1202
     X0, X1 = c.x0, c.x1
     W = X1 - X0
     y = c.y
@@ -80,7 +251,11 @@ def _build():
          "counts: after it, at most `K` of the round's effects are unread. `≤ K` admits a `K+1` backlog, which "
          "`Coupling.tla` found (R4, applied at R5).",
          "Computed by the typed lift from mechanism state and handed to the floor as `context.observerLive`: a "
-         "syntactic lift (ADR-0007)."]
+         "syntactic lift (ADR-0007).",
+         A4 + " (with ADR-0080 §2, Proposed): a watermark would be a number in its Observer's own reading of the "
+         "round, and condition 3 would read `seq(t) − at(o, mark(o, r)) < K`, where `at(o, m)` is the `seq` that the "
+         "mechanism's map for `o` gives for reading number `m`. A plant has no `seq` and does not count against `K`; "
+         "where no plant is written (ADR-0080 D-0080-1) the map is the identity and the condition is as accepted."]
     d = ["**At apply, the deterministic half is re-checked**: conditions 1 and 3. An Observer whose lease ended, or "
          "whose watermark fell behind, between decide and commit voids the admit (R5).",
          "**Condition 2 is checked at decide only**: it is a per-replica clock, as lease expiry is. A heartbeat gone "
@@ -300,6 +475,9 @@ def _build():
             "seated by a quorum for one round does not wait on an Observer; its topic is read by the domain's "
             "operators (ADR-0052 §4).",
             "Needs `live(o)` for **at least one** cell Observer in the cell (any-of).",
+            A5 + " (with ADR-0081 §3, Proposed): \"at least one cell Observer `o` in its cell\" would read \"every "
+            "cell Observer seat declared for its cell\". `R3-observer-live` is unchanged: the lift would compute "
+            "`observerLive` over every declared seat, and a declared seat with no lease is not live.",
             "**Not `Consult`** (ADR-0041 §2): a read of pinned content adds nothing to the backlog and can be "
             "reconstructed from its digest; a lagging Observer leaves its Thinker able to read and unable to act.",
             "Not an Observer's own emissions, or R3 would refuse the heartbeat it exists to receive.",
@@ -309,6 +487,9 @@ def _build():
         ("Run: coverage carries across rounds, at the grant (§2, R1)", [
             "**A Thinker's lease for round `r+1` is granted only if a cell Observer's `mark(o, r)` is at or beyond the "
             "seal of round `r`'s topic.**",
+            A5 + " (with ADR-0081 §3, Proposed): it would read \"granted only if every declared cell Observer's "
+            "`mark(o, r)` is at or beyond the seal\"; the bound would then hold for each cell Observer, at most `K` "
+            "unread by the slower one.",
             "A grant-path check, not a floor entry: the floor evaluates actions and a grant is not one.",
             "At the grant, not the first admit, so a waiting Thinker holds no lease and burns no TTL.",
             "Why: `seq` and the watermark restart with each lease, so the first draft passed at the start of every "
@@ -317,6 +498,9 @@ def _build():
         ("Build: couples the gate, not each admit (§3)", [
             "**A promotion completes only if the author's cell Observer has a watermark at or beyond the seal of the "
             "author's round topic set** (ADR-0024 A2.3).",
+            A5 + " (with ADR-0081 §3, Proposed): \"the author's cell Observer has a watermark\" would read \"every "
+            "cell Observer of the author's cell has a watermark\". ADR-0024 A5, pending too, carries the same change "
+            "to the tally.",
             "Coverage is not a \"no finding\" attestation (ADR-0024 §2 forbids that): objection is still only "
             "`Vote(deny)`, and silence is still not a veto.",
             "Withholding coverage stalls the promotion and adds nothing.",
@@ -385,7 +569,14 @@ def _build():
                    "(G10 §8). ADR-0051's `marked-past` (**Proposed, not built**) would count an Observer's silence "
                    "against another watcher's finding, so that it fails open only when every watcher fails together "
                    "(§7; E3)"], "accent": "red"},
-    ], size=14, accent="pink") + 40
+    ], size=14, accent="pink") + 12
+    y += c.para(X0, y, W, "**A4 · pending, not applied** (with ADR-0080 §3, §4 and §8, Proposed). §5's accepted text "
+                "still reads \"Honeypot validation at seat admission (LP-4) is not decided anywhere.\" A4 would "
+                "have it "
+                "read \"Planted records in Run are decided by ADR-0080\", and would have the sentence for the "
+                "residual-risk statement read \"detection fails open against a colluding Observer that can tell a "
+                "planted record from a real one (ADR-0080, A-0080-1)\". Until ADR-0080 is ratified the Colluding row "
+                "stands as drawn. E6 draws the design.", 14, "amber") + 40
 
     # ======================================================================== degeneracies
     y += c.heading(X0, y, "Degeneracies (record-level entries; both void no safety theorem and state their losses in "
@@ -408,7 +599,11 @@ def _build():
     ], size=14, accent="pink") + 12
     y += c.para(X0, y, W, "**Composition (ADR-0039 §7).** Under coupling a cell with no Observer makes no Run admits, so "
                 "ADR-0037 D-0037-1 and ADR-0038 D-0038-1 are usable in Run only together with D-0039-1; declared "
-                "together, no theorem is lost beyond the union.", 14) + 44
+                "together, no theorem is lost beyond the union.", 14) + 10
+    y += c.para(X0, y, W, "**A5 · pending, not applied** (with ADR-0081 §8, Proposed): a pointer below the "
+                "table, and "
+                "no row changes. \"Coupling to at least one cell Observer where two are declared is ADR-0081's "
+                "D-0081-2, and its loss is `UnreadBoundedEach`.\"", 14, "amber") + 44
 
     # ======================================================================== costs, placeholders
     cw = 900
@@ -416,6 +611,10 @@ def _build():
         "**Latency**: when the Observer lags by more than `K` the Thinker waits; a new round waits until the last is read.",
         "**Availability**: a cell's availability is the product of its Thinker's and its Observer's. Extra Observers "
         "raise it: any one live Observer is enough.",
+        A5 + " (with ADR-0081 §6, Proposed): **the availability sentence would be reversed.** \"The cell's "
+        "availability is the product of its Thinker's and of every cell Observer's. ADR-0038 §5's extra Observers "
+        "lower it, because every declared one must be live (§2). Latency is set by the slower Observer, and "
+        "heartbeats are one per `T_obs` for each.\"",
         "**Throughput**: heartbeats are admits on the consensus log, one per `T_obs` per Observer.",
         "**R3 coupled break-glass too**, ratified as written at B14. **Reopened and decided** (A2, Batch 34, "
         "provisional): an emergency seat is not a `thinker` and does not wait on a dead Observer (ToO §5.4; G10 "
@@ -449,7 +648,11 @@ def _build():
     yy += c.para(tx, yy, tw, "**`R` is not in the values file**: a mechanism parameter, digested into every admit. "
                  "Relaxing `T_obs` or `K` is an anchor issuance and a promotion; tightening is an ordinary promotion. "
                  "Each is a deployment or rung choice declared under ADR-0023 §6, not the pattern's value. Measured "
-                 "values are open (item 47).", 14)
+                 "values are open (item 47).", 14) + 10
+    yy += c.para(tx, yy, tw, "**A4 · pending, not applied** (with ADR-0080 §7, Proposed): the values file would gain "
+                 "four bounds, \"a minimum for `ρ_plant`, a maximum for `m_plant`, a least profile for "
+                 "`c_canon` and a "
+                 "maximum for `g_plant`. None is set and none has a placeholder.\"", 14, "amber")
     y = max(y + ch, yy) + 56
 
     # ======================================================================== the clock model
@@ -532,6 +735,12 @@ def _build():
                 "A1): 316 of 320 and 463 of 469 obligations rest on normalization or a checked proof, and 4 and 6 on "
                 "LS4, which no checker confirms. The rows above stay with TLC; neither proof is a claim about the "
                 "reference.", 14, "teal") + 12
+    y += c.para(X0, y, W, "**A5 · pending, not applied** (with ADR-0081 §9, Proposed): a pointer in §8, and no "
+                "condition changes. With one cell Observer, \"at least one\" and \"every\" are one predicate, "
+                "so §8's "
+                "module does not tell the accepted rule from the pending one. ADR-0081 §9 asks for a successor "
+                "with two cell Observers; §8's condition \"was met as written and is not reopened\".", 14,
+                "amber") + 12
     y += c.para(X0, y, W, "**Also proved in Lean, of a re-encoding** (ADR-0053, B36; H7): `spec/lean/TopakSpec/"
                 "Coupling.lean` states `Coupling.tla` as a Lean transition system and proves its three invariants for "
                 "every K, R and `MaxRound`, with the TLAPS proof's strengthening; neither `K < R` nor `MaxRound = 2` is "

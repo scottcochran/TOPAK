@@ -1,8 +1,64 @@
-"""B5 — Promotion is a quorum grant, run as a round, and a promotion seats (ADR-0024 with A2 and A3)."""
+"""B5 — Promotion is a quorum grant, run as a round, and a promotion seats (ADR-0024 with A2 and A3).
+
+Amended 2026.12.02. ADR-0024 A5 (pending with ADR-0081, Proposed; not applied) would have §2's tally condition on
+coverage to the seal read every cell Observer of the author's cell: it is marked in amber in the tally, under A2.3,
+which stays drawn as accepted. The Status card names it with A4 (pending with ADR-0054 since 2026.10.08, drawn in
+C9), which this diagram had not shown. PENDING, PROPOSED and QUOTED below are compared with the records at build
+time.
+"""
+import re
+
+import lib
+import modules as M
 from lib import Canvas, text_width
 
 ID, SLUG = "B5", "promotion-quorum"
 RECORDS = ('ADR-0024',)   # the records this diagram draws in full: a name of one opens it
+
+# What this diagram expects of the entries it draws as pending. A record's Pending line and its inline
+# `*Pending ⟨An⟩, not applied.` notes must name exactly the tags in PENDING (in the Pending line's order); a record
+# in PROPOSED must be Proposed; every string in QUOTED must be in its record. When an entry is applied, withdrawn,
+# added or reworded the build stops, until the diagram is read against the record again.
+PENDING = {
+    "ADR-0024": ("A5", "A4"),          # A5: coverage by every cell Observer (ADR-0081); A4: a workflow (ADR-0054)
+    "ADR-0039": ("A5", "A4", "A3"),    # A5 carries the same change to §3's coverage; A4 is ADR-0080's, A3 ADR-0054's
+}
+PROPOSED = {"ADR-0054": None, "ADR-0081": None}
+QUOTED = {
+    "ADR-0024": ("\"the author's cell Observer has reported coverage\" is to read \"every cell Observer of the "
+                 "author's cell has reported coverage\"", "(ADR-0081 §3, Proposed; ADR-0039 A5)",
+                 "It is still a mechanism constant in the tally. A2.3's text below changes likewise.",
+                 "**A4**, drafted 2026.10.08, dependent on ADR-0054 (Proposed): a workflow is a set of seatings and "
+                 "a graph (§1)", "**A5**, drafted 2026.12.02, dependent on ADR-0081 (Proposed)"),
+    "ADR-0039": ("\"the author's cell Observer has a watermark\" is to read \"every cell Observer of the author's "
+                 "cell has a watermark\". ADR-0024 A5 carries the same change to the tally.",),
+}
+PEND = "[[amber|pending, not applied]]"
+
+
+def _expect():
+    """Compare PENDING, PROPOSED and QUOTED with the records as they are at the pin (and in the tree)."""
+    for rec in sorted(set(PENDING) | set(PROPOSED) | set(QUOTED)):
+        rel = f"decisions/{rec}.md"
+        t = M.text(rel)
+        if rec in PENDING:
+            m = re.search(r"^\*\*Pending:\*\* (.+?)(?=\n\*\*[A-Z]|\n\n|\n---)", t, re.M | re.S)
+            line = tuple(re.findall(r"\*\*([AE]\d+)\*\*, drafted", m.group(1))) if m else None
+            notes = sorted(set(re.findall(r"^\*Pending ⟨([AE]\d+)⟩, not applied\.", t, re.M)))
+            if line != PENDING[rec] or notes != sorted(PENDING[rec]):
+                raise M.CorpusError(f"{rel}: {ID} expects {PENDING[rec]} pending; the Pending line names {line} and "
+                                    f"the inline notes {notes}: read the record again and amend {ID}")
+        if rec in PROPOSED:
+            st = re.search(r"^\*\*Status:\*\* (\w+)", t, re.M)
+            revs = re.findall(r"^\| (R\d+) \|", t[t.index("\n## History"):], re.M)
+            if not st or st.group(1) != "Proposed" or (PROPOSED[rec] and revs[-1:] != [PROPOSED[rec]]):
+                raise M.CorpusError(f"{rel}: {ID} expects it Proposed, at {PROPOSED[rec] or 'any revision'}; its "
+                                    f"Status line says {st and st.group(1)} and its last revision is {revs[-1:]}: "
+                                    f"read the record again and amend {ID}")
+        flat = " ".join(t.split())
+        for q in QUOTED.get(rec, ()):
+            if q not in flat:
+                raise M.CorpusError(f"{rel}: {ID} takes {q!r} from it, and the record no longer says it")
 
 
 def build():
@@ -12,15 +68,21 @@ def build():
                "enable voting, grant seats vote, veto seats can only deny, the author is recused, and the tally reads "
                "its quorum from the issued rules. Since Batch 34 **a promotion seats** (ADR-0024 A3, provisional with "
                "ADR-0050): when the tally on a seating completes, the mechanism grants the principal's first lease. "
-               "That is not built at the reference, where an unsigned BOOTSTRAP socket seats instead.",
+               "That is not built at the reference, where an unsigned BOOTSTRAP socket seats instead. **Since G12, "
+               "pending and not applied**: ADR-0024 A5 (with ADR-0081, Proposed) would have the tally wait for "
+               "coverage by every cell Observer of the author's cell; it is marked in amber under A2.3.",
                3200, "ADR-0024 §1–§9, enabling condition, Degeneracies, Consequences, Open obligations, A1, A2 "
-               "(A2.1–A2.4), A3, History B2, B34; ADR-0026 §2 R1, R2, R5, R9, §7; ADR-0022 §1 `Vote` row, §7; "
+               "(A2.1–A2.4), A3, History B2, B34; A5 and A4 (pending), with the Pending line; ADR-0081 §3 and "
+               "ADR-0054 §1 (Proposed); ADR-0039 §3 A5 (pending); "
+               "ADR-0026 §2 R1, R2, R5, R9, §7; ADR-0022 §1 `Vote` row, §7; "
                "ADR-0025 §1 (a), (f), A3; ADR-0029 §4, §5 (bootstrap modules, ceremony), A3, A4; ADR-0030 A3; "
                "ADR-0031 §4; ADR-0035 §4, §5 (Proposed); ADR-0037 §7, A4; ADR-0038 §6; ADR-0039 §3; ADR-0032 §2; "
                "ADR-0041 A3 (`C1`, `C2`, `C3`, `C5`); ADR-0050 §1, §2, §4, §5, §6, §10, History R6, R9, R10; ADR-0052 §2; "
                "ToO rev 14 §7.1, §7.7, §7.10, §9; G10 §1, §1.2, §4, §6, §7 items 2, 41, 57, 87, 88, §8; "
                "mechanism/GAPS-AND-ASSUMPTIONS.md I47, G8, G18; mechanism/crates/topak-core/src/control.rs, "
                "state.rs (`not_a_first_seating`)")
+    c.note = lib.AMENDED_1202
+    _expect()
     X0, X1 = c.x0, c.x1
     W = X1 - X0
     y = c.y + 18
@@ -57,6 +119,9 @@ def build():
         "else **stalls**",
         "**A2.3** the author's cell Observer reported coverage to the seal of the author's round (ADR-0039 §3), "
         "else **stalls**",
+        "[[amber|A5]], " + PEND + " (with ADR-0081 §3, Proposed; ADR-0039 A5): in A2.3, \"the author's cell "
+        "Observer has reported coverage\" would read \"every cell Observer of the author's cell has reported "
+        "coverage\". Still a mechanism constant in the tally. E6 draws that design",
         "The veto check is any-of over the veto roster: one deny suffices, and adding veto seats never lowers "
         "safety (ADR-0038 §5)",
         "A rules change needs an anchor issuance plus a promotion (ADR-0026 §4): **this quorum cannot change its "
@@ -338,7 +403,11 @@ def build():
           "A2 ratified 2026.09.29 (Batch 15), in genesis for the same reason.",
           "**A3 ratified 2026.10.05 (Batch 34), provisional** with ADR-0050: in force and subject to redesign. In the "
           "bootstrap set, so not confirmation-required; **the genesis attestation must name it as provisional** "
-          "(ADR-0029 A4). Not reviewed by a reader other than the drafter."]
+          "(ADR-0029 A4). Not reviewed by a reader other than the drafter.",
+          "[[amber|A5]], " + PEND + ": drafted 2026.12.02, dependent on ADR-0081 (Proposed): §2's coverage to the "
+          "seal, by every cell Observer of the author's cell (marked in the tally above).",
+          "[[amber|A4]], " + PEND + ": drafted 2026.10.08, dependent on ADR-0054 (Proposed): a workflow is a set of "
+          "seatings and a graph (§1). Drawn in C9, not here."]
     k4 = ["**In the reference**: A2.1 (veto roster kinds) and A2.3 (`Tally::Stalled` until coverage) are in force; "
           "**A2.2 is not** (G18): no independence table exists, since ADR-0035 is Proposed and §4 is unbuilt.",
           "**A3 is not built**: no promoted seating grants a first lease; the BOOTSTRAP socket seats (below; I47).",
@@ -351,6 +420,6 @@ def build():
     c.card(X0, y, w4, "Liveness", k1, accent="amber", h=kh)
     c.card(X0 + (w4 + 28), y, w4, "Safety it does not buy", k2, accent="red", h=kh, tint=False, dash="6 4")
     c.card(X0 + 2 * (w4 + 28), y, w4, "Status", k3, accent="blue", h=kh, status="accepted",
-           status_extra="bootstrap set · A2 in force · A3 provisional")
+           status_extra="bootstrap set · A2 in force · A3 provisional · A4, A5 pending")
     c.card(X0 + 3 * (w4 + 28), y, w4, "Built, and owed", k4, accent="red", h=kh)
     return c

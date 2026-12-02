@@ -15,3 +15,5 @@ RunConfinement	runconfinement-gen-results.sh	runconfinement-rows-2026.10.02.txt	
 Workflow	workflow-gen-results.sh	Workflow-rows.txt	pr
 Mesh	mesh-gen-results.sh	Mesh-rows.txt	manual
 Paxos	live	Paxos-rows.txt	pr	N=3 Values={1} Electors={1,3} Beaters={} Hosts={1,3} Crashers={} MaxRound=1 MaxHand=1 MaxDup=0 MaxCrash=0
+DualCoupling	live	DualCoupling-rows.txt	pr	K=1 R=3 MaxRound=2 Declared={1,2} Honest={2}
+Planting	live	Planting-rows.txt	pr	K=1 R=2 G=1 MMiss=2 MaxPlants=2 Kind1="diligent" Kind2="silent"

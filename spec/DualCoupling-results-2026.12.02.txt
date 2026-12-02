@@ -1,0 +1,1679 @@
+TOPAK — DualCoupling.tla (ADR-0081 §9, Proposed), TLC results 2026.12.02
+Module: DualCoupling.tla (sha256 3b51275979b6134b) · TLC Version 2.19 of 08 August 2024 (jar sha256 936a262061c91469) · openjdk version "27.0.1.1" 2026-11-17
+Runner: live-gen-results.sh (sha256 b4d8857ad6fb6081) · rows: DualCoupling-rows.txt (sha256 4ce8b6569bee9824) · K = 1 · R = 3 · MaxRound = 2 · Declared = {1,2} · Honest = {2} unless the row says otherwise · TLC -workers 1 -fp 0, with -deadlock except on a DEADLOCK row
+expected: none: all four properties HOLD with two declared seats of which one is a colluder, with two honest seats, and with one seat, and every witness is VIOLATED; M_ANYONE, which is ADR-0039 §2 as accepted, breaks NoAdmitWithoutEveryObserver, UnreadBoundedEach and NoGrantWithoutEveryCoverage with two seats, honest or not, and nothing with one seat; M_FASTER breaks NoAdmitWithoutEveryObserver and UnreadBoundedEach only; M_ONECOVER breaks UnreadBoundedEach and NoGrantWithoutEveryCoverage only; M_CORR breaks CorrelatorNeverGates only; with one seat declared (D-0081-1) M_ANYONE, M_FASTER and M_ONECOVER break nothing.
+
+=== s-none-colluder · Mut=none · K=1 R=3 MaxRound=2 Declared={1,2} Honest={2} · SPECIFICATION Spec · INVARIANT Safe
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 3.8E-9
+  based on the actual fingerprints:  val = 5.2E-12
+844689 states generated, 92944 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 29.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 11 and the 95th percentile is 4).
+Finished in 06s at (2026-12-02 12:51:14)
+→ HOLDS (expected HOLDS: as expected) · 92944 distinct states (expected 92944: as expected)
+
+=== s-none-honest · Mut=none · K=1 R=3 MaxRound=2 Declared={1,2} Honest={1,2} · SPECIFICATION Spec · INVARIANT Safe
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 2.4E-10
+  based on the actual fingerprints:  val = 3.1E-13
+203217 states generated, 24976 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 34.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 9 and the 95th percentile is 4).
+Finished in 05s at (2026-12-02 12:51:20)
+→ HOLDS (expected HOLDS: as expected) · 24976 distinct states (expected 24976: as expected)
+
+=== s-none-one · Mut=none · K=1 R=3 MaxRound=2 Declared={1} Honest={1} · SPECIFICATION Spec · INVARIANT Safe
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 2.8E-12
+18609 states generated, 3368 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 24.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 6 and the 95th percentile is 4).
+Finished in 05s at (2026-12-02 12:51:25)
+→ HOLDS (expected HOLDS: as expected) · 3368 distinct states (expected 3368: as expected)
+
+=== w-round2 · Mut=none · K=1 R=3 MaxRound=2 Declared={1,2} Honest={2} · SPECIFICATION Spec · INVARIANT NeverRoundTwo
+Error: Invariant NeverRoundTwo is violated.
+Error: The behavior up to this point is:
+State 1: <Initial predicate>
+/\ mark = <<<<0, 0>>, <<0, 0>>>>
+/\ refused = FALSE
+/\ grantedUncovered = FALSE
+/\ seal = <<0, 0>>
+/\ cUp = [c1 |-> TRUE, c2 |-> TRUE]
+/\ refusedForUnleased = FALSE
+/\ seq = 0
+/\ oLease = <<FALSE, FALSE>>
+/\ fresh = <<FALSE, FALSE>>
+/\ round = 0
+/\ tLive = FALSE
+/\ admittedUnlive = FALSE
+State 2: <GrantT line 102, col 3 to line 105, col 84 of module DualCoupling>
+/\ mark = <<<<0, 0>>, <<0, 0>>>>
+/\ refused = FALSE
+/\ grantedUncovered = FALSE
+/\ seal = <<0, 0>>
+/\ cUp = [c1 |-> TRUE, c2 |-> TRUE]
+/\ refusedForUnleased = FALSE
+/\ seq = 0
+/\ oLease = <<FALSE, FALSE>>
+/\ fresh = <<FALSE, FALSE>>
+/\ round = 1
+/\ tLive = TRUE
+/\ admittedUnlive = FALSE
+State 3: <EndRoundT line 125, col 3 to line 128, col 52 of module DualCoupling>
+/\ mark = <<<<0, 0>>, <<0, 0>>>>
+/\ refused = FALSE
+/\ grantedUncovered = FALSE
+/\ seal = <<0, 0>>
+/\ cUp = [c1 |-> TRUE, c2 |-> TRUE]
+/\ refusedForUnleased = FALSE
+/\ seq = 0
+/\ oLease = <<FALSE, FALSE>>
+/\ fresh = <<FALSE, FALSE>>
+/\ round = 1
+/\ tLive = FALSE
+/\ admittedUnlive = FALSE
+State 4: <GrantT line 102, col 3 to line 105, col 84 of module DualCoupling>
+/\ mark = <<<<0, 0>>, <<0, 0>>>>
+/\ refused = FALSE
+/\ grantedUncovered = FALSE
+/\ seal = <<0, 0>>
+/\ cUp = [c1 |-> TRUE, c2 |-> TRUE]
+/\ refusedForUnleased = FALSE
+/\ seq = 0
+/\ oLease = <<FALSE, FALSE>>
+/\ fresh = <<FALSE, FALSE>>
+/\ round = 2
+/\ tLive = TRUE
+/\ admittedUnlive = FALSE
+39 states generated, 24 distinct states found, 15 states left on queue.
+The depth of the complete state graph search is 4.
+The average outdegree of the complete state graph is 3 (minimum is 0, the maximum 6 and the 95th percentile is 6).
+Finished in 05s at (2026-12-02 12:51:31)
+→ VIOLATED (expected VIOLATED: as expected)
+
+=== w-refused · Mut=none · K=1 R=3 MaxRound=2 Declared={1,2} Honest={2} · SPECIFICATION Spec · INVARIANT NeverRefused
+Error: Invariant NeverRefused is violated.
+Error: The behavior up to this point is:
+State 1: <Initial predicate>
+/\ mark = <<<<0, 0>>, <<0, 0>>>>
+/\ refused = FALSE
+/\ grantedUncovered = FALSE
+/\ seal = <<0, 0>>
+/\ cUp = [c1 |-> TRUE, c2 |-> TRUE]
+/\ refusedForUnleased = FALSE
+/\ seq = 0
+/\ oLease = <<FALSE, FALSE>>
+/\ fresh = <<FALSE, FALSE>>
+/\ round = 0
+/\ tLive = FALSE
+/\ admittedUnlive = FALSE
+State 2: <GrantT line 102, col 3 to line 105, col 84 of module DualCoupling>
+/\ mark = <<<<0, 0>>, <<0, 0>>>>
+/\ refused = FALSE
+/\ grantedUncovered = FALSE
+/\ seal = <<0, 0>>
+/\ cUp = [c1 |-> TRUE, c2 |-> TRUE]
+/\ refusedForUnleased = FALSE
+/\ seq = 0
+/\ oLease = <<FALSE, FALSE>>
+/\ fresh = <<FALSE, FALSE>>
+/\ round = 1
+/\ tLive = TRUE
+/\ admittedUnlive = FALSE
+State 3: <RefuseEffect line 117, col 3 to line 121, col 92 of module DualCoupling>
+/\ mark = <<<<0, 0>>, <<0, 0>>>>
+/\ refused = TRUE
+/\ grantedUncovered = FALSE
+/\ seal = <<0, 0>>
+/\ cUp = [c1 |-> TRUE, c2 |-> TRUE]
+/\ refusedForUnleased = FALSE
+/\ seq = 0
+/\ oLease = <<FALSE, FALSE>>
+/\ fresh = <<FALSE, FALSE>>
+/\ round = 1
+/\ tLive = TRUE
+/\ admittedUnlive = FALSE
+7 states generated, 7 distinct states found, 4 states left on queue.
+The depth of the complete state graph search is 3.
+The average outdegree of the complete state graph is 5 (minimum is 5, the maximum 5 and the 95th percentile is 5).
+Finished in 05s at (2026-12-02 12:51:37)
+→ VIOLATED (expected VIOLATED: as expected)
+
+=== w-unleased · Mut=none · K=1 R=3 MaxRound=2 Declared={1,2} Honest={2} · SPECIFICATION Spec · INVARIANT NeverRefusedForUnleased
+Error: Invariant NeverRefusedForUnleased is violated.
+Error: The behavior up to this point is:
+State 1: <Initial predicate>
+/\ mark = <<<<0, 0>>, <<0, 0>>>>
+/\ refused = FALSE
+/\ grantedUncovered = FALSE
+/\ seal = <<0, 0>>
+/\ cUp = [c1 |-> TRUE, c2 |-> TRUE]
+/\ refusedForUnleased = FALSE
+/\ seq = 0
+/\ oLease = <<FALSE, FALSE>>
+/\ fresh = <<FALSE, FALSE>>
+/\ round = 0
+/\ tLive = FALSE
+/\ admittedUnlive = FALSE
+State 2: <GrantT line 102, col 3 to line 105, col 84 of module DualCoupling>
+/\ mark = <<<<0, 0>>, <<0, 0>>>>
+/\ refused = FALSE
+/\ grantedUncovered = FALSE
+/\ seal = <<0, 0>>
+/\ cUp = [c1 |-> TRUE, c2 |-> TRUE]
+/\ refusedForUnleased = FALSE
+/\ seq = 0
+/\ oLease = <<FALSE, FALSE>>
+/\ fresh = <<FALSE, FALSE>>
+/\ round = 1
+/\ tLive = TRUE
+/\ admittedUnlive = FALSE
+State 3: <GrantO line 143, col 14 to line 144, col 78 of module DualCoupling>
+/\ mark = <<<<0, 0>>, <<0, 0>>>>
+/\ refused = FALSE
+/\ grantedUncovered = FALSE
+/\ seal = <<0, 0>>
+/\ cUp = [c1 |-> TRUE, c2 |-> TRUE]
+/\ refusedForUnleased = FALSE
+/\ seq = 0
+/\ oLease = <<TRUE, FALSE>>
+/\ fresh = <<FALSE, FALSE>>
+/\ round = 1
+/\ tLive = TRUE
+/\ admittedUnlive = FALSE
+State 4: <Heartbeat line 134, col 3 to line 139, col 62 of module DualCoupling>
+/\ mark = <<<<0, 0>>, <<0, 0>>>>
+/\ refused = FALSE
+/\ grantedUncovered = FALSE
+/\ seal = <<0, 0>>
+/\ cUp = [c1 |-> TRUE, c2 |-> TRUE]
+/\ refusedForUnleased = FALSE
+/\ seq = 0
+/\ oLease = <<TRUE, FALSE>>
+/\ fresh = <<TRUE, FALSE>>
+/\ round = 1
+/\ tLive = TRUE
+/\ admittedUnlive = FALSE
+State 5: <RefuseEffect line 117, col 3 to line 121, col 92 of module DualCoupling>
+/\ mark = <<<<0, 0>>, <<0, 0>>>>
+/\ refused = TRUE
+/\ grantedUncovered = FALSE
+/\ seal = <<0, 0>>
+/\ cUp = [c1 |-> TRUE, c2 |-> TRUE]
+/\ refusedForUnleased = TRUE
+/\ seq = 0
+/\ oLease = <<TRUE, FALSE>>
+/\ fresh = <<TRUE, FALSE>>
+/\ round = 1
+/\ tLive = TRUE
+/\ admittedUnlive = FALSE
+179 states generated, 83 distinct states found, 52 states left on queue.
+The depth of the complete state graph search is 5.
+The average outdegree of the complete state graph is 3 (minimum is 0, the maximum 7 and the 95th percentile is 7).
+Finished in 05s at (2026-12-02 12:51:42)
+→ VIOLATED (expected VIOLATED: as expected)
+
+=== w-corrsdown · Mut=none · K=1 R=3 MaxRound=2 Declared={1,2} Honest={2} · SPECIFICATION Spec · INVARIANT NeverEnabledWithCorrsDown
+Error: Invariant NeverEnabledWithCorrsDown is violated.
+Error: The behavior up to this point is:
+State 1: <Initial predicate>
+/\ mark = <<<<0, 0>>, <<0, 0>>>>
+/\ refused = FALSE
+/\ grantedUncovered = FALSE
+/\ seal = <<0, 0>>
+/\ cUp = [c1 |-> TRUE, c2 |-> TRUE]
+/\ refusedForUnleased = FALSE
+/\ seq = 0
+/\ oLease = <<FALSE, FALSE>>
+/\ fresh = <<FALSE, FALSE>>
+/\ round = 0
+/\ tLive = FALSE
+/\ admittedUnlive = FALSE
+State 2: <GrantT line 102, col 3 to line 105, col 84 of module DualCoupling>
+/\ mark = <<<<0, 0>>, <<0, 0>>>>
+/\ refused = FALSE
+/\ grantedUncovered = FALSE
+/\ seal = <<0, 0>>
+/\ cUp = [c1 |-> TRUE, c2 |-> TRUE]
+/\ refusedForUnleased = FALSE
+/\ seq = 0
+/\ oLease = <<FALSE, FALSE>>
+/\ fresh = <<FALSE, FALSE>>
+/\ round = 1
+/\ tLive = TRUE
+/\ admittedUnlive = FALSE
+State 3: <GrantO line 143, col 14 to line 144, col 78 of module DualCoupling>
+/\ mark = <<<<0, 0>>, <<0, 0>>>>
+/\ refused = FALSE
+/\ grantedUncovered = FALSE
+/\ seal = <<0, 0>>
+/\ cUp = [c1 |-> TRUE, c2 |-> TRUE]
+/\ refusedForUnleased = FALSE
+/\ seq = 0
+/\ oLease = <<TRUE, FALSE>>
+/\ fresh = <<FALSE, FALSE>>
+/\ round = 1
+/\ tLive = TRUE
+/\ admittedUnlive = FALSE
+State 4: <GrantO line 143, col 14 to line 144, col 78 of module DualCoupling>
+/\ mark = <<<<0, 0>>, <<0, 0>>>>
+/\ refused = FALSE
+/\ grantedUncovered = FALSE
+/\ seal = <<0, 0>>
+/\ cUp = [c1 |-> TRUE, c2 |-> TRUE]
+/\ refusedForUnleased = FALSE
+/\ seq = 0
+/\ oLease = <<TRUE, TRUE>>
+/\ fresh = <<FALSE, FALSE>>
+/\ round = 1
+/\ tLive = TRUE
+/\ admittedUnlive = FALSE
+State 5: <Heartbeat line 134, col 3 to line 139, col 62 of module DualCoupling>
+/\ mark = <<<<0, 0>>, <<0, 0>>>>
+/\ refused = FALSE
+/\ grantedUncovered = FALSE
+/\ seal = <<0, 0>>
+/\ cUp = [c1 |-> TRUE, c2 |-> TRUE]
+/\ refusedForUnleased = FALSE
+/\ seq = 0
+/\ oLease = <<TRUE, TRUE>>
+/\ fresh = <<TRUE, FALSE>>
+/\ round = 1
+/\ tLive = TRUE
+/\ admittedUnlive = FALSE
+State 6: <Heartbeat line 134, col 3 to line 139, col 62 of module DualCoupling>
+/\ mark = <<<<0, 0>>, <<0, 0>>>>
+/\ refused = FALSE
+/\ grantedUncovered = FALSE
+/\ seal = <<0, 0>>
+/\ cUp = [c1 |-> TRUE, c2 |-> TRUE]
+/\ refusedForUnleased = FALSE
+/\ seq = 0
+/\ oLease = <<TRUE, TRUE>>
+/\ fresh = <<TRUE, TRUE>>
+/\ round = 1
+/\ tLive = TRUE
+/\ admittedUnlive = FALSE
+State 7: <FlipC line 149, col 14 to line 150, col 71 of module DualCoupling>
+/\ mark = <<<<0, 0>>, <<0, 0>>>>
+/\ refused = FALSE
+/\ grantedUncovered = FALSE
+/\ seal = <<0, 0>>
+/\ cUp = [c1 |-> FALSE, c2 |-> TRUE]
+/\ refusedForUnleased = FALSE
+/\ seq = 0
+/\ oLease = <<TRUE, TRUE>>
+/\ fresh = <<TRUE, TRUE>>
+/\ round = 1
+/\ tLive = TRUE
+/\ admittedUnlive = FALSE
+State 8: <FlipC line 149, col 14 to line 150, col 71 of module DualCoupling>
+/\ mark = <<<<0, 0>>, <<0, 0>>>>
+/\ refused = FALSE
+/\ grantedUncovered = FALSE
+/\ seal = <<0, 0>>
+/\ cUp = [c1 |-> FALSE, c2 |-> FALSE]
+/\ refusedForUnleased = FALSE
+/\ seq = 0
+/\ oLease = <<TRUE, TRUE>>
+/\ fresh = <<TRUE, TRUE>>
+/\ round = 1
+/\ tLive = TRUE
+/\ admittedUnlive = FALSE
+4403 states generated, 1103 distinct states found, 611 states left on queue.
+The depth of the complete state graph search is 8.
+The average outdegree of the complete state graph is 2 (minimum is 0, the maximum 10 and the 95th percentile is 7).
+Finished in 05s at (2026-12-02 12:51:48)
+→ VIOLATED (expected VIOLATED: as expected)
+
+=== w-colluder · Mut=none · K=1 R=3 MaxRound=2 Declared={1,2} Honest={2} · SPECIFICATION Spec · INVARIANT NeverColluderAhead
+Error: Invariant NeverColluderAhead is violated.
+Error: The behavior up to this point is:
+State 1: <Initial predicate>
+/\ mark = <<<<0, 0>>, <<0, 0>>>>
+/\ refused = FALSE
+/\ grantedUncovered = FALSE
+/\ seal = <<0, 0>>
+/\ cUp = [c1 |-> TRUE, c2 |-> TRUE]
+/\ refusedForUnleased = FALSE
+/\ seq = 0
+/\ oLease = <<FALSE, FALSE>>
+/\ fresh = <<FALSE, FALSE>>
+/\ round = 0
+/\ tLive = FALSE
+/\ admittedUnlive = FALSE
+State 2: <GrantT line 102, col 3 to line 105, col 84 of module DualCoupling>
+/\ mark = <<<<0, 0>>, <<0, 0>>>>
+/\ refused = FALSE
+/\ grantedUncovered = FALSE
+/\ seal = <<0, 0>>
+/\ cUp = [c1 |-> TRUE, c2 |-> TRUE]
+/\ refusedForUnleased = FALSE
+/\ seq = 0
+/\ oLease = <<FALSE, FALSE>>
+/\ fresh = <<FALSE, FALSE>>
+/\ round = 1
+/\ tLive = TRUE
+/\ admittedUnlive = FALSE
+State 3: <GrantO line 143, col 14 to line 144, col 78 of module DualCoupling>
+/\ mark = <<<<0, 0>>, <<0, 0>>>>
+/\ refused = FALSE
+/\ grantedUncovered = FALSE
+/\ seal = <<0, 0>>
+/\ cUp = [c1 |-> TRUE, c2 |-> TRUE]
+/\ refusedForUnleased = FALSE
+/\ seq = 0
+/\ oLease = <<TRUE, FALSE>>
+/\ fresh = <<FALSE, FALSE>>
+/\ round = 1
+/\ tLive = TRUE
+/\ admittedUnlive = FALSE
+State 4: <Heartbeat line 134, col 3 to line 139, col 62 of module DualCoupling>
+/\ mark = <<<<1, 0>>, <<0, 0>>>>
+/\ refused = FALSE
+/\ grantedUncovered = FALSE
+/\ seal = <<0, 0>>
+/\ cUp = [c1 |-> TRUE, c2 |-> TRUE]
+/\ refusedForUnleased = FALSE
+/\ seq = 0
+/\ oLease = <<TRUE, FALSE>>
+/\ fresh = <<TRUE, FALSE>>
+/\ round = 1
+/\ tLive = TRUE
+/\ admittedUnlive = FALSE
+49 states generated, 31 distinct states found, 21 states left on queue.
+The depth of the complete state graph search is 4.
+The average outdegree of the complete state graph is 3 (minimum is 0, the maximum 6 and the 95th percentile is 6).
+Finished in 05s at (2026-12-02 12:51:54)
+→ VIOLATED (expected VIOLATED: as expected)
+
+=== m-anyone-admit · Mut=M_ANYONE · K=1 R=3 MaxRound=2 Declared={1,2} Honest={2} · SPECIFICATION Spec · INVARIANT NoAdmitWithoutEveryObserver
+Error: Invariant NoAdmitWithoutEveryObserver is violated.
+Error: The behavior up to this point is:
+State 1: <Initial predicate>
+/\ mark = <<<<0, 0>>, <<0, 0>>>>
+/\ refused = FALSE
+/\ grantedUncovered = FALSE
+/\ seal = <<0, 0>>
+/\ cUp = [c1 |-> TRUE, c2 |-> TRUE]
+/\ refusedForUnleased = FALSE
+/\ seq = 0
+/\ oLease = <<FALSE, FALSE>>
+/\ fresh = <<FALSE, FALSE>>
+/\ round = 0
+/\ tLive = FALSE
+/\ admittedUnlive = FALSE
+State 2: <GrantT line 102, col 3 to line 105, col 84 of module DualCoupling>
+/\ mark = <<<<0, 0>>, <<0, 0>>>>
+/\ refused = FALSE
+/\ grantedUncovered = FALSE
+/\ seal = <<0, 0>>
+/\ cUp = [c1 |-> TRUE, c2 |-> TRUE]
+/\ refusedForUnleased = FALSE
+/\ seq = 0
+/\ oLease = <<FALSE, FALSE>>
+/\ fresh = <<FALSE, FALSE>>
+/\ round = 1
+/\ tLive = TRUE
+/\ admittedUnlive = FALSE
+State 3: <GrantO line 143, col 14 to line 144, col 78 of module DualCoupling>
+/\ mark = <<<<0, 0>>, <<0, 0>>>>
+/\ refused = FALSE
+/\ grantedUncovered = FALSE
+/\ seal = <<0, 0>>
+/\ cUp = [c1 |-> TRUE, c2 |-> TRUE]
+/\ refusedForUnleased = FALSE
+/\ seq = 0
+/\ oLease = <<TRUE, FALSE>>
+/\ fresh = <<FALSE, FALSE>>
+/\ round = 1
+/\ tLive = TRUE
+/\ admittedUnlive = FALSE
+State 4: <Heartbeat line 134, col 3 to line 139, col 62 of module DualCoupling>
+/\ mark = <<<<0, 0>>, <<0, 0>>>>
+/\ refused = FALSE
+/\ grantedUncovered = FALSE
+/\ seal = <<0, 0>>
+/\ cUp = [c1 |-> TRUE, c2 |-> TRUE]
+/\ refusedForUnleased = FALSE
+/\ seq = 0
+/\ oLease = <<TRUE, FALSE>>
+/\ fresh = <<TRUE, FALSE>>
+/\ round = 1
+/\ tLive = TRUE
+/\ admittedUnlive = FALSE
+State 5: <Effect line 109, col 3 to line 112, col 100 of module DualCoupling>
+/\ mark = <<<<0, 0>>, <<0, 0>>>>
+/\ refused = FALSE
+/\ grantedUncovered = FALSE
+/\ seal = <<0, 0>>
+/\ cUp = [c1 |-> TRUE, c2 |-> TRUE]
+/\ refusedForUnleased = FALSE
+/\ seq = 1
+/\ oLease = <<TRUE, FALSE>>
+/\ fresh = <<TRUE, FALSE>>
+/\ round = 1
+/\ tLive = TRUE
+/\ admittedUnlive = TRUE
+185 states generated, 83 distinct states found, 52 states left on queue.
+The depth of the complete state graph search is 5.
+The average outdegree of the complete state graph is 3 (minimum is 0, the maximum 7 and the 95th percentile is 7).
+Finished in 05s at (2026-12-02 12:51:59)
+→ VIOLATED (expected VIOLATED: as expected)
+
+=== m-anyone-unread · Mut=M_ANYONE · K=1 R=3 MaxRound=2 Declared={1,2} Honest={2} · SPECIFICATION Spec · INVARIANT UnreadBoundedEach
+Error: Invariant UnreadBoundedEach is violated.
+Error: The behavior up to this point is:
+State 1: <Initial predicate>
+/\ mark = <<<<0, 0>>, <<0, 0>>>>
+/\ refused = FALSE
+/\ grantedUncovered = FALSE
+/\ seal = <<0, 0>>
+/\ cUp = [c1 |-> TRUE, c2 |-> TRUE]
+/\ refusedForUnleased = FALSE
+/\ seq = 0
+/\ oLease = <<FALSE, FALSE>>
+/\ fresh = <<FALSE, FALSE>>
+/\ round = 0
+/\ tLive = FALSE
+/\ admittedUnlive = FALSE
+State 2: <GrantT line 102, col 3 to line 105, col 84 of module DualCoupling>
+/\ mark = <<<<0, 0>>, <<0, 0>>>>
+/\ refused = FALSE
+/\ grantedUncovered = FALSE
+/\ seal = <<0, 0>>
+/\ cUp = [c1 |-> TRUE, c2 |-> TRUE]
+/\ refusedForUnleased = FALSE
+/\ seq = 0
+/\ oLease = <<FALSE, FALSE>>
+/\ fresh = <<FALSE, FALSE>>
+/\ round = 1
+/\ tLive = TRUE
+/\ admittedUnlive = FALSE
+State 3: <GrantO line 143, col 14 to line 144, col 78 of module DualCoupling>
+/\ mark = <<<<0, 0>>, <<0, 0>>>>
+/\ refused = FALSE
+/\ grantedUncovered = FALSE
+/\ seal = <<0, 0>>
+/\ cUp = [c1 |-> TRUE, c2 |-> TRUE]
+/\ refusedForUnleased = FALSE
+/\ seq = 0
+/\ oLease = <<TRUE, FALSE>>
+/\ fresh = <<FALSE, FALSE>>
+/\ round = 1
+/\ tLive = TRUE
+/\ admittedUnlive = FALSE
+State 4: <Heartbeat line 134, col 3 to line 139, col 62 of module DualCoupling>
+/\ mark = <<<<1, 0>>, <<0, 0>>>>
+/\ refused = FALSE
+/\ grantedUncovered = FALSE
+/\ seal = <<0, 0>>
+/\ cUp = [c1 |-> TRUE, c2 |-> TRUE]
+/\ refusedForUnleased = FALSE
+/\ seq = 0
+/\ oLease = <<TRUE, FALSE>>
+/\ fresh = <<TRUE, FALSE>>
+/\ round = 1
+/\ tLive = TRUE
+/\ admittedUnlive = FALSE
+State 5: <Effect line 109, col 3 to line 112, col 100 of module DualCoupling>
+/\ mark = <<<<1, 0>>, <<0, 0>>>>
+/\ refused = FALSE
+/\ grantedUncovered = FALSE
+/\ seal = <<0, 0>>
+/\ cUp = [c1 |-> TRUE, c2 |-> TRUE]
+/\ refusedForUnleased = FALSE
+/\ seq = 1
+/\ oLease = <<TRUE, FALSE>>
+/\ fresh = <<TRUE, FALSE>>
+/\ round = 1
+/\ tLive = TRUE
+/\ admittedUnlive = TRUE
+State 6: <Effect line 109, col 3 to line 112, col 100 of module DualCoupling>
+/\ mark = <<<<1, 0>>, <<0, 0>>>>
+/\ refused = FALSE
+/\ grantedUncovered = FALSE
+/\ seal = <<0, 0>>
+/\ cUp = [c1 |-> TRUE, c2 |-> TRUE]
+/\ refusedForUnleased = FALSE
+/\ seq = 2
+/\ oLease = <<TRUE, FALSE>>
+/\ fresh = <<TRUE, FALSE>>
+/\ round = 1
+/\ tLive = TRUE
+/\ admittedUnlive = TRUE
+674 states generated, 238 distinct states found, 150 states left on queue.
+The depth of the complete state graph search is 6.
+The average outdegree of the complete state graph is 3 (minimum is 0, the maximum 10 and the 95th percentile is 7).
+Finished in 05s at (2026-12-02 12:52:05)
+→ VIOLATED (expected VIOLATED: as expected)
+
+=== m-anyone-grant · Mut=M_ANYONE · K=1 R=3 MaxRound=2 Declared={1,2} Honest={2} · SPECIFICATION Spec · INVARIANT NoGrantWithoutEveryCoverage
+Error: Invariant NoGrantWithoutEveryCoverage is violated.
+Error: The behavior up to this point is:
+State 1: <Initial predicate>
+/\ mark = <<<<0, 0>>, <<0, 0>>>>
+/\ refused = FALSE
+/\ grantedUncovered = FALSE
+/\ seal = <<0, 0>>
+/\ cUp = [c1 |-> TRUE, c2 |-> TRUE]
+/\ refusedForUnleased = FALSE
+/\ seq = 0
+/\ oLease = <<FALSE, FALSE>>
+/\ fresh = <<FALSE, FALSE>>
+/\ round = 0
+/\ tLive = FALSE
+/\ admittedUnlive = FALSE
+State 2: <GrantT line 102, col 3 to line 105, col 84 of module DualCoupling>
+/\ mark = <<<<0, 0>>, <<0, 0>>>>
+/\ refused = FALSE
+/\ grantedUncovered = FALSE
+/\ seal = <<0, 0>>
+/\ cUp = [c1 |-> TRUE, c2 |-> TRUE]
+/\ refusedForUnleased = FALSE
+/\ seq = 0
+/\ oLease = <<FALSE, FALSE>>
+/\ fresh = <<FALSE, FALSE>>
+/\ round = 1
+/\ tLive = TRUE
+/\ admittedUnlive = FALSE
+State 3: <GrantO line 143, col 14 to line 144, col 78 of module DualCoupling>
+/\ mark = <<<<0, 0>>, <<0, 0>>>>
+/\ refused = FALSE
+/\ grantedUncovered = FALSE
+/\ seal = <<0, 0>>
+/\ cUp = [c1 |-> TRUE, c2 |-> TRUE]
+/\ refusedForUnleased = FALSE
+/\ seq = 0
+/\ oLease = <<TRUE, FALSE>>
+/\ fresh = <<FALSE, FALSE>>
+/\ round = 1
+/\ tLive = TRUE
+/\ admittedUnlive = FALSE
+State 4: <Heartbeat line 134, col 3 to line 139, col 62 of module DualCoupling>
+/\ mark = <<<<1, 0>>, <<0, 0>>>>
+/\ refused = FALSE
+/\ grantedUncovered = FALSE
+/\ seal = <<0, 0>>
+/\ cUp = [c1 |-> TRUE, c2 |-> TRUE]
+/\ refusedForUnleased = FALSE
+/\ seq = 0
+/\ oLease = <<TRUE, FALSE>>
+/\ fresh = <<TRUE, FALSE>>
+/\ round = 1
+/\ tLive = TRUE
+/\ admittedUnlive = FALSE
+State 5: <Effect line 109, col 3 to line 112, col 100 of module DualCoupling>
+/\ mark = <<<<1, 0>>, <<0, 0>>>>
+/\ refused = FALSE
+/\ grantedUncovered = FALSE
+/\ seal = <<0, 0>>
+/\ cUp = [c1 |-> TRUE, c2 |-> TRUE]
+/\ refusedForUnleased = FALSE
+/\ seq = 1
+/\ oLease = <<TRUE, FALSE>>
+/\ fresh = <<TRUE, FALSE>>
+/\ round = 1
+/\ tLive = TRUE
+/\ admittedUnlive = TRUE
+State 6: <EndRoundT line 125, col 3 to line 128, col 52 of module DualCoupling>
+/\ mark = <<<<1, 0>>, <<0, 0>>>>
+/\ refused = FALSE
+/\ grantedUncovered = FALSE
+/\ seal = <<1, 0>>
+/\ cUp = [c1 |-> TRUE, c2 |-> TRUE]
+/\ refusedForUnleased = FALSE
+/\ seq = 1
+/\ oLease = <<TRUE, FALSE>>
+/\ fresh = <<TRUE, FALSE>>
+/\ round = 1
+/\ tLive = FALSE
+/\ admittedUnlive = TRUE
+State 7: <GrantT line 102, col 3 to line 105, col 84 of module DualCoupling>
+/\ mark = <<<<1, 0>>, <<0, 0>>>>
+/\ refused = FALSE
+/\ grantedUncovered = TRUE
+/\ seal = <<1, 0>>
+/\ cUp = [c1 |-> TRUE, c2 |-> TRUE]
+/\ refusedForUnleased = FALSE
+/\ seq = 0
+/\ oLease = <<TRUE, FALSE>>
+/\ fresh = <<TRUE, FALSE>>
+/\ round = 2
+/\ tLive = TRUE
+/\ admittedUnlive = TRUE
+2099 states generated, 628 distinct states found, 388 states left on queue.
+The depth of the complete state graph search is 7.
+The average outdegree of the complete state graph is 3 (minimum is 0, the maximum 10 and the 95th percentile is 7).
+Finished in 05s at (2026-12-02 12:52:10)
+→ VIOLATED (expected VIOLATED: as expected)
+
+=== m-anyone-corr · Mut=M_ANYONE · K=1 R=3 MaxRound=2 Declared={1,2} Honest={2} · SPECIFICATION Spec · INVARIANT CorrelatorNeverGates
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 8.8E-8
+  based on the actual fingerprints:  val = 7.6E-12
+4155721 states generated, 437008 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 29.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 12 and the 95th percentile is 4).
+Finished in 09s at (2026-12-02 12:52:21)
+→ HOLDS (expected HOLDS: as expected)
+
+=== m-anyone-one · Mut=M_ANYONE · K=1 R=3 MaxRound=2 Declared={1} Honest={1} · SPECIFICATION Spec · INVARIANT Safe
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 2.8E-12
+18609 states generated, 3368 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 24.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 6 and the 95th percentile is 4).
+Finished in 05s at (2026-12-02 12:52:26)
+→ HOLDS (expected HOLDS: as expected) · 3368 distinct states (expected 3368: as expected)
+
+=== m-faster-admit · Mut=M_FASTER · K=1 R=3 MaxRound=2 Declared={1,2} Honest={2} · SPECIFICATION Spec · INVARIANT NoAdmitWithoutEveryObserver
+Error: Invariant NoAdmitWithoutEveryObserver is violated.
+Error: The behavior up to this point is:
+State 1: <Initial predicate>
+/\ mark = <<<<0, 0>>, <<0, 0>>>>
+/\ refused = FALSE
+/\ grantedUncovered = FALSE
+/\ seal = <<0, 0>>
+/\ cUp = [c1 |-> TRUE, c2 |-> TRUE]
+/\ refusedForUnleased = FALSE
+/\ seq = 0
+/\ oLease = <<FALSE, FALSE>>
+/\ fresh = <<FALSE, FALSE>>
+/\ round = 0
+/\ tLive = FALSE
+/\ admittedUnlive = FALSE
+State 2: <GrantT line 102, col 3 to line 105, col 84 of module DualCoupling>
+/\ mark = <<<<0, 0>>, <<0, 0>>>>
+/\ refused = FALSE
+/\ grantedUncovered = FALSE
+/\ seal = <<0, 0>>
+/\ cUp = [c1 |-> TRUE, c2 |-> TRUE]
+/\ refusedForUnleased = FALSE
+/\ seq = 0
+/\ oLease = <<FALSE, FALSE>>
+/\ fresh = <<FALSE, FALSE>>
+/\ round = 1
+/\ tLive = TRUE
+/\ admittedUnlive = FALSE
+State 3: <GrantO line 143, col 14 to line 144, col 78 of module DualCoupling>
+/\ mark = <<<<0, 0>>, <<0, 0>>>>
+/\ refused = FALSE
+/\ grantedUncovered = FALSE
+/\ seal = <<0, 0>>
+/\ cUp = [c1 |-> TRUE, c2 |-> TRUE]
+/\ refusedForUnleased = FALSE
+/\ seq = 0
+/\ oLease = <<TRUE, FALSE>>
+/\ fresh = <<FALSE, FALSE>>
+/\ round = 1
+/\ tLive = TRUE
+/\ admittedUnlive = FALSE
+State 4: <GrantO line 143, col 14 to line 144, col 78 of module DualCoupling>
+/\ mark = <<<<0, 0>>, <<0, 0>>>>
+/\ refused = FALSE
+/\ grantedUncovered = FALSE
+/\ seal = <<0, 0>>
+/\ cUp = [c1 |-> TRUE, c2 |-> TRUE]
+/\ refusedForUnleased = FALSE
+/\ seq = 0
+/\ oLease = <<TRUE, TRUE>>
+/\ fresh = <<FALSE, FALSE>>
+/\ round = 1
+/\ tLive = TRUE
+/\ admittedUnlive = FALSE
+State 5: <Heartbeat line 134, col 3 to line 139, col 62 of module DualCoupling>
+/\ mark = <<<<0, 0>>, <<0, 0>>>>
+/\ refused = FALSE
+/\ grantedUncovered = FALSE
+/\ seal = <<0, 0>>
+/\ cUp = [c1 |-> TRUE, c2 |-> TRUE]
+/\ refusedForUnleased = FALSE
+/\ seq = 0
+/\ oLease = <<TRUE, TRUE>>
+/\ fresh = <<FALSE, TRUE>>
+/\ round = 1
+/\ tLive = TRUE
+/\ admittedUnlive = FALSE
+State 6: <Heartbeat line 134, col 3 to line 139, col 62 of module DualCoupling>
+/\ mark = <<<<1, 0>>, <<0, 0>>>>
+/\ refused = FALSE
+/\ grantedUncovered = FALSE
+/\ seal = <<0, 0>>
+/\ cUp = [c1 |-> TRUE, c2 |-> TRUE]
+/\ refusedForUnleased = FALSE
+/\ seq = 0
+/\ oLease = <<TRUE, TRUE>>
+/\ fresh = <<TRUE, TRUE>>
+/\ round = 1
+/\ tLive = TRUE
+/\ admittedUnlive = FALSE
+State 7: <Effect line 109, col 3 to line 112, col 100 of module DualCoupling>
+/\ mark = <<<<1, 0>>, <<0, 0>>>>
+/\ refused = FALSE
+/\ grantedUncovered = FALSE
+/\ seal = <<0, 0>>
+/\ cUp = [c1 |-> TRUE, c2 |-> TRUE]
+/\ refusedForUnleased = FALSE
+/\ seq = 1
+/\ oLease = <<TRUE, TRUE>>
+/\ fresh = <<TRUE, TRUE>>
+/\ round = 1
+/\ tLive = TRUE
+/\ admittedUnlive = FALSE
+State 8: <Effect line 109, col 3 to line 112, col 100 of module DualCoupling>
+/\ mark = <<<<1, 0>>, <<0, 0>>>>
+/\ refused = FALSE
+/\ grantedUncovered = FALSE
+/\ seal = <<0, 0>>
+/\ cUp = [c1 |-> TRUE, c2 |-> TRUE]
+/\ refusedForUnleased = FALSE
+/\ seq = 2
+/\ oLease = <<TRUE, TRUE>>
+/\ fresh = <<TRUE, TRUE>>
+/\ round = 1
+/\ tLive = TRUE
+/\ admittedUnlive = TRUE
+4485 states generated, 1120 distinct states found, 620 states left on queue.
+The depth of the complete state graph search is 8.
+The average outdegree of the complete state graph is 2 (minimum is 0, the maximum 10 and the 95th percentile is 7).
+Finished in 05s at (2026-12-02 12:52:32)
+→ VIOLATED (expected VIOLATED: as expected)
+
+=== m-faster-unread · Mut=M_FASTER · K=1 R=3 MaxRound=2 Declared={1,2} Honest={2} · SPECIFICATION Spec · INVARIANT UnreadBoundedEach
+Error: Invariant UnreadBoundedEach is violated.
+Error: The behavior up to this point is:
+State 1: <Initial predicate>
+/\ mark = <<<<0, 0>>, <<0, 0>>>>
+/\ refused = FALSE
+/\ grantedUncovered = FALSE
+/\ seal = <<0, 0>>
+/\ cUp = [c1 |-> TRUE, c2 |-> TRUE]
+/\ refusedForUnleased = FALSE
+/\ seq = 0
+/\ oLease = <<FALSE, FALSE>>
+/\ fresh = <<FALSE, FALSE>>
+/\ round = 0
+/\ tLive = FALSE
+/\ admittedUnlive = FALSE
+State 2: <GrantT line 102, col 3 to line 105, col 84 of module DualCoupling>
+/\ mark = <<<<0, 0>>, <<0, 0>>>>
+/\ refused = FALSE
+/\ grantedUncovered = FALSE
+/\ seal = <<0, 0>>
+/\ cUp = [c1 |-> TRUE, c2 |-> TRUE]
+/\ refusedForUnleased = FALSE
+/\ seq = 0
+/\ oLease = <<FALSE, FALSE>>
+/\ fresh = <<FALSE, FALSE>>
+/\ round = 1
+/\ tLive = TRUE
+/\ admittedUnlive = FALSE
+State 3: <GrantO line 143, col 14 to line 144, col 78 of module DualCoupling>
+/\ mark = <<<<0, 0>>, <<0, 0>>>>
+/\ refused = FALSE
+/\ grantedUncovered = FALSE
+/\ seal = <<0, 0>>
+/\ cUp = [c1 |-> TRUE, c2 |-> TRUE]
+/\ refusedForUnleased = FALSE
+/\ seq = 0
+/\ oLease = <<TRUE, FALSE>>
+/\ fresh = <<FALSE, FALSE>>
+/\ round = 1
+/\ tLive = TRUE
+/\ admittedUnlive = FALSE
+State 4: <GrantO line 143, col 14 to line 144, col 78 of module DualCoupling>
+/\ mark = <<<<0, 0>>, <<0, 0>>>>
+/\ refused = FALSE
+/\ grantedUncovered = FALSE
+/\ seal = <<0, 0>>
+/\ cUp = [c1 |-> TRUE, c2 |-> TRUE]
+/\ refusedForUnleased = FALSE
+/\ seq = 0
+/\ oLease = <<TRUE, TRUE>>
+/\ fresh = <<FALSE, FALSE>>
+/\ round = 1
+/\ tLive = TRUE
+/\ admittedUnlive = FALSE
+State 5: <Heartbeat line 134, col 3 to line 139, col 62 of module DualCoupling>
+/\ mark = <<<<0, 0>>, <<0, 0>>>>
+/\ refused = FALSE
+/\ grantedUncovered = FALSE
+/\ seal = <<0, 0>>
+/\ cUp = [c1 |-> TRUE, c2 |-> TRUE]
+/\ refusedForUnleased = FALSE
+/\ seq = 0
+/\ oLease = <<TRUE, TRUE>>
+/\ fresh = <<FALSE, TRUE>>
+/\ round = 1
+/\ tLive = TRUE
+/\ admittedUnlive = FALSE
+State 6: <Heartbeat line 134, col 3 to line 139, col 62 of module DualCoupling>
+/\ mark = <<<<1, 0>>, <<0, 0>>>>
+/\ refused = FALSE
+/\ grantedUncovered = FALSE
+/\ seal = <<0, 0>>
+/\ cUp = [c1 |-> TRUE, c2 |-> TRUE]
+/\ refusedForUnleased = FALSE
+/\ seq = 0
+/\ oLease = <<TRUE, TRUE>>
+/\ fresh = <<TRUE, TRUE>>
+/\ round = 1
+/\ tLive = TRUE
+/\ admittedUnlive = FALSE
+State 7: <Effect line 109, col 3 to line 112, col 100 of module DualCoupling>
+/\ mark = <<<<1, 0>>, <<0, 0>>>>
+/\ refused = FALSE
+/\ grantedUncovered = FALSE
+/\ seal = <<0, 0>>
+/\ cUp = [c1 |-> TRUE, c2 |-> TRUE]
+/\ refusedForUnleased = FALSE
+/\ seq = 1
+/\ oLease = <<TRUE, TRUE>>
+/\ fresh = <<TRUE, TRUE>>
+/\ round = 1
+/\ tLive = TRUE
+/\ admittedUnlive = FALSE
+State 8: <Effect line 109, col 3 to line 112, col 100 of module DualCoupling>
+/\ mark = <<<<1, 0>>, <<0, 0>>>>
+/\ refused = FALSE
+/\ grantedUncovered = FALSE
+/\ seal = <<0, 0>>
+/\ cUp = [c1 |-> TRUE, c2 |-> TRUE]
+/\ refusedForUnleased = FALSE
+/\ seq = 2
+/\ oLease = <<TRUE, TRUE>>
+/\ fresh = <<TRUE, TRUE>>
+/\ round = 1
+/\ tLive = TRUE
+/\ admittedUnlive = TRUE
+4485 states generated, 1120 distinct states found, 620 states left on queue.
+The depth of the complete state graph search is 8.
+The average outdegree of the complete state graph is 2 (minimum is 0, the maximum 10 and the 95th percentile is 7).
+Finished in 05s at (2026-12-02 12:52:38)
+→ VIOLATED (expected VIOLATED: as expected)
+
+=== m-faster-grant · Mut=M_FASTER · K=1 R=3 MaxRound=2 Declared={1,2} Honest={2} · SPECIFICATION Spec · INVARIANT NoGrantWithoutEveryCoverage
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 1.8E-8
+  based on the actual fingerprints:  val = 5.2E-12
+1870569 states generated, 203920 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 29.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 11 and the 95th percentile is 4).
+Finished in 07s at (2026-12-02 12:52:45)
+→ HOLDS (expected HOLDS: as expected)
+
+=== m-faster-corr · Mut=M_FASTER · K=1 R=3 MaxRound=2 Declared={1,2} Honest={2} · SPECIFICATION Spec · INVARIANT CorrelatorNeverGates
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 1.8E-8
+  based on the actual fingerprints:  val = 5.2E-12
+1870569 states generated, 203920 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 29.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 11 and the 95th percentile is 4).
+Finished in 07s at (2026-12-02 12:52:53)
+→ HOLDS (expected HOLDS: as expected)
+
+=== m-faster-one · Mut=M_FASTER · K=1 R=3 MaxRound=2 Declared={1} Honest={1} · SPECIFICATION Spec · INVARIANT Safe
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 2.8E-12
+18609 states generated, 3368 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 24.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 6 and the 95th percentile is 4).
+Finished in 05s at (2026-12-02 12:52:59)
+→ HOLDS (expected HOLDS: as expected) · 3368 distinct states (expected 3368: as expected)
+
+=== m-onecover-admit · Mut=M_ONECOVER · K=1 R=3 MaxRound=2 Declared={1,2} Honest={2} · SPECIFICATION Spec · INVARIANT NoAdmitWithoutEveryObserver
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 2.2E-8
+  based on the actual fingerprints:  val = 7.6E-12
+2035857 states generated, 219664 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 29.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 12 and the 95th percentile is 4).
+Finished in 07s at (2026-12-02 12:53:07)
+→ HOLDS (expected HOLDS: as expected)
+
+=== m-onecover-unread · Mut=M_ONECOVER · K=1 R=3 MaxRound=2 Declared={1,2} Honest={2} · SPECIFICATION Spec · INVARIANT UnreadBoundedEach
+Error: Invariant UnreadBoundedEach is violated.
+Error: The behavior up to this point is:
+State 1: <Initial predicate>
+/\ mark = <<<<0, 0>>, <<0, 0>>>>
+/\ refused = FALSE
+/\ grantedUncovered = FALSE
+/\ seal = <<0, 0>>
+/\ cUp = [c1 |-> TRUE, c2 |-> TRUE]
+/\ refusedForUnleased = FALSE
+/\ seq = 0
+/\ oLease = <<FALSE, FALSE>>
+/\ fresh = <<FALSE, FALSE>>
+/\ round = 0
+/\ tLive = FALSE
+/\ admittedUnlive = FALSE
+State 2: <GrantT line 102, col 3 to line 105, col 84 of module DualCoupling>
+/\ mark = <<<<0, 0>>, <<0, 0>>>>
+/\ refused = FALSE
+/\ grantedUncovered = FALSE
+/\ seal = <<0, 0>>
+/\ cUp = [c1 |-> TRUE, c2 |-> TRUE]
+/\ refusedForUnleased = FALSE
+/\ seq = 0
+/\ oLease = <<FALSE, FALSE>>
+/\ fresh = <<FALSE, FALSE>>
+/\ round = 1
+/\ tLive = TRUE
+/\ admittedUnlive = FALSE
+State 3: <GrantO line 143, col 14 to line 144, col 78 of module DualCoupling>
+/\ mark = <<<<0, 0>>, <<0, 0>>>>
+/\ refused = FALSE
+/\ grantedUncovered = FALSE
+/\ seal = <<0, 0>>
+/\ cUp = [c1 |-> TRUE, c2 |-> TRUE]
+/\ refusedForUnleased = FALSE
+/\ seq = 0
+/\ oLease = <<TRUE, FALSE>>
+/\ fresh = <<FALSE, FALSE>>
+/\ round = 1
+/\ tLive = TRUE
+/\ admittedUnlive = FALSE
+State 4: <GrantO line 143, col 14 to line 144, col 78 of module DualCoupling>
+/\ mark = <<<<0, 0>>, <<0, 0>>>>
+/\ refused = FALSE
+/\ grantedUncovered = FALSE
+/\ seal = <<0, 0>>
+/\ cUp = [c1 |-> TRUE, c2 |-> TRUE]
+/\ refusedForUnleased = FALSE
+/\ seq = 0
+/\ oLease = <<TRUE, TRUE>>
+/\ fresh = <<FALSE, FALSE>>
+/\ round = 1
+/\ tLive = TRUE
+/\ admittedUnlive = FALSE
+State 5: <Heartbeat line 134, col 3 to line 139, col 62 of module DualCoupling>
+/\ mark = <<<<0, 0>>, <<0, 0>>>>
+/\ refused = FALSE
+/\ grantedUncovered = FALSE
+/\ seal = <<0, 0>>
+/\ cUp = [c1 |-> TRUE, c2 |-> TRUE]
+/\ refusedForUnleased = FALSE
+/\ seq = 0
+/\ oLease = <<TRUE, TRUE>>
+/\ fresh = <<FALSE, TRUE>>
+/\ round = 1
+/\ tLive = TRUE
+/\ admittedUnlive = FALSE
+State 6: <Heartbeat line 134, col 3 to line 139, col 62 of module DualCoupling>
+/\ mark = <<<<1, 0>>, <<0, 0>>>>
+/\ refused = FALSE
+/\ grantedUncovered = FALSE
+/\ seal = <<0, 0>>
+/\ cUp = [c1 |-> TRUE, c2 |-> TRUE]
+/\ refusedForUnleased = FALSE
+/\ seq = 0
+/\ oLease = <<TRUE, TRUE>>
+/\ fresh = <<TRUE, TRUE>>
+/\ round = 1
+/\ tLive = TRUE
+/\ admittedUnlive = FALSE
+State 7: <Effect line 109, col 3 to line 112, col 100 of module DualCoupling>
+/\ mark = <<<<1, 0>>, <<0, 0>>>>
+/\ refused = FALSE
+/\ grantedUncovered = FALSE
+/\ seal = <<0, 0>>
+/\ cUp = [c1 |-> TRUE, c2 |-> TRUE]
+/\ refusedForUnleased = FALSE
+/\ seq = 1
+/\ oLease = <<TRUE, TRUE>>
+/\ fresh = <<TRUE, TRUE>>
+/\ round = 1
+/\ tLive = TRUE
+/\ admittedUnlive = FALSE
+State 8: <EndRoundT line 125, col 3 to line 128, col 52 of module DualCoupling>
+/\ mark = <<<<1, 0>>, <<0, 0>>>>
+/\ refused = FALSE
+/\ grantedUncovered = FALSE
+/\ seal = <<1, 0>>
+/\ cUp = [c1 |-> TRUE, c2 |-> TRUE]
+/\ refusedForUnleased = FALSE
+/\ seq = 1
+/\ oLease = <<TRUE, TRUE>>
+/\ fresh = <<TRUE, TRUE>>
+/\ round = 1
+/\ tLive = FALSE
+/\ admittedUnlive = FALSE
+State 9: <GrantT line 102, col 3 to line 105, col 84 of module DualCoupling>
+/\ mark = <<<<1, 0>>, <<0, 0>>>>
+/\ refused = FALSE
+/\ grantedUncovered = TRUE
+/\ seal = <<1, 0>>
+/\ cUp = [c1 |-> TRUE, c2 |-> TRUE]
+/\ refusedForUnleased = FALSE
+/\ seq = 0
+/\ oLease = <<TRUE, TRUE>>
+/\ fresh = <<TRUE, TRUE>>
+/\ round = 2
+/\ tLive = TRUE
+/\ admittedUnlive = FALSE
+State 10: <Effect line 109, col 3 to line 112, col 100 of module DualCoupling>
+/\ mark = <<<<1, 0>>, <<0, 0>>>>
+/\ refused = FALSE
+/\ grantedUncovered = TRUE
+/\ seal = <<1, 0>>
+/\ cUp = [c1 |-> TRUE, c2 |-> TRUE]
+/\ refusedForUnleased = FALSE
+/\ seq = 1
+/\ oLease = <<TRUE, TRUE>>
+/\ fresh = <<TRUE, TRUE>>
+/\ round = 2
+/\ tLive = TRUE
+/\ admittedUnlive = FALSE
+22282 states generated, 4010 distinct states found, 1763 states left on queue.
+The depth of the complete state graph search is 10.
+The average outdegree of the complete state graph is 2 (minimum is 0, the maximum 11 and the 95th percentile is 6).
+Finished in 05s at (2026-12-02 12:53:12)
+→ VIOLATED (expected VIOLATED: as expected)
+
+=== m-onecover-grant · Mut=M_ONECOVER · K=1 R=3 MaxRound=2 Declared={1,2} Honest={2} · SPECIFICATION Spec · INVARIANT NoGrantWithoutEveryCoverage
+Error: Invariant NoGrantWithoutEveryCoverage is violated.
+Error: The behavior up to this point is:
+State 1: <Initial predicate>
+/\ mark = <<<<0, 0>>, <<0, 0>>>>
+/\ refused = FALSE
+/\ grantedUncovered = FALSE
+/\ seal = <<0, 0>>
+/\ cUp = [c1 |-> TRUE, c2 |-> TRUE]
+/\ refusedForUnleased = FALSE
+/\ seq = 0
+/\ oLease = <<FALSE, FALSE>>
+/\ fresh = <<FALSE, FALSE>>
+/\ round = 0
+/\ tLive = FALSE
+/\ admittedUnlive = FALSE
+State 2: <GrantT line 102, col 3 to line 105, col 84 of module DualCoupling>
+/\ mark = <<<<0, 0>>, <<0, 0>>>>
+/\ refused = FALSE
+/\ grantedUncovered = FALSE
+/\ seal = <<0, 0>>
+/\ cUp = [c1 |-> TRUE, c2 |-> TRUE]
+/\ refusedForUnleased = FALSE
+/\ seq = 0
+/\ oLease = <<FALSE, FALSE>>
+/\ fresh = <<FALSE, FALSE>>
+/\ round = 1
+/\ tLive = TRUE
+/\ admittedUnlive = FALSE
+State 3: <GrantO line 143, col 14 to line 144, col 78 of module DualCoupling>
+/\ mark = <<<<0, 0>>, <<0, 0>>>>
+/\ refused = FALSE
+/\ grantedUncovered = FALSE
+/\ seal = <<0, 0>>
+/\ cUp = [c1 |-> TRUE, c2 |-> TRUE]
+/\ refusedForUnleased = FALSE
+/\ seq = 0
+/\ oLease = <<TRUE, FALSE>>
+/\ fresh = <<FALSE, FALSE>>
+/\ round = 1
+/\ tLive = TRUE
+/\ admittedUnlive = FALSE
+State 4: <GrantO line 143, col 14 to line 144, col 78 of module DualCoupling>
+/\ mark = <<<<0, 0>>, <<0, 0>>>>
+/\ refused = FALSE
+/\ grantedUncovered = FALSE
+/\ seal = <<0, 0>>
+/\ cUp = [c1 |-> TRUE, c2 |-> TRUE]
+/\ refusedForUnleased = FALSE
+/\ seq = 0
+/\ oLease = <<TRUE, TRUE>>
+/\ fresh = <<FALSE, FALSE>>
+/\ round = 1
+/\ tLive = TRUE
+/\ admittedUnlive = FALSE
+State 5: <Heartbeat line 134, col 3 to line 139, col 62 of module DualCoupling>
+/\ mark = <<<<0, 0>>, <<0, 0>>>>
+/\ refused = FALSE
+/\ grantedUncovered = FALSE
+/\ seal = <<0, 0>>
+/\ cUp = [c1 |-> TRUE, c2 |-> TRUE]
+/\ refusedForUnleased = FALSE
+/\ seq = 0
+/\ oLease = <<TRUE, TRUE>>
+/\ fresh = <<FALSE, TRUE>>
+/\ round = 1
+/\ tLive = TRUE
+/\ admittedUnlive = FALSE
+State 6: <Heartbeat line 134, col 3 to line 139, col 62 of module DualCoupling>
+/\ mark = <<<<1, 0>>, <<0, 0>>>>
+/\ refused = FALSE
+/\ grantedUncovered = FALSE
+/\ seal = <<0, 0>>
+/\ cUp = [c1 |-> TRUE, c2 |-> TRUE]
+/\ refusedForUnleased = FALSE
+/\ seq = 0
+/\ oLease = <<TRUE, TRUE>>
+/\ fresh = <<TRUE, TRUE>>
+/\ round = 1
+/\ tLive = TRUE
+/\ admittedUnlive = FALSE
+State 7: <Effect line 109, col 3 to line 112, col 100 of module DualCoupling>
+/\ mark = <<<<1, 0>>, <<0, 0>>>>
+/\ refused = FALSE
+/\ grantedUncovered = FALSE
+/\ seal = <<0, 0>>
+/\ cUp = [c1 |-> TRUE, c2 |-> TRUE]
+/\ refusedForUnleased = FALSE
+/\ seq = 1
+/\ oLease = <<TRUE, TRUE>>
+/\ fresh = <<TRUE, TRUE>>
+/\ round = 1
+/\ tLive = TRUE
+/\ admittedUnlive = FALSE
+State 8: <EndRoundT line 125, col 3 to line 128, col 52 of module DualCoupling>
+/\ mark = <<<<1, 0>>, <<0, 0>>>>
+/\ refused = FALSE
+/\ grantedUncovered = FALSE
+/\ seal = <<1, 0>>
+/\ cUp = [c1 |-> TRUE, c2 |-> TRUE]
+/\ refusedForUnleased = FALSE
+/\ seq = 1
+/\ oLease = <<TRUE, TRUE>>
+/\ fresh = <<TRUE, TRUE>>
+/\ round = 1
+/\ tLive = FALSE
+/\ admittedUnlive = FALSE
+State 9: <GrantT line 102, col 3 to line 105, col 84 of module DualCoupling>
+/\ mark = <<<<1, 0>>, <<0, 0>>>>
+/\ refused = FALSE
+/\ grantedUncovered = TRUE
+/\ seal = <<1, 0>>
+/\ cUp = [c1 |-> TRUE, c2 |-> TRUE]
+/\ refusedForUnleased = FALSE
+/\ seq = 0
+/\ oLease = <<TRUE, TRUE>>
+/\ fresh = <<TRUE, TRUE>>
+/\ round = 2
+/\ tLive = TRUE
+/\ admittedUnlive = FALSE
+10870 states generated, 2246 distinct states found, 1125 states left on queue.
+The depth of the complete state graph search is 9.
+The average outdegree of the complete state graph is 2 (minimum is 0, the maximum 10 and the 95th percentile is 6).
+Finished in 05s at (2026-12-02 12:53:18)
+→ VIOLATED (expected VIOLATED: as expected)
+
+=== m-onecover-corr · Mut=M_ONECOVER · K=1 R=3 MaxRound=2 Declared={1,2} Honest={2} · SPECIFICATION Spec · INVARIANT CorrelatorNeverGates
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 2.2E-8
+  based on the actual fingerprints:  val = 7.6E-12
+2035857 states generated, 219664 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 29.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 12 and the 95th percentile is 4).
+Finished in 07s at (2026-12-02 12:53:26)
+→ HOLDS (expected HOLDS: as expected)
+
+=== m-onecover-one · Mut=M_ONECOVER · K=1 R=3 MaxRound=2 Declared={1} Honest={1} · SPECIFICATION Spec · INVARIANT Safe
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 2.8E-12
+18609 states generated, 3368 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 24.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 6 and the 95th percentile is 4).
+Finished in 05s at (2026-12-02 12:53:32)
+→ HOLDS (expected HOLDS: as expected) · 3368 distinct states (expected 3368: as expected)
+
+=== m-corr-admit · Mut=M_CORR · K=1 R=3 MaxRound=2 Declared={1,2} Honest={2} · SPECIFICATION Spec · INVARIANT NoAdmitWithoutEveryObserver
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 3.8E-9
+  based on the actual fingerprints:  val = 5.2E-12
+844986 states generated, 92944 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 29.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 11 and the 95th percentile is 4).
+Finished in 06s at (2026-12-02 12:53:38)
+→ HOLDS (expected HOLDS: as expected)
+
+=== m-corr-unread · Mut=M_CORR · K=1 R=3 MaxRound=2 Declared={1,2} Honest={2} · SPECIFICATION Spec · INVARIANT UnreadBoundedEach
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 3.8E-9
+  based on the actual fingerprints:  val = 5.2E-12
+844986 states generated, 92944 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 29.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 11 and the 95th percentile is 4).
+Finished in 06s at (2026-12-02 12:53:45)
+→ HOLDS (expected HOLDS: as expected)
+
+=== m-corr-grant · Mut=M_CORR · K=1 R=3 MaxRound=2 Declared={1,2} Honest={2} · SPECIFICATION Spec · INVARIANT NoGrantWithoutEveryCoverage
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 3.8E-9
+  based on the actual fingerprints:  val = 5.2E-12
+844986 states generated, 92944 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 29.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 11 and the 95th percentile is 4).
+Finished in 06s at (2026-12-02 12:53:52)
+→ HOLDS (expected HOLDS: as expected)
+
+=== m-corr-corr · Mut=M_CORR · K=1 R=3 MaxRound=2 Declared={1,2} Honest={2} · SPECIFICATION Spec · INVARIANT CorrelatorNeverGates
+Error: Invariant CorrelatorNeverGates is violated.
+Error: The behavior up to this point is:
+State 1: <Initial predicate>
+/\ mark = <<<<0, 0>>, <<0, 0>>>>
+/\ refused = FALSE
+/\ grantedUncovered = FALSE
+/\ seal = <<0, 0>>
+/\ cUp = [c1 |-> TRUE, c2 |-> TRUE]
+/\ refusedForUnleased = FALSE
+/\ seq = 0
+/\ oLease = <<FALSE, FALSE>>
+/\ fresh = <<FALSE, FALSE>>
+/\ round = 0
+/\ tLive = FALSE
+/\ admittedUnlive = FALSE
+State 2: <GrantT line 102, col 3 to line 105, col 84 of module DualCoupling>
+/\ mark = <<<<0, 0>>, <<0, 0>>>>
+/\ refused = FALSE
+/\ grantedUncovered = FALSE
+/\ seal = <<0, 0>>
+/\ cUp = [c1 |-> TRUE, c2 |-> TRUE]
+/\ refusedForUnleased = FALSE
+/\ seq = 0
+/\ oLease = <<FALSE, FALSE>>
+/\ fresh = <<FALSE, FALSE>>
+/\ round = 1
+/\ tLive = TRUE
+/\ admittedUnlive = FALSE
+State 3: <GrantO line 143, col 14 to line 144, col 78 of module DualCoupling>
+/\ mark = <<<<0, 0>>, <<0, 0>>>>
+/\ refused = FALSE
+/\ grantedUncovered = FALSE
+/\ seal = <<0, 0>>
+/\ cUp = [c1 |-> TRUE, c2 |-> TRUE]
+/\ refusedForUnleased = FALSE
+/\ seq = 0
+/\ oLease = <<TRUE, FALSE>>
+/\ fresh = <<FALSE, FALSE>>
+/\ round = 1
+/\ tLive = TRUE
+/\ admittedUnlive = FALSE
+State 4: <GrantO line 143, col 14 to line 144, col 78 of module DualCoupling>
+/\ mark = <<<<0, 0>>, <<0, 0>>>>
+/\ refused = FALSE
+/\ grantedUncovered = FALSE
+/\ seal = <<0, 0>>
+/\ cUp = [c1 |-> TRUE, c2 |-> TRUE]
+/\ refusedForUnleased = FALSE
+/\ seq = 0
+/\ oLease = <<TRUE, TRUE>>
+/\ fresh = <<FALSE, FALSE>>
+/\ round = 1
+/\ tLive = TRUE
+/\ admittedUnlive = FALSE
+State 5: <Heartbeat line 134, col 3 to line 139, col 62 of module DualCoupling>
+/\ mark = <<<<0, 0>>, <<0, 0>>>>
+/\ refused = FALSE
+/\ grantedUncovered = FALSE
+/\ seal = <<0, 0>>
+/\ cUp = [c1 |-> TRUE, c2 |-> TRUE]
+/\ refusedForUnleased = FALSE
+/\ seq = 0
+/\ oLease = <<TRUE, TRUE>>
+/\ fresh = <<TRUE, FALSE>>
+/\ round = 1
+/\ tLive = TRUE
+/\ admittedUnlive = FALSE
+State 6: <Heartbeat line 134, col 3 to line 139, col 62 of module DualCoupling>
+/\ mark = <<<<0, 0>>, <<0, 0>>>>
+/\ refused = FALSE
+/\ grantedUncovered = FALSE
+/\ seal = <<0, 0>>
+/\ cUp = [c1 |-> TRUE, c2 |-> TRUE]
+/\ refusedForUnleased = FALSE
+/\ seq = 0
+/\ oLease = <<TRUE, TRUE>>
+/\ fresh = <<TRUE, TRUE>>
+/\ round = 1
+/\ tLive = TRUE
+/\ admittedUnlive = FALSE
+State 7: <FlipC line 149, col 14 to line 150, col 71 of module DualCoupling>
+/\ mark = <<<<0, 0>>, <<0, 0>>>>
+/\ refused = FALSE
+/\ grantedUncovered = FALSE
+/\ seal = <<0, 0>>
+/\ cUp = [c1 |-> FALSE, c2 |-> TRUE]
+/\ refusedForUnleased = FALSE
+/\ seq = 0
+/\ oLease = <<TRUE, TRUE>>
+/\ fresh = <<TRUE, TRUE>>
+/\ round = 1
+/\ tLive = TRUE
+/\ admittedUnlive = FALSE
+State 8: <FlipC line 149, col 14 to line 150, col 71 of module DualCoupling>
+/\ mark = <<<<0, 0>>, <<0, 0>>>>
+/\ refused = FALSE
+/\ grantedUncovered = FALSE
+/\ seal = <<0, 0>>
+/\ cUp = [c1 |-> FALSE, c2 |-> FALSE]
+/\ refusedForUnleased = FALSE
+/\ seq = 0
+/\ oLease = <<TRUE, TRUE>>
+/\ fresh = <<TRUE, TRUE>>
+/\ round = 1
+/\ tLive = TRUE
+/\ admittedUnlive = FALSE
+4411 states generated, 1103 distinct states found, 611 states left on queue.
+The depth of the complete state graph search is 8.
+The average outdegree of the complete state graph is 2 (minimum is 0, the maximum 10 and the 95th percentile is 7).
+Finished in 05s at (2026-12-02 12:53:57)
+→ VIOLATED (expected VIOLATED: as expected)
+
+=== m-anyone-honest-admit · Mut=M_ANYONE · K=1 R=3 MaxRound=2 Declared={1,2} Honest={1,2} · SPECIFICATION Spec · INVARIANT NoAdmitWithoutEveryObserver
+Error: Invariant NoAdmitWithoutEveryObserver is violated.
+Error: The behavior up to this point is:
+State 1: <Initial predicate>
+/\ mark = <<<<0, 0>>, <<0, 0>>>>
+/\ refused = FALSE
+/\ grantedUncovered = FALSE
+/\ seal = <<0, 0>>
+/\ cUp = [c1 |-> TRUE, c2 |-> TRUE]
+/\ refusedForUnleased = FALSE
+/\ seq = 0
+/\ oLease = <<FALSE, FALSE>>
+/\ fresh = <<FALSE, FALSE>>
+/\ round = 0
+/\ tLive = FALSE
+/\ admittedUnlive = FALSE
+State 2: <GrantT line 102, col 3 to line 105, col 84 of module DualCoupling>
+/\ mark = <<<<0, 0>>, <<0, 0>>>>
+/\ refused = FALSE
+/\ grantedUncovered = FALSE
+/\ seal = <<0, 0>>
+/\ cUp = [c1 |-> TRUE, c2 |-> TRUE]
+/\ refusedForUnleased = FALSE
+/\ seq = 0
+/\ oLease = <<FALSE, FALSE>>
+/\ fresh = <<FALSE, FALSE>>
+/\ round = 1
+/\ tLive = TRUE
+/\ admittedUnlive = FALSE
+State 3: <GrantO line 143, col 14 to line 144, col 78 of module DualCoupling>
+/\ mark = <<<<0, 0>>, <<0, 0>>>>
+/\ refused = FALSE
+/\ grantedUncovered = FALSE
+/\ seal = <<0, 0>>
+/\ cUp = [c1 |-> TRUE, c2 |-> TRUE]
+/\ refusedForUnleased = FALSE
+/\ seq = 0
+/\ oLease = <<TRUE, FALSE>>
+/\ fresh = <<FALSE, FALSE>>
+/\ round = 1
+/\ tLive = TRUE
+/\ admittedUnlive = FALSE
+State 4: <Heartbeat line 134, col 3 to line 139, col 62 of module DualCoupling>
+/\ mark = <<<<0, 0>>, <<0, 0>>>>
+/\ refused = FALSE
+/\ grantedUncovered = FALSE
+/\ seal = <<0, 0>>
+/\ cUp = [c1 |-> TRUE, c2 |-> TRUE]
+/\ refusedForUnleased = FALSE
+/\ seq = 0
+/\ oLease = <<TRUE, FALSE>>
+/\ fresh = <<TRUE, FALSE>>
+/\ round = 1
+/\ tLive = TRUE
+/\ admittedUnlive = FALSE
+State 5: <Effect line 109, col 3 to line 112, col 100 of module DualCoupling>
+/\ mark = <<<<0, 0>>, <<0, 0>>>>
+/\ refused = FALSE
+/\ grantedUncovered = FALSE
+/\ seal = <<0, 0>>
+/\ cUp = [c1 |-> TRUE, c2 |-> TRUE]
+/\ refusedForUnleased = FALSE
+/\ seq = 1
+/\ oLease = <<TRUE, FALSE>>
+/\ fresh = <<TRUE, FALSE>>
+/\ round = 1
+/\ tLive = TRUE
+/\ admittedUnlive = TRUE
+173 states generated, 71 distinct states found, 40 states left on queue.
+The depth of the complete state graph search is 5.
+The average outdegree of the complete state graph is 2 (minimum is 0, the maximum 6 and the 95th percentile is 5).
+Finished in 05s at (2026-12-02 12:54:03)
+→ VIOLATED (expected VIOLATED: as expected)
+
+=== m-anyone-honest-unread · Mut=M_ANYONE · K=1 R=3 MaxRound=2 Declared={1,2} Honest={1,2} · SPECIFICATION Spec · INVARIANT UnreadBoundedEach
+Error: Invariant UnreadBoundedEach is violated.
+Error: The behavior up to this point is:
+State 1: <Initial predicate>
+/\ mark = <<<<0, 0>>, <<0, 0>>>>
+/\ refused = FALSE
+/\ grantedUncovered = FALSE
+/\ seal = <<0, 0>>
+/\ cUp = [c1 |-> TRUE, c2 |-> TRUE]
+/\ refusedForUnleased = FALSE
+/\ seq = 0
+/\ oLease = <<FALSE, FALSE>>
+/\ fresh = <<FALSE, FALSE>>
+/\ round = 0
+/\ tLive = FALSE
+/\ admittedUnlive = FALSE
+State 2: <GrantT line 102, col 3 to line 105, col 84 of module DualCoupling>
+/\ mark = <<<<0, 0>>, <<0, 0>>>>
+/\ refused = FALSE
+/\ grantedUncovered = FALSE
+/\ seal = <<0, 0>>
+/\ cUp = [c1 |-> TRUE, c2 |-> TRUE]
+/\ refusedForUnleased = FALSE
+/\ seq = 0
+/\ oLease = <<FALSE, FALSE>>
+/\ fresh = <<FALSE, FALSE>>
+/\ round = 1
+/\ tLive = TRUE
+/\ admittedUnlive = FALSE
+State 3: <GrantO line 143, col 14 to line 144, col 78 of module DualCoupling>
+/\ mark = <<<<0, 0>>, <<0, 0>>>>
+/\ refused = FALSE
+/\ grantedUncovered = FALSE
+/\ seal = <<0, 0>>
+/\ cUp = [c1 |-> TRUE, c2 |-> TRUE]
+/\ refusedForUnleased = FALSE
+/\ seq = 0
+/\ oLease = <<TRUE, FALSE>>
+/\ fresh = <<FALSE, FALSE>>
+/\ round = 1
+/\ tLive = TRUE
+/\ admittedUnlive = FALSE
+State 4: <Heartbeat line 134, col 3 to line 139, col 62 of module DualCoupling>
+/\ mark = <<<<0, 0>>, <<0, 0>>>>
+/\ refused = FALSE
+/\ grantedUncovered = FALSE
+/\ seal = <<0, 0>>
+/\ cUp = [c1 |-> TRUE, c2 |-> TRUE]
+/\ refusedForUnleased = FALSE
+/\ seq = 0
+/\ oLease = <<TRUE, FALSE>>
+/\ fresh = <<TRUE, FALSE>>
+/\ round = 1
+/\ tLive = TRUE
+/\ admittedUnlive = FALSE
+State 5: <Effect line 109, col 3 to line 112, col 100 of module DualCoupling>
+/\ mark = <<<<0, 0>>, <<0, 0>>>>
+/\ refused = FALSE
+/\ grantedUncovered = FALSE
+/\ seal = <<0, 0>>
+/\ cUp = [c1 |-> TRUE, c2 |-> TRUE]
+/\ refusedForUnleased = FALSE
+/\ seq = 1
+/\ oLease = <<TRUE, FALSE>>
+/\ fresh = <<TRUE, FALSE>>
+/\ round = 1
+/\ tLive = TRUE
+/\ admittedUnlive = TRUE
+State 6: <Heartbeat line 134, col 3 to line 139, col 62 of module DualCoupling>
+/\ mark = <<<<1, 0>>, <<0, 0>>>>
+/\ refused = FALSE
+/\ grantedUncovered = FALSE
+/\ seal = <<0, 0>>
+/\ cUp = [c1 |-> TRUE, c2 |-> TRUE]
+/\ refusedForUnleased = FALSE
+/\ seq = 1
+/\ oLease = <<TRUE, FALSE>>
+/\ fresh = <<TRUE, FALSE>>
+/\ round = 1
+/\ tLive = TRUE
+/\ admittedUnlive = TRUE
+State 7: <Effect line 109, col 3 to line 112, col 100 of module DualCoupling>
+/\ mark = <<<<1, 0>>, <<0, 0>>>>
+/\ refused = FALSE
+/\ grantedUncovered = FALSE
+/\ seal = <<0, 0>>
+/\ cUp = [c1 |-> TRUE, c2 |-> TRUE]
+/\ refusedForUnleased = FALSE
+/\ seq = 2
+/\ oLease = <<TRUE, FALSE>>
+/\ fresh = <<TRUE, FALSE>>
+/\ round = 1
+/\ tLive = TRUE
+/\ admittedUnlive = TRUE
+1037 states generated, 284 distinct states found, 137 states left on queue.
+The depth of the complete state graph search is 7.
+The average outdegree of the complete state graph is 2 (minimum is 0, the maximum 8 and the 95th percentile is 5).
+Finished in 05s at (2026-12-02 12:54:09)
+→ VIOLATED (expected VIOLATED: as expected)
+
+=== m-anyone-honest-grant · Mut=M_ANYONE · K=1 R=3 MaxRound=2 Declared={1,2} Honest={1,2} · SPECIFICATION Spec · INVARIANT NoGrantWithoutEveryCoverage
+Error: Invariant NoGrantWithoutEveryCoverage is violated.
+Error: The behavior up to this point is:
+State 1: <Initial predicate>
+/\ mark = <<<<0, 0>>, <<0, 0>>>>
+/\ refused = FALSE
+/\ grantedUncovered = FALSE
+/\ seal = <<0, 0>>
+/\ cUp = [c1 |-> TRUE, c2 |-> TRUE]
+/\ refusedForUnleased = FALSE
+/\ seq = 0
+/\ oLease = <<FALSE, FALSE>>
+/\ fresh = <<FALSE, FALSE>>
+/\ round = 0
+/\ tLive = FALSE
+/\ admittedUnlive = FALSE
+State 2: <GrantT line 102, col 3 to line 105, col 84 of module DualCoupling>
+/\ mark = <<<<0, 0>>, <<0, 0>>>>
+/\ refused = FALSE
+/\ grantedUncovered = FALSE
+/\ seal = <<0, 0>>
+/\ cUp = [c1 |-> TRUE, c2 |-> TRUE]
+/\ refusedForUnleased = FALSE
+/\ seq = 0
+/\ oLease = <<FALSE, FALSE>>
+/\ fresh = <<FALSE, FALSE>>
+/\ round = 1
+/\ tLive = TRUE
+/\ admittedUnlive = FALSE
+State 3: <GrantO line 143, col 14 to line 144, col 78 of module DualCoupling>
+/\ mark = <<<<0, 0>>, <<0, 0>>>>
+/\ refused = FALSE
+/\ grantedUncovered = FALSE
+/\ seal = <<0, 0>>
+/\ cUp = [c1 |-> TRUE, c2 |-> TRUE]
+/\ refusedForUnleased = FALSE
+/\ seq = 0
+/\ oLease = <<TRUE, FALSE>>
+/\ fresh = <<FALSE, FALSE>>
+/\ round = 1
+/\ tLive = TRUE
+/\ admittedUnlive = FALSE
+State 4: <Heartbeat line 134, col 3 to line 139, col 62 of module DualCoupling>
+/\ mark = <<<<0, 0>>, <<0, 0>>>>
+/\ refused = FALSE
+/\ grantedUncovered = FALSE
+/\ seal = <<0, 0>>
+/\ cUp = [c1 |-> TRUE, c2 |-> TRUE]
+/\ refusedForUnleased = FALSE
+/\ seq = 0
+/\ oLease = <<TRUE, FALSE>>
+/\ fresh = <<TRUE, FALSE>>
+/\ round = 1
+/\ tLive = TRUE
+/\ admittedUnlive = FALSE
+State 5: <Effect line 109, col 3 to line 112, col 100 of module DualCoupling>
+/\ mark = <<<<0, 0>>, <<0, 0>>>>
+/\ refused = FALSE
+/\ grantedUncovered = FALSE
+/\ seal = <<0, 0>>
+/\ cUp = [c1 |-> TRUE, c2 |-> TRUE]
+/\ refusedForUnleased = FALSE
+/\ seq = 1
+/\ oLease = <<TRUE, FALSE>>
+/\ fresh = <<TRUE, FALSE>>
+/\ round = 1
+/\ tLive = TRUE
+/\ admittedUnlive = TRUE
+State 6: <EndRoundT line 125, col 3 to line 128, col 52 of module DualCoupling>
+/\ mark = <<<<0, 0>>, <<0, 0>>>>
+/\ refused = FALSE
+/\ grantedUncovered = FALSE
+/\ seal = <<1, 0>>
+/\ cUp = [c1 |-> TRUE, c2 |-> TRUE]
+/\ refusedForUnleased = FALSE
+/\ seq = 1
+/\ oLease = <<TRUE, FALSE>>
+/\ fresh = <<TRUE, FALSE>>
+/\ round = 1
+/\ tLive = FALSE
+/\ admittedUnlive = TRUE
+State 7: <Heartbeat line 134, col 3 to line 139, col 62 of module DualCoupling>
+/\ mark = <<<<1, 0>>, <<0, 0>>>>
+/\ refused = FALSE
+/\ grantedUncovered = FALSE
+/\ seal = <<1, 0>>
+/\ cUp = [c1 |-> TRUE, c2 |-> TRUE]
+/\ refusedForUnleased = FALSE
+/\ seq = 1
+/\ oLease = <<TRUE, FALSE>>
+/\ fresh = <<TRUE, FALSE>>
+/\ round = 1
+/\ tLive = FALSE
+/\ admittedUnlive = TRUE
+State 8: <GrantT line 102, col 3 to line 105, col 84 of module DualCoupling>
+/\ mark = <<<<1, 0>>, <<0, 0>>>>
+/\ refused = FALSE
+/\ grantedUncovered = TRUE
+/\ seal = <<1, 0>>
+/\ cUp = [c1 |-> TRUE, c2 |-> TRUE]
+/\ refusedForUnleased = FALSE
+/\ seq = 0
+/\ oLease = <<TRUE, FALSE>>
+/\ fresh = <<TRUE, FALSE>>
+/\ round = 2
+/\ tLive = TRUE
+/\ admittedUnlive = TRUE
+2117 states generated, 522 distinct states found, 245 states left on queue.
+The depth of the complete state graph search is 8.
+The average outdegree of the complete state graph is 2 (minimum is 0, the maximum 9 and the 95th percentile is 6).
+Finished in 05s at (2026-12-02 12:54:14)
+→ VIOLATED (expected VIOLATED: as expected)
+
+Rows: 30 · as expected: 30 · not as expected: none · ERROR: none

@@ -1,11 +1,177 @@
 """H1 — Corpus structure: the repository's layers, their precedence, how a change flows through them, and what
-measures each one."""
-from lib import AMENDED_G12, Canvas, wrap, render_line, text_width
+measures each one.
+
+Amended 2026.11.17 against G12 and Batch 40 (the footer then; lib.AMENDED_G12).
+
+Amended 2026.12.02, after G12 and before the next cut, because the tree gained a directory and three root documents
+the diagram did not show: a row of cards below Layer 4 for `findings/` (`ledger.tsv`, `not-entered.tsv`, `passes/`
+and `README.md`; built to ADR-0078, which is Proposed), `AI_SAFETY_README.md`, `AI_ALIGNMENT_README.md` and
+`FUNDING.md`, and the root files the diagram had never drawn; and two rows in section 4's layout table. Nothing
+else is changed: every statement of G12 stands as drawn. What the new parts say is compared with the files at the
+pin when the diagram is built (`_check`).
+
+Brought the same day from `1f9bdc0` to the pin `532ea06`, where the ledger holds 41 more rows, from a seventh later
+derived document (`LEDGER`, `LEDGER_PARTS`, `LATER_SOURCES`). The commit the new parts name is the pin's, read from
+`lib.PIN_LINKS`."""
+import re
+
+import lib
+import modules as M
+import sources
+from lib import Canvas, wrap, render_line, text_width
 
 ID, SLUG = "H1", "corpus-structure"
 
+# ------------------------------------------------------------------------------------------------------------------
+# What the 2026.12.02 amendment expects the tree at the pin to say, compared both ways in _check(). A build that
+# stops here names what to re-read; change a value only after reading it.
+# the top level of the tree: what sections 1 and 4 drew before the amendment, and what the amendment adds
+TOP_DRAWN_G12 = (".github", "README.md", "REVIEWERS_GUIDE_README.md", "checkpoints", "decisions", "derived",
+                 "diagrams", "floor", "manifests", "mechanism", "narrative", "policies", "process", "skills", "slm",
+                 "spec", "tools")
+TOP_ADDED_SINCE = ("AI_ALIGNMENT_README.md", "AI_SAFETY_README.md", "FUNDING.md", "findings")   # not at lib.PIN_G12
+TOP_NEVER_DRAWN = (".claude", ".gitignore", "ADOPTERS_GUIDE_README.md", "CODEOWNERS", "LICENSE", "LICENSE-DOCS",
+                   "NOTICE", "SECURITY.md")                                                    # at lib.PIN_G12 too
+FINDINGS_TOP = ("README.md", "ledger.tsv", "not-entered.tsv", "passes")
+PASS_FILES = ("pass.txt", "presentation.md", "selection.txt", "sheet.tsv")
+PASSES = ("2026.11.29-1", "2026.11.30-1", "2026.11.30-2", "2026.11.30-3", "2026.12.01-1", "2026.12.01-2",
+          "2026.12.01-3", "2026.12.02-1", "2026.12.02-2")
+LEDGER = {"rows": 983, "first": "FL-0001", "last": "FL-0983", "applied": 87, "declined": 25, "carried": 162,
+          "undecided": 709}
+LEDGER_PARTS = {"seed": 829, "later documents": 150, "by hand": 4}     # findings/README.md: the seed; rows after it
+# the rows entered by hand, and their sources; every other row after the seed is from a later derived document
+BY_HAND = ("FL-0939", "FL-0942", ("derived/topak-ai-control-reading-qwen-3.8-reasoning-2026.12.01.md",
+                                  "derived/topak-ai-control-reading-qwen-3.8-reasoning-agentic-2026.12.01.md"))
+LATER_SOURCES = 7      # six listed in the README's table, and the one of its last paragraph (2026.12.02)
+NOT_ENTERED = 6                                                          # lines under the header
+# sentences drawn in quotation marks, each to be found in its file (bold marks and line breaks aside)
+QUOTES = {
+    "findings/README.md": (
+        "the one list of findings made against this repository: what was found, how each finding stands, and what "
+        "the custodian decided about it",
+        "Proposed and not in force",
+        "the dispositions in it were made under a rule that is not yet in force",
+        "it decides nothing about the design, and a row changes no record",
+        "lists the items that are deliberately not rows, each with its reason",
+        "A pass directory is not edited once it is on `main`",
+        "They read form.",
+        "The first 829 rows are the self review of 2026.11.11",
+        "FL-0830 to FL-0938",
+        "FL-0939 to FL-0942",
+        "FL-0943 to FL-0983, entered 2026.12.02, are DF-1 to DF-41 of "
+        "`derived/topak-diagram-batch-findings-2026.12.02.md`",
+    ),
+    "AI_SAFETY_README.md": (
+        "# TOPAK — AI Safety Position",
+        "2026.11.28, revised 2026.12.02 · DRAFT · a statement of position, not a record: it decides nothing, and "
+        "where it and the records disagree, the records win",
+        "The position is the custodian's to hold.",
+    ),
+    "AI_ALIGNMENT_README.md": (
+        "# TOPAK — What it assumes about alignment, and where alignment work meets it",
+        "2026.12.01 · DRAFT · a statement of position, not a record",
+        "This paper is a companion to the [AI Safety Position](AI_SAFETY_README.md)",
+        "TOPAK neither assumes alignment nor provides it.",
+    ),
+    "FUNDING.md": (
+        "2026.12.01 · DRAFT · a statement of fact kept current by the custodian, not a record: it decides nothing",
+        "This file lists every source of funding for TOPAK.",
+        "As of 2026.12.01: none. TOPAK is self-funded by the custodian.",
+    ),
+    "ADOPTERS_GUIDE_README.md": (
+        "WORK IN PROGRESS. FOR REVIEW AND GUIDANCE ONLY.",
+        "2026.10.09 · DRAFT · written against Genesis Checkpoint G11",
+    ),
+    "SECURITY.md": ("# Security Policy", "Nothing here is deployable."),
+    "NOTICE": ("This repository is dual-licensed by content type.",),
+    "decisions/ADR-0078.md": ("### 4. A row has three parts, each with its own writer",
+                              "### 7. Every checkpoint measures the ledger and states its counts"),
+}
+EXCLUDE_ROOT = ("^(LICENSE|LICENSE-DOCS|NOTICE|README\\.md|REVIEWERS_GUIDE_README\\.md|ADOPTERS_GUIDE_README\\.md|"
+                "SECURITY\\.md|CODEOWNERS|\\.gitignore)$")           # manifests/EXCLUDE, its first line
+FINDINGS_TOOLS = ("findings-lint.py", "findings-present.py", "findings-rows.py", "findings-seed.py",
+                  "findings-sheet.py")
+
+
+def _need(cond, what):
+    if not cond:
+        raise M.CorpusError(f"{ID}: {what}")
+
+
+def _check():
+    """Compare what the 2026.12.02 amendment draws with the tree at the pin."""
+    pin = M.pin()
+    top = {f.split("/")[0] for f in pin.files}
+    _need(top == set(TOP_DRAWN_G12) | set(TOP_ADDED_SINCE) | set(TOP_NEVER_DRAWN),
+          f"the top level at the pin is {sorted(top)}: `git ls-tree --name-only` and compare with the three lists")
+    old = {f.split("/")[0] for f in sources.at(lib.PIN_G12).files}
+    _need(top - old == set(TOP_ADDED_SINCE) and not old - top,
+          f"the top level gained {sorted(top - old)} and lost {sorted(old - top)} since lib.PIN_G12")
+    fnd = sorted(f for f in pin.files if f.startswith("findings/"))
+    _need({f.split("/")[1] for f in fnd} == set(FINDINGS_TOP), "findings/ holds other than FINDINGS_TOP")
+    passes = {}
+    for f in fnd:
+        parts = f.split("/")
+        if parts[1] == "passes":
+            _need(len(parts) == 4, f"{f}: not a file of a pass directory")
+            passes.setdefault(parts[2], []).append(parts[3])
+    _need(tuple(sorted(passes)) == PASSES, f"findings/passes/ holds {sorted(passes)}")
+    for k, v in passes.items():
+        _need(tuple(sorted(v)) == PASS_FILES, f"findings/passes/{k} holds {sorted(v)}")
+    rows = [ln.split("\t") for ln in M.text("findings/ledger.tsv").split("\n") if ln]
+    head, rows = rows[0], rows[1:]
+    _need(head[0] == "id" and head[13] == "disposition" and len(head) == 18, "findings/ledger.tsv: the header moved")
+    disp = [r[13] for r in rows]
+    got = {"rows": len(rows), "first": rows[0][0], "last": rows[-1][0], "applied": disp.count("applied"),
+           "declined": disp.count("declined"), "carried": disp.count("carried"), "undecided": disp.count("")}
+    _need(got == LEDGER, f"findings/ledger.tsv counts {got}, recorded {LEDGER}")
+    _need(sum(LEDGER_PARTS.values()) == LEDGER["rows"], "LEDGER_PARTS does not add up to the ledger's rows")
+    after = rows[LEDGER_PARTS["seed"]:]
+    hand = [r for r in after if BY_HAND[0] <= r[0] <= BY_HAND[1]]
+    later = [r for r in after if not BY_HAND[0] <= r[0] <= BY_HAND[1]]
+    parts = {"seed": LEDGER_PARTS["seed"], "later documents": len(later), "by hand": len(hand)}
+    _need(parts == LEDGER_PARTS, f"findings/ledger.tsv: its rows fall into {parts}, recorded {LEDGER_PARTS}")
+    _need({r[2] for r in hand} == set(BY_HAND[2]),
+          "findings/ledger.tsv: the sources of the rows entered by hand moved")
+    srcs = sorted({r[2] for r in later})
+    _need(len(srcs) == LATER_SOURCES and all(x.startswith("derived/") for x in srcs),
+          f"findings/ledger.tsv: the rows after the seed that are not by hand are from {srcs}, recorded "
+          f"{LATER_SOURCES} derived documents")
+    ne = [ln for ln in M.text("findings/not-entered.tsv").split("\n") if ln]
+    _need(ne[0].split("\t") == ["source", "source_id", "reason"] and len(ne) - 1 == NOT_ENTERED,
+          f"findings/not-entered.tsv has {len(ne) - 1} lines under its header, recorded {NOT_ENTERED}")
+    for rel, quotes in QUOTES.items():
+        flat = re.sub(r"\s+", " ", M.text(rel).replace("**", ""))
+        for q in quotes:
+            _need(q in flat, f"{rel} no longer says {q!r}")
+    _need(M.text("manifests/EXCLUDE").split("\n")[0] == EXCLUDE_ROOT, "manifests/EXCLUDE: its first line moved")
+    ex = M.text("manifests/EXCLUDE")
+    for name in TOP_ADDED_SINCE:
+        _need(name.split(".")[0] not in ex, f"manifests/EXCLUDE now names {name}")
+    g12 = M.text("manifests/SHA256SUMS-G12")
+    for name in TOP_ADDED_SINCE:
+        _need(f"  {name}" not in g12, f"SHA256SUMS-G12 measures {name}")
+    readme = M.text("README.md")
+    for name in TOP_ADDED_SINCE:
+        _need(name not in readme, f"README.md now names {name}: re-read it, and the two rows of the layout table")
+    _need(tuple(sorted(f[6:] for f in pin.files if f.startswith("tools/findings-"))) == FINDINGS_TOOLS,
+          "tools/findings-*: other than FINDINGS_TOOLS")
+    chk = M.text(".github/workflows/checks.yml")
+    for t in FINDINGS_TOOLS[:4]:
+        _need(f"tools/{t} " in chk, f".github/workflows/checks.yml does not run tools/{t}")
+    _need(f"tools/{FINDINGS_TOOLS[4]}" not in chk, "checks.yml now runs the sheet tool")
+    a78 = M.text("decisions/ADR-0078.md")
+    _need(re.search(r"^\*\*Status:\*\* Proposed · 2026\.11\.28$", a78, re.M), "ADR-0078: Status line")
+    _need(re.search(r"^\*\*Status:\*\* Proposed · 2026\.11\.29$", M.text("decisions/ADR-0079.md"), re.M),
+          "ADR-0079: Status line")
+    _need("**Pending:** **A5**, drafted 2026.11.28, dependent on ADR-0078 (Proposed): §7's debt ledger gains a line "
+          "for the findings ledger, marked inline and not applied." in M.text("decisions/ADR-0029.md"),
+          "ADR-0029: Pending line")
+    _need(len(M.text("CODEOWNERS").strip().split("\n")) == 1, "CODEOWNERS is no longer one line")
+
 
 def build():
+    _check()
     c = Canvas(ID, "The corpus: layers, precedence, and how a change moves through them",
                "TOPAK is a design corpus in its genesis phase. The checkpoint is the state of record and wins over the "
                "narrative; records are immutable after ratification except by typed History rows; the narrative and "
@@ -27,8 +193,14 @@ def build():
                "spec/lean/README.md, mechanism/lean/README.md, floor/lean/README.md; the tree at 1988f93 (2026.11.17): "
                "spec/*.tla, tools/, skills/, .github/workflows/, .github/rulesets/README.md, derived/; "
                "spec/Paxos-results-2026.11.14.txt header; shasum -c of SHA256SUMS-G11, -G12, -REF-2026.11.16 and "
-               "-REF-2026.11.16b at 1988f93")
-    c.note = AMENDED_G12
+               "-REF-2026.11.16b at 1988f93. Amended 2026.12.02 from: the tree's top level at "
+               + lib.PIN_LINKS[:7] + " and at "
+               "4cbb883; findings/README.md, findings/ledger.tsv, findings/not-entered.tsv, findings/passes/; "
+               "ADR-0078 (Proposed) Status line, §4, §7; ADR-0079 (Proposed) Status line; ADR-0029 Pending line (A5); "
+               "AI_SAFETY_README.md, AI_ALIGNMENT_README.md, FUNDING.md, ADOPTERS_GUIDE_README.md, SECURITY.md and "
+               "NOTICE, their first lines; CODEOWNERS; manifests/EXCLUDE; manifests/SHA256SUMS-G12; "
+               ".github/workflows/checks.yml")
+    c.note = lib.AMENDED_1202
     X0, X1 = c.x0, c.x1
     W = X1 - X0
     y = c.y
@@ -172,6 +344,7 @@ def build():
     down(X0 + W * 0.18, b3 + 2, b3 + 60 + 34, "grey", "measured by checkpoint, REF and SLM manifests")
     down(X0 + W * 0.82, b3 + 2, b3 + 60 + 34, "grey", "`check-refs.py` checks every cited path")
     y += 30
+    y = beside_the_layers(c, X0, y, W) + 50
 
     # ================================================================ 2. checkpoint chain and narrative revisions
     y += c.heading(X0, y, "2 · The checkpoint chain G1 → G12, and the narrative beside it", size=22)
@@ -374,9 +547,20 @@ def build():
          "`main`; `sources` has never run; the required-checks ruleset is disabled; CI gates nothing (G12 §5, §8, items "
          "113, 114)", "excluded (`EXCLUDE`: `^\\.github/`)"],
         ["`diagrams/`", "Diagrams and their generators", "Derived from the records", "excluded (item 76)"],
+        # added 2026.12.02: not in README.md's layout table, which has no row for either
+        {"cells": ["`findings/`", "The findings ledger, `ledger.tsv`; `not-entered.tsv`; `passes/`, one directory "
+                   "for each disposition pass; `README.md` (from `findings/README.md`: `README.md` has no row for "
+                   "it)", "A living file, not a record; a draft built to [[amber|ADR-0078, "
+                   "Proposed]], whose dispositions are made as [[amber|ADR-0079, Proposed]], has them",
+                   "no manifest yet: added after G12's cut; `EXCLUDE` does not name it"], "accent": "amber"},
+        {"cells": ["`AI_SAFETY_README.md`, `AI_ALIGNMENT_README.md`, `FUNDING.md`", "Two statements of position and "
+                   "a statement of fact, at the root (from each file's first lines: `README.md` names none of "
+                   "them)", "Each a DRAFT and not a record: it decides nothing",
+                   "no manifest yet: added after G12's cut; `EXCLUDE` does not name them"], "accent": "grey"},
     ]
     for r in lay:
-        r[1] = r[1].replace(" ([index](decisions/README.md))", "")
+        if isinstance(r, list):
+            r[1] = r[1].replace(" ([index](decisions/README.md))", "")
     wl = W * 0.58
     ty = y
     h1 = c.table(X0, ty, [("Path (README.md)", 190), ("Contents (README.md)", wl * 0.40), ("Rule", wl * 0.30),
@@ -535,3 +719,81 @@ def build():
     c.card(X0, y, w2, fail_title, fail_body, accent="grey", size=14, h=hh)
     c.card(X0 + w2 + 30, y, w2, ptr_title, ptr_body, accent="amber", size=14, h=hh)
     return c
+
+
+def beside_the_layers(c, X0, y, W):
+    """The 2026.12.02 amendment: what the tree's top level holds that the four layers above do not show. Returns the
+    row's bottom."""
+    n = LEDGER
+    LATER_NAMED = {7: "seven"}[LATER_SOURCES]
+    items = [
+        (0.36, "`findings/`: the findings ledger", [
+            "`findings/ledger.tsv`: \"the one list of findings made against this repository: what was found, how "
+            "each finding stands, and what the custodian decided about it\". One row a finding, in three parts, each "
+            f"with its own writer: Found, State, Disposition (ADR-0078 §4). **{n['rows']} rows** at "
+            f"`{lib.PIN_LINKS[:7]}`, "
+            f"`{n['first']}` to `{n['last']}`: a seed of {LEDGER_PARTS['seed']} from the self review of 2026.11.11, "
+            f"{LEDGER_PARTS['later documents']} from {LATER_NAMED} later derived documents, "
+            f"{LEDGER_PARTS['by hand']} entered by hand.",
+            "`findings/not-entered.tsv`: \"lists the items that are deliberately not rows, each with its reason\"; "
+            f"{NOT_ENTERED} lines.",
+            "`findings/passes/`: a directory for each pass at which rows were dispositioned through "
+            "`tools/findings-present.py`, as [[amber|ADR-0079, Proposed]], has it: `presentation.md`, `sheet.tsv`, "
+            "the selection and `pass.txt`. \"A pass directory is not edited once it is on `main`\". "
+            f"**{len(PASSES)} passes**, 2026.11.29 to 2026.12.02; by the diagram's count of the `disposition` "
+            f"column, {n['applied']} rows applied, {n['declined']} declined, {n['carried']} carried and "
+            f"{n['undecided']} undecided, as the cells are written: six rows defer to another row (`same_as`) and have "
+            f"none of their own, and the lint counts those under the row they name (H12).",
+            "`findings/README.md`: what gets a row, the columns, who writes what, a pass, adding a row, the checks "
+            "and the seed. Four scripts under `tools/` run in the `checks` workflow; \"They read form.\"",
+            "**A living file, not a record**: \"it decides nothing about the design, and a row changes no record\". "
+            "Its rule is ADR-0078, \"**Proposed and not in force**\", so \"the dispositions in it were made under a "
+            "rule that is not yet in force\". ADR-0029 A5, a line for it in §7's debt ledger, is [[amber|pending]] "
+            "and not applied. ADR-0078 §7 would have every checkpoint measure it; none has, G12 being cut before it "
+            "was written. Drawn in full on H12, H13 and H14.",
+        ], "amber", "proposed", "ADR-0078 · a draft built to it"),
+        (0.15, "`AI_SAFETY_README.md`", [
+            "\"AI Safety Position\": 2026.11.28, revised 2026.12.02 · DRAFT · \"a statement of position, not a "
+            "record: it decides nothing, and where it and the records disagree, the records win\".",
+            "Drafted by the assistant, edited by the custodian: \"The position is the custodian's to hold.\"",
+        ], "grey", None, ""),
+        (0.15, "`AI_ALIGNMENT_README.md`", [
+            "\"What it assumes about alignment, and where alignment work meets it\": 2026.12.01 · DRAFT · \"a "
+            "statement of position, not a record\"; a companion to the AI Safety Position.",
+            "§1: \"TOPAK neither assumes alignment nor provides it.\"",
+        ], "grey", None, ""),
+        (0.13, "`FUNDING.md`", [
+            "2026.12.01 · DRAFT · \"a statement of fact kept current by the custodian, not a record: it decides "
+            "nothing\". \"This file lists every source of funding for TOPAK.\"",
+            "\"As of 2026.12.01: none. TOPAK is self-funded by the custodian.\"",
+        ], "grey", None, ""),
+        (0.21, "Root files not drawn before", [
+            "`ADOPTERS_GUIDE_README.md`: 2026.10.09 · DRAFT, against G11; \"WORK IN PROGRESS. FOR REVIEW AND "
+            "GUIDANCE ONLY.\"",
+            "`SECURITY.md`: the security policy; \"Nothing here is deployable.\"",
+            "`LICENSE` (Apache-2.0), `LICENSE-DOCS` (CC BY 4.0) and `NOTICE`: \"This repository is dual-licensed by "
+            "content type.\"",
+            "`CODEOWNERS`, one line; `.gitignore`; `.claude/`.",
+            "In the tree at G12 too, and excluded from every checkpoint manifest (`manifests/EXCLUDE`), as "
+            "`README.md` and `REVIEWERS_GUIDE_README.md` are.",
+        ], "grey", None, ""),
+    ]
+    pad, G = 26, 30
+    avail = W - 2 * pad - G * (len(items) - 1)
+    ws = [avail * f for f, *_ in items]
+    kw = [dict(accent=a, status=s, status_extra=se, size=13.5) for _, _, _, a, s, se in items]
+    h = max(c.card(0, 0, w, t, b, draw=False, **k) for w, (_, t, b, *_), k in zip(ws, items, kw))
+    top, yy, x = y, y + 36, X0 + pad
+    for w, (_, t, b, *_), k in zip(ws, items, kw):
+        c.card(x, yy, w, t, b, h=h, **k)
+        x += w + G
+    bottom = yy + h + 22
+    c.region(X0, top, W, bottom - top, "Beside the layers, 2026.12.02 · the findings ledger (ADR-0078, Proposed), "
+             "and root documents that are not records", "amber", dash="10 6", sw=2, size=15)
+    ph = c.para(X0, bottom + 12, W, "Added to the tree since this diagram was amended on 2026.11.17 (the top level "
+                f"at `4cbb883` against `{lib.PIN_LINKS[:7]}`): `findings/`, `AI_SAFETY_README.md`, "
+                "`AI_ALIGNMENT_README.md` and "
+                "`FUNDING.md`. No checkpoint has been cut since, `SHA256SUMS-G12` holds none of them, and "
+                "`manifests/EXCLUDE` names none of them. The four layers above are as drawn against G12.",
+                14, "muted")
+    return bottom + 12 + ph

@@ -1,0 +1,40 @@
+TOPAK — each mutation hypothesis of a lemma is needed: with it dropped, the prover fails the lemma
+Prover: tlapm 7824dab (binary sha256 e150fb793fb28592) · driver: proof-drop.py (sha256 d51aa677e00d232c) · each run: tlapm --toolbox <first> <last> on a scratch copy
+
+== DualCoupling_proof.tla (sha256 2b0f40819552d091) · extends DualCoupling.tla (sha256 3b51275979b6134b)
+NextInvU (lines 183-310) without M_ANYONE: needed: 2 obligation(s) of the lemma fail
+NextInvU (lines 183-310) without M_FASTER: needed: 1 obligation(s) of the lemma fail
+NextInvU (lines 183-310) without M_ONECOVER: needed: 1 obligation(s) of the lemma fail
+NextNoAdmit (lines 335-347) without M_ANYONE: needed: 1 obligation(s) of the lemma fail
+NextNoAdmit (lines 335-347) without M_FASTER: needed: 1 obligation(s) of the lemma fail
+NextNoGrant (lines 359-371) without M_ANYONE: needed: 1 obligation(s) of the lemma fail
+NextNoGrant (lines 359-371) without M_ONECOVER: needed: 1 obligation(s) of the lemma fail
+EffectEnabled (lines 387-391) without M_CORR: needed: 1 obligation(s) of the lemma fail
+EffectEnabled (lines 387-391) without M_ANYONE: needed: 1 obligation(s) of the lemma fail
+EffectEnabled (lines 387-391) without M_FASTER: needed: 1 obligation(s) of the lemma fail
+CorrValid (lines 393-396) without M_CORR: needed: 1 obligation(s) of the lemma fail
+CorrValid (lines 393-396) without M_ANYONE: needed: 1 obligation(s) of the lemma fail
+CorrValid (lines 393-396) without M_FASTER: needed: 1 obligation(s) of the lemma fail
+
+== Planting_proof.tla (sha256 4983de1f09c2cd08) · extends Planting.tla (sha256 203bd0f669bb51b8)
+NextAdmits (lines 318-328) without M_EFFECT: needed: 1 obligation(s) of the lemma fail
+NextTopic (lines 340-349) without M_ONTOPIC: needed: 1 obligation(s) of the lemma fail
+NextCharge (lines 361-370) without M_CHARGE: needed: 1 obligation(s) of the lemma fail
+NextAside (lines 382-391) without M_DOUBLE: needed: 1 obligation(s) of the lemma fail
+NextCanon (lines 453-472) without M_TAGGED: needed: 1 obligation(s) of the lemma fail
+NextCanon (lines 453-472) without M_IDENT: needed: 1 obligation(s) of the lemma fail
+NextOwn (lines 497-536) without M_SHARED: needed: 1 obligation(s) of the lemma fail
+NextOwn (lines 497-536) without M_LEAKCITE: needed: 1 obligation(s) of the lemma fail
+NextCite (lines 562-582) without M_RAWNUMBER: needed: 1 obligation(s) of the lemma fail
+NextCount (lines 682-738) without M_SKIP: needed: 1 obligation(s) of the lemma fail
+NextAnswering (lines 756-780) without M_LATE: needed: 1 obligation(s) of the lemma fail
+NextMap (lines 873-945) without M_RAWMARK: needed: 1 obligation(s) of the lemma fail
+NextMap (lines 873-945) without M_COUNT: needed: 1 obligation(s) of the lemma fail
+EffectEnabled (lines 970-974) without M_COUNT: needed: 1 obligation(s) of the lemma fail
+EffectEnabled (lines 970-974) without M_COUPLE: needed: 1 obligation(s) of the lemma fail
+EffectEnabled (lines 970-974) without M_RAWMARK: needed: 1 obligation(s) of the lemma fail
+GatesValid (lines 976-979) without M_COUNT: needed: 1 obligation(s) of the lemma fail
+GatesValid (lines 976-979) without M_COUPLE: needed: 1 obligation(s) of the lemma fail
+GatesValid (lines 976-979) without M_RAWMARK: needed: 1 obligation(s) of the lemma fail
+
+Hypotheses dropped: 32 · needed: 32 · not needed or no verdict: 0

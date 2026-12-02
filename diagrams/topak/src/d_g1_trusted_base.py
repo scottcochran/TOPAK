@@ -111,11 +111,13 @@ def build():
                "the tool list (A1, B34); T-0045-35 and 36 for the operator (A2, B34, provisional with ADR-0050); "
                "T-0045-37, the Lean kernel and toolchain (B36, with ADR-0053). Since G11: A4 (B39) adds to T-0045-31's "
                "instance that both unsound cases are reported upstream; A5 (pending, with ADR-0057) is not applied; "
-               "no row changed, and Annex A holds thirty-seven rows at G12 (G12 §2.6). "
+               "no row changed, and Annex A holds thirty-seven rows at G12 (G12 §2.6). Since G12: A6 (pending, with "
+               "ADR-0080, Proposed) is not applied; it would add two rows, and its note is drawn at the end of "
+               "\u201cNot rows, and why\u201d. "
                "Tables below are drawn in full from the record; where the reference has moved past Annex B "
                "(G10 §2.6, item 89), the row's note says so.",
                3600, "ADR-0045 §1–§9, Findings 1–7, Annex A, Annex B, History (R1–R6, B22, B23, B24, B25, B27, B28, "
-               "B29, B30, A1, A2, B34, B36, A3, E1, B37, A4, B39, A5 pending); ADR-0046 §1–§3 (B25), A1 (B28), A2 (B37), "
+               "B29, B30, A1, A2, B34, B36, A3, E1, B37, A4, B39, A5 and A6 pending); ADR-0046 §1–§3 (B25), A1 (B28), A2 (B37), "
                "A3 (B39); ADR-0033 A19, A20, B40 (Batch 40, 2026.11.17); ADR-0054 R7 and ADR-0055 R3 (Proposed); "
                "ADR-0056 §8 (Proposed); ADR-0076 §9, Annex B (Proposed); "
                "ADR-0015 (authority "
@@ -396,10 +398,20 @@ def build():
     a1 = next(p for p in paras if "In the paragraph below" in p)
     a2q = re.search(r'gains: "(.+?)"', a2).group(1)
     a1q = re.search(r"is narrowed for the Listener: (.+?)\.\*", a1).group(1)
+    # The record's paragraph, and then the pending notes the record keeps below it. Each is expected by its tag, so
+    # a note that is added, applied or withdrawn stops the build here until this card is read again.
+    nr_paras = [" ".join(q.split()) for q in nr.split("\n\n") if q.strip()]
+    PENDING_BELOW = ("A6",)   # ADR-0045 A6, pending with ADR-0080 (Proposed): two rows, and the reading stage's map
+    notes = nr_paras[1:]
+    if [re.match(r"\*Pending ⟨(A\d+)⟩, not applied\. ", q).group(1) if re.match(r"\*Pending ⟨(A\d+)⟩, not applied\. ", q)
+            else None for q in notes] != list(PENDING_BELOW):
+        raise ValueError(f"G1: the notes below 'Not rows, and why' are not {PENDING_BELOW}: read ADR-0045's Annex A again")
+    a6q = re.sub(r"^\*Pending ⟨A6⟩, not applied\. ", "", notes[0]).rstrip("*")
     h = c.card(X0, y, X1 - X0, "Not rows, and why (Annex A, with A1 and A2 applied, B34)", [
-        _clean(" ".join(nr.split())),
+        _clean(nr_paras[0]),
         "[[blue|A2 (B34), the paragraph gains:]] " + _clean(a2q),
         "[[blue|A1 (B34), narrowed for the Listener:]] " + _clean(a1q) + ".",
+        "[[amber|A6 (pending, with ADR-0080, Proposed), not applied:]] " + _clean(a6q),
     ], accent="teal", bullets=False, size=14.5)
     y += h + 56
 

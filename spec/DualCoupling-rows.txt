@@ -1,0 +1,41 @@
+# Rows for live-gen-results.sh DualCoupling: name mut spec kind property expected [CONST=value ...] [states=N]
+# Run: DEFAULTS='K=1 R=3 MaxRound=2 Declared={1,2} Honest={2}' ./live-gen-results.sh DualCoupling DualCoupling-rows.txt "<title>"
+# expected: none: all four properties HOLD with two declared seats of which one is a colluder, with two honest seats, and with one seat, and every witness is VIOLATED; M_ANYONE, which is ADR-0039 §2 as accepted, breaks NoAdmitWithoutEveryObserver, UnreadBoundedEach and NoGrantWithoutEveryCoverage with two seats, honest or not, and nothing with one seat; M_FASTER breaks NoAdmitWithoutEveryObserver and UnreadBoundedEach only; M_ONECOVER breaks UnreadBoundedEach and NoGrantWithoutEveryCoverage only; M_CORR breaks CorrelatorNeverGates only; with one seat declared (D-0081-1) M_ANYONE, M_FASTER and M_ONECOVER break nothing.
+#
+# Mut = none. The default has seat 1 a colluder: its watermark is its own assertion.
+s-none-colluder            none        Spec INVARIANT Safe                         HOLDS    states=92944
+s-none-honest              none        Spec INVARIANT Safe                         HOLDS    Honest={1,2} states=24976
+s-none-one                 none        Spec INVARIANT Safe                         HOLDS    Declared={1} Honest={1} states=3368
+# Witnesses.
+w-round2                   none        Spec INVARIANT NeverRoundTwo                VIOLATED 
+w-refused                  none        Spec INVARIANT NeverRefused                 VIOLATED 
+w-unleased                 none        Spec INVARIANT NeverRefusedForUnleased      VIOLATED 
+w-corrsdown                none        Spec INVARIANT NeverEnabledWithCorrsDown    VIOLATED 
+w-colluder                 none        Spec INVARIANT NeverColluderAhead           VIOLATED 
+# M_ANYONE.
+m-anyone-admit             M_ANYONE    Spec INVARIANT NoAdmitWithoutEveryObserver  VIOLATED 
+m-anyone-unread            M_ANYONE    Spec INVARIANT UnreadBoundedEach            VIOLATED 
+m-anyone-grant             M_ANYONE    Spec INVARIANT NoGrantWithoutEveryCoverage  VIOLATED 
+m-anyone-corr              M_ANYONE    Spec INVARIANT CorrelatorNeverGates         HOLDS    
+m-anyone-one               M_ANYONE    Spec INVARIANT Safe                         HOLDS    Declared={1} Honest={1} states=3368
+# M_FASTER.
+m-faster-admit             M_FASTER    Spec INVARIANT NoAdmitWithoutEveryObserver  VIOLATED 
+m-faster-unread            M_FASTER    Spec INVARIANT UnreadBoundedEach            VIOLATED 
+m-faster-grant             M_FASTER    Spec INVARIANT NoGrantWithoutEveryCoverage  HOLDS    
+m-faster-corr              M_FASTER    Spec INVARIANT CorrelatorNeverGates         HOLDS    
+m-faster-one               M_FASTER    Spec INVARIANT Safe                         HOLDS    Declared={1} Honest={1} states=3368
+# M_ONECOVER.
+m-onecover-admit           M_ONECOVER  Spec INVARIANT NoAdmitWithoutEveryObserver  HOLDS    
+m-onecover-unread          M_ONECOVER  Spec INVARIANT UnreadBoundedEach            VIOLATED 
+m-onecover-grant           M_ONECOVER  Spec INVARIANT NoGrantWithoutEveryCoverage  VIOLATED 
+m-onecover-corr            M_ONECOVER  Spec INVARIANT CorrelatorNeverGates         HOLDS    
+m-onecover-one             M_ONECOVER  Spec INVARIANT Safe                         HOLDS    Declared={1} Honest={1} states=3368
+# M_CORR.
+m-corr-admit               M_CORR      Spec INVARIANT NoAdmitWithoutEveryObserver  HOLDS    
+m-corr-unread              M_CORR      Spec INVARIANT UnreadBoundedEach            HOLDS    
+m-corr-grant               M_CORR      Spec INVARIANT NoGrantWithoutEveryCoverage  HOLDS    
+m-corr-corr                M_CORR      Spec INVARIANT CorrelatorNeverGates         VIOLATED 
+# M_ANYONE with two honest seats: the accepted rule fails without a colluder.
+m-anyone-honest-admit      M_ANYONE    Spec INVARIANT NoAdmitWithoutEveryObserver  VIOLATED Honest={1,2}
+m-anyone-honest-unread     M_ANYONE    Spec INVARIANT UnreadBoundedEach            VIOLATED Honest={1,2}
+m-anyone-honest-grant      M_ANYONE    Spec INVARIANT NoGrantWithoutEveryCoverage  VIOLATED Honest={1,2}

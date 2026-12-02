@@ -1,0 +1,10 @@
+TOPAK — TLAPS proof results for Planting.tla: every obligation of Planting_proof.tla, checked by the prover below
+Modules: Planting.tla (sha256 203bd0f669bb51b8) · Planting_proof.tla (sha256 4983de1f09c2cd08)
+Prover: tlapm 7824dab (binary sha256 e150fb793fb28592) · backends: Z3 version 4.8.9 - 64 bit · zenon version 0.8.4 [a268] 2017-11-14 · Isabelle2025 · LS4 for PTL · driver: proof-results.sh
+Assumptions: KNat == K \in Nat · RNat == R \in Nat · GNat == G \in Nat · MMissNat == MMiss \in Nat · MaxPlantsNat == MaxPlants \in Nat
+Theorems: ShapeAlways · PlantNeverAdmitsAlways · PlantUnreadByThinkerAlways · AnswerChargesNoThinkerAlways · PlantIsSetAsideAlways · CanonIsOneFormAlways · PlantIsOneWatchersAlways · CitationIsTranslatedAlways · SilenceOnPlantIsCountedAlways · AnsweringIsNeverNamedAlways · SilentIsNamedAlways · MapKeepsTheBoundAlways · NothingHereGatesAlways · SafeAlways
+Lemmas: AppendFacts · WIs · StepGrows · GrowFacts · InitShape · NextShape · NextAdmits · NextTopic · NextCharge · NextAside · NewEntry · NextCanon · NextOwn · OwnIsProperty · NextCite · CiteIsProperty · BeatFacts · NotBeat · FoundGrows · PassedStable · NextCount · InitCount · NextAnswering · NextSilentFinds · SilentCounts · AtFacts · NextMap · InitMap · EffectEnabled · GatesValid · MutEffectCounts · MutOnTopicWrites · MutSkipWritesNothing · MutChargeBlocks · MutLateHasNoGrace · MutDoubleCharges · MutSharedAppendsToAll · MutLeakCitePassesOn · MutRawNumberPassesIndex · MutRawMarkBacklog · MutCountBacklog · MutCoupleGates · MutTaggedForm · MutIdentForm
+A proved obligation is a theorem of the module under its assumptions and the hypotheses the statement names; the prover, not the constants, bounds the claim. Mutations and witnesses are behaviours and stay with TLC.
+
+File "./Planting_proof.tla", line 1, character 1 to line 1108, character 77:
+[INFO]: All 829 obligations proved.
