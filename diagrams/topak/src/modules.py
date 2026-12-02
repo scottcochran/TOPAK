@@ -137,6 +137,17 @@ MODULES = {
         tlc="spec/RunCoupling-results-2026.09.29.txt", shape="pipe", section=None,
         proof_results="spec/RunCoupling-proof-results-2026.10.02.txt",
         cert="spec/RunCoupling-proof-cert-results-2026.10.04.txt", lean=None, mirror=None, graph=False),
+    # I18 and I19 (2026.12.02)
+    "Correlator": dict(
+        module="spec/Correlator.tla", proof="spec/Correlator_proof.tla",
+        tlc="spec/Correlator-results-2026.10.04.txt", shape="log", section=None,
+        proof_results="spec/Correlator-proof-results-2026.10.04.txt",
+        cert="spec/Correlator-proof-cert-results-2026.10.04.txt", lean=None, mirror=None, graph=False),
+    "Emergency": dict(
+        module="spec/Emergency.tla", proof="spec/Emergency_proof.tla",
+        tlc="spec/Emergency-results-2026.10.04.txt", shape="log", section=None,
+        proof_results="spec/Emergency-proof-results-2026.10.04.txt",
+        cert="spec/Emergency-proof-cert-results-2026.10.04.txt", lean=None, mirror=None, graph=False),
 }
 
 
