@@ -38,13 +38,13 @@ STATE_CC = ("State of record: Genesis Checkpoint G11 (2026.10.09), with Batches 
 # Genesis Checkpoint G12 (2026.11.16) and Batch 40 (2026.11.17): diagrams amended or drawn new after the G12 cut.
 AMENDED_G12 = "amended 2026.11.17 against Genesis Checkpoint G12 (2026.11.16), Batch 40 and Theory of Operation rev 16"
 STATE_G12 = ("State of record: Genesis Checkpoint G12 (2026.11.16), with Batch 40 (2026.11.17) · narrative: Theory of "
+             "Operation rev 16 · drawn 2026.11.17")
 # After G12 and before G13: the diagrams drawn or amended on 2026.12.02 with pull request #144. No checkpoint was cut;
 # what moved is on main or in that pull request, and every record named as new is Proposed.
 AMENDED_1202 = ("amended 2026.12.02, after Genesis Checkpoint G12 (2026.11.16) and before the next cut: ADR-0078 to "
                 "ADR-0081 are Proposed, and their dependent entries are pending")
 STATE_1202 = ("State of record: Genesis Checkpoint G12 (2026.11.16), with Batch 40 (2026.11.17) · narrative: Theory of "
               "Operation rev 16 · drawn 2026.12.02, after G12: ADR-0078 to ADR-0081 are Proposed")
-             "Operation rev 16 · drawn 2026.11.17")
 
 # A diagram that reads corpus files at build time reads them with git at the commit it was drawn at, once those files
 # have moved on: it then regenerates as drawn, and a later change to the files is not a change to the diagram
