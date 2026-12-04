@@ -1,27 +1,26 @@
 // Where nodes sit on the canvas. Computed, and never part of the file (ADR-0082 §1 E-4, §2 L-1).
-import ELK from "elkjs/lib/elk.bundled.js";
+import { Graph, layout as dagreLayout } from "@dagrejs/dagre";
 import type { Definition } from "./model";
 
 export const NODE_W = 280;
 export const NODE_H = 172;
 
-const elk = new ELK();
-
+// Layers run left to right. A cycle is broken by dagre for the layout alone: the edge is still drawn as it is
+// in the file. Nodes and edges are given in the file's order, so that the same file is laid out the same way.
 export async function layout(def: Definition): Promise<Record<string, { x: number; y: number }>> {
-  const ids = Object.keys(def.nodes);
-  const graph = await elk.layout({
-    id: "workflow",
-    layoutOptions: {
-      "elk.algorithm": "layered",
-      "elk.direction": "RIGHT",
-      "elk.layered.spacing.nodeNodeBetweenLayers": "190",
-      "elk.spacing.nodeNode": "70",
-      "elk.layered.cycleBreaking.strategy": "DEPTH_FIRST",
-    },
-    children: ids.map((id) => ({ id, width: NODE_W, height: NODE_H })),
-    edges: Object.entries(def.edges)
-      .filter(([, e]) => e.from in def.nodes && e.to in def.nodes && e.from !== e.to)
-      .map(([id, e]) => ({ id, sources: [e.from], targets: [e.to] })),
-  });
-  return Object.fromEntries((graph.children ?? []).map((c) => [c.id, { x: c.x ?? 0, y: c.y ?? 0 }]));
+  const g = new Graph({ multigraph: true });
+  g.setGraph({ rankdir: "LR", ranksep: 190, nodesep: 70, marginx: 12, marginy: 12 });
+  g.setDefaultEdgeLabel(() => ({}));
+  for (const id of Object.keys(def.nodes)) g.setNode(id, { width: NODE_W, height: NODE_H });
+  for (const [id, e] of Object.entries(def.edges)) {
+    if (e.from in def.nodes && e.to in def.nodes && e.from !== e.to) g.setEdge(e.from, e.to, {}, id);
+  }
+  dagreLayout(g);
+  // dagre gives a node's centre, and the canvas wants its top left corner.
+  return Object.fromEntries(
+    g.nodes().map((id) => {
+      const n = g.node(id);
+      return [id, { x: n.x - NODE_W / 2, y: n.y - NODE_H / 2 }];
+    }),
+  );
 }

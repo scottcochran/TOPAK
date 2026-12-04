@@ -14,11 +14,11 @@
     "smoke": "node tests/smoke.mjs"
   },
   "dependencies": {
+    "@dagrejs/dagre": "^3.1.4",
     "@emotion/react": "^11.14.0",
     "@emotion/styled": "^11.14.1",
     "@mui/material": "^9.6.0",
     "@xyflow/react": "^13.0.3",
-    "elkjs": "^0.12.2",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },

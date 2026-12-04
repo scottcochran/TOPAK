@@ -71,7 +71,7 @@ so the checks in the page are built from what the reference is built from.
 ## Known limits of the drawing
 
 - An edge that runs back is routed under the nodes. In a small mesh it can pass behind another edge's label.
-- The layout is elkjs's layered layout, left to right. It is not tuned for a large mesh.
+- The layout is dagre's layered layout, left to right. It is not tuned for a large mesh.
 
 ADR-0054 and ADR-0055, which give the file its shape, are Proposed. The shape can change, and this follows the
 reference when it does.
