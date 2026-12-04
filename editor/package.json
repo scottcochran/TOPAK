@@ -7,10 +7,13 @@
   "type": "module",
   "scripts": {
     "wasm": "scripts/build-wasm.sh",
+    "helper:build": "scripts/build-helper.sh",
+    "helper": "scripts/build-helper.sh && helper/target/release/topak-editor-helper --root .. --dist dist",
     "dev": "vite --host 127.0.0.1",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview --host 127.0.0.1",
     "test": "node --test tests/check.test.mjs tests/model.test.mjs",
+    "test:helper": "node --test tests/helper.test.mjs",
     "smoke": "node tests/smoke.mjs"
   },
   "dependencies": {

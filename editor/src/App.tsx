@@ -10,6 +10,7 @@ import meshText from "../fixtures/mesh.workflow.json?raw";
 import rulesExample from "../fixtures/rules.json?raw";
 import { Canvas, type Selection } from "./Canvas";
 import type { Checker } from "./check";
+import { BundlePanel } from "./BundlePanel";
 import { ChecksPanel } from "./ChecksPanel";
 import { Pick } from "./fields";
 import { Inspector, type SeatInfo } from "./Inspector";
@@ -218,6 +219,9 @@ export function App({ checker }: { checker: Checker }) {
 
       <Box component="section" aria-label="Checks" sx={{ borderTop: 1, borderColor: "divider", p: 1.5, bgcolor: "#fff", maxHeight: "34vh", overflow: "auto" }}>
         <ChecksPanel report={report} def={def} book={book} opened={opened} />
+        <Box sx={{ mt: 1.5, pt: 1, borderTop: 1, borderColor: "divider" }}>
+          <BundlePanel />
+        </Box>
       </Box>
 
       <Dialog open={kindDialog} onClose={() => setKindDialog(false)}>

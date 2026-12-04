@@ -79,8 +79,10 @@ export function ChecksPanel({ report, def, book, opened }: Props) {
               </TableCell>
             </TableRow>
             <TableRow>
-              <TableCell sx={cell}>V-1 to V-5, V-8 · policy and charters</TableCell>
-              <TableCell sx={cell}>{state("NOT RUN", "none")} this slice edits no bundle and no plane</TableCell>
+              <TableCell sx={cell}>V-8 · Each charter field is its parent's or narrower</TableCell>
+              <TableCell sx={cell} data-testid="check-V-8">
+                {state("NOT RUN", "none")} no program in the tree, and this slice opens no plane
+              </TableCell>
             </TableRow>
           </TableBody>
         </Table>

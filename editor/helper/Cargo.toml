@@ -1,0 +1,26 @@
+# The editor's local helper (ADR-0082 §2 L-3, §5 V-1 to V-4; Proposed): a process on the author's machine, bound to
+# the loopback interface, that serves the built page and runs the programs a gate runs on a bundle directory of the
+# working tree. It re-implements no check. V-3 is `topak_bundle::allowlist::check`, linked. The rest are programs
+# of the tree, started with the bundle's directory as an argument. A workspace of its own, so that `mechanism/` is
+# not touched; its lock is seeded from `mechanism/Cargo.lock` (scripts/build-helper.sh checks that every crate it
+# names is at the version that lock has).
+[package]
+name = "topak-editor-helper"
+description = "TOPAK workflow editor: a loopback helper that serves the page and runs the bundle checks' programs. It holds no credential and writes nothing to the tree."
+version = "0.1.0"
+edition = "2024"
+license = "Apache-2.0"
+publish = false
+
+[dependencies]
+topak-bundle = { path = "../../mechanism/crates/topak-bundle" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.10"
+hex = "0.4"
+tokio = { version = "1", features = ["rt", "net", "process", "time", "io-util", "macros", "sync", "signal"] }
+hyper = { version = "1", features = ["http1", "server"] }
+hyper-util = { version = "0.1", features = ["tokio"] }
+http-body-util = "0.1"
+
+[workspace]

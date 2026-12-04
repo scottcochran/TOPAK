@@ -7,7 +7,14 @@
 #   node       npm test: the module gives the native report on every fixture, and edits made through the model
 #              give files the reference judges as expected.
 #   page       npm run build, then npm run smoke: the built page in Chromium. Both of the reference's test
-#              workflows open and save with the native digest, and no request leaves the page's origin.
+#              workflows open and save with the native digest, and no request leaves the page's origin. Served by
+#              the helper, the page shows what V-1 to V-3 said of a copy of policies/.
+#   helper     editor/scripts/build-helper.sh: the local helper (ADR-0082 §2 L-3), which links topak-bundle. It
+#              fails if editor/helper/Cargo.lock names a crate at a version mechanism/Cargo.lock does not have,
+#              but for the one crate the script names. Then cargo test in editor/helper, and npm run test:helper:
+#              the running helper asked for V-1 to V-3 with the pinned OPA binary (tools/install-opa.sh), on
+#              policies/ and on planted defects. V-4's two programs are not asked here: the second builds the
+#              reference's engine, and editor/scripts/results.sh asks both by hand.
 # No results file is written or compared here. editor/scripts/results.sh writes one by hand, as a new dated file.
 # This is not gate evidence for anything: the editor is a drafting tool outside the trusted base (ADR-0082 §9).
 # The toolchain is the one results.yml pins for the reference. Node is pinned to the line the tests need, since
@@ -17,9 +24,9 @@ name: editor
 on:
   push:
     branches: [main]
-    paths: ["editor/**", "mechanism/crates/topak-core/**", "mechanism/Cargo.lock", "mechanism/Cargo.toml", ".github/workflows/editor.yml"]
+    paths: ["editor/**", "mechanism/crates/topak-core/**", "mechanism/crates/topak-bundle/**", "mechanism/Cargo.lock", "mechanism/Cargo.toml", "policies/**", "tools/OPA-PIN", "tools/opa", "tools/install-opa.sh", ".github/workflows/editor.yml"]
   pull_request:
-    paths: ["editor/**", "mechanism/crates/topak-core/**", "mechanism/Cargo.lock", "mechanism/Cargo.toml", ".github/workflows/editor.yml"]
+    paths: ["editor/**", "mechanism/crates/topak-core/**", "mechanism/crates/topak-bundle/**", "mechanism/Cargo.lock", "mechanism/Cargo.toml", "policies/**", "tools/OPA-PIN", "tools/opa", "tools/install-opa.sh", ".github/workflows/editor.yml"]
   workflow_dispatch:
 permissions:
   contents: read
@@ -37,7 +44,8 @@ jobs:
             ~/.cargo/registry
             ~/.cargo/git
             editor/wasm/target
-          key: editor-cargo-${{ runner.os }}-rust-1.98.1-${{ hashFiles('editor/wasm/Cargo.lock') }}
+            editor/helper/target
+          key: editor-cargo-${{ runner.os }}-rust-1.98.1-${{ hashFiles('editor/wasm/Cargo.lock', 'editor/helper/Cargo.lock') }}
           restore-keys: editor-cargo-${{ runner.os }}-rust-1.98.1-
       - name: Rust toolchain (pinned, with the browser target)
         run: |
@@ -61,6 +69,17 @@ jobs:
       - name: The page builds
         working-directory: editor
         run: npm run build
+      - name: The helper, built from the reference's crates
+        working-directory: editor
+        run: scripts/build-helper.sh
+      - name: The helper's own tests (cargo test)
+        working-directory: editor/helper
+        run: cargo test --locked --release
+      - name: The pinned OPA (tools/OPA-PIN)
+        run: tools/install-opa.sh
+      - name: The running helper, asked for V-1 to V-3 (npm run test:helper)
+        working-directory: editor
+        run: npm run test:helper
       - name: Chromium, the build the pinned Playwright names
         working-directory: editor
         run: npx playwright install --with-deps chromium

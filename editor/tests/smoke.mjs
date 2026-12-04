@@ -7,7 +7,9 @@
 // Writes screenshots to tests/out/, which is not tracked.
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
-import { mkdirSync, readFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { createRequire } from "node:module";
 import { instantiate } from "../src/check.ts";
 
@@ -76,6 +78,13 @@ try {
   await t("draft-banner").waitFor();
   await assert.rejects(page.getByRole("button", { name: /^(run|deploy|load|grant|vote|approve)\b/i }).first().waitFor({ timeout: 300 }));
   step("the page starts, with a draft banner and no control named run, deploy, load, grant, vote or approve");
+
+  // ---- served by anything but the helper, the page runs no bundle check and says so ----
+  await page.getByText("No local helper is serving this page").waitFor();
+  for (const id of ["V-1", "V-2", "V-3", "V-4.build", "V-4.engines", "V-5"]) assert.match(await t(`check-${id}`).innerText(), /^NOT RUN/, id);
+  assert.match(await t("check-V-8").innerText(), /^NOT RUN/);
+  assert.equal(await t("check-bundle").count(), 0);
+  step("with no helper, V-1 to V-5 and V-8 are each shown as NOT RUN, and there is nothing to press");
 
   // ---- the dag ----
   await example("dag");
@@ -160,6 +169,79 @@ try {
   assert.deepEqual(problems, [], "console errors");
   assert.deepEqual(elsewhere, [], "requests to another origin");
   step("no console error, and no request to any origin but the page's own");
+
+  // ---- the same page, served by the helper (ADR-0082 §2 L-3, §5 V-1 to V-4) ----
+  // The helper reads a tree made here, with this tree's pin, OPA programs and policies and without V-4's two
+  // programs, so that this tree is not written and the step does not wait for a build of the reference's engine.
+  const helperBin = at("../helper/target/release/topak-editor-helper").pathname;
+  if (!existsSync(helperBin)) {
+    console.log("SKIPPED  the page served by the helper: the helper is not built (npm run helper:build)");
+  } else {
+    const repo = at("../../").pathname;
+    const scratch = realpathSync(mkdtempSync(join(tmpdir(), "topak-editor-smoke-")));
+    for (const f of ["tools/OPA-PIN", "tools/opa", "editor/scripts/opa-image.sh"]) cpSync(join(repo, f), join(scratch, f));
+    const release = /^release (.+)$/m.exec(read("../../tools/OPA-PIN"))[1];
+    if (existsSync(join(repo, `tools/opa-${release}`))) symlinkSync(join(repo, `tools/opa-${release}`), join(scratch, `tools/opa-${release}`));
+    cpSync(join(repo, "policies"), join(scratch, "policies"), { recursive: true });
+    const helper = spawn(helperBin, ["--root", scratch, "--dist", at("../dist").pathname, "--port", "0"], { stdio: ["ignore", "pipe", "inherit"] });
+    try {
+      const said = await new Promise((ok, bad) => {
+        helper.stdout.once("data", (d) => ok(String(d)));
+        helper.once("exit", (c) => bad(new Error(`the helper exited with ${c}`)));
+      });
+      const origin = /http:\/\/127\.0\.0\.1:\d+/.exec(said)[0];
+      const hc = await browser.newContext({ viewport: { width: 1680, height: 1400 }, deviceScaleFactor: 2 });
+      const hp = await hc.newPage();
+      const hproblems = [];
+      const helsewhere = [];
+      hp.on("console", (m) => m.type() === "error" && hproblems.push(m.text()));
+      hp.on("pageerror", (e) => hproblems.push(String(e)));
+      hp.on("request", (r) => !r.url().startsWith(origin) && !r.url().startsWith("data:") && !r.url().startsWith("blob:") && helsewhere.push(r.url()));
+      const h = (id) => hp.getByTestId(id);
+
+      await hp.goto(origin);
+      await h("draft-banner").waitFor();
+      await h("bundle-revision").getByText("is revision").waitFor();
+      assert.match(await h("helper-tree").innerText(), new RegExp(`The local helper reads ${scratch.replaceAll("/", "\\/")}.*It writes nothing there`));
+      const tracked = readdirSync(join(repo, "mechanism/bundles")).filter((f) => f.endsWith(".tar.gz"))[0].replace(".tar.gz", "");
+      assert.match(await h("bundle-revision").innerText(), new RegExp(`policies is revision ${tracked}`));
+      await assert.rejects(hp.getByRole("button", { name: /^(run|deploy|load|grant|vote|approve)\b/i }).first().waitFor({ timeout: 300 }));
+      step("served by the helper, the page names the tree it reads and gives the bundle the reference's revision");
+
+      await h("check-bundle").click();
+      await hp.waitForFunction(() => !document.querySelector('[data-testid="check-bundle"]').disabled, null, { timeout: 180000 });
+      const said1 = await h("check-V-1").innerText();
+      const noOpa = /^NOT RUN no pinned OPA/.test(said1);
+      if (noOpa) {
+        assert.match(await h("check-V-2").innerText(), /^NOT RUN no pinned OPA/);
+        console.log("NOTE     no pinned OPA here, so V-1 and V-2 were shown as NOT RUN and no more was seen of them");
+      } else {
+        assert.match(said1, /^exited 0/);
+        assert.match(await h("check-V-2").innerText(), /^exited 0 PASS: \d+\/\d+/);
+      }
+      assert.match(await h("check-V-3").innerText(), /^exited 0 allowlist::check reports nothing/);
+      for (const id of ["V-4.build", "V-4.engines"]) assert.match(await h(`check-${id}`).innerText(), /^NOT RUN the tree does not hold the program/, id);
+      assert.match(await h("check-V-5").innerText(), /^NOT RUN no program/);
+      await hp.screenshot({ path: new URL("helper-bundle-checks.png", out).pathname, fullPage: true });
+      step(`pressing "Check the bundle" shows what each program said: V-3 from the linked check${noOpa ? "" : ", V-1 and V-2 from the pinned OPA"}, and a program the tree does not hold as NOT RUN`);
+
+      // one byte of one source is another revision, and every result read on the old one is marked
+      writeFileSync(join(scratch, "policies/bundle.rego"), readFileSync(join(scratch, "policies/bundle.rego"), "utf8") + "\n");
+      await hp.evaluate(() => window.dispatchEvent(new Event("focus")));
+      await h("stale-V-3").waitFor();
+      assert.doesNotMatch(await h("bundle-revision").innerText(), new RegExp(tracked));
+      assert.match(await h("stale-V-3").innerText(), new RegExp(`^STALE: this is a result for revision ${tracked.slice(0, 16)}`));
+      assert.equal(await h("stale-V-4.build").count(), 0, "a check that was not run read no revision, and is not stale");
+      step("a change to one source changes the revision, and each result read on the earlier one is marked STALE");
+
+      assert.deepEqual(hproblems, [], "console errors");
+      assert.deepEqual(helsewhere, [], "requests to another origin");
+      step("served by the helper: no console error, and no request to any origin but the helper's");
+    } finally {
+      helper.kill();
+      rmSync(scratch, { recursive: true, force: true });
+    }
+  }
 } finally {
   await browser.close();
   server.kill();
