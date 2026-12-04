@@ -1,0 +1,110 @@
+editor results · 2026.12.04 · for ADR-0082 §10 (Proposed)
+commit                      1e0583d7fb8362cd1bdf594d8e8f8e9c14e19d20
+editor/ differs from it     no
+mechanism/ differs from it  no
+rustc                       rustc 1.98.1 (48a229cea 2026-09-01)
+node                        v25.0.0
+playwright                  1.63.0
+
+digests, first 16 hex of SHA-256
+  5cf0d0181c8a70c7  editor/package-lock.json
+  20b0d3ce4ba7197e  editor/wasm/Cargo.lock
+  7df960ad305fff0e  editor/wasm/src/lib.rs
+  271cbbbf2913f37c  editor/fixtures/expected.json
+  907aa9b950c2c2b5  editor/src/generated/topak_editor_check.wasm
+  c7a030f04cc0dfe3  editor/helper/Cargo.lock
+  88634fbe81291080  editor/helper/src/lib.rs
+  9311cf795e525358  editor/helper/src/main.rs
+  13f964549e23d54e  editor/scripts/opa-image.sh
+  c76a4501d632897d  mechanism/Cargo.lock
+  6f3ec5a3401e92e9  mechanism/crates/topak-core/src/workflow.rs
+  9052f7a910657449  mechanism/crates/topak-core/src/types.rs
+  00eb41b0a4c1ef8d  mechanism/crates/topak-bundle/src/allowlist.rs
+  b839df4de9cf9edc  mechanism/scripts/check-bundle.sh
+  7ce4a526e6c0522e  mechanism/scripts/build-bundle.sh
+  56e002bbaf668684  mechanism/scripts/compare-engines.py
+  322ea524d74f3f69  tools/OPA-PIN
+  3c846befe9788e90  tools/opa
+
+== 1. cd wasm && cargo test --locked
+   the fixtures are what the reference's test support and the native checks produce
+test the_two_reference_workflows_load_and_each_defect_is_reported ... ok
+test the_canonical_bytes_are_a_fixed_point_with_the_digest_shown ... ok
+test the_fixtures_are_the_references_and_the_reports_are_as_written ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+
+== 2. npm test
+   the WebAssembly module gives the native report on every fixture; edits give files the reference judges
+ok 1 - every fixture has an expected report, and the other way round
+ok 2 - dag: the page's module reports what the native build reported
+ok 3 - defect-chosen-edge-no-orchestrator: the page's module reports what the native build reported
+ok 4 - defect-clear-edge-one-lineage: the page's module reports what the native build reported
+ok 5 - defect-cycle-in-dag: the page's module reports what the native build reported
+ok 6 - defect-mesh-without-budget: the page's module reports what the native build reported
+ok 7 - defect-not-json: the page's module reports what the native build reported
+ok 8 - defect-overlay-field: the page's module reports what the native build reported
+ok 9 - defect-seat-not-declared: the page's module reports what the native build reported
+ok 10 - mesh: the page's module reports what the native build reported
+ok 11 - with no rules no load check is run, and the report says so
+ok 12 - the module survives many calls and a large input
+ok 13 - opening and writing a file back changes nothing the reference reads
+ok 14 - a rename reaches the root, the sinks, the edges, the guards and the budget
+ok 15 - removing a node removes its edges and its place in the sinks and the budget
+ok 16 - drawing a cycle in a dag does not make it a mesh: the reference refuses it
+ok 17 - changing the kind is explicit, and carries the budget with it
+ok 18 - a new edge is computed, always enabled, and by handle
+ok 19 - a new node parses, and its empty digests are malformed, not unresolved
+ok 20 - a digest is resolved only by an entry of its own kind
+ok 21 - a guard reads as words
+ok 22 - a file with a field the reference does not know can be drawn and is not accepted
+# tests 22
+# pass 22
+# fail 0
+
+== 3. npm run smoke, on the built page
+   in a browser
+ok  the page starts, with a draft banner and no control named run, deploy, load, grant, vote or approve
+ok  with no helper, V-1 to V-5 and V-8 are each shown as NOT RUN, and there is nothing to press
+ok  the reference's dag opens: 4 nodes, 4 edges, 2 chosen, the load check reports nothing, the digest is the native one
+ok  what it saves is accepted by Definition::parse and check, and has the digest it displayed
+ok  a saved file, opened and saved again, is the same bytes
+ok  drawing a cycle in a dag leaves it a dag, and the reference's refusal is shown
+ok  changing the kind is an explicit act that carries a budget, and the cycle is then allowed
+ok  the reference's mesh opens and saves, with the native digest
+ok  an edit made from the outline and the forms alone reaches the file, and the reference judges the result
+ok  a mesh with the overlay's lease field is drawn, shown as refused at parse, not checked, and not savable as a workflow
+ok  no console error, and no request to any origin but the page's own
+ok  served by the helper, the page names the tree it reads and gives the bundle the reference's revision
+ok  pressing "Check the bundle" shows what each program said: V-3 from the linked check, V-1 and V-2 from the pinned OPA, and a program the tree does not hold as NOT RUN
+ok  a change to one source changes the revision, and each result read on the earlier one is marked STALE
+ok  served by the helper: no console error, and no request to any origin but the helper's
+15 steps passed.
+
+== 4. cd helper && cargo test --locked --release
+   the helper's revision is the reference's, a path outside the tree is refused, V-3 is the linked check,
+   and only the helper's own page is answered
+test only_the_helpers_own_page_is_answered ... ok
+test a_check_whose_program_the_tree_does_not_hold_is_not_run ... ok
+test a_path_outside_the_tree_is_refused ... ok
+test a_revision_is_over_the_sources_and_the_data_and_not_the_tests ... ok
+test v3_is_the_references_allowlist_check ... ok
+test the_revision_is_the_one_the_reference_computes ... ok
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+
+== 5. TOPAK_EDITOR_V4=1 node --test tests/helper.test.mjs
+   the running helper, asked as the page asks it: V-1 to V-4 on this tree's policies/, and planted defects
+ok 1 - it says what tree it reads, and that it writes nothing
+ok 2 - it serves the built page, with a policy that keeps the page to its own origin
+ok 3 - the revision is the name of the tarball the tree tracks
+ok 4 - a request that is not the helper's own page is refused
+ok 5 - a directory outside the tree is not read, and a check on one is not run
+ok 6 - V-3 is clean on the tree's allowlist and refuses a planted field
+ok 7 - V-1 and V-2 run the pinned OPA, and refuse a planted defect
+# OPA v1.11.1 as image
+ok 8 - V-4 runs the reference's two programs
+# V-4.build clean: ok        mechanism/bundles/3e98ed176ba6c339….tar.gz (sha256 …) is what openpolicyagent/opa:1.11.1@sha256:41d50d7ce620d75506d671d859e5d1f53694427919c5ef28f72df9941eeecc4d builds from policies/
+# V-4.engines refused: same 26, ERROR 10, DIFFERS 0
+# tests 8
+# pass 8
+# fail 0
+# skipped 0
