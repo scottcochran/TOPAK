@@ -1,0 +1,17 @@
+# The OPA build that compiles the bundle tier (mechanism/scripts/build-bundle.sh), serves it beside the reference
+# (mechanism/docker-compose.yml) and runs the bundle's own tests. One line per field, `key value`, in the form of
+# tools/TLA-KIT-PIN. tools/check-pins.sh checks the form, and that the two files above name this image.
+# mechanism/scripts/check-bundle.sh checks that the tracked bundle is what this build compiles from policies/.
+#
+# Why this release: it is the newest that rebuilds the tracked bundle byte for byte. For the sources of revision
+# 3e98ed176ba6c339, every release tried from v1.0.0 to v1.11.1 gives the tracked tarball; v1.12.0, v1.13.x and
+# v1.14.0 onward each give another policy.wasm. Moving this pin therefore changes the module the mechanism runs
+# under a revision that does not change, and is a change to the tracked tarball as well.
+#
+# binary_linux_amd64_static_sha256 is the release's opa_linux_amd64_static, as the release publishes it and as
+# tools/install-opa.sh checks it. image is the release's image on Docker Hub by the digest of its manifest list,
+# read from the registry on the day pinned.
+release v1.11.1
+image openpolicyagent/opa:1.11.1@sha256:41d50d7ce620d75506d671d859e5d1f53694427919c5ef28f72df9941eeecc4d
+binary_linux_amd64_static_sha256 125c0dde75a4be1d0b0dc5b2cb6e9d284f54bb4c7029fe98dc2b786e753bd229
+pinned 2026.12.04
