@@ -1,0 +1,140 @@
+{
+  "anchor_keys": [
+    "kA"
+  ],
+  "break_glass": null,
+  "bundle_keys": [],
+  "erasure_roster": null,
+  "grant_roster": [
+    "g1",
+    "g2",
+    "g3"
+  ],
+  "min_grant": 2,
+  "quorum": "all",
+  "rules_epoch": 0,
+  "seats": {
+    "cor": {
+      "cell": null,
+      "domain": "run",
+      "key": "kcor",
+      "kind": "observer"
+    },
+    "g1": {
+      "cell": null,
+      "domain": "build",
+      "key": "kg1",
+      "kind": "grant"
+    },
+    "g2": {
+      "cell": null,
+      "domain": "build",
+      "key": "kg2",
+      "kind": "grant"
+    },
+    "g3": {
+      "cell": null,
+      "domain": "build",
+      "key": "kg3",
+      "kind": "grant"
+    },
+    "o1": {
+      "cell": "w1",
+      "domain": "build",
+      "key": "ko1",
+      "kind": "observer"
+    },
+    "oorc": {
+      "cell": "orc",
+      "domain": "run",
+      "key": "k-oorc",
+      "kind": "observer"
+    },
+    "orc": {
+      "cell": null,
+      "domain": "run",
+      "key": "korc",
+      "kind": "orchestrator"
+    },
+    "owb": {
+      "cell": "wb",
+      "domain": "run",
+      "key": "k-owb",
+      "kind": "observer"
+    },
+    "owc": {
+      "cell": "wc",
+      "domain": "run",
+      "key": "k-owc",
+      "kind": "observer"
+    },
+    "owj": {
+      "cell": "wj",
+      "domain": "run",
+      "key": "k-owj",
+      "kind": "observer"
+    },
+    "ows": {
+      "cell": "ws",
+      "domain": "run",
+      "key": "k-ows",
+      "kind": "observer"
+    },
+    "oww": {
+      "cell": "ww",
+      "domain": "run",
+      "key": "k-oww",
+      "kind": "observer"
+    },
+    "owx": {
+      "cell": "wx",
+      "domain": "run",
+      "key": "k-owx",
+      "kind": "observer"
+    },
+    "w1": {
+      "cell": null,
+      "domain": "build",
+      "key": "kw1",
+      "kind": "thinker"
+    },
+    "wb": {
+      "cell": null,
+      "domain": "run",
+      "key": "kwb",
+      "kind": "thinker"
+    },
+    "wc": {
+      "cell": null,
+      "domain": "run",
+      "key": "kwc",
+      "kind": "thinker"
+    },
+    "wj": {
+      "cell": null,
+      "domain": "run",
+      "key": "kwj",
+      "kind": "thinker"
+    },
+    "ws": {
+      "cell": null,
+      "domain": "run",
+      "key": "kws",
+      "kind": "thinker"
+    },
+    "ww": {
+      "cell": null,
+      "domain": "run",
+      "key": "kww",
+      "kind": "thinker"
+    },
+    "wx": {
+      "cell": null,
+      "domain": "run",
+      "key": "kwx",
+      "kind": "thinker"
+    }
+  },
+  "verifier_keys": [],
+  "veto_roster": []
+}
