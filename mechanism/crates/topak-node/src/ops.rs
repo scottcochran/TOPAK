@@ -62,6 +62,13 @@ pub enum OperatorOp {
     WorkflowStatus {
         workflow: Digest,
     },
+    /// A workflow's run and every lease the mechanism granted for it, live or ended, read from
+    /// replicated state. It carries no session, so any replica answers and none hands out a
+    /// token: what a reader who is not an occupant asks (ADR-0083 §6 Q-1 and Q-2, Proposed).
+    /// The reply names the replica that answered and the log index it had applied.
+    WorkflowRun {
+        workflow: Digest,
+    },
     Renew {
         token: String,
         alphabet: BTreeSet<ActionKind>,

@@ -70,8 +70,8 @@ topak mcp --socket dev/run/n1/agent.sock --token <token> --domain build
 Operator requests are `grant`, `renew`, `end_round`, `revoke` (targeted; names a principal, Persona or
 confinement digest), `fence_epoch` (the fleet fence), `issue`, `gates_passed`,
 `register_profile`, `launch` and `status`, with `control` for an operator's signed request and
-`prepare_emergency` and `activate` for an emergency seating, `load_workflow` and `workflow_status`
-for a workflow; `break_glass_approve` is retired and refused (ADR-0052). See
+`prepare_emergency` and `activate` for an emergency seating, `load_workflow`, `workflow_status` and
+`workflow_run` for a workflow; `break_glass_approve` is retired and refused (ADR-0052). See
 `crates/topak-node/src/ops.rs`.
 `topak keygen`, `topak sign`, `topak tool-digest`, `topak check-rules` and `topak profile-digest`
 are the helpers.
@@ -174,7 +174,8 @@ A worker ends its round by reporting `{"outcome": ...}` from its node's enum. A 
 source's cell Observer has read the round to the seal. An orchestrator chooses with the `route` tool among the
 chosen edges the mechanism has enabled, and the route is checked again where it is applied. A `mesh` may have
 cycles and does not load without a `budget`. `workflow_status` shows a run and, as a bootstrap, hands out the
-sessions this replica opened for its leases (`GAPS-AND-ASSUMPTIONS.md` I49).
+sessions this replica opened for its leases (`GAPS-AND-ASSUMPTIONS.md` I49). `workflow_run` shows the run and every
+lease granted for it from replicated state, with no session, and names the replica and the log index it answered at.
 
 ## Run tools held to their channel (ADR-0034 A2)
 

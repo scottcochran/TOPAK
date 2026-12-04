@@ -1079,6 +1079,7 @@ impl Mechanism {
                 Entry::WorkflowLoad { id, text, outward }
             }
             OperatorOp::WorkflowStatus { workflow } => return self.workflow_status(&workflow),
+            OperatorOp::WorkflowRun { workflow } => return self.workflow_run(&workflow),
             OperatorOp::Grant {
                 principal,
                 seat,
@@ -1715,5 +1716,30 @@ impl Mechanism {
             })
             .collect();
         json!({ "ok": true, "run": run, "sessions": sessions })
+    }
+
+    /// ADR-0083 §6 (Proposed): the run, and the leases granted for it, with no session. Everything
+    /// here is replicated state, so the answer is one replica's at one log index and says which
+    /// (Q-1). `wf_sessions` is not read: this replica's tokens are not in the reply (Q-2).
+    fn workflow_run(&self, wf: &Digest) -> Value {
+        let st = self.state.read().unwrap();
+        let Some(run) = st.workflows.get(wf) else { return json!({ "ok": false, "error": "no such workflow" }) };
+        let leases: Vec<Value> = st.wf_bindings.iter()
+            .filter(|(_, b)| b.workflow == *wf)
+            .filter_map(|(f, b)| {
+                let r = st.leases.get(f)?;
+                Some(json!({
+                    "fence": f, "slot": b.slot, "seat": r.lease.seat, "principal": r.lease.principal,
+                    "epoch": r.lease.epoch, "round": r.lease.round, "role": r.lease.role,
+                    "alphabet": r.lease.alphabet, "rung": r.lease.confinement.rung, "ttl_ms": r.lease.ttl_ms,
+                    "live": r.live(), "ended": r.ended, "actions": r.actions,
+                    "actuates": b.actuates, "reports": b.reports.len(), "outcome": b.outcome,
+                }))
+            })
+            .collect();
+        json!({
+            "ok": true, "replica": self.id, "basis": st.last_applied, "epoch": st.epoch,
+            "workflow": wf, "run": run, "leases": leases,
+        })
     }
 }
