@@ -3,8 +3,10 @@
 # nothing (§10.3). Each step calls a repository script that runs the same by hand; this file only orders them.
 #
 # Strict, because each passes on main today: the pins (tools/check-pins.sh: the TLC jar against tools/TLA-PIN, and
-# tools/TLA-KIT-PIN and tools/TLAPS-PIN against it and each other; ADR-0077, Proposed); the proofs in step with the
-# specifications (spec/proof-sync.sh; needs no prover); every manifest in manifests/index.tsv against its commit.
+# tools/TLA-KIT-PIN and tools/TLAPS-PIN against it and each other; ADR-0077, Proposed; and tools/OPA-PIN against the
+# two files that run OPA); the tracked bundle against a rebuild by the pinned OPA image
+# (mechanism/scripts/check-bundle.sh; one container run, no Rust build); the proofs in step with the specifications
+# (spec/proof-sync.sh; needs no prover); every manifest in manifests/index.tsv against its commit.
 # Strict from its first run, because the ledger starts with no finding of the lint's against it: the form of the
 # findings ledger (tools/findings-lint.py, after its own self-test; ADR-0078 §8, Proposed), its seed rebuilt and
 # compared (tools/findings-seed.py), and a row or a reason for every item a later derived document identifies
@@ -46,6 +48,9 @@ jobs:
       - name: Every manifest verifies against its commit
         if: ${{ !cancelled() }}
         run: tools/verify-manifest.sh --all
+      - name: The tracked bundle is what the pinned OPA builds (tools/OPA-PIN)
+        if: ${{ !cancelled() }}
+        run: mechanism/scripts/check-bundle.sh
       - name: The findings ledger is well formed
         if: ${{ !cancelled() }}
         run: |

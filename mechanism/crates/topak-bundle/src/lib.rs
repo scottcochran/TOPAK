@@ -243,11 +243,33 @@ impl LocalBundles {
         let Compiled { store, policy } = &mut *c;
         let out: anyhow::Result<Value> = policy.evaluate(&mut *store, ENTRYPOINT, input).await;
         Some(match out {
-            // OPA WASM returns a result set: [{"result": <value>}].
-            Ok(v) => Ok(v.as_array().is_some_and(|a| a.len() == 1 && a[0]["result"] == Value::Bool(true))),
+            Ok(v) => Ok(affirmative(&v)),
             Err(e) => Err(e.to_string()),
         })
     }
+}
+
+/// Whether an entrypoint's answer is an affirmative allow. OPA WASM returns a result set,
+/// `[{"result": <value>}]`: one result, and it is `true`. Anything else is not an allow.
+pub fn affirmative(result: &Value) -> bool {
+    result.as_array().is_some_and(|a| a.len() == 1 && a[0]["result"] == Value::Bool(true))
+}
+
+/// The linked engine's answer for one input: the entrypoint of `wasm`, on a fresh instance, with
+/// `data`. It is what `LocalBundles` computes for a bundle it holds, without the signature and
+/// allowlist checks that decide whether a bundle is held at all. For comparing this engine with
+/// another (`scripts/compare-engines.py`), so it decides nothing and nothing in the admit path
+/// calls it.
+pub async fn evaluate_module(wasm: &[u8], data: &Value, input: &Value) -> anyhow::Result<Value> {
+    let engine = Engine::new(&Config::new())?;
+    let module = Module::new(&engine, wasm)?;
+    let mut store = Store::new(&engine, ());
+    let runtime = Runtime::new(&mut store, &module).await?;
+    if !runtime.entrypoints().contains(ENTRYPOINT) {
+        bail!("the module lacks entrypoint {ENTRYPOINT}");
+    }
+    let policy: Policy<DefaultContext> = runtime.with_data(&mut store, data).await?;
+    policy.evaluate(&mut store, ENTRYPOINT, input).await
 }
 
 // ---- the tier --------------------------------------------------------------------------------

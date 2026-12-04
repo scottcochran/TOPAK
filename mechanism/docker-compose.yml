@@ -6,7 +6,8 @@ services:
     ports: ["9092:9092"]
 
   opa:
-    image: openpolicyagent/opa:latest
+    # The image tools/OPA-PIN names. tools/check-pins.sh fails if this line and the pin differ.
+    image: openpolicyagent/opa:1.11.1@sha256:41d50d7ce620d75506d671d859e5d1f53694427919c5ef28f72df9941eeecc4d
     platform: linux/amd64
     ports: ["18181:8181"]
     volumes: ["./bundles:/bundles:ro"]

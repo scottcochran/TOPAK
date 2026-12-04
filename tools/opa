@@ -1,0 +1,20 @@
+#!/bin/bash
+# OPA wrapper. The binary is installed, not tracked: tools/install-opa.sh fetches the pinned release into
+# tools/opa-<release>/ beside this script. OPA=<path> names another binary. tools/OPA-PIN names the build, and a
+# binary that does not match it is refused unless OPA_UNPINNED=1 is set, so that a result another build produced
+# is produced knowingly. The form is tools/tlapm's.
+here="$(cd "$(dirname "$0")" && pwd)"
+pin() { grep -E "^$1 " "$here/OPA-PIN" | head -1 | cut -d' ' -f2-; }
+bin="${OPA:-$here/opa-$(pin release)/opa}"
+if [ ! -x "$bin" ]; then
+  echo "opa not found at $bin; run tools/install-opa.sh (or set OPA=<path>)" >&2
+  exit 1
+fi
+want="$(pin binary_linux_amd64_static_sha256)"
+have="$(shasum -a 256 "$bin" | cut -d' ' -f1)"
+if [ "$have" != "$want" ] && [ -z "${OPA_UNPINNED:-}" ]; then
+  echo "opa at $bin is sha256 ${have:0:16}…, not the pinned ${want:0:16}… ($(pin release), tools/OPA-PIN)." >&2
+  echo "Set OPA_UNPINNED=1 to run it anyway." >&2
+  exit 1
+fi
+exec "$bin" "$@"

@@ -1,0 +1,27 @@
+# The reference's workflow parse, load checks and artifact digest, exported for the editor's page (ADR-0082 §2 L-4,
+# Proposed). Nothing is re-implemented here: every answer comes from `topak-core`. A workspace of its own, so that
+# `mechanism/` is not touched; its lock is seeded from `mechanism/Cargo.lock` (scripts/build-wasm.sh checks that
+# the versions of the crates both locks name are the same).
+[package]
+name = "topak-editor-check"
+description = "TOPAK workflow editor: the reference's Definition::parse, Definition::check and workflow_artifact, for a page. No I/O."
+version = "0.1.0"
+edition = "2024"
+license = "Apache-2.0"
+publish = false
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+topak-core = { path = "../../mechanism/crates/topak-core" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+[profile.release]
+opt-level = "s"
+lto = true
+strip = true
+panic = "abort"
+
+[workspace]

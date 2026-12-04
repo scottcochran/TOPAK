@@ -28,6 +28,12 @@ def _git(*args):
     return _CACHE[args]
 
 
+# Directories whose files a bare file name does not open (Pin.path). `editor/` holds a prototype's sources and test
+# fixtures under names a diagram uses for something else: on H4, `rules.json` is a deployment's issued rules, and the
+# one tracked file of that name is a fixture. A path written out in full still opens its file.
+NOT_BY_NAME = ("editor/",)
+
+
 class Pin:
     """The tracked tree at one commit."""
 
@@ -51,7 +57,8 @@ class Pin:
             self.dirs = frozenset(dirs)
             base = {}
             for f in self.files:
-                base.setdefault(pathlib.PurePosixPath(f).name, []).append(f)
+                if not f.startswith(NOT_BY_NAME):
+                    base.setdefault(pathlib.PurePosixPath(f).name, []).append(f)
             self.by_name = {k: v[0] for k, v in base.items() if len(v) == 1}
             self._text, self._lines, self._defs = {}, {}, None
             cls._ALL[commit] = self

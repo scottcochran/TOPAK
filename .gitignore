@@ -5,6 +5,8 @@ tools/cvc5-*/
 tools/ethos-*/
 # The TLAPS release (tools/install-tlaps.sh): its binary digest is printed in the proof results header.
 tools/tlaps-*/
+# The OPA release (tools/install-opa.sh): tools/OPA-PIN names its digest, and tools/opa refuses another build.
+tools/opa-*/
 .tlacache/
 spec/*.cfg
 spec/Trace_*.tla

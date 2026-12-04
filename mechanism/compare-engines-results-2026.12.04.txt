@@ -1,0 +1,41 @@
+opa                 1.11.1 (tools/OPA-PIN)
+policies            policies, revision 3e98ed176ba6c339
+bundle              3e98ed176ba6c339….tar.gz, sha256 2e5714e9106ac254
+opa test            38 of 38 pass
+statements          56 `with` statements in 38 tests; 56 drawn out, 36 distinct cases, 0 NOT COMPARED
+linked engine       same 26 · ERROR 10 · DIFFERS 0
+
+ERROR    OPA: no allow  linked engine: error: in data.topak.bundle.actuate.channel_violations: failed to call printf
+           actuate_test.rego:test_channel_unknown_field_denied:1
+           actuate_test.rego:test_channel_unknown_field_denied:2
+ERROR    OPA: no allow  linked engine: error: in data.topak.bundle.tool_schema.violations: failed to call printf
+           actuate_test.rego:test_handle_label_not_accepted_denied:1
+           actuate_test.rego:test_handle_label_not_accepted_denied:2
+ERROR    OPA: no allow  linked engine: error: in data.topak.bundle.tool_schema.violations: failed to call printf
+           actuate_test.rego:test_handle_where_none_is_taken_denied:1
+           actuate_test.rego:test_handle_where_none_is_taken_denied:2
+ERROR    OPA: no allow  linked engine: error: in data.topak.bundle.tool_schema.violations: failed to call printf
+           actuate_test.rego:test_handle_without_a_label_denied:1
+           actuate_test.rego:test_handle_without_a_label_denied:2
+ERROR    OPA: no allow  linked engine: error: in data.topak.bundle.tool_schema.violations: failed to call printf
+           actuate_test.rego:test_missing_required_denied:1
+           actuate_test.rego:test_missing_required_denied:2
+ERROR    OPA: no allow  linked engine: error: in data.topak.bundle.tool_schema.violations: failed to call printf
+           actuate_test.rego:test_object_literal_denied:1
+ERROR    OPA: no allow  linked engine: error: in data.topak.bundle.tool_schema.violations: failed to call printf
+           actuate_test.rego:test_unknown_field_denied:1
+           actuate_test.rego:test_unknown_field_denied:2
+ERROR    OPA: no allow  linked engine: error: in data.topak.bundle.tool_schema.violations: failed to call printf
+           bundle_test.rego:test_nonconforming_invoke_refused:1
+           tool_invocation_test.rego:test_missing_required_denied:1
+           tool_invocation_test.rego:test_missing_required_denied:2
+ERROR    OPA: no allow  linked engine: error: in data.topak.bundle.tool_schema.violations: failed to call printf
+           tool_invocation_test.rego:test_unknown_field_denied:1
+           tool_invocation_test.rego:test_unknown_field_denied:2
+ERROR    OPA: no allow  linked engine: error: in data.topak.bundle.tool_schema.violations: failed to call printf
+           tool_invocation_test.rego:test_wrong_type_denied:1
+           tool_invocation_test.rego:test_wrong_type_denied:2
+
+An ERROR is refused by the mechanism, so it admits nothing. 0 of the 10 would have been allowed by OPA's evaluator.
+
+the engines agree on every decision; the linked engine loses the reason where it raises an error
