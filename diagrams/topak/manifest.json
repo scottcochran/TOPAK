@@ -469,8 +469,8 @@
    "tlc"
   ],
   "links": 110,
-  "links_out": 138,
-  "links_ext": 678
+  "links_out": 139,
+  "links_ext": 699
  },
  "C1": {
   "file": "C1-principal-seat-cell-2026.10.05.svg",
@@ -1809,12 +1809,12 @@
    "tlapm"
   ],
   "links": 14,
-  "links_out": 37,
-  "links_ext": 352
+  "links_out": 38,
+  "links_ext": 368
  },
  "H2": {
   "file": "H2-adr-map-2026.10.05.svg",
-  "title": "The decision records, ADR-0001 to ADR-0081, by area",
+  "title": "The decision records, ADR-0001 to ADR-0083, by area",
   "records": [],
   "anchors": [
    "ADR-0001",
@@ -1897,11 +1897,13 @@
    "ADR-0078",
    "ADR-0079",
    "ADR-0080",
-   "ADR-0081"
+   "ADR-0081",
+   "ADR-0082",
+   "ADR-0083"
   ],
-  "links": 148,
+  "links": 200,
   "links_out": 52,
-  "links_ext": 198
+  "links_ext": 204
  },
  "H3": {
   "file": "H3-verification-map-2026.10.05.svg",
@@ -3537,8 +3539,8 @@
    "witnesses"
   ],
   "links": 158,
-  "links_out": 80,
-  "links_ext": 185,
+  "links_out": 79,
+  "links_ext": 186,
   "module": [
    "spec/Correlator.tla",
    "spec/Correlator_proof.tla"
@@ -3888,8 +3890,8 @@
    "witnesses"
   ],
   "links": 183,
-  "links_out": 32,
-  "links_ext": 195,
+  "links_out": 31,
+  "links_ext": 196,
   "module": [
    "spec/DualCoupling.tla",
    "spec/DualCoupling_proof.tla"
@@ -4014,8 +4016,8 @@
    "witnesses"
   ],
   "links": 312,
-  "links_out": 44,
-  "links_ext": 278,
+  "links_out": 43,
+  "links_ext": 279,
   "module": [
    "spec/Planting.tla",
    "spec/Planting_proof.tla"

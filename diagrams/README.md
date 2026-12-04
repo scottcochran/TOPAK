@@ -83,7 +83,7 @@ own key takes that key as its id: a record (`H2-adr-map-2026.10.05.svg#ADR-0057`
 the sources' own names, so a link stays good when a layout changes.
 
 **The pins.** Every link out opens `github.com/scottcochran/TOPAK/blob/<commit>/…` at a commit, never a branch:
-`PIN_LINKS` in [`topak/src/lib.py`](topak/src/lib.py) (`0306387`, pull request #144 after its corrections, 2026.12.02), or
+`PIN_LINKS` in [`topak/src/lib.py`](topak/src/lib.py) (`21d942d`, a commit of pull request #146, 2026.12.04), or
 `PIN_G12` for H9, which reads its files there; the Theory of Operation at its revision's tag (`PIN_TOO_REV14`
 to `16`). Lines are found in the file at that commit with git ([`topak/src/sources.py`](topak/src/sources.py)), not in
 the tree, so a link lands on the line it was made for after the file moves on. A heading of a Markdown file is opened
@@ -320,6 +320,25 @@ ADR-0069, ADR-0077). H9 still reads at `PIN_G12`. **H13 has no earlier cut to co
 with no error or warning; two rounds under `PYTHONHASHSEED` 0 and 1 give the same bytes; `check-links.py` accepts
 28,948 links. `check-heading-anchors.py` found no failing file in one full run at the pin before the new diagrams were
 drawn, and was not run to completion after: GitHub did not serve every page.
+
+**Pin moved and three diagrams amended, 2026.12.04; not yet released.** `PIN_LINKS` moved from `0306387` to
+`21d942d`, a commit of pull request #146, which drafts ADR-0082 and ADR-0083 (Proposed), adds `editor/` and
+`.github/workflows/editor.yml`, pins OPA (`tools/OPA-PIN`) with one more strict step in `checks`, and adds a read of
+a workflow's run to the reference. The move stopped three diagrams, each on a file it reads, and each was re-read
+against the new text. **Amended:** B11, for the bundle step of `checks`, the workflow `editor.yml`, and
+`tools/check-pins.sh`, whose digest is no longer the one ADR-0069 R4 states; H1, with `editor/` at the top level, as
+a card beside the layers and a row in the layout table; H2, which now reaches ADR-0083, with the two records as a
+band of their own and the counts of 2026.12.04 beside those of 2026.12.02. H2's counts of 2026.12.02 are now read
+with git at that day's pin, `PIN_1202` in [`topak/src/lib.py`](topak/src/lib.py), and stay as drawn. The three carry
+a new footer, `AMENDED_1204`. **A new rule, `NOT_BY_NAME`** ([`topak/src/sources.py`](topak/src/sources.py)): a
+file name in code font opens the one tracked file of that name, and `editor/` brought a fixture named `rules.json`,
+which H4 uses for a deployment's issued rules. A bare name no longer opens a file under `editor/`; a path written
+out still does, as H1's `editor/README.md` does. **Not changed:** every other diagram's drawing and text; 81 of them
+changed in their links alone, three of those (I18, I22, I23) also in H2's title where they name it, and H9, which
+reads at `PIN_G12`, did not change. No diagram draws the editor, the console, the OPA pin
+or the new read beyond what these three say. The family is still 85 diagrams. Checked: 85 diagrams build with no
+error or warning, and a second run gives the same bytes. `check-links.py` and `check-heading-anchors.py` were not
+run by hand; the `diagrams` workflow runs the first.
 
 | Id | Diagram | What it shows |
 |---|---|---|

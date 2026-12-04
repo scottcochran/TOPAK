@@ -43,6 +43,11 @@ STATE_G12 = ("State of record: Genesis Checkpoint G12 (2026.11.16), with Batch 4
 # what moved is on main or in that pull request, and every record named as new is Proposed.
 AMENDED_1202 = ("amended 2026.12.02, after Genesis Checkpoint G12 (2026.11.16) and Theory of Operation rev 16 and "
                 "before the next cut: ADR-0078 to ADR-0081 are Proposed, and their dependent entries are pending")
+# The diagrams amended on 2026.12.04 with pull request #146 (B11, H1, H2): two more records, both Proposed, and no
+# dependent entry of theirs on any other record.
+AMENDED_1204 = ("amended 2026.12.04, after Genesis Checkpoint G12 (2026.11.16) and Theory of Operation rev 16 and "
+                "before the next cut: ADR-0078 to ADR-0083 are Proposed, and the dependent entries of ADR-0078 to "
+                "ADR-0081 are pending")
 STATE_1202 = ("State of record: Genesis Checkpoint G12 (2026.11.16), with Batch 40 (2026.11.17) · narrative: Theory of "
               "Operation rev 16 · drawn 2026.12.02, after G12: ADR-0078 to ADR-0081 are Proposed")
 
@@ -82,9 +87,11 @@ def list_at(root, commit, rel_dir):
 # in code font opens itself, a TLA+ name that
 # one module defines its definition, a commit or merged pull request its page. Every link out is at a commit, never a
 # branch: PIN_LINKS, or the diagram's own when it reads its files at a pin (PIN_LINKS = PIN_G12 in H9).
-PIN_LINKS = "030638797ae4e8cd6ba6a4e7836bc61e2f9daf9e"      # pull request #144 after its corrections,
-# 2026.12.02: ADR-0080 at R6 and ADR-0081 at R4 (Proposed), their pending entries, Planting.tla and DualCoupling.tla,
-# and the ledger with FL-0943 to FL-0983. On main when that pull request merges.
+PIN_LINKS = "21d942d512ed81e38708d229e8d4bd808cb8ae0d"      # a commit of pull request #146, 2026.12.04:
+# ADR-0082 at R3 and ADR-0083 at R2 (Proposed), `editor/`, tools/OPA-PIN and the bundle step of `checks`, and the
+# reference's WorkflowRun read. On main when that pull request merges. Before it, PIN_1202 below.
+# The family's pin on 2026.12.02, kept for what H2 states as of that day: its counts are read here.
+PIN_1202 = "030638797ae4e8cd6ba6a4e7836bc61e2f9daf9e"
 # The Theory of Operation is one file, rewritten at each revision; a revision is read at its tag.
 PIN_TOO_REV14 = "bd26b97375ebf1fce8821ac883a48cfe7743dc2d"  # tag ToO-rev14
 PIN_TOO_REV15 = "a77d226932854312594b92b8480d43846b50dd58"  # tag ToO-rev15

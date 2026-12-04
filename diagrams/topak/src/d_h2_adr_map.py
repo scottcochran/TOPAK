@@ -1,4 +1,4 @@
-"""H2 — The decision record map: ADR-0001 to ADR-0081 by area, with status, markers and edges.
+"""H2 — The decision record map: ADR-0001 to ADR-0083 by area, with status, markers and edges.
 
 Amended 2026.11.17 against G12 and Batch 40: ADR-0056 to ADR-0077 added (every one Proposed), Batches 38 to 40 drawn,
 and the tiles the batches and the revisions since G11 moved (0024, 0033, 0045, 0046, 0053, 0054, 0055).
@@ -16,7 +16,13 @@ ADR-0055, each revised in place (R8, R4: a note on three lineages), so six older
 G12 and their tiles are as drawn then; and three accepted records gained a row "Revision (to pending An)" (ADR-0024
 R3, ADR-0037 R6, ADR-0039 R6). Those three revise amendments already pending and are not amendments: the table
 beside the lowest band lists them apart, as REVPENDING_1202, and the count of pending amendments is unchanged.
-ADR-0037 A6's entry is in its Pending line's new words, which the table reads from the line."""
+ADR-0037 A6's entry is in its Pending line's new words, which the table reads from the line.
+
+Amended 2026.12.04, with the family's pin, because the corpus gained two records: ADR-0082 and ADR-0083, both
+Proposed, drawn as a band of their own below the band of 2026.12.02, with the counts of 2026.12.04 and each one's
+header beside it. Neither puts an entry on another record, so the pending count is unchanged. What the diagram says
+of 2026.12.02 stays as drawn, and its counts are now read at that day's pin (lib.PIN_1202); what it says of the two
+new records is compared with the files at the pin (`_check`)."""
 import math
 import re
 
@@ -251,6 +257,17 @@ R = {
          "an admit in Run needs every cell Observer live", "proposed", "C3", "0007, 0016, 0017, 0037, 0038, 0039",
          "Drafted 12.02, after G12; Archetype; `DualCoupling.tla` checked (R2) and proved, 424 obligations (R3); "
          "nothing built; six amendments pending"),
+    # ---- drafted 2026.12.04, after G12, both Proposed. Neither index row names a criterion (INDEX_1204).
+    82: ("The workflow editor drafts and decides nothing: a React Flow canvas over the files the mechanism loads; "
+         "every check run by the program a gate runs; promotion left to the pipeline", "proposed", "",
+         "0030, 0037, 0044, 0054, 0055, 0069",
+         "Drafted 12.04, after G12; R1–R3; a tool beside the pattern; a first slice built, `editor/` (R2); its "
+         "tests run by a workflow, and OPA pinned at the reference (R3); no criterion on the drafter's reading"),
+    83: ("The lease console reads a plane and composes requests an operator signs: a workflow's leases shown "
+         "against the promotion that grants them; an operator's adds and denies are ADR-0050's six", "proposed", "",
+         "0031, 0050, 0054, 0055",
+         "Drafted 12.04, after G12; R1, R2; a tool beside the pattern; no console built; the read §6 asks of the "
+         "reference is built (R2); no criterion on the drafter's reading, C2 arguable"),
 }
 
 # ------------------------------------------------------------------------------------------------------------------
@@ -273,6 +290,31 @@ INDEX_1202 = {
          "and an admit in Run needs every cell Observer live",
          "Proposed (drafted 2026.12.02, after G12); confirmation required: C3"),
 }
+# the two rows after ADR-0081, added 2026.12.04
+NEW_1204 = (82, 83)
+INDEX_1204 = {
+    82: ("The workflow editor drafts and decides nothing: a React Flow canvas over the files the mechanism loads, "
+         "bundle sources and data edited as files, every check run by the program a gate runs, three layers drawn "
+         "as the planes they are, and promotion left to the pipeline",
+         "Proposed (drafted 2026.12.04, after G12); no confirmation criterion on the drafter's reading"),
+    83: ("The lease console reads a plane and composes requests an operator signs: a workflow's leases are shown "
+         "against the promotion that grants them, an operator's adds and denies are ADR-0050's six and no others, "
+         "and below the intent boundary it shows only what has been heard",
+         "Proposed (drafted 2026.12.04, after G12); no confirmation criterion on the drafter's reading, C2 arguable"),
+}
+STATUS_1204 = {82: "Proposed · 2026.12.04", 83: "Proposed · 2026.12.04"}
+# header fields, struck text left out and a range written out ("ADR-0059 to ADR-0063" is five records)
+HEADER_1204 = {
+    82: {"Depends on": (30, 37, 44, 54, 55, 69), "Companions": (83,),
+         "Relates to": (7, 45, 49, 59, 60, 67, 70, 73), "Carries a debt against": (33,)},
+    83: {"Depends on": (31, 50, 54, 55), "Companions": (82,),
+         "Relates to": (4, 33, 45, 52, 59, 60, 61, 62, 63, 66), "Carries a debt against": (33,)},
+}
+OWED_1204 = {
+    82: "no entry drafted on another record; owed: an ADR-0033 addendum, \"The addendum is owed and is not drafted.\"",
+    83: "no entry drafted on another record; owed: an ADR-0033 addendum, \"The addendum is owed and is not drafted.\"",
+}
+BESIDE_1204 = "A tool beside the pattern, and not part of it."      # how each Deployment position line begins
 # each record's own Status line
 STATUS_1202 = {78: "Proposed · 2026.11.28", 79: "Proposed · 2026.11.29", 80: "Proposed · 2026.12.02",
                81: "Proposed · 2026.12.02"}
@@ -317,15 +359,19 @@ OWED_1202 = {
     81: "owed: an ADR-0033 addendum, \"when the reference follows any of it\"",
 }
 # the last R row of each record's History: the four, and the six older Proposed records revised since 2026.11.17
-LAST_R = {35: "R10", 51: "R5", 54: "R8", 55: "R4", 69: "R8", 77: "R2", 78: "R9", 79: "R4", 80: "R6", 81: "R4"}
+LAST_R = {35: "R10", 51: "R5", 54: "R8", 55: "R4", 69: "R8", 77: "R2", 78: "R9", 79: "R4", 80: "R6", 81: "R4",
+          82: "R3", 83: "R2"}
 REVISED_SINCE_G12 = (35, 51, 54, 55, 69, 77)    # Proposed records drawn at G12 whose files differ at this pin
-# counts: as stated of G12 with Batch 40 (read at lib.PIN_G12), and as they are at this diagram's pin
+# counts: as stated of G12 with Batch 40 (read at lib.PIN_G12), as they were on 2026.12.02 (read at lib.PIN_1202),
+# and as they are at this diagram's pin (2026.12.04)
 COUNTS_G12 = {"files": 76, "accepted": 47, "provisional": 2, "proposed": 27, "superseded": 1, "tombstone": 1,
               "pending": 15}
 COUNTS_1202 = {"files": 80, "accepted": 47, "provisional": 2, "proposed": 31, "superseded": 1, "tombstone": 1,
                "pending": 27}
+COUNTS_1204 = {"files": 82, "accepted": 47, "provisional": 2, "proposed": 33, "superseded": 1, "tombstone": 1,
+               "pending": 27}
 # decisions/README.md at the pin: rows in all (ADR-0014 has a row and no file), and Accepted rows with a criterion
-INDEX_COUNTS_1202 = {"rows": 81, "accepted": 47, "confirmation": 29, "proposed": 31, "after G12": 4}
+INDEX_COUNTS_1204 = {"rows": 83, "accepted": 47, "confirmation": 29, "proposed": 33, "after G12": 6}
 # the figures the two tiles quote (ADR-0080 R4, R5; ADR-0081 R2, R3)
 PROOFS_1202 = {80: ("spec/Planting.tla", "spec/Planting_proof.tla", 829),
                81: ("spec/DualCoupling.tla", "spec/DualCoupling_proof.tla", 424)}
@@ -389,16 +435,30 @@ def _named(field):
     return tuple(sorted({int(x) for x in re.findall(r"ADR-(\d{4})", re.sub(r"~~.*?~~", "", field))}))
 
 
+def _named_ranges(field):
+    """As _named, with "ADR-0059 to ADR-0063" read as every record from the first to the second."""
+    field = re.sub(r"~~.*?~~", "", field)
+    out = {int(x) for x in re.findall(r"ADR-(\d{4})", field)}
+    for a, b in re.findall(r"ADR-(\d{4}) to ADR-(\d{4})", field):
+        out |= set(range(int(a), int(b) + 1))
+    return tuple(sorted(out))
+
+
 def _check():
-    """Compare what is drawn of ADR-0078 to ADR-0081, and the counts, with the files at the pin. Returns what each
+    """Compare what is drawn of ADR-0078 to ADR-0083, and the counts, with the files at the pin. Returns what each
     pending amendment would change, in its Pending line's words: {(record, id): text}."""
     pin = M.pin()
     # the index
     idx = M.text("decisions/README.md")
     rows = re.findall(r"^\| \[?ADR-(\d{4})\]?(?:\([^)]*\))? \| (.*?) \| (.*?) \| (.*?)\|$", idx, re.M)
     cells = {int(n): (t, s) for n, t, s, _ in rows}
-    _need({n for n in cells if n > 77} == set(INDEX_1202), "decisions/README.md lists records after ADR-0077 other "
-          f"than INDEX_1202's: {sorted(n for n in cells if n > 77)}; re-read the index")
+    _need({n for n in cells if n > 77} == set(INDEX_1202) | set(INDEX_1204), "decisions/README.md lists records after "
+          f"ADR-0077 other than INDEX_1202's and INDEX_1204's: {sorted(n for n in cells if n > 77)}; re-read the index")
+    for n, want in INDEX_1204.items():
+        _need(cells[n] == want, f"decisions/README.md's row for ADR-{n:04d} is not as recorded: {cells[n]!r}")
+        _need(R[n][1] == "proposed" and R[n][2] == "" and "confirmation required" not in want[1]
+              and "no confirmation criterion on the drafter's reading" in want[1],
+              f"ADR-{n:04d}'s tile has a marker, or its index row now names a criterion")
     for n, want in INDEX_1202.items():
         _need(cells[n] == want, f"decisions/README.md's row for ADR-{n:04d} is not as recorded: {cells[n]!r}")
         _need(R[n][1] == "proposed" and want[1].endswith("confirmation required: " + R[n][2]),
@@ -407,17 +467,35 @@ def _check():
            "confirmation": sum(s.startswith("Accepted") and "confirmation required" in s for _, s in cells.values()),
            "proposed": sum(s.startswith("Proposed") for _, s in cells.values()),
            "after G12": sum("after G12" in s for _, s in cells.values())}
-    _need(got == INDEX_COUNTS_1202, f"decisions/README.md counts {got}, recorded {INDEX_COUNTS_1202}")
+    _need(got == INDEX_COUNTS_1204, f"decisions/README.md counts {got}, recorded {INDEX_COUNTS_1204}")
     # the files, at G12's pin and at this one
     _need(set(R) - {14} == {int(f[14:18]) for f in _records(pin)}, "the tiles are not the record files at the pin")
-    for name, at, want in (("lib.PIN_G12", sources.at(lib.PIN_G12), COUNTS_G12), ("the pin", pin, COUNTS_1202)):
+    for name, at, want in (("lib.PIN_G12", sources.at(lib.PIN_G12), COUNTS_G12),
+                           ("lib.PIN_1202", sources.at(lib.PIN_1202), COUNTS_1202), ("the pin", pin, COUNTS_1204)):
         got = _counts(at)
         _need(got == want, f"Status and Pending lines at {name} count {got}, recorded {want}")
     drawn = {"accepted": 0, "provisional": 0, "proposed": 0, "superseded": 0, "tombstone": 0, "reserved": 0}
     for v in R.values():
         drawn[v[1]] += 1
-    _need(drawn["accepted"] + drawn["provisional"] == COUNTS_1202["accepted"]
-          and drawn["proposed"] == COUNTS_1202["proposed"], f"the tiles' statuses count {drawn}")
+    _need(drawn["accepted"] + drawn["provisional"] == COUNTS_1204["accepted"]
+          and drawn["proposed"] == COUNTS_1204["proposed"], f"the tiles' statuses count {drawn}")
+    # the two of 2026.12.04: title, Status line, header fields, how the Deployment position begins
+    for n in NEW_1204:
+        rel = f"decisions/ADR-{n:04d}.md"
+        title, f = _header(n)
+        _need(title == INDEX_1204[n][0], f"{rel}: its title is not the index row's")
+        _need(f.get("Status") == STATUS_1204[n], f"{rel}: Status line is {f.get('Status')!r}")
+        _need(f.get("Pending") == "none.", f"{rel}: Pending line is {f.get('Pending')!r}")
+        for field, want in HEADER_1204[n].items():
+            _need(_named_ranges(f.get(field, "")) == want,
+                  f"{rel}: {field!r} names {_named_ranges(f.get(field, ''))}, recorded {want}")
+        _need(tuple(int(x) for x in R[n][3].split(", ")) == HEADER_1204[n]["Depends on"],
+              f"ADR-{n:04d}'s tile does not list its Depends on line")
+        said = re.search(r'"([^"]+)"', OWED_1204[n]).group(1)
+        _need(said in re.sub(r"~~.*?~~", "", f.get("Carries a debt against", "")),
+              f"{rel}: 'Carries a debt against' no longer says {said!r}, which OWED_1204 quotes")
+        _need(f.get("Deployment position", "").startswith(BESIDE_1204), f"{rel}: Deployment position moved")
+        _need("no confirmation criterion attaches" in f.get("Status note", ""), f"{rel}: Status note moved")
     # each of the four: Status line, header fields, the last revision, the figures
     for n in NEW_1202:
         rel = f"decisions/ADR-{n:04d}.md"
@@ -446,7 +524,7 @@ def _check():
         rs = re.findall(r"^\| (R\d+) \| ", M.text(f"decisions/ADR-{n:04d}.md"), re.M)
         _need(rs and rs[-1] == want, f"ADR-{n:04d}: the last R row is {rs[-1:]}, recorded {want}")
     # pending amendments and revisions in place, over every record
-    pend, inplace, what = {n: [] for n in NEW_1202}, {n: [] for n in NEW_1202}, {}
+    pend, inplace, what = {n: [] for n in NEW_1202 + NEW_1204}, {n: [] for n in NEW_1202 + NEW_1204}, {}
     revpend = []
     for rel in _records(pin):
         t = M.text(rel)
@@ -465,6 +543,9 @@ def _check():
                 inplace[int(on)].append((rec, r))
         for r, a in re.findall(r"^\| (R\d+) \| Revision \(to pending (A\d+)\) \| ", t, re.M):
             revpend.append((rec, r, a))
+    for n in NEW_1204:
+        _need(not pend[n] and not inplace[n], f"ADR-{n:04d} now has an entry on another record: {pend[n]}, "
+              f"{inplace[n]}; the diagram says it has none")
     for n in NEW_1202:
         _need(tuple(sorted(pend[n])) == PENDING_1202[n], f"pending on ADR-{n:04d}: {sorted(pend[n])}")
         _need(tuple(sorted(inplace[n], key=lambda x: (x[0], int(x[1][1:])))) == INPLACE_1202[n],
@@ -480,10 +561,10 @@ def _check():
     # the Proposed records drawn at G12 whose tiles are left as drawn then
     out = M._git("diff", "--name-only", lib.PIN_G12, pin.commit, "--", "decisions")
     moved = {int(x[14:18]) for x in out.split() if re.fullmatch(r"decisions/ADR-\d{4}\.md", x)}
-    _need({n for n in moved if R[n][1] == "proposed" and n not in NEW_1202} == set(REVISED_SINCE_G12),
+    _need({n for n in moved if R[n][1] == "proposed" and n not in NEW_1202 + NEW_1204} == set(REVISED_SINCE_G12),
           f"Proposed records moved since lib.PIN_G12: {sorted(moved)}")
     g12 = sources.at(lib.PIN_G12)
-    for n in sorted(set(R) - {14} - set(NEW_1202)):
+    for n in sorted(set(R) - {14} - set(NEW_1202) - set(NEW_1204)):
         rel = f"decisions/ADR-{n:04d}.md"
         a, b = (re.search(r"^\*\*Status:\*\* .*$", x.text(rel), re.M).group(0) for x in (g12, pin))
         _need(a == b, f"{rel}: its Status line changed since lib.PIN_G12, and the counts card says none did")
@@ -519,6 +600,9 @@ ROWS = [
     # drafted after G12 (2026.11.28 to 2026.12.02): every tile Proposed, none in force
     [("The findings ledger and its dispositions (Proposed, after G12)", "amber", 2, [78, 79]),
      ("Observers: planted records; two to a cell, three lineages (Proposed, after G12)", "amber", 2, [80, 81])],
+    # drafted 2026.12.04: both Proposed, neither in force
+    [("Tools beside the pattern: the workflow editor, the lease console (Proposed, after G12)", "amber", 2,
+      [82, 83])],
 ]
 
 # edges drawn under a tile row: (src, dst, kind) — kind: dep | sup | rev
@@ -543,7 +627,8 @@ UNDER = [
     (63, 59, "dep"), (63, 60, "dep"), (63, 62, "dep"),
     (66, 64, "dep"), (67, 64, "dep"), (67, 65, "dep"), (67, 66, "dep"),
     (68, 64, "dep"), (68, 65, "dep"), (68, 66, "dep"), (68, 67, "dep"),
-    # drafted after G12: ADR-0079 depends on ADR-0078; ADR-0080 and ADR-0081 only relate to each other, so no edge
+    # drafted after G12: ADR-0079 depends on ADR-0078; ADR-0080 and ADR-0081 only relate to each other, so no edge;
+    # ADR-0082 and ADR-0083 are companions and neither depends on the other, so no edge
     (79, 78, "dep"),
 ]
 EDGE = {"dep": ("blue", None, 1.6), "sup": ("grey", None, 3.0), "rev": ("red", "7 5", 2.4)}
@@ -551,16 +636,16 @@ EDGE = {"dep": ("blue", None, 1.6), "sup": ("grey", None, 3.0), "rev": ("red", "
 
 def build():
     what = _check()
-    c = Canvas(ID, "The decision records, ADR-0001 to ADR-0081, by area",
+    c = Canvas(ID, "The decision records, ADR-0001 to ADR-0083, by area",
                "Every record with its status and confirmation markers at G12 and Batch 40 (2026.11.17), and its "
                "amendments since G9, pending ones "
                "in amber; the four records drafted since, ADR-0078 to ADR-0081, and the twelve amendments pending on "
-               "them, as they stand on 2026.12.02. Solid blue "
+               "them, as they stood on 2026.12.02; and the two drafted on 2026.12.04, ADR-0082 and ADR-0083. Solid blue "
                "edges are dependencies taken "
                "from each record's \"Depends on\" line, drawn where both records sit in the same row of tiles (every "
                "tile lists its full line); the grey edge is the one supersession; red dashed edges are the reversals "
                "in effect (ToO rev 16 §8.3) and ADR-0040's. The twenty-two records drafted after G11 are the sixth "
-               "and seventh bands and the four drafted after G12 the lowest, every one Proposed and none in force.",
+               "and seventh bands and the six drafted after G12 the two lowest, every one Proposed and none in force.",
                3600, "decisions/README.md (the index at G12); G10 §1, §1.2, §5, §6; G11 §1, §1.1, §1.2, §2.4, §4, §6, §7 "
                "items 6, 34, 43, 88, 92, 97, 101; G12 §0, §1 (the Batch table), §1.1, §1.2, §6, §7 item 76; ToO rev 16 "
                "§0, §8.3, §9; ADR-0029 A4 (the provisional status); ADR-0026 W1; the History tables of every record "
@@ -576,8 +661,12 @@ def build():
                "History rows for the pending amendments; the History rows of ADR-0035 (R9, R10), ADR-0051 (R4, R5), "
                "ADR-0054 (R8), ADR-0055 (R4), ADR-0069 (R4 to R8) and ADR-0077 (R1, R2); the History rows of kind "
                "\"Revision (to pending An)\" of ADR-0024 (R3), ADR-0037 (R6) and ADR-0039 (R6); the Status and "
-               f"Pending lines of every record at {lib.PIN_LINKS[:7]} and at {lib.PIN_G12[:7]}")
-    c.note = lib.AMENDED_1202
+               f"Pending lines of every record at {lib.PIN_1202[:7]} and at {lib.PIN_G12[:7]}. Amended 2026.12.04 "
+               "from: decisions/README.md (the rows for ADR-0082 and ADR-0083, and its counts); the title, Status, "
+               "Status note, Pending, Deployment position, Depends on, Companions, Relates to and Carries a debt "
+               "against lines and the History rows of ADR-0082 and ADR-0083; the Status and Pending lines and the "
+               f"History rows of every record at {lib.PIN_LINKS[:7]}")
+    c.note = lib.AMENDED_1204
     X0 = c.x0
     tw, ig, rp = 330, 20, 22       # tile width, inner gap, region padding
     rgap, band_gap = 60, 110
@@ -646,7 +735,8 @@ def build():
 
     # what sits right of a band: the key (band 4) and the batches since G11 (band 5)
     SIDE = {4: legend_block, 5: lambda lx, ly, gw: batches_block(c, lx, ly, gw),
-            7: lambda lx, ly, gw: since_g12_block(c, lx, ly, gw, what)}
+            7: lambda lx, ly, gw: since_g12_block(c, lx, ly, gw, what),
+            8: lambda lx, ly, gw: on_1204_block(c, lx, ly, gw)}
 
     band_tops, band_bottoms = [], []
     for b, row in enumerate(ROWS):
@@ -800,7 +890,7 @@ def _adrs(ns):
 
 
 def since_g12_block(c, lx, ly, gw, what):
-    """Right of the band of ADR-0078 to ADR-0081: the counts on 2026.12.02 beside G12's, what each of the four
+    """Right of the band of ADR-0078 to ADR-0081: the counts on 2026.12.02 (lib.PIN_1202) beside G12's, what each of the four
     records' header names, and the twelve amendments pending on them, each in its Pending line's words (`what`, read
     by _check). Returns its bottom."""
     g, n = COUNTS_G12, COUNTS_1202
@@ -868,3 +958,46 @@ def since_g12_block(c, lx, ly, gw, what):
                 f"count stays {n['pending']}.",
                 13.5, "muted")
     return ly + 12 + ph
+
+
+def on_1204_block(c, lx, ly, gw):
+    """Right of the band of ADR-0082 and ADR-0083: the counts on 2026.12.04 beside those of 2026.12.02, and what each
+    of the two records' header names. Returns its bottom."""
+    o, n = COUNTS_1202, COUNTS_1204
+    ly += c.heading(lx, ly, "On 2026.12.04: two more records, both Proposed; neither puts an entry on another record",
+                    "ink", 19)
+    cw_ = 640
+    h1 = c.card(lx, ly, cw_, "Counts on 2026.12.04, beside the counts of 2026.12.02", [
+        f"**{n['files']} files**, numbered to 0083: the {o['files']} of 2026.12.02 and two drafted on 2026.12.04, "
+        "ADR-0082 and ADR-0083, **both Proposed, neither in force** (each Status line).",
+        f"**{n['accepted']} Accepted**, unchanged · **{n['proposed']} Proposed**, the {o['proposed']} of 2026.12.02 "
+        "and these two · 1 superseded · 1 tombstone · 1 reserved (`decisions/README.md`, which marks the two "
+        "\"after G12\").",
+        "**Neither index row names a confirmation criterion**: each says \"no confirmation criterion on the "
+        "drafter's reading\", and ADR-0083's adds \"C2 arguable\". The tiles carry no marker for that reason, "
+        "which is the drafter's reading and not a ratification.",
+        f"**{n['pending']} amendments pending**, the same {o['pending']}: no Pending line names either record, and "
+        "no History row is a revision dependent on either (every record at the pin).",
+        f"Each Deployment position line begins \"{BESIDE_1204}\" A first slice of ADR-0082's editor is in the "
+        "tree as `editor/` (H1). No console of ADR-0083 is built.",
+    ], accent="amber", size=13.5, status="proposed", status_extra="the two records")
+    tx = lx + cw_ + 30
+    tw_ = gw - cw_ - 30
+    cols = [118, 0.2, 0.12, 0.3, 0.14, 0.24]
+    rest = tw_ - cols[0]
+    cols = [cols[0]] + [rest * f for f in cols[1:]]
+    hrows = []
+    for k in NEW_1204:
+        h = HEADER_1204[k]
+        hrows.append({"cells": [f"**ADR-{k:04d}**", _adrs(h["Depends on"]), _adrs(h["Companions"]),
+                                _adrs(h["Relates to"]), _adrs(h["Carries a debt against"]), OWED_1204[k]],
+                      "accent": "amber"})
+    h2 = c.table(tx, ly, [("Record", cols[0], {"bold": True}), ("Depends on", cols[1], {}),
+                          ("Companions", cols[2], {}), ("Relates to", cols[3], {}),
+                          ("Carries a debt against", cols[4], {}),
+                          ("Its entries on other records (Pending lines; History rows)", cols[5], {})],
+                 hrows, size=13, accent="amber")
+    ph = c.para(tx, ly + h2 + 12, tw_, "Each list is the records its header line names, struck text left out and a "
+                "range written out; the line itself gives the sections. ADR-0082 and ADR-0083 name each other as "
+                "companions and neither depends on the other, so no edge joins them.", 13.5, "muted")
+    return ly + max(h1, h2 + 12 + ph)

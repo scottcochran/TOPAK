@@ -12,7 +12,12 @@ pin when the diagram is built (`_check`).
 
 Brought the same day from `1f9bdc0` to the pin `532ea06`, where the ledger holds 41 more rows, from a seventh later
 derived document (`LEDGER`, `LEDGER_PARTS`, `LATER_SOURCES`). The commit the new parts name is the pin's, read from
-`lib.PIN_LINKS`."""
+`lib.PIN_LINKS`.
+
+Amended 2026.12.04, with the family's pin, because the tree gained a directory at its top level: `editor/`, a
+prototype editor for workflow files, a first slice of what ADR-0082 (Proposed) describes. It gets a card in the row
+below Layer 4 and a row in section 4's layout table, both from `editor/README.md`. Nothing else is changed, and the
+ledger's counts are the ones read on 2026.12.02, compared again at this pin."""
 import re
 
 import lib
@@ -29,7 +34,8 @@ ID, SLUG = "H1", "corpus-structure"
 TOP_DRAWN_G12 = (".github", "README.md", "REVIEWERS_GUIDE_README.md", "checkpoints", "decisions", "derived",
                  "diagrams", "floor", "manifests", "mechanism", "narrative", "policies", "process", "skills", "slm",
                  "spec", "tools")
-TOP_ADDED_SINCE = ("AI_ALIGNMENT_README.md", "AI_SAFETY_README.md", "FUNDING.md", "findings")   # not at lib.PIN_G12
+TOP_ADDED_SINCE = ("AI_ALIGNMENT_README.md", "AI_SAFETY_README.md", "FUNDING.md", "editor",      # not at lib.PIN_G12;
+                   "findings")                                                               # `editor` 2026.12.04
 TOP_NEVER_DRAWN = (".claude", ".gitignore", "ADOPTERS_GUIDE_README.md", "CODEOWNERS", "LICENSE", "LICENSE-DOCS",
                    "NOTICE", "SECURITY.md")                                                    # at lib.PIN_G12 too
 FINDINGS_TOP = ("README.md", "ledger.tsv", "not-entered.tsv", "passes")
@@ -81,6 +87,15 @@ QUOTES = {
     "ADOPTERS_GUIDE_README.md": (
         "WORK IN PROGRESS. FOR REVIEW AND GUIDANCE ONLY.",
         "2026.10.09 · DRAFT · written against Genesis Checkpoint G11",
+    ),
+    "editor/README.md": (
+        "A prototype, not part of the reference and not a decision.",
+        "It opens and saves `workflow.json` of kind `dag` or `mesh`, draws it, and runs the reference's own parse "
+        "and load check on it in the page.",
+        "It drafts and decides nothing",
+        "Nothing here is ratified, nothing here runs in a plane, and nothing the mechanism does depends on it.",
+        "`.github/workflows/editor.yml` runs the same commands when a change touches `editor/` or "
+        "`mechanism/crates/topak-core`.",
     ),
     "SECURITY.md": ("# Security Policy", "Nothing here is deployable."),
     "NOTICE": ("This repository is dual-licensed by content type.",),
@@ -168,6 +183,9 @@ def _check():
           "for the findings ledger, marked inline and not applied." in M.text("decisions/ADR-0029.md"),
           "ADR-0029: Pending line")
     _need(len(M.text("CODEOWNERS").strip().split("\n")) == 1, "CODEOWNERS is no longer one line")
+    _need(re.search(r"^\*\*Status:\*\* Proposed · 2026\.12\.04$", M.text("decisions/ADR-0082.md"), re.M),
+          "ADR-0082: Status line")
+    _need(".github/workflows/editor.yml" in pin.files, ".github/workflows/editor.yml is not tracked at the pin")
 
 
 def build():
@@ -199,8 +217,9 @@ def build():
                "ADR-0078 (Proposed) Status line, §4, §7; ADR-0079 (Proposed) Status line; ADR-0029 Pending line (A5); "
                "AI_SAFETY_README.md, AI_ALIGNMENT_README.md, FUNDING.md, ADOPTERS_GUIDE_README.md, SECURITY.md and "
                "NOTICE, their first lines; CODEOWNERS; manifests/EXCLUDE; manifests/SHA256SUMS-G12; "
-               ".github/workflows/checks.yml")
-    c.note = lib.AMENDED_1202
+               ".github/workflows/checks.yml. Amended 2026.12.04 from: editor/README.md; ADR-0082 (Proposed) Status "
+               "line; the tree's top level at " + lib.PIN_LINKS[:7])
+    c.note = lib.AMENDED_1204
     X0, X1 = c.x0, c.x1
     W = X1 - X0
     y = c.y
@@ -557,6 +576,13 @@ def build():
                    "a statement of fact, at the root (from each file's first lines: `README.md` names none of "
                    "them)", "Each a DRAFT and not a record: it decides nothing",
                    "no manifest yet: added after G12's cut; `EXCLUDE` does not name them"], "accent": "grey"},
+        # added 2026.12.04
+        {"cells": ["`editor/`", "A prototype editor for workflow files: a page that draws a `workflow.json` and "
+                   "runs the reference's own parse and load check on it (from `editor/README.md`: `README.md` has "
+                   "no row for it)", "\"A prototype, not part of the reference and not a decision\"; a first "
+                   "slice of what [[amber|ADR-0082, Proposed]], describes",
+                   "no manifest yet: added 2026.12.04, after G12's cut; `EXCLUDE` does not name it"],
+         "accent": "amber"},
     ]
     for r in lay:
         if isinstance(r, list):
@@ -722,12 +748,12 @@ def build():
 
 
 def beside_the_layers(c, X0, y, W):
-    """The 2026.12.02 amendment: what the tree's top level holds that the four layers above do not show. Returns the
-    row's bottom."""
+    """The 2026.12.02 amendment, and the `editor/` card of 2026.12.04: what the tree's top level holds that the four
+    layers above do not show. Returns the row's bottom."""
     n = LEDGER
     LATER_NAMED = {7: "seven"}[LATER_SOURCES]
     items = [
-        (0.36, "`findings/`: the findings ledger", [
+        (0.31, "`findings/`: the findings ledger", [
             "`findings/ledger.tsv`: \"the one list of findings made against this repository: what was found, how "
             "each finding stands, and what the custodian decided about it\". One row a finding, in three parts, each "
             f"with its own writer: Found, State, Disposition (ADR-0078 §4). **{n['rows']} rows** at "
@@ -752,22 +778,32 @@ def beside_the_layers(c, X0, y, W):
             "and not applied. ADR-0078 §7 would have every checkpoint measure it; none has, G12 being cut before it "
             "was written. Drawn in full on H12, H13 and H14.",
         ], "amber", "proposed", "ADR-0078 · a draft built to it"),
-        (0.15, "`AI_SAFETY_README.md`", [
+        (0.15, "`editor/`: a prototype editor", [
+            "`editor/README.md`: \"A prototype, not part of the reference and not a decision.\" \"It opens and "
+            "saves `workflow.json` of kind `dag` or `mesh`, draws it, and runs the reference's own parse and load "
+            "check on it in the page.\" \"It drafts and decides nothing\".",
+            "A first slice of what [[amber|ADR-0082, Proposed]], describes: \"Nothing here is ratified, nothing "
+            "here runs in a plane, and nothing the mechanism does depends on it.\"",
+            "Added 2026.12.04. \"`.github/workflows/editor.yml` runs the same commands when a change touches "
+            "`editor/` or `mechanism/crates/topak-core`.\" No manifest measures it, and `manifests/EXCLUDE` does "
+            "not name it.",
+        ], "amber", "proposed", "ADR-0082 · a first slice"),
+        (0.13, "`AI_SAFETY_README.md`", [
             "\"AI Safety Position\": 2026.11.28, revised 2026.12.02 · DRAFT · \"a statement of position, not a "
             "record: it decides nothing, and where it and the records disagree, the records win\".",
             "Drafted by the assistant, edited by the custodian: \"The position is the custodian's to hold.\"",
         ], "grey", None, ""),
-        (0.15, "`AI_ALIGNMENT_README.md`", [
+        (0.13, "`AI_ALIGNMENT_README.md`", [
             "\"What it assumes about alignment, and where alignment work meets it\": 2026.12.01 · DRAFT · \"a "
             "statement of position, not a record\"; a companion to the AI Safety Position.",
             "§1: \"TOPAK neither assumes alignment nor provides it.\"",
         ], "grey", None, ""),
-        (0.13, "`FUNDING.md`", [
+        (0.11, "`FUNDING.md`", [
             "2026.12.01 · DRAFT · \"a statement of fact kept current by the custodian, not a record: it decides "
             "nothing\". \"This file lists every source of funding for TOPAK.\"",
             "\"As of 2026.12.01: none. TOPAK is self-funded by the custodian.\"",
         ], "grey", None, ""),
-        (0.21, "Root files not drawn before", [
+        (0.17, "Root files not drawn before", [
             "`ADOPTERS_GUIDE_README.md`: 2026.10.09 · DRAFT, against G11; \"WORK IN PROGRESS. FOR REVIEW AND "
             "GUIDANCE ONLY.\"",
             "`SECURITY.md`: the security policy; \"Nothing here is deployable.\"",
@@ -789,11 +825,13 @@ def beside_the_layers(c, X0, y, W):
         x += w + G
     bottom = yy + h + 22
     c.region(X0, top, W, bottom - top, "Beside the layers, 2026.12.02 · the findings ledger (ADR-0078, Proposed), "
-             "and root documents that are not records", "amber", dash="10 6", sw=2, size=15)
+             "and root documents that are not records · 2026.12.04 · a prototype editor (ADR-0082, Proposed)",
+             "amber", dash="10 6", sw=2, size=15)
     ph = c.para(X0, bottom + 12, W, "Added to the tree since this diagram was amended on 2026.11.17 (the top level "
                 f"at `4cbb883` against `{lib.PIN_LINKS[:7]}`): `findings/`, `AI_SAFETY_README.md`, "
                 "`AI_ALIGNMENT_README.md` and "
-                "`FUNDING.md`. No checkpoint has been cut since, `SHA256SUMS-G12` holds none of them, and "
+                "`FUNDING.md`, and on 2026.12.04 `editor/`. No checkpoint has been cut since, `SHA256SUMS-G12` "
+                "holds none of them, and "
                 "`manifests/EXCLUDE` names none of them. The four layers above are as drawn against G12.",
                 14, "muted")
     return bottom + 12 + ph
