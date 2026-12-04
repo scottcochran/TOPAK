@@ -1,18 +1,23 @@
 #!/usr/bin/env bash
 # Run the editor's three tests and write what they said and what they were run on.
 #
-#   scripts/results.sh
+#   scripts/results.sh [suffix]
 #
-# Writes editor-results-<today>.txt beside this directory's README. A results file is generated and never edited
-# (the repository's rule F6), so a later run writes a later file. Timings are left out, so that two runs on the
-# same tree differ only in their first lines.
+# Writes editor-results-<today>.txt beside this directory's README, or editor-results-<today>-<suffix>.txt. A
+# results file is generated and never edited (the repository's rule F6), so a later run writes a later file, and a
+# second run on one day takes a suffix and leaves the first file as it is. Timings are left out, so that two runs
+# on the same tree differ only in their first lines.
 #
 # Needs what the README names, and for the third test the Chromium the pinned Playwright names.
 set -euo pipefail
 here="$(cd "$(dirname "$0")/.." && pwd)"
 root="$(cd "$here/.." && pwd)"
 day="$(date -u +%Y.%m.%d)"
-out="$here/editor-results-$day.txt"
+out="$here/editor-results-$day${1:+-$1}.txt"
+if [ -e "$out" ]; then
+  echo "${out#$root/} exists, and a results file is not written twice: give a suffix" >&2
+  exit 1
+fi
 cd "$here"
 
 d16() { sha256sum "$1" | cut -c1-16; }
