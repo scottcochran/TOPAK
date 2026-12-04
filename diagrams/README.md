@@ -291,7 +291,8 @@ read their files at `PIN_G12`, did not change. No diagram draws ADR-0078 or A5. 
 `diagrams-v0.4.0` on `ee92b93`, from run 46233190309: 72 SVGs with `pins.json` and `SHA256SUMS`. Checked after the
 release: every SVG's checksum matches the tree at the tag, and the Pages site names the tag.
 
-**Pin moved, thirteen diagrams drawn and thirteen amended, 2026.12.02; not yet released.** `PIN_LINKS` moved from
+**Pin moved, thirteen diagrams drawn and thirteen amended, 2026.12.02; released as `diagrams-v0.5.0`.**
+`PIN_LINKS` moved from
 `5fe7095` to `0306387`, a commit of pull request #144, which drafts ADR-0080 and ADR-0081 (Proposed), adds pending
 entries to eleven records, adds `Planting.tla` and `DualCoupling.tla` with their proofs, and enters forty-one findings
 in the ledger. It moved four times in the day: to `1f9bdc0` before any diagram was drawn, then to `532ea06` and to
@@ -320,6 +321,10 @@ ADR-0069, ADR-0077). H9 still reads at `PIN_G12`. **H13 has no earlier cut to co
 with no error or warning; two rounds under `PYTHONHASHSEED` 0 and 1 give the same bytes; `check-links.py` accepts
 28,948 links. `check-heading-anchors.py` found no failing file in one full run at the pin before the new diagrams were
 drawn, and was not run to completion after: GitHub did not serve every page.
+
+The release is the tag `diagrams-v0.5.0` on `48e233e`, the merge of pull request #144, from run 46955179403:
+85 SVGs with `pins.json` and `SHA256SUMS`. Checked after the release: every SVG's checksum matches the tree at the
+tag, `pins.json` names the tag and `PIN_LINKS` `0306387`, and the Pages site names the tag and lists 85 diagrams.
 
 | Id | Diagram | What it shows |
 |---|---|---|
