@@ -7,7 +7,7 @@
 # (the repository's rule F6), so a later run writes a later file. Timings are left out, so that two runs on the
 # same tree differ only in their first lines.
 #
-# Needs what the README names, and for the third test a Playwright and a Chromium that Node can find.
+# Needs what the README names, and for the third test the Chromium the pinned Playwright names.
 set -euo pipefail
 here="$(cd "$(dirname "$0")/.." && pwd)"
 root="$(cd "$here/.." && pwd)"

@@ -49,10 +49,13 @@ npm run preview    # serves dist/ on http://127.0.0.1:4173
 | Checks in the page's form | `npm test` | The WebAssembly module gives the native report, byte for byte, on every fixture. Edits made through the model give files the reference judges as expected |
 | The page | `npm run build && npm run smoke` | In a real browser: both examples open and save with the native digest, a saved file opened and saved again is the same bytes, a cycle in a dag is refused and stays a dag, the overlay file is refused and not savable, and no request leaves the page's origin |
 
-`npm run smoke` needs a Playwright and a Chromium that Node can find. Neither is a dependency of this package.
+`npm run smoke` drives Chromium through Playwright, which the lockfile pins. The browser itself is not a package:
+`npx playwright install chromium` fetches the build that version names.
 
 `scripts/results.sh` runs all three and writes `editor-results-<date>.txt`, with the commit and the digests of what
 was run. A results file is generated and not edited.
+
+`.github/workflows/editor.yml` runs the same commands when a change touches `editor/` or `mechanism/crates/topak-core`.
 
 `scripts/build-wasm.sh` fails if `wasm/Cargo.lock` names a crate at a version `mechanism/Cargo.lock` does not have,
 so the checks in the page are built from what the reference is built from.
