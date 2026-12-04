@@ -22,7 +22,10 @@ Amended 2026.12.04, with the family's pin, because the corpus gained two records
 Proposed, drawn as a band of their own below the band of 2026.12.02, with the counts of 2026.12.04 and each one's
 header beside it. Neither puts an entry on another record, so the pending count is unchanged. What the diagram says
 of 2026.12.02 stays as drawn, and its counts are now read at that day's pin (lib.PIN_1202); what it says of the two
-new records is compared with the files at the pin (`_check`)."""
+new records is compared with the files at the pin (`_check`).
+
+Amended again 2026.12.04, with the pin's move to `f9ac4e3`, because ADR-0082 went from R3 to R4: its tile says what
+R4 built, and `LAST_R` records R4. Nothing else of the diagram is changed."""
 import math
 import re
 
@@ -261,8 +264,9 @@ R = {
     82: ("The workflow editor drafts and decides nothing: a React Flow canvas over the files the mechanism loads; "
          "every check run by the program a gate runs; promotion left to the pipeline", "proposed", "",
          "0030, 0037, 0044, 0054, 0055, 0069",
-         "Drafted 12.04, after G12; R1–R3; a tool beside the pattern; a first slice built, `editor/` (R2); its "
-         "tests run by a workflow, and OPA pinned at the reference (R3); no criterion on the drafter's reading"),
+         "Drafted 12.04, after G12; R1–R4; a tool beside the pattern; a first slice built, `editor/` (R2); its "
+         "tests run by a workflow, and OPA pinned at the reference (R3); a local helper that reads the tree and "
+         "runs V-1 to V-4, and writes nothing (R4); no criterion on the drafter's reading"),
     83: ("The lease console reads a plane and composes requests an operator signs: a workflow's leases shown "
          "against the promotion that grants them; an operator's adds and denies are ADR-0050's six", "proposed", "",
          "0031, 0050, 0054, 0055",
@@ -360,7 +364,7 @@ OWED_1202 = {
 }
 # the last R row of each record's History: the four, and the six older Proposed records revised since 2026.11.17
 LAST_R = {35: "R10", 51: "R5", 54: "R8", 55: "R4", 69: "R8", 77: "R2", 78: "R9", 79: "R4", 80: "R6", 81: "R4",
-          82: "R3", 83: "R2"}
+          82: "R4", 83: "R2"}
 REVISED_SINCE_G12 = (35, 51, 54, 55, 69, 77)    # Proposed records drawn at G12 whose files differ at this pin
 # counts: as stated of G12 with Batch 40 (read at lib.PIN_G12), as they were on 2026.12.02 (read at lib.PIN_1202),
 # and as they are at this diagram's pin (2026.12.04)

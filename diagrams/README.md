@@ -83,7 +83,7 @@ own key takes that key as its id: a record (`H2-adr-map-2026.10.05.svg#ADR-0057`
 the sources' own names, so a link stays good when a layout changes.
 
 **The pins.** Every link out opens `github.com/scottcochran/TOPAK/blob/<commit>/…` at a commit, never a branch:
-`PIN_LINKS` in [`topak/src/lib.py`](topak/src/lib.py) (`ba87a5f`, a commit of pull request #146, 2026.12.04), or
+`PIN_LINKS` in [`topak/src/lib.py`](topak/src/lib.py) (`f9ac4e3`, a commit of the branch `editor-helper`, 2026.12.04), or
 `PIN_G12` for H9, which reads its files there; the Theory of Operation at its revision's tag (`PIN_TOO_REV14`
 to `16`). Lines are found in the file at that commit with git ([`topak/src/sources.py`](topak/src/sources.py)), not in
 the tree, so a link lands on the line it was made for after the file moves on. A heading of a Markdown file is opened
@@ -365,6 +365,20 @@ The release is the tag `diagrams-v0.6.0` on `628fe7a`, the merge of pull request
 85 SVGs with `pins.json` and `SHA256SUMS`. It holds both moves of 2026.12.04 above. Checked after the release:
 every SVG's checksum matches the tree at the tag, `pins.json` names the tag and `PIN_LINKS` `ba87a5f`, and the
 Pages site names the tag and lists 85 diagrams.
+
+**Pin moved and one diagram amended, 2026.12.04, a third time; not yet released.** `PIN_LINKS` moved from `ba87a5f`
+to `f9ac4e3`, a commit of the branch `editor-helper`, which adds a local helper to `editor/` (`editor/helper/`),
+has `.github/workflows/editor.yml` build and test it, changes `editor/README.md`, and takes ADR-0082 from R3 to R4.
+The move stopped one diagram. **Amended:** H2, whose tile for ADR-0082 now says what R4 built ("a local helper that
+reads the tree and runs V-1 to V-4, and writes nothing"), and whose record of each record's last revision
+(`LAST_R`) has R4. The longer tile moves what is drawn below it; nothing else H2 says is changed. **Not amended,
+and changed in what they compute:** B11 prints the digest of `editor.yml` at the pin, which is now
+`e7051fa84d0b1f61`, and B11 and H1 print the pin's short name. H1 reads `editor/README.md` at the pin, and the five
+sentences it quotes from that file are as they were. **Not changed:** every other diagram's drawing and text; 81
+changed in their links alone, and H9, which reads at `PIN_G12`, did not change. No diagram draws the helper or says
+more of it than H2's tile. The family is still 85 diagrams. Checked: 85 diagrams build with no error or warning,
+and a second run under `PYTHONHASHSEED=1` gives the same bytes; `check-links.py` (`55124504f6288a66`, the one the
+workflow pins) accepts 29,053 links. `check-heading-anchors.py` was not run.
 
 | Id | Diagram | What it shows |
 |---|---|---|
