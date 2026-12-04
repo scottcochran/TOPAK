@@ -51,6 +51,9 @@ npm run preview    # serves dist/ on http://127.0.0.1:4173
 
 `npm run smoke` needs a Playwright and a Chromium that Node can find. Neither is a dependency of this package.
 
+`scripts/results.sh` runs all three and writes `editor-results-<date>.txt`, with the commit and the digests of what
+was run. A results file is generated and not edited.
+
 `scripts/build-wasm.sh` fails if `wasm/Cargo.lock` names a crate at a version `mechanism/Cargo.lock` does not have,
 so the checks in the page are built from what the reference is built from.
 
