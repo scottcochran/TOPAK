@@ -83,7 +83,7 @@ own key takes that key as its id: a record (`H2-adr-map-2026.10.05.svg#ADR-0057`
 the sources' own names, so a link stays good when a layout changes.
 
 **The pins.** Every link out opens `github.com/scottcochran/TOPAK/blob/<commit>/…` at a commit, never a branch:
-`PIN_LINKS` in [`topak/src/lib.py`](topak/src/lib.py) (`21d942d`, a commit of pull request #146, 2026.12.04), or
+`PIN_LINKS` in [`topak/src/lib.py`](topak/src/lib.py) (`ba87a5f`, a commit of pull request #146, 2026.12.04), or
 `PIN_G12` for H9, which reads its files there; the Theory of Operation at its revision's tag (`PIN_TOO_REV14`
 to `16`). Lines are found in the file at that commit with git ([`topak/src/sources.py`](topak/src/sources.py)), not in
 the tree, so a link lands on the line it was made for after the file moves on. A heading of a Markdown file is opened
@@ -339,6 +339,20 @@ reads at `PIN_G12`, did not change. No diagram draws the editor, the console, th
 or the new read beyond what these three say. The family is still 85 diagrams. Checked: 85 diagrams build with no
 error or warning, and a second run gives the same bytes. `check-links.py` and `check-heading-anchors.py` were not
 run by hand; the `diagrams` workflow runs the first.
+
+**Pin moved 2026.12.04, a second time; not yet released: links only.** `PIN_LINKS` moved from `21d942d` to
+`ba87a5f`, the next commit but one of pull request #146, which changes `editor/README.md` alone: its section on
+building and running gains the run commands and says the Rust toolchain must be rustup's. H1 reads that file at
+the pin and checks it equal to the tree, so the change stopped H1 until the pin moved. The five sentences H1 quotes
+from the file are as they were, and no diagram was amended. 84 diagrams' links changed, and no drawing or text
+did; H9, which reads at `PIN_G12`, did not change. Two things move besides the commit in each link. A diagram's id
+at its top opens its row in this file's table, and the row is 19 lines lower at the new pin, which holds the note
+above. And B11 and H1, which print the pin's short name, now link it to its commit, twice each: a name in code
+font is linked only when it begins with a letter or an underscore (`_KEY` in
+[`topak/src/lib.py`](topak/src/lib.py)), so `21d942d` was never linked and `ba87a5f` is. That rule is as it was and
+is not changed here. Checked: 85 diagrams build with no error or warning, and a second run under
+`PYTHONHASHSEED=1` gives the same bytes; `check-links.py` (`55124504f6288a66`, the one the workflow pins) accepts 29,053 links.
+`check-heading-anchors.py` was not run.
 
 | Id | Diagram | What it shows |
 |---|---|---|
