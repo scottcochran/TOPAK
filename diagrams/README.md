@@ -326,7 +326,8 @@ The release is the tag `diagrams-v0.5.0` on `48e233e`, the merge of pull request
 85 SVGs with `pins.json` and `SHA256SUMS`. Checked after the release: every SVG's checksum matches the tree at the
 tag, `pins.json` names the tag and `PIN_LINKS` `0306387`, and the Pages site names the tag and lists 85 diagrams.
 
-**Pin moved and three diagrams amended, 2026.12.04; not yet released.** `PIN_LINKS` moved from `0306387` to
+**Pin moved and three diagrams amended, 2026.12.04; released as `diagrams-v0.6.0`.** `PIN_LINKS` moved from
+`0306387` to
 `21d942d`, a commit of pull request #146, which drafts ADR-0082 and ADR-0083 (Proposed), adds `editor/` and
 `.github/workflows/editor.yml`, pins OPA (`tools/OPA-PIN`) with one more strict step in `checks`, and adds a read of
 a workflow's run to the reference. The move stopped three diagrams, each on a file it reads, and each was re-read
@@ -345,7 +346,8 @@ or the new read beyond what these three say. The family is still 85 diagrams. Ch
 error or warning, and a second run gives the same bytes. `check-links.py` and `check-heading-anchors.py` were not
 run by hand; the `diagrams` workflow runs the first.
 
-**Pin moved 2026.12.04, a second time; not yet released: links only.** `PIN_LINKS` moved from `21d942d` to
+**Pin moved 2026.12.04, a second time; released as `diagrams-v0.6.0`: links only.** `PIN_LINKS` moved from
+`21d942d` to
 `ba87a5f`, the next commit but one of pull request #146, which changes `editor/README.md` alone: its section on
 building and running gains the run commands and says the Rust toolchain must be rustup's. H1 reads that file at
 the pin and checks it equal to the tree, so the change stopped H1 until the pin moved. The five sentences H1 quotes
@@ -358,6 +360,11 @@ font is linked only when it begins with a letter or an underscore (`_KEY` in
 is not changed here. Checked: 85 diagrams build with no error or warning, and a second run under
 `PYTHONHASHSEED=1` gives the same bytes; `check-links.py` (`55124504f6288a66`, the one the workflow pins) accepts 29,053 links.
 `check-heading-anchors.py` was not run.
+
+The release is the tag `diagrams-v0.6.0` on `628fe7a`, the merge of pull request #146, from run 47424547906:
+85 SVGs with `pins.json` and `SHA256SUMS`. It holds both moves of 2026.12.04 above. Checked after the release:
+every SVG's checksum matches the tree at the tag, `pins.json` names the tag and `PIN_LINKS` `ba87a5f`, and the
+Pages site names the tag and lists 85 diagrams.
 
 | Id | Diagram | What it shows |
 |---|---|---|
