@@ -34,13 +34,36 @@ the page it was served from, and has no control that runs, deploys, loads, grant
 
 It needs Node 22.18 or later, a Rust toolchain with the `wasm32-unknown-unknown` target, and Python 3.
 
+**The Rust toolchain must be rustup's.** `scripts/build-wasm.sh` asks `rustup` whether the target is installed, and
+a Rust installed by a package manager alone has neither `rustup` nor the target. `.github/workflows/editor.yml`
+pins 1.98.1:
+
+```
+rustup toolchain install 1.98.1 --profile minimal --target wasm32-unknown-unknown
+rustup default 1.98.1
+```
+
+Homebrew's `rustup` is not put on the `PATH`, because it conflicts with Homebrew's `rust`. There, install it with
+`brew install rustup` and put `PATH=/opt/homebrew/opt/rustup/bin:$PATH` before the two commands above and before
+`npm run wasm`.
+
+To run the editor:
+
 ```
 cd editor
 npm ci
 npm run wasm       # builds the checks from mechanism/crates/topak-core into src/generated/
-npm run dev        # http://127.0.0.1:5173
+npm run dev        # http://127.0.0.1:5173, until Ctrl-C
+```
+
+`npm run wasm` is needed once, and again when `mechanism/crates/topak-core` changes. `npm run dev` alone starts the
+editor after that.
+
+To build the page and serve what was built:
+
+```
 npm run build      # type-checks, then writes dist/ with a content security policy in the page
-npm run preview    # serves dist/ on http://127.0.0.1:4173
+npm run preview    # serves dist/ on http://127.0.0.1:4173, until Ctrl-C
 ```
 
 | Test | Command | What it shows |
