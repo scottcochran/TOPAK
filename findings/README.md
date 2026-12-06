@@ -190,3 +190,7 @@ what drawing and amending twenty-five diagrams that day found in the records, th
 `tools/findings-rows.py --rows` built them from the document, and each is graded as its source states it, at the
 commit that added the document, and by no second reader. The document says of each item whether the assistant checked
 it.
+
+**FL-0984**, entered 2026.12.06, is a finding made in session, with no document: a bundle entrypoint of the form
+`allow if not refused` fails open when its rules package is absent. The assistant found it answering the custodian's question
+about deny-only, and checked it with OPA. It was entered at the custodian's instruction.

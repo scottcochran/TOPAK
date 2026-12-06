@@ -27,10 +27,18 @@ default allow := false
 
 allow if not refused
 
+refused if not standing.violations   # a missing rules package refuses
+
 refused if count(standing.violations) > 0
 
 violations := standing.violations
 ```
+
+- **Keep the guard line.** `allow if not refused` fails open on anything undefined: if the rules package is not in the
+  bundle, or is renamed, `standing.violations` is undefined, so is `refused`, and `not refused` admits every act the floor
+  permits. `default allow := false` does not catch it, because `allow` is then defined. `refused if not standing.violations`
+  refuses in that case and changes no decision when the package is present. Any other `refused` rule that reads another
+  package's value needs the same: write it as `not pkg.allow`, never as a test that is merely undefined when `pkg` is absent.
 
 - **A rule refuses, and says why**, as `sprintf("ROE-3: ...", [...])` or a plain string. Start with a stable identifier and a
   colon: the kernel tallies refusals by whatever comes before the colon.

@@ -8,6 +8,10 @@ default allow := false
 
 allow if not refused
 
+# A missing rules package must refuse. Without this line `standing.violations` is undefined, `refused` is
+# undefined, and `not refused` admits everything the floor permits.
+refused if not standing.violations
+
 refused if count(standing.violations) > 0
 
 violations := standing.violations
