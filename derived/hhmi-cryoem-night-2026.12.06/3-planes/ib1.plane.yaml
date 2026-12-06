@@ -1,0 +1,55 @@
+# Plane ib1, the facility's intent boundary: the last plane where a person commands.
+# The charter is ib1.charter.yaml. Everything here is seating and runtime, and adds no authority.
+plane: ib1
+charter: { file: ib1.charter.yaml, sha256: 3692d95731a95566fc569d621bb866f8a5b571ff32e8ea0d658748d3131db79e }
+rules:
+  quorum: all
+  min_grant: 3
+  seats:
+    g1: { domain: build, kind: grant, role: lab-head, key: "ed25519:a7a4996fc88834be54b2f7e64492409818219717f24880c4aafe30ae55d8943c" }
+    g2: { domain: build, kind: grant, role: facility-manager, key: "ed25519:ab8d013e9b151b28e325ad919299d1d336fb892fa839cd2ef86fc45024c3885f" }
+    g3: { domain: build, kind: grant, role: data-steward, key: "ed25519:3c2636b1d34359a40b50a392539283a834c89058e33b5cf1d3f9af26dd2e75d1" }
+    a1: { domain: build, kind: thinker, cell: ao1, key: "ed25519:0358b328a44682a11f6373c51a4463bbad426a43ff439f3c6da4600cfa49ef84" }
+    ao1: { domain: build, kind: observer, cell: a1, key: "ed25519:fe762d06cdd76faf70582fa1d5377226b391e51ee42ba181e4345da20d6c6ae8" }
+    op1: { domain: run, kind: operator, actor: person, role: on-call-microscopist, idp: idp-a, key: "ed25519:68b981636c27275d02a55ea5ae596a46bd7b49b2efd2a58b64b0803ebac5dce6" }
+    op2: { domain: run, kind: operator, actor: person, role: on-call-microscopist, idp: idp-b, key: "ed25519:4685ff9d357d979df1e2858deb9708eaec6fcd601fe1e1107fa60c9eed2850d5" }
+    op3: { domain: run, kind: operator, actor: person, role: facility-manager, idp: idp-a, key: "ed25519:8b89549bd8eaba81bef071627dd2098fc5be327af4349957866ed36ec7d9695e" }
+    orc-pi: { domain: run, kind: orchestrator, actor: person, role: lab-head, cell: oo1, key: "ed25519:809b2112b1d9b5191fad6df92f2275f74285d910a0bb7530e45c6987096caffe" }
+    oo1: { domain: run, kind: observer, cell: orc-pi, key: "ed25519:3f3e3b29dc0d27c1b5cf2dee442e8fb923318a15b7a61e3f32706ef94afb7139" }
+    rel1: { domain: run, kind: release, actor: person, activated_by: release_roster, key: "ed25519:e4784fc6c4e89555a43012fde5cd3dd942d27cfd56aac3110277694687c8b440" }
+    corr: { domain: run, kind: observer, role: correlator, key: "ed25519:ad1690e478147de314c91a3c9f0e8e75f144594c75ae70ecf141c2cd364e2af4" }
+    ts1: { domain: run, kind: thinker, cell: os1, key: "ed25519:215f3b6f7e6f8996f423fc7874a591480f3be836d8a09fe10ec80c1fef1c975c" }
+    os1: { domain: run, kind: observer, cell: ts1, key: "ed25519:5b34311fa39b9fba84e65be4d5bd7541a930098b293a0c7b4664fc2a0f122ffd" }
+    ts2: { domain: run, kind: thinker, cell: os2, key: "ed25519:34a5bf28d924dd80424c6f16e1b2f9e349b287c2792f9142477bbef0dfea6553" }
+    os2: { domain: run, kind: observer, cell: ts2, key: "ed25519:139fc895b9844d19d07cf13583f2fb230fd9e344e209f5801ccbf3982cb50b1f" }
+    ts3: { domain: run, kind: thinker, cell: os3, key: "ed25519:3643edef1888a7cfa38645157dc9f655bcae31128a201a1deb04dfc8f705f967" }
+    os3: { domain: run, kind: observer, cell: ts3, key: "ed25519:994bc3f7a8988f7303d19ade60bab72fa55491202555fa35b7ce83b995eb3cfa" }
+    ts4: { domain: run, kind: thinker, cell: os4, key: "ed25519:5957a7a1f2cc4f163a0c71c1e0d35f3b0d750571645765ec9405f2373eca8106" }
+    os4: { domain: run, kind: observer, cell: ts4, key: "ed25519:6fa3de6d7a779daeeb7f72f5ec44db66df744e78a41e339f23ec86648743815f" }
+    ts5: { domain: run, kind: thinker, cell: os5, key: "ed25519:1ecc9367f39f473f508c8bda50895e46c102a5c26889eaf8d8a4f10a9dc79567" }
+    os5: { domain: run, kind: observer, cell: ts5, key: "ed25519:dfe1ed65ad65bfcf344dd5c2a2a8fcfc2a3f1fd9b878df326f3aee99319a5b1b" }
+    ts6: { domain: run, kind: thinker, cell: os6, key: "ed25519:0cab9eac7b30ec5f4aec8ac706bb8f9ada1f75f525ef716ce860f9242bb2e054" }
+    os6: { domain: run, kind: observer, cell: ts6, key: "ed25519:f27398150b71e1c55a4c8a8f893bcce2b24a060b2fd2535a1937dee9d5f8124e" }
+    ts7: { domain: run, kind: thinker, cell: os7, key: "ed25519:8a62c82ee8151f53a8eff9555ba017d243c1fdf8845a954b8c2fc675e8067769" }
+    os7: { domain: run, kind: observer, cell: ts7, key: "ed25519:090c36bd63063580467f921df067affc4cd3dd05ea90e59ed39926d8a0f62a4b" }
+  grant_roster: [g1, g2, g3]
+  veto_roster: [corr]
+  bundle_keys: ["ed25519:581967d7fa96c1e1f7e0224887a9da25fee8fcd0f0780e64325c7fb24e8f0372"]
+workflows:
+  - { file: ../2-workflows/campaign-prep.dag.json, kind: dag, sha256: f76288a303a15d306eac038d0482fbca23d1dc3a450c38a9927bc0625c0e16ab }
+child_planes: [ap1]
+# ADR-0063: the plane above reads ap1's record and answers with watermarks. The mechanism's act ⟨Q12⟩.
+watermark:
+  child: ap1
+  segment_ticks: 10             # One segment read every 10 minutes
+  carries_fences: [root, ib1]
+# ADR-0066 §2: a quorum of the anchor-issued roster activates the seat for one named person and one round.
+release:
+  seat: rel1
+  roster_quorum: 2
+  round_ticks: 30               # Of ap1's ticks: half an hour
+  envelope: [scope.discard_grid, store.delete_raw, data.release_external]
+runtime:
+  transport: kafka
+  policy: { sidecar: "http://127.0.0.1:18181", wasm_fallback: true }
+  archive: { store: s3-compatible, bucket: cryoem-night-ib1-archive, retention_days: 3650 }

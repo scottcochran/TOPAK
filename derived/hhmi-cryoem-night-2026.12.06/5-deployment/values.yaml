@@ -1,0 +1,58 @@
+# The values deployment cryoem-night declares, plus the command-chain overlay's own. Nothing here has
+# been measured. "A deployment that ships these numbers unexamined is declaring them, not inheriting
+# them" (ADR-0039 §1).
+#
+# tools/check_consistency.py compares every number in `declared` with the file that holds it.
+
+status: PLACEHOLDERS · 2026.12.06 · not measured
+
+declared:
+  time:
+    T_tick_ms: 60000
+    intent_expiry_tick: 719            # Grants stop before 720 · 60 s = 12 h (ADR-0064 §4)
+    lease_ttl_ticks: 60                # One hour, T_persona's bound
+    drop_silent_after_ticks: 20
+    watermark_segment_ticks: 10
+    unattended_after_ticks: 30         # Three missed watermarks. CR-5
+    release_round_ticks: 30            # A release seating lasts half an hour
+    release_fresh_ticks: 10            # A governor carries out an act no older than this
+    drain_ticks_after_expiry: 60
+  counts:
+    K: 8                               # Per lease. Policy floor's value
+    K_up: 160
+    sends_per_lease: 60
+    heartbeats_per_lease: 10
+    literature_calls_per_round: 6
+    literature_query_max_chars: 256
+  budget:
+    root: 600
+    ib1: 300
+    ap1: 96
+    ap1_by_membership: { 7: 96, 6: 84, 5: 72, 4: 60 }
+  plan:
+    squares: 88                        # 44 on each microscope
+    exposures_per_square: 40
+    extent_ticks: { scope.acquire: 12, proc.run: 14, store.replicate: 3 }
+  release:
+    roster_quorum: 2
+    envelope: [scope.discard_grid, store.delete_raw, data.release_external]
+
+# Worked figures that follow from the values above. Each is a claim the simulation tests.
+derived:
+  plan_fits_the_night:
+    formula: "44 squares · 12 ticks = 528 ticks of exposure on each microscope, of 719"
+    slack_ticks_per_microscope: 191    # For grid exchanges, lease renewals, and whatever goes wrong
+  lease_budget_ap1:
+    formula: "a lease is renewed about every 49 ticks: 6 working bodies · 15 renewals = 90, + muster + close + 4 for the spare"
+    total: 96
+    per_node_ceiling_total: 111        # Above 96 on purpose: every node's ceiling cannot be spent at once
+  k_up_sizing:
+    all_seven_live: 56                 # 7 · 8, the most one lease each can charge
+    all_seven_at_renewal: 112          # 7 · 16, a live lease and a sealed one not yet watermarked
+    chosen: 160                        # Above 112, so a renewal does not stall on a watermark while linked
+  revocation_bound: "After a fence: fewer than 160 further effects, with no premise about time (ADR-0063 §4)"
+  link_lost_above_ap1:
+    working_bodies: 6
+    charge_rate_per_hour: 59           # 6 · 8 per 49 ticks
+    grants_stop: "when the next would reach 160"
+    authority_lasts: "about 2 hours of renewals, then each body spends the lease it holds and stops"
