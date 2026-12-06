@@ -1,0 +1,25 @@
+# The campaign tally at ib1: one vote on everything the night needs (ADR-0060 §5).
+# "One tally votes a mission's bundle revision, its mesh, and the charters and seatings it needs, together."
+# Rule: every grant seat of ib1 (quorum: all, min_grant: 3). The first intent is this tally's grant ⟨Q13⟩.
+campaign: S-1206
+plane: ib1
+voters: [g1, g2, g3]
+artifacts:
+  instrument_bundle: 55fff65c3d2d008a66f22e46814413a8bda13f394de4238bde80cd0abcdb5b2c
+  campaign_bundle: 145820b99a0adc08597b34b48654f7d2f7aa7d6d3e816a16ccbc4e6301640f31
+  mesh: baac2e738d56b0cc8bb3e015c85256a4ba956b97abaf8034fb11882cbd174ccd
+  ap1_charter: 31b1966b1f7f0d6e541d743b805ca62d8019201744bd7d182826432917392d7b
+  ap1_seating: 944bed9797068beef2ca1b42729b9dc9a2c833526200b1f563405c135f7cc6e4
+  procedure_collect_square_v1: b37e6dc0bf7c0fda348e3aabf733dcc255b7e7751d2ffdfb8c822dddf12a38c9      # 2-workflows/procedures/collect-square-v1.json. The plan names the same digest
+  qualification: 180a8dbcb70072bc2f1a4eafdd26239b79060c4339271dbb8277ce7901354da6                # 3-planes/qualification.s-1206.yaml. The instrument bundle carries the same table
+gate_evidence:                     # What the gate computes for the voters (ADR-0055 §2). It refuses nothing
+  policy_tests: ["opa test 1-bundles/instrument", "opa test 4-mission"]
+  reachable_activations_within_budget: 96
+  edges_identically_true: []
+voted_declarations:                # What the voters were shown and accepted with the allowlist (A-0068-3, A-0068-9)
+  - "scope.acquire is declared reversible. Each exposure spends holes of a grid for good. The vote bounds how many: 88 squares of 40 movies"
+  - "scope.load_grid is `ordered` and refused while unattended. A cut link stops grid exchanges"
+  - "An exposure series is the procedure collect-square-v1 and no other: 40 movies at a dose of 50. A stack states neither number"
+  - "A method cannot change during the night. A new procedure is a new plan, a new bundle revision, a new tally and a new seating, and ib1 seats ap1 once"
+  - "Each body acts through the driver and firmware of the qualification record. A firmware update stops that body until it is undone or requalified"
+  - "A driver's own interlocks are declared by the driver. They are not voted limits, and nobody here has tested them"
