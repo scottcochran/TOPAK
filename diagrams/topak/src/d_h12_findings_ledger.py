@@ -9,11 +9,14 @@ in both directions, so the diagram stops when the ledger moves. The diagram runs
 Drawn 2026.12.02 at `1f9bdc0`, and brought the same day to the pin `532ea06`, where the ledger holds 41 more rows:
 DF-1 to DF-41 of `derived/topak-diagram-batch-findings-2026.12.02.md`, a group of their own in the table by source
 (`BATCH`), all open and with no disposition. Three of them state what this diagram already noted of ADR-0078's text
-(`BATCH_STATES`)."""
+(`BATCH_STATES`).
+
+Brought on 2026.12.06 to the pin `2b4530a`, where the ledger holds one more row, FL-0984, a finding made in session
+with no document (`IN_SESSION`): a group of its own in the table by source."""
 import re
 
 import findings as F
-from lib import Canvas, STATE_1202, linked, poster_link
+from lib import AMENDED_1206, Canvas, STATE_1202, linked, poster_link
 
 ID, SLUG = "H12", "findings-ledger"
 RECORDS = ('ADR-0078',)   # the records this diagram draws in full: a name of one opens it
@@ -23,8 +26,8 @@ S = 14
 ADR = "decisions/ADR-0078.md"
 
 # ---------------------------------------------------------------------------------------------- what is expected
-ROWS, DIGEST = 983, "3a41588c896c1f84"
-ENTERED = {"2026.11.29": 938, "2026.12.01": 4, "2026.12.02": 41}
+ROWS, DIGEST = 984, "cc08559683d63192"
+ENTERED = {"2026.11.29": 938, "2026.12.01": 4, "2026.12.02": 41, "2026.12.06": 1}
 # the seed (findings/README.md "The seed"; ADR-0078 §9 Z-1, Z-2, Z-7): first row, last row, what
 SEED = [(1, 340, "Part I of `register.tsv`, every row but the open obligations and pending amendments"),
         (341, 825, "the 485 findings of `findings.tsv` that a verifier confirmed"),
@@ -55,21 +58,28 @@ BATCH_README = ("**FL-0943 to FL-0983**, entered 2026.12.02, are DF-1 to DF-41 o
                 "--rows` built them from the document, and each is graded as its source states it, at the commit "
                 "that added the document, and by no second reader. The document says of each item whether the "
                 "assistant checked it.")
+# the row found in session on 2026.12.06 (findings/README.md, its last paragraph): its number, source and source_id,
+# how it stands (kind, severity, state, carrier, disposition, same_as), the commit it is graded at, and the README's lead
+IN_SESSION = (984, "session 2026.12.06", "line 1")
+IN_SESSION_CELLS = ("exposure", "ungraded", "open", "none", "", "")
+IN_SESSION_AT = "28a6b03"
+IN_SESSION_README = ("**FL-0984**, entered 2026.12.06, is a finding made in session, with no document: a bundle "
+                     "entrypoint of the form `allow if not refused` fails open when its rules package is absent.")
 # the items of that document that state what band 7 notes of ADR-0078's text, and how each row's statement begins
 BATCH_STATES = {"DF-21": "ADR-0078's Status note says \"No row has a disposition.\"",
                 "DF-22": "ADR-0078 §11 marks \"The custodian has dispositioned at least one row each way\" as Not "
                          "met, and cites the ledger by the digest `30ba0f44906dc756`, 938 rows.",
                 "DF-41": "`findings/README.md` says \"*Appears addressed* is not closed: only a disposition closes a "
                          "row.\""}
-BY_KIND = {"finding": 669, "gap": 45, "exposure": 39, "stale sentence": 72, "suggested entry": 142, "question": 16}
-BY_SEVERITY = {"High": 11, "Medium-High": 12, "Medium": 108, "Low-Medium": 192, "Low": 188, "ungraded": 472}
-BY_STATE = {"open": 816, "partly addressed": 56, "appears addressed": 87, "superseded": 7, "cannot tell": 17}
-BY_DISP = {"applied": 87, "declined": 25, "carried": 162, F.NONE: 709}            # the cells as written
-BY_DISP_COUNTED = {"applied": 87, "declined": 25, "carried": 168, F.NONE: 703}    # as the lint's --counts counts
+BY_KIND = {"finding": 669, "gap": 45, "exposure": 40, "stale sentence": 72, "suggested entry": 142, "question": 16}
+BY_SEVERITY = {"High": 11, "Medium-High": 12, "Medium": 108, "Low-Medium": 192, "Low": 188, "ungraded": 473}
+BY_STATE = {"open": 817, "partly addressed": 56, "appears addressed": 87, "superseded": 7, "cannot tell": 17}
+BY_DISP = {"applied": 87, "declined": 25, "carried": 162, F.NONE: 710}            # the cells as written
+BY_DISP_COUNTED = {"applied": 87, "declined": 25, "carried": 168, F.NONE: 704}    # as the lint's --counts counts
 # rows by severity and by state against the disposition the lint counts: applied, declined, carried, none
 SEV_X_DISP = {"High": [0, 0, 10, 1], "Medium-High": [0, 0, 1, 11], "Medium": [6, 0, 17, 85],
-              "Low-Medium": [5, 0, 8, 179], "Low": [6, 1, 3, 178], "ungraded": [70, 24, 129, 249]}
-STATE_X_DISP = {"open": [0, 3, 125, 688], "partly addressed": [0, 0, 43, 13], "appears addressed": [87, 0, 0, 0],
+              "Low-Medium": [5, 0, 8, 179], "Low": [6, 1, 3, 178], "ungraded": [70, 24, 129, 250]}
+STATE_X_DISP = {"open": [0, 3, 125, 689], "partly addressed": [0, 0, 43, 13], "appears addressed": [87, 0, 0, 0],
                 "superseded": [0, 7, 0, 0], "cannot tell": [0, 15, 0, 2]}
 # C-3: High or Medium-High, neither applied nor declined
 SERIOUS_OWED = ["FL-0341", "FL-0382", "FL-0383", "FL-0439", "FL-0466", "FL-0596", "FL-0624", "FL-0625", "FL-0676",
@@ -82,12 +92,12 @@ STALE = 869
 GRADED = {"bbda621": (796, True), "d58070e": (52, True), "f972e5c": (41, False), "25515b5": (19, False),
           "5a77f97": (18, False), "a366bbc": (13, True), "ba7fefd": (12, False), "34e610c": (10, False),
           "2bf7cc5": (8, True), "d0d2bca": (7, False), "fb0998e": (3, False), "8a21243": (2, False),
-          "02f3715": (1, False), "ad52395": (1, False)}
+          "02f3715": (1, False), "ad52395": (1, False), "28a6b03": (1, False)}
 SEED_PIN = "bbda621"
 SAME_AS = {"FL-0021": "FL-0005", "FL-0027": "FL-0001", "FL-0028": "FL-0005", "FL-0040": "FL-0005",
            "FL-0041": "FL-0001", "FL-0046": "FL-0036"}
-CARRIER_NONE, CARRIER_NONE_UNDECIDED = 674, 623
-PROPOSED, PROPOSED_UNDECIDED = 281, 7
+CARRIER_NONE, CARRIER_NONE_UNDECIDED = 675, 624
+PROPOSED, PROPOSED_UNDECIDED = 282, 8
 NOT_ENTERED = (6, "derived/topak-adr-skills-comparison-2026.11.18.md", ["G-1", "G-2", "G-3", "G-4", "G-5", "G-6"],
                "a claim an outside answer made about the corpus, which the document corrects; not a finding against "
                "the tree")
@@ -197,7 +207,17 @@ def read_all():
     for k, lead in BATCH_STATES.items():
         F.need(by_df[k]["statement"].startswith(lead), F.LEDGER,
                f"the row for {k} of {BATCH[2]} no longer begins {lead[:50]!r}: re-read it, and amend H12's band 7")
-    _expect(BATCH[1], ROWS, "the last row the README lists", F.README)
+    _expect(BATCH[1] + 1, IN_SESSION[0], "the row entered after them", F.README)
+    one = F.span(rows, IN_SESSION[0], IN_SESSION[0])
+    _expect([(r["source"], r["source_id"], r["entered"]) for r in one], [(IN_SESSION[1], IN_SESSION[2], "2026.12.06")],
+            f"the source of {F.fl(IN_SESSION[0])}")
+    _expect([tuple(r[k] for k in ("kind", "severity", "state", "carrier", "disposition", "same_as")) for r in one],
+            [IN_SESSION_CELLS], f"how {F.fl(IN_SESSION[0])} stands")
+    _expect([r["checked_at"][:7] for r in one], [IN_SESSION_AT], f"the commit {F.fl(IN_SESSION[0])} is graded at")
+    F.need(bool(one) and bool(one[0]["proposed"]), F.LEDGER, f"{F.fl(IN_SESSION[0])} has no proposal: amend H12")
+    F.need(_fold(IN_SESSION_README) in _fold(readme), F.README,
+           f"its paragraph on {F.fl(IN_SESSION[0])} is not the one H12 quotes: re-read it, and amend H12")
+    _expect(IN_SESSION[0], ROWS, "the last row the README lists", F.README)
     # C-3 and S-4
     owed = [r["id"] for r in rows if r["severity"] in F.SERIOUS and eff[r["id"]] not in ("applied", "declined")]
     _expect(owed, SERIOUS_OWED, "the High and Medium-High rows neither applied nor declined (C-3)")
@@ -316,6 +336,7 @@ def build():
                "diagram does not run the lint, and L-6 and L-9 are not recomputed. Columns and cards headed as the "
                "diagram's reading are its own; no record makes them.",
                state=STATE_1202)
+    c.note = AMENDED_1206
     X0, X1 = c.x0, c.x1
     WW = X1 - X0
     y = c.y
@@ -498,6 +519,11 @@ def build():
     src.append([f"{F.fl(BATCH[0])} to {F.fl(BATCH[1])}", f"`{BATCH[2]}`: {BATCH[3]} to {BATCH[4]}, \"what drawing "
                 "and amending twenty-five diagrams that day found in the records, the modules and the ledger\"",
                 str(len(batch)), now(batch)])
+    one = F.span(rows, IN_SESSION[0], IN_SESSION[0])
+    src.append({"group": f"Found in session · {F.fl(IN_SESSION[0])} · {len(one)} row · entered 2026.12.06",
+                "accent": "brown"})
+    src.append([F.fl(IN_SESSION[0]), f"`{IN_SESSION[1]}`, no document: \"a bundle entrypoint of the form `allow if "
+                "not refused` fails open when its rules package is absent\"", str(len(one)), now(one)])
     src.append(["**All rows**", f"**{F.fl(1)} to {F.fl(n)}**", f"**{n}**", f"**{now(rows)}**"])
     st = c.table(X0, y + 32, [("Rows", 210, {"bold": True}), ("Source, and what", lw_ - 210 - 90 - 250),
                               ("Rows", 90), ("Now: applied · declined · carried · none", 250)], src, size=S,
@@ -519,6 +545,10 @@ def build():
         f"at the commit that added the document, and by no second reader\": `{BATCH_AT}`. Every one is kind "
         f"`{BATCH_CELLS[0]}`, `{BATCH_CELLS[1]}`, `{BATCH_CELLS[2]}`, with carrier `{BATCH_CELLS[3]}`, no proposal "
         "and no disposition. \"The document says of each item whether the assistant checked it.\"",
+        f"**Found in session**: {F.fl(IN_SESSION[0])}, \"a finding made in session, with no document\", so `source` is "
+        f"`{IN_SESSION[1]}` and `source_id` its line (README, \"What gets a row\"). Kind `{IN_SESSION_CELLS[0]}`, "
+        f"`{IN_SESSION_CELLS[1]}`, `{IN_SESSION_CELLS[2]}` at `{IN_SESSION_AT}`, with carrier `{IN_SESSION_CELLS[3]}`, "
+        "a proposal by the assistant and no disposition.",
         "**Not entered** (README): a finding a document states only in prose, with no identifier; and anything from "
         "the six later documents that have neither an identified finding nor a suggested-entries section. The last "
         "column counts a row with a `same_as` under the row it names, as the lint's `--counts` does.",
@@ -540,7 +570,7 @@ def build():
         ("By severity, the source's own grade", _parts(BY_SEVERITY, F.SEV_ACCENT),
          "**The ledger does not regrade a severity** (§4). Only the verified findings of the self review and SF-1 to "
          "SF-26 carry one; a suggested entry, all of Part I and "
-         f"{BATCH[3]} to {BATCH[4]} are `ungraded`."),
+         f"{BATCH[3]} to {BATCH[4]} and {F.fl(IN_SESSION[0])} are `ungraded`."),
         ("By kind, the register's six (F-4)", _parts(BY_KIND, F.KIND_ACCENT), None),
     ]
     for title, parts, note in bars:

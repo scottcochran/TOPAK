@@ -83,7 +83,7 @@ own key takes that key as its id: a record (`H2-adr-map-2026.10.05.svg#ADR-0057`
 the sources' own names, so a link stays good when a layout changes.
 
 **The pins.** Every link out opens `github.com/scottcochran/TOPAK/blob/<commit>/…` at a commit, never a branch:
-`PIN_LINKS` in [`topak/src/lib.py`](topak/src/lib.py) (`ba87a5f`, a commit of pull request #146, 2026.12.04), or
+`PIN_LINKS` in [`topak/src/lib.py`](topak/src/lib.py) (`2b4530a`, the first commit of branch `bundle-refusal-guard`, 2026.12.06), or
 `PIN_G12` for H9, which reads its files there; the Theory of Operation at its revision's tag (`PIN_TOO_REV14`
 to `16`). Lines are found in the file at that commit with git ([`topak/src/sources.py`](topak/src/sources.py)), not in
 the tree, so a link lands on the line it was made for after the file moves on. A heading of a Markdown file is opened
@@ -365,6 +365,19 @@ The release is the tag `diagrams-v0.6.0` on `628fe7a`, the merge of pull request
 85 SVGs with `pins.json` and `SHA256SUMS`. It holds both moves of 2026.12.04 above. Checked after the release:
 every SVG's checksum matches the tree at the tag, `pins.json` names the tag and `PIN_LINKS` `ba87a5f`, and the
 Pages site names the tag and lists 85 diagrams.
+
+**Pin moved and three diagrams amended, 2026.12.06; not released.** `PIN_LINKS` moved from `ba87a5f` to `2b4530a`,
+which guards the use-case simulator's starter bundle against a missing rules package and enters FL-0984, a finding
+made in session, as the 984th row of `findings/ledger.tsv`, with a paragraph of `findings/README.md`. The move stopped
+the three diagrams that count the ledger. **Amended:** H1, whose ledger card gains a fourth part, one row found in
+session; H12, with its counts moved by that row, a group "Found in session" in the table by source, and checks that
+hold the row to its README paragraph; H13, with a third entry after the last pass, the new last line of the running
+totals, and the row in the table of rows entered. The three carry a new footer, `AMENDED_1206`. **Not changed:**
+every other diagram's drawing and text; 81 of them changed in their links alone. B11 and H2 print the pin's short
+name, and `2b4530a` begins with a digit, so it is not linked where `ba87a5f` was (`_KEY` in
+[`topak/src/lib.py`](topak/src/lib.py)). H9, which reads at `PIN_G12`, did not change. The family is still 85
+diagrams. Checked: 85 diagrams build with no error or warning, and a second run under `PYTHONHASHSEED=1` gives the
+same bytes; `check-links.py` (`55124504f6288a66`) accepts 29,065 links. `check-heading-anchors.py` was not run.
 
 | Id | Diagram | What it shows |
 |---|---|---|

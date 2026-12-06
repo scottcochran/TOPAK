@@ -48,6 +48,10 @@ AMENDED_1202 = ("amended 2026.12.02, after Genesis Checkpoint G12 (2026.11.16) a
 AMENDED_1204 = ("amended 2026.12.04, after Genesis Checkpoint G12 (2026.11.16) and Theory of Operation rev 16 and "
                 "before the next cut: ADR-0078 to ADR-0083 are Proposed, and the dependent entries of ADR-0078 to "
                 "ADR-0081 are pending")
+# The diagrams amended on 2026.12.06 (H1, H12, H13): one ledger row, FL-0984, found in session; no record changed.
+AMENDED_1206 = ("amended 2026.12.06, after Genesis Checkpoint G12 (2026.11.16) and Theory of Operation rev 16 and "
+                "before the next cut: ADR-0078 to ADR-0083 are Proposed, and the dependent entries of ADR-0078 to "
+                "ADR-0081 are pending")
 STATE_1202 = ("State of record: Genesis Checkpoint G12 (2026.11.16), with Batch 40 (2026.11.17) · narrative: Theory of "
               "Operation rev 16 · drawn 2026.12.02, after G12: ADR-0078 to ADR-0081 are Proposed")
 
@@ -87,7 +91,7 @@ def list_at(root, commit, rel_dir):
 # in code font opens itself, a TLA+ name that
 # one module defines its definition, a commit or merged pull request its page. Every link out is at a commit, never a
 # branch: PIN_LINKS, or the diagram's own when it reads its files at a pin (PIN_LINKS = PIN_G12 in H9).
-PIN_LINKS = "ba87a5fb9306a90648f35e67deaf563c287a9255"      # a commit of pull request #146, 2026.12.04:
+PIN_LINKS = "2b4530aa41f760407a4127b61d98975cfe27f8e7"      # a commit of pull request #146, 2026.12.04:
 # ADR-0082 at R3 and ADR-0083 at R2 (Proposed), `editor/`, tools/OPA-PIN and the bundle step of `checks`, and the
 # reference's WorkflowRun read; after 21d942d, editor/README.md with its run commands. On main when that pull
 # request merges. Before it, PIN_1202 below.

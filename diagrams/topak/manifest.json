@@ -470,7 +470,7 @@
   ],
   "links": 110,
   "links_out": 139,
-  "links_ext": 701
+  "links_ext": 699
  },
  "C1": {
   "file": "C1-principal-seat-cell-2026.10.05.svg",
@@ -1810,7 +1810,7 @@
   ],
   "links": 14,
   "links_out": 38,
-  "links_ext": 370
+  "links_ext": 368
  },
  "H2": {
   "file": "H2-adr-map-2026.10.05.svg",
@@ -2305,7 +2305,7 @@
  },
  "H12": {
   "file": "H12-findings-ledger-2026.10.05.svg",
-  "title": "The findings ledger at the pin: 983 rows of eighteen columns in three parts. 87 applied, 25 declined, 162 carried and still owed, 709 with no disposition, each made under a rule that is not yet in force",
+  "title": "The findings ledger at the pin: 984 rows of eighteen columns in three parts. 87 applied, 25 declined, 162 carried and still owed, 710 with no disposition, each made under a rule that is not yet in force",
   "records": [
    "ADR-0078"
   ],
@@ -2362,13 +2362,13 @@
    "state",
    "statement"
   ],
-  "links": 115,
-  "links_out": 39,
-  "links_ext": 201
+  "links": 117,
+  "links_out": 40,
+  "links_ext": 206
  },
  "H13": {
   "file": "H13-findings-ledger-moves-2026.10.05.svg",
-  "title": "What moved in the findings ledger since it was seeded: two instructions in session and 9 passes wrote 274 dispositions, 45 rows were entered and 34 regraded, between 2026.11.29 and the pin. No checkpoint has measured the ledger yet",
+  "title": "What moved in the findings ledger since it was seeded: two instructions in session and 9 passes wrote 274 dispositions, 46 rows were entered and 34 regraded, between 2026.11.29 and the pin. No checkpoint has measured the ledger yet",
   "records": [],
   "anchors": [
    "ba7fefd",
@@ -2384,8 +2384,8 @@
    "passes"
   ],
   "links": 0,
-  "links_out": 28,
-  "links_ext": 81
+  "links_out": 31,
+  "links_ext": 86
  },
  "H14": {
   "file": "H14-disposition-loop-2026.10.05.svg",
