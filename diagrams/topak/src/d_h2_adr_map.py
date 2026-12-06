@@ -22,7 +22,11 @@ Amended 2026.12.04, with the family's pin, because the corpus gained two records
 Proposed, drawn as a band of their own below the band of 2026.12.02, with the counts of 2026.12.04 and each one's
 header beside it. Neither puts an entry on another record, so the pending count is unchanged. What the diagram says
 of 2026.12.02 stays as drawn, and its counts are now read at that day's pin (lib.PIN_1202); what it says of the two
-new records is compared with the files at the pin (`_check`)."""
+new records is compared with the files at the pin (`_check`).
+
+Amended 2026.12.06, with the family's pin, for ADR-0082 R4 (pull request #148): the lineage view of §3 and the Persona
+drafting of §4, decided and not built. Its header now depends on ADR-0016 and relates to ADR-0035 and ADR-0036
+(HEADER_1204), its last revision is R4 (LAST_R), and its row says so. No other record changed."""
 import math
 import re
 
@@ -260,9 +264,10 @@ R = {
     # ---- drafted 2026.12.04, after G12, both Proposed. Neither index row names a criterion (INDEX_1204).
     82: ("The workflow editor drafts and decides nothing: a React Flow canvas over the files the mechanism loads; "
          "every check run by the program a gate runs; promotion left to the pipeline", "proposed", "",
-         "0030, 0037, 0044, 0054, 0055, 0069",
-         "Drafted 12.04, after G12; R1–R3; a tool beside the pattern; a first slice built, `editor/` (R2); its "
-         "tests run by a workflow, and OPA pinned at the reference (R3); no criterion on the drafter's reading"),
+         "0016, 0030, 0037, 0044, 0054, 0055, 0069",
+         "Drafted 12.04, after G12; R1–R4; a tool beside the pattern; a first slice built, `editor/` (R2); its "
+         "tests run by a workflow, and OPA pinned at the reference (R3); a lineage view and Persona drafting "
+         "decided and not built (R4); no criterion on the drafter's reading"),
     83: ("The lease console reads a plane and composes requests an operator signs: a workflow's leases shown "
          "against the promotion that grants them; an operator's adds and denies are ADR-0050's six", "proposed", "",
          "0031, 0050, 0054, 0055",
@@ -305,8 +310,8 @@ INDEX_1204 = {
 STATUS_1204 = {82: "Proposed · 2026.12.04", 83: "Proposed · 2026.12.04"}
 # header fields, struck text left out and a range written out ("ADR-0059 to ADR-0063" is five records)
 HEADER_1204 = {
-    82: {"Depends on": (30, 37, 44, 54, 55, 69), "Companions": (83,),
-         "Relates to": (7, 45, 49, 59, 60, 67, 70, 73), "Carries a debt against": (33,)},
+    82: {"Depends on": (16, 30, 37, 44, 54, 55, 69), "Companions": (83,),
+         "Relates to": (7, 35, 36, 45, 49, 59, 60, 67, 70, 73), "Carries a debt against": (33,)},
     83: {"Depends on": (31, 50, 54, 55), "Companions": (82,),
          "Relates to": (4, 33, 45, 52, 59, 60, 61, 62, 63, 66), "Carries a debt against": (33,)},
 }
@@ -360,7 +365,7 @@ OWED_1202 = {
 }
 # the last R row of each record's History: the four, and the six older Proposed records revised since 2026.11.17
 LAST_R = {35: "R10", 51: "R5", 54: "R8", 55: "R4", 69: "R8", 77: "R2", 78: "R9", 79: "R4", 80: "R6", 81: "R4",
-          82: "R3", 83: "R2"}
+          82: "R4", 83: "R2"}
 REVISED_SINCE_G12 = (35, 51, 54, 55, 69, 77)    # Proposed records drawn at G12 whose files differ at this pin
 # counts: as stated of G12 with Batch 40 (read at lib.PIN_G12), as they were on 2026.12.02 (read at lib.PIN_1202),
 # and as they are at this diagram's pin (2026.12.04)
@@ -666,7 +671,7 @@ def build():
                "Status note, Pending, Deployment position, Depends on, Companions, Relates to and Carries a debt "
                "against lines and the History rows of ADR-0082 and ADR-0083; the Status and Pending lines and the "
                f"History rows of every record at {lib.PIN_LINKS[:7]}")
-    c.note = lib.AMENDED_1204
+    c.note = lib.AMENDED_1206
     X0 = c.x0
     tw, ig, rp = 330, 20, 22       # tile width, inner gap, region padding
     rgap, band_gap = 60, 110
