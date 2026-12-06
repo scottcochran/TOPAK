@@ -14,6 +14,9 @@ Brought the same day from `1f9bdc0` to the pin `532ea06`, where the ledger holds
 derived document (`LEDGER`, `LEDGER_PARTS`, `LATER_SOURCES`). The commit the new parts name is the pin's, read from
 `lib.PIN_LINKS`.
 
+Brought on 2026.12.06 to the pin `2b4530a`, where the ledger holds one more row, FL-0984, found in session with no
+document (`IN_SESSION`, a fourth part of `LEDGER_PARTS`).
+
 Amended 2026.12.04, with the family's pin, because the tree gained a directory at its top level: `editor/`, a
 prototype editor for workflow files, a first slice of what ADR-0082 (Proposed) describes. It gets a card in the row
 below Layer 4 and a row in section 4's layout table, both from `editor/README.md`. Nothing else is changed, and the
@@ -42,13 +45,15 @@ FINDINGS_TOP = ("README.md", "ledger.tsv", "not-entered.tsv", "passes")
 PASS_FILES = ("pass.txt", "presentation.md", "selection.txt", "sheet.tsv")
 PASSES = ("2026.11.29-1", "2026.11.30-1", "2026.11.30-2", "2026.11.30-3", "2026.12.01-1", "2026.12.01-2",
           "2026.12.01-3", "2026.12.02-1", "2026.12.02-2")
-LEDGER = {"rows": 983, "first": "FL-0001", "last": "FL-0983", "applied": 87, "declined": 25, "carried": 162,
-          "undecided": 709}
-LEDGER_PARTS = {"seed": 829, "later documents": 150, "by hand": 4}     # findings/README.md: the seed; rows after it
+LEDGER = {"rows": 984, "first": "FL-0001", "last": "FL-0984", "applied": 87, "declined": 25, "carried": 162,
+          "undecided": 710}
+LEDGER_PARTS = {"seed": 829, "later documents": 150, "by hand": 4, "in session": 1}     # findings/README.md: the seed; rows after it
 # the rows entered by hand, and their sources; every other row after the seed is from a later derived document
 BY_HAND = ("FL-0939", "FL-0942", ("derived/topak-ai-control-reading-qwen-3.8-reasoning-2026.12.01.md",
                                   "derived/topak-ai-control-reading-qwen-3.8-reasoning-agentic-2026.12.01.md"))
 LATER_SOURCES = 7      # six listed in the README's table, and the one of its last paragraph (2026.12.02)
+# the rows found in session, with no document (findings/README.md, "What gets a row"), and their source
+IN_SESSION = ("FL-0984", "FL-0984", ("session 2026.12.06",))
 NOT_ENTERED = 6                                                          # lines under the header
 # sentences drawn in quotation marks, each to be found in its file (bold marks and line breaks aside)
 QUOTES = {
@@ -143,11 +148,15 @@ def _check():
     _need(sum(LEDGER_PARTS.values()) == LEDGER["rows"], "LEDGER_PARTS does not add up to the ledger's rows")
     after = rows[LEDGER_PARTS["seed"]:]
     hand = [r for r in after if BY_HAND[0] <= r[0] <= BY_HAND[1]]
-    later = [r for r in after if not BY_HAND[0] <= r[0] <= BY_HAND[1]]
-    parts = {"seed": LEDGER_PARTS["seed"], "later documents": len(later), "by hand": len(hand)}
+    sess = [r for r in after if IN_SESSION[0] <= r[0] <= IN_SESSION[1]]
+    later = [r for r in after if not BY_HAND[0] <= r[0] <= BY_HAND[1] and not IN_SESSION[0] <= r[0] <= IN_SESSION[1]]
+    parts = {"seed": LEDGER_PARTS["seed"], "later documents": len(later), "by hand": len(hand),
+             "in session": len(sess)}
     _need(parts == LEDGER_PARTS, f"findings/ledger.tsv: its rows fall into {parts}, recorded {LEDGER_PARTS}")
     _need({r[2] for r in hand} == set(BY_HAND[2]),
           "findings/ledger.tsv: the sources of the rows entered by hand moved")
+    _need({r[2] for r in sess} == set(IN_SESSION[2]),
+          "findings/ledger.tsv: the source of the rows found in session moved")
     srcs = sorted({r[2] for r in later})
     _need(len(srcs) == LATER_SOURCES and all(x.startswith("derived/") for x in srcs),
           f"findings/ledger.tsv: the rows after the seed that are not by hand are from {srcs}, recorded "
@@ -219,7 +228,7 @@ def build():
                "NOTICE, their first lines; CODEOWNERS; manifests/EXCLUDE; manifests/SHA256SUMS-G12; "
                ".github/workflows/checks.yml. Amended 2026.12.04 from: editor/README.md; ADR-0082 (Proposed) Status "
                "line; the tree's top level at " + lib.PIN_LINKS[:7])
-    c.note = lib.AMENDED_1204
+    c.note = lib.AMENDED_1206
     X0, X1 = c.x0, c.x1
     W = X1 - X0
     y = c.y
@@ -760,7 +769,8 @@ def beside_the_layers(c, X0, y, W):
             f"`{lib.PIN_LINKS[:7]}`, "
             f"`{n['first']}` to `{n['last']}`: a seed of {LEDGER_PARTS['seed']} from the self review of 2026.11.11, "
             f"{LEDGER_PARTS['later documents']} from {LATER_NAMED} later derived documents, "
-            f"{LEDGER_PARTS['by hand']} entered by hand.",
+            f"{LEDGER_PARTS['by hand']} entered by hand, {LEDGER_PARTS['in session']} found in session with no "
+            "document.",
             "`findings/not-entered.tsv`: \"lists the items that are deliberately not rows, each with its reason\"; "
             f"{NOT_ENTERED} lines.",
             "`findings/passes/`: a directory for each pass at which rows were dispositioned through "
