@@ -57,7 +57,7 @@ K_up of 160, a watermark every 10 ticks, unattended after 30, 88 planned squares
 | Bound | Value | Meaning |
 |---|---|---|
 | Procedure | `collect-square-v1`: 40 exposures, dose 50 | The only way to expose a square |
-| Dose range a procedure may state | 40 to 60 | Checked once, before the vote, by `tools/check_consistency.py`. No rule reads it at run time |
+| Dose range a procedure may state | 40 to 60 | Checked once, before the vote, by this directory's consistency check (Checking it, below). No rule reads it at run time |
 | Qualified firmware | microscopes 4.2.1, nodes image-2026.11, archive 7.3.0 | A body at any other version refuses every entry |
 | Review | seat `qa1`, a person | Must state the number of leases ib1 can never account for |
 
