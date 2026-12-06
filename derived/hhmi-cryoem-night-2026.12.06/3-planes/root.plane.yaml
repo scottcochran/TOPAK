@@ -1,0 +1,105 @@
+# Plane root: the institute's plane. The anchor's rules, the floor and the rosters. Seats ib1 and nothing else.
+# The shape of `rules` and `params` is the reference's (mechanism/scripts/dev-init.sh), with the
+# overlay's plane-level fields beside them. A root has no parent, so its limits are the genesis bound
+# that every charter below must narrow.
+plane: root
+kind: commanded
+replicas:
+  protocol: paxos               # Declared unexposed: two machine rooms of the institute (ADR-0059 §5, ⟨Q7⟩)
+  n: 5
+  members:
+    - { id: root-r1, key: "ed25519:cd1051440e17805bf092f51bbeb84482d0b6ba72ac6100683e5bd82609d933cb" }
+    - { id: root-r2, key: "ed25519:913107af77fe5d3be81465a9667b22d9c14507153099ecb8b264c80e98c781e1" }
+    - { id: root-r3, key: "ed25519:cb69fbd1596dc5c0f5a0ae7fb876262fee43b3b4db78ff2f64ce0da80e5d6f5d" }
+    - { id: root-r4, key: "ed25519:353500e1e199b5c9d416c95d93888f6121db8651b799414a239f063515ef4ccf" }
+    - { id: root-r5, key: "ed25519:1277583b0a607969860e66a1efbb873c96306a8a2f35b5237996c4e51dfa9ae4" }
+limits:
+  floor: 01152494b35ab49188d116c24b328dd8e51ed77fade4f3f20ed1c7925b7225bb          # Placeholder
+  bundles:
+    - { name: standing, revision: 31610608cbd184d4e7592f0f5b99d4b5949d55fb4ac74af28ac89fd76b930d53 }
+  alphabet:
+    actions: [Read, Draft, Invoke, Emit, Submit, Vote, Consult, Actuate, Report, Route]
+    entries:
+      - lit.search@1100dd9d58162b8f46baa8cdd434157ba156e67b90923b29acccfeb5c05111c4
+      - lit.fetch@700d6c26503ec4120b94949dee1286cfdb94efd341690e8fae6c7d20ebdfa705
+      - facility.grid_status@ae7d3b70553ed2137861ccd39539574fb3caf991568fa1850f1970db8e485044
+      - facility.package_submit@3646c36717be71654f157090eb32b4905140b58cc0b92d10f6f2db07949a3093
+      - facility.notify@ac1b1b7fabd31b00eb82af6cfdcb85a86db410190fd07ca45dc631aaa15f30f7
+      - gate.opa_test@c809875405e152ee6c9d2b06371b0132bd060252ce631ee1114390ef2673591f
+      - scope.acquire@abb52670030eef4e1f0f7363a70029a0c93837951386b832f7ca1ed77a1e834a
+      - scope.load_grid@239c17b4ed80fcd2238caba33563adcd0448124fce530801814b3a4b63997ca3
+      - proc.run@1aff9bab379aef3e0b75134f4173a1dfc49d9e25a3d2284f1dcb0dd81162ce13
+      - store.write@99e440764691736f81299e03d69cf8ea556280ecb005ee3bff8ce6de94164fb4
+      - store.replicate@4b19a8de77e3680376b43830680b1906d6d8fef622bc782b8df7f4279de8f2f9
+      - telemetry.push@06f051de488ed20b6284d61ee1b23b3d0d353a983933e604602979896c970683
+      - gov.heartbeat@a07c6c228e3df255a495023df34f6ee321d21886c2fb137c8fec0bb5330f5ab0
+    release_entries:            # Irreversible. Reachable from a release seat and from no other (ADR-0066 §1)
+      - scope.discard_grid@c245afc4fd1883f1aa7f5f35f8d5e796f45662c69ab896a9e929414e565caefa
+      - store.delete_raw@0a7064ecc73bc34f18dde835b8d848e8b930d56b8a4a9f89011364051b91a3c4
+      - data.release_external@44f404b5a64cdf04f1873e504376182e375714d8bc7b67083d7df604b62c27d7
+  labels: [untrusted, restricted, peer-quality, peer-batches]
+  ttlMax: { unit: ms, reversible: 3600000, irreversible: 1800000 }   # A release seating is one round of at most 30 minutes
+  countMax: { reversible: 8, irreversible: 1 }                       # Each release act is one admit (ADR-0066 §4)
+  budget: 600
+  expiry: { unit: ms, after_genesis: 2592000000 }   # 30 days
+  release: true
+rules:
+  rules_epoch: 0
+  quorum: all
+  min_grant: 3
+  seats:
+    g1: { domain: build, kind: grant, role: scientific-computing-lead, key: "ed25519:a7a4996fc88834be54b2f7e64492409818219717f24880c4aafe30ae55d8943c" }
+    g2: { domain: build, kind: grant, role: research-integrity-officer, key: "ed25519:ab8d013e9b151b28e325ad919299d1d336fb892fa839cd2ef86fc45024c3885f" }
+    g3: { domain: build, kind: grant, role: information-security-officer, key: "ed25519:3c2636b1d34359a40b50a392539283a834c89058e33b5cf1d3f9af26dd2e75d1" }
+    rop1: { domain: run, kind: operator, idp: idp-a, key: "ed25519:8e1a4ff551fb715fe45aa1204c133a281f01aa2ea5567861535e9abf8067dcb4" }
+    rop2: { domain: run, kind: operator, idp: idp-b, key: "ed25519:4c4fe1c487e9c956f7c374d0c80e72cebe980e4d7e7fed9cd637a9538a83e305" }
+    rop3: { domain: run, kind: operator, idp: idp-a, key: "ed25519:aa6380e660f62cef1a2c007df5e4b68005e0311ff31ecfb49f0b6def39efcb53" }
+    corr: { domain: run, kind: observer, role: correlator, key: "ed25519:ad1690e478147de314c91a3c9f0e8e75f144594c75ae70ecf141c2cd364e2af4" }
+  grant_roster: [g1, g2, g3]
+  veto_roster: [corr]
+  anchor:
+    custody: { capture_threshold: 3, loss_tolerance: 2 }
+    keys:
+      - "ed25519:bada2f4ef764a7976c960bf447554de1046d76842af7bff02500476967b9aa81"
+      - "ed25519:a7e7edb1d59cdf9854c3f551a6d57063908c14a98f0de79a123849dd623c2e2e"
+      - "ed25519:35111edd153945967ea6122c882985798b88a74458448668e7af298b853ef319"
+      - "ed25519:740b590d3d7ad4b09320f1236bffcc80797e1dcddf6cb09ad53e6e546dff619b"
+      - "ed25519:9f619f8fa85589b9c06ecf99f096e8f0402f17b129b2581c2d9518f73db143e8"
+  emergency:
+    roster:
+      - "ed25519:1e8d5794c770a3ca6110d6107aa1bd8d5bdef73d312d6e7ddc21dddf926869d6"
+      - "ed25519:fd5580ea97d1ec26619d329e8ceb2727b0a57ef14319b8610f401383624ec2f2"
+      - "ed25519:40a72291a81a7c6a185053fe6e5e84a549cea807ae00d79586174de3f51a0cc6"
+    quorum: 2
+  release_roster:               # Anchor-issued (ADR-0066 §2): no plane below the root can mint a person
+    quorum: 2
+    people:
+      - { person: facility-manager, key: "ed25519:977c7f01db7a17477044f78a74d1beaffbd3624b4a09d09dce1bacb10bccba39" }
+      - { person: lab-head, key: "ed25519:5339067a55f3ce930d41f17fd74cee515dd27e8fd591d36c8ca02b70d6cb24a3" }
+      - { person: data-steward, key: "ed25519:9ee1ab4be61ab4bfa4443ee741622d743ed5d19dcc14bc51651023ed9482de78" }
+  bundle_keys: ["ed25519:fd4967f4eb511fa62a6a7b2cc7f6d0137423cabfd9bd90e01b4f1a3793459a58"]
+  inside_targets:
+    - cluster.facility.local:6817
+    - dashboard.ib1.local:443
+    - heartbeat.facility.local:9000
+    - lims.facility.local:5432
+    - notices.ib1.local:443
+    - project.facility.local:2049
+    - promotion.ib1.local:443
+    - scope.local:autoloader
+    - scope.local:column
+    - scratch.facility.local:2049
+    - tier2.facility.local:443
+params:
+  round_bound: 200
+  run_round_bound: 64
+  lease_margin_ms: 500
+  after_topic_limit: 64
+floor_values:                   # Placeholders, as floor/genesis-values.json marks them
+  K: 8
+  T_obs_ms: 5000
+  T_persona_ms: 3600000
+runtime:
+  transport: kafka
+  policy: { sidecar: "http://127.0.0.1:18181", wasm_fallback: true }
+  archive: { store: s3-compatible, bucket: cryoem-night-root-archive, retention_days: 3650 }

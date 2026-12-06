@@ -1,0 +1,46 @@
+# Charter of plane ib1, the facility's intent boundary. Voted at root by its grant seats (ADR-0059 §1).
+# The schema is closed: a capability that is not a field here is not carried.
+plane: ib1
+replicas:
+  protocol: paxos               # Declared unexposed: the facility's control cluster, in a locked room (ADR-0059 §5, ⟨Q7⟩)
+  n: 3
+  certificate: 2
+  members:
+    - { id: ib1-r1, key: "ed25519:a2137b8741661cd8cb29d3823b46f4dec72fb2304275c06758b2ff1d7d2def1f" }
+    - { id: ib1-r2, key: "ed25519:bd1e29226779a491e8dc1931eb98ab055ed087ad7bc26c4f156be3ec230e3ab6" }
+    - { id: ib1-r3, key: "ed25519:2dfbb443526c011fd08abbce33c07d87b23dc7e7d4f59a4130f9e0fb2256d18c" }
+kind: commanded
+parent: root
+fences:
+  root: { epoch: 1, index: 2310 }
+floor: 01152494b35ab49188d116c24b328dd8e51ed77fade4f3f20ed1c7925b7225bb          # Placeholder. The federation stage is unwritten (ADR-0067 §5)
+bundles:
+  - { name: standing, revision: 31610608cbd184d4e7592f0f5b99d4b5949d55fb4ac74af28ac89fd76b930d53 }
+  - { name: command, revision: a54d7e8a9984ed57018778ce460153595df1afd1c7877908716da12a6678ec8e }
+alphabet:
+  actions: [Read, Draft, Invoke, Emit, Submit, Vote, Consult, Actuate, Report, Route]
+  entries:
+    - lit.search@1100dd9d58162b8f46baa8cdd434157ba156e67b90923b29acccfeb5c05111c4
+    - lit.fetch@700d6c26503ec4120b94949dee1286cfdb94efd341690e8fae6c7d20ebdfa705
+    - facility.grid_status@ae7d3b70553ed2137861ccd39539574fb3caf991568fa1850f1970db8e485044
+    - facility.package_submit@3646c36717be71654f157090eb32b4905140b58cc0b92d10f6f2db07949a3093
+    - facility.notify@ac1b1b7fabd31b00eb82af6cfdcb85a86db410190fd07ca45dc631aaa15f30f7
+    - facility.record_review@aa5be175b9e8a3dad23e434089865a1d7053ff710ae7f09afdc9f99831b6e1ff
+    - gate.opa_test@c809875405e152ee6c9d2b06371b0132bd060252ce631ee1114390ef2673591f
+    - scope.acquire@abb52670030eef4e1f0f7363a70029a0c93837951386b832f7ca1ed77a1e834a
+    - scope.load_grid@239c17b4ed80fcd2238caba33563adcd0448124fce530801814b3a4b63997ca3
+    - proc.run@1aff9bab379aef3e0b75134f4173a1dfc49d9e25a3d2284f1dcb0dd81162ce13
+    - store.write@99e440764691736f81299e03d69cf8ea556280ecb005ee3bff8ce6de94164fb4
+    - store.replicate@4b19a8de77e3680376b43830680b1906d6d8fef622bc782b8df7f4279de8f2f9
+    - telemetry.push@06f051de488ed20b6284d61ee1b23b3d0d353a983933e604602979896c970683
+    - gov.heartbeat@a07c6c228e3df255a495023df34f6ee321d21886c2fb137c8fec0bb5330f5ab0
+  release_entries:
+    - scope.discard_grid@c245afc4fd1883f1aa7f5f35f8d5e796f45662c69ab896a9e929414e565caefa
+    - store.delete_raw@0a7064ecc73bc34f18dde835b8d848e8b930d56b8a4a9f89011364051b91a3c4
+    - data.release_external@44f404b5a64cdf04f1873e504376182e375714d8bc7b67083d7df604b62c27d7
+labels: [untrusted, restricted, peer-quality, peer-batches]
+ttlMax: { unit: ms, reversible: 3600000, irreversible: 1800000 }
+countMax: { reversible: 8, irreversible: 1 }
+budget: 300
+expiry: { unit: ms, after_seating: 172800000 }   # 48 hours: seating, the 12-hour intent, and the reading of its record
+release: true                   # A release seat may be seated here, and nowhere below (ADR-0066 §2)

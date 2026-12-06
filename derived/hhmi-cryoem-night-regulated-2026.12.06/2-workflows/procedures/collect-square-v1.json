@@ -1,0 +1,17 @@
+{
+ "id": "collect-square-v1",
+ "entry": "scope.acquire",
+ "status": "ILLUSTRATIVE. The driver commands are invented. No Model Hardware Standard driver was read",
+ "developed_by": "the staff DAG's planning cell, by day, with the facility's microscopist",
+ "parameters": {"exposures": 40, "dose": 50},
+ "free_inputs": ["slot", "square"],
+ "steps": [
+  {"write": "stage.goto_square", "from": ["slot", "square"]},
+  {"read": "stage.drift_pm_s", "until_below": 500, "timeout_ticks": 2},
+  {"write": "optics.autofocus"},
+  {"write": "detector.set_dose", "value": 50},
+  {"write": "detector.record_movies", "count": 40},
+  {"write": "beam.blank"}
+ ],
+ "extent_ticks": 12
+}
