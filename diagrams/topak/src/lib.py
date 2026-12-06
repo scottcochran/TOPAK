@@ -48,7 +48,8 @@ AMENDED_1202 = ("amended 2026.12.02, after Genesis Checkpoint G12 (2026.11.16) a
 AMENDED_1204 = ("amended 2026.12.04, after Genesis Checkpoint G12 (2026.11.16) and Theory of Operation rev 16 and "
                 "before the next cut: ADR-0078 to ADR-0083 are Proposed, and the dependent entries of ADR-0078 to "
                 "ADR-0081 are pending")
-# The diagrams amended on 2026.12.06 (H1, H12, H13): one ledger row, FL-0984, found in session; no record changed.
+# The diagrams amended on 2026.12.06: H1, H12, H13 for one ledger row, FL-0984, found in session (pull request #150);
+# H2 for ADR-0082 R4 (pull request #148).
 AMENDED_1206 = ("amended 2026.12.06, after Genesis Checkpoint G12 (2026.11.16) and Theory of Operation rev 16 and "
                 "before the next cut: ADR-0078 to ADR-0083 are Proposed, and the dependent entries of ADR-0078 to "
                 "ADR-0081 are pending")
@@ -91,10 +92,10 @@ def list_at(root, commit, rel_dir):
 # in code font opens itself, a TLA+ name that
 # one module defines its definition, a commit or merged pull request its page. Every link out is at a commit, never a
 # branch: PIN_LINKS, or the diagram's own when it reads its files at a pin (PIN_LINKS = PIN_G12 in H9).
-PIN_LINKS = "2b4530aa41f760407a4127b61d98975cfe27f8e7"      # a commit of pull request #146, 2026.12.04:
-# ADR-0082 at R3 and ADR-0083 at R2 (Proposed), `editor/`, tools/OPA-PIN and the bundle step of `checks`, and the
-# reference's WorkflowRun read; after 21d942d, editor/README.md with its run commands. On main when that pull
-# request merges. Before it, PIN_1202 below.
+PIN_LINKS = "d66eda9ebfe804d0a392f202ecc189d317d8a85d"      # the merge of pull request #148, 2026.12.06: ADR-0082
+# at R4 (a lineage view in §3, Persona drafting in §4) and ADR-0083 at R2 (Proposed); FL-0984 in findings/ledger.tsv
+# with its findings/README.md paragraph (pull request #150); `editor/`, tools/OPA-PIN, the bundle step of `checks`,
+# and the reference's WorkflowRun read (pull request #146). On main. Before it, 2b4530a (#150) and PIN_1202 below.
 # The family's pin on 2026.12.02, kept for what H2 states as of that day: its counts are read here.
 PIN_1202 = "030638797ae4e8cd6ba6a4e7836bc61e2f9daf9e"
 # The Theory of Operation is one file, rewritten at each revision; a revision is read at its tag.

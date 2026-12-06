@@ -470,7 +470,7 @@
   ],
   "links": 110,
   "links_out": 139,
-  "links_ext": 699
+  "links_ext": 701
  },
  "C1": {
   "file": "C1-principal-seat-cell-2026.10.05.svg",
@@ -1810,7 +1810,7 @@
   ],
   "links": 14,
   "links_out": 38,
-  "links_ext": 368
+  "links_ext": 370
  },
  "H2": {
   "file": "H2-adr-map-2026.10.05.svg",
@@ -1901,7 +1901,7 @@
    "ADR-0082",
    "ADR-0083"
   ],
-  "links": 200,
+  "links": 203,
   "links_out": 52,
   "links_ext": 204
  },
