@@ -40,9 +40,12 @@ try {
   const page = await context.newPage();
   const problems = [];
   const elsewhere = [];
-  page.on("console", (m) => m.type() === "error" && problems.push(m.text()));
-  page.on("pageerror", (e) => problems.push(String(e)));
-  page.on("request", (r) => !r.url().startsWith(ORIGIN) && !r.url().startsWith("data:") && !r.url().startsWith("blob:") && elsewhere.push(r.url()));
+  const watch = (pg) => {
+    pg.on("console", (m) => m.type() === "error" && problems.push(m.text()));
+    pg.on("pageerror", (e) => problems.push(String(e)));
+    pg.on("request", (r) => !r.url().startsWith(ORIGIN) && !r.url().startsWith("data:") && !r.url().startsWith("blob:") && elsewhere.push(r.url()));
+  };
+  watch(page);
 
   const t = (id) => page.getByTestId(id);
   const choose = async (label, option, scope = page) => {
@@ -104,6 +107,164 @@ try {
   await page.getByText("A save writes the same bytes.").waitFor();
   assert.equal(await save(), saved);
   step("a saved file, opened and saved again, is the same bytes");
+
+  // ---- the canvas in a window of its own ----
+  // Node b sits below every other node: true after the drag below, and of no layout the editor computes.
+  const bLowest = async (pg) => {
+    const box = (id) => pg.locator(`.react-flow__node[data-id="${id}"]`).boundingBox();
+    const b = await box("b");
+    for (const id of ["s", "c", "j"]) {
+      const o = await box(id);
+      if (b.y < o.y + o.height) return false;
+    }
+    return true;
+  };
+  const undock = async () => {
+    const [w] = await Promise.all([context.waitForEvent("page"), t("undock-canvas").click()]);
+    watch(w);
+    await w.waitForSelector(".react-flow__node");
+    return w;
+  };
+  let canvas = await undock();
+  await t("canvas-undocked").waitFor();
+  assert.equal(await page.locator(".react-flow").count(), 0);
+  assert.equal(await canvas.locator(".react-flow__node").count(), 4);
+  assert.equal(await canvas.locator(".react-flow__edge").count(), 4);
+  assert.match(await canvas.getByTestId("kind-heading").innerText(), /^DAG/);
+  await canvas.getByTestId("draft-banner").waitFor();
+  await assert.rejects(canvas.getByRole("button", { name: /^(run|deploy|load|grant|vote|approve|open|save)\b/i }).first().waitFor({ timeout: 300 }));
+  await canvas.screenshot({ path: new URL("canvas-window.png", out).pathname });
+  step("the canvas undocks into its own window, which draws the same file and has no control that opens, saves or decides");
+
+  await canvas.locator('.react-flow__node[data-id="b"]').click();
+  await page.getByText("Node b: one round of one cell").waitFor();
+  const outward = canvas.locator('.react-flow__node[data-id="b"]').getByText("reaches outward");
+  assert.equal(await outward.count(), 0);
+  await page.getByRole("checkbox", { name: "reaches outward" }).check();
+  await outward.waitFor();
+  await page.getByRole("checkbox", { name: "reaches outward" }).uncheck();
+  await outward.waitFor({ state: "detached" });
+  await page.getByRole("row", { name: /^e1 / }).click();
+  await canvas.locator(".react-flow__edge.selected").waitFor();
+  assert.equal(await save(), saved);
+  step("a pick in the canvas's window reaches the forms, and an edit in the forms reaches the canvas's window");
+
+  assert.equal(await bLowest(canvas), false);
+  const grip = await canvas.locator('.react-flow__node[data-id="b"]').boundingBox();
+  await canvas.mouse.move(grip.x + 140, grip.y + 12);
+  await canvas.mouse.down();
+  await canvas.mouse.move(grip.x + 140, grip.y + 500, { steps: 12 });
+  await canvas.mouse.up();
+  assert.equal(await bLowest(canvas), true);
+  await Promise.all([canvas.waitForEvent("close"), canvas.getByTestId("dock-canvas").click()]);
+  await page.waitForSelector(".react-flow__node");
+  assert.equal(await page.locator(".react-flow__node").count(), 4);
+  assert.equal(await bLowest(page), true);
+  step("docking closes the window and puts the canvas back, with a node where it was dragged to");
+
+  canvas = await undock();
+  assert.equal(await bLowest(canvas), true);
+  await canvas.close();
+  await page.waitForSelector(".react-flow__node");
+  assert.equal(await bLowest(page), true);
+  await page.getByRole("button", { name: "Tidy layout" }).click();
+  await page.waitForFunction(() => document.querySelectorAll(".react-flow__node").length === 4);
+  await page.waitForTimeout(400);
+  assert.equal(await bLowest(page), false);
+  await inView();
+  assert.equal(await save(), saved);
+  step("closing the canvas's window docks it, and the file is the same bytes after all of it");
+
+  const stray = await context.newPage();
+  watch(stray);
+  await stray.goto(`${ORIGIN}/?canvas`);
+  await stray.getByTestId("canvas-alone").waitFor();
+  await stray.close();
+  step("the canvas's page, opened with no editor window behind it, says so and draws nothing");
+
+  // ---- authoring in the canvas: the menu and the keys ----
+  const node = (id, pg = page) => pg.locator(`.react-flow__node[data-id="${id}"]`);
+  const count = (what, pg = page) => pg.locator(`.react-flow__${what}`).count();
+  const sWas = await node("s").boundingBox();
+  const pane = await page.locator(".react-flow__pane").boundingBox();
+  await page.locator(".react-flow__pane").click({ button: "right", position: { x: 200, y: 60 } });
+  await page.getByRole("menuitem", { name: /^Add a node here/ }).click();
+  await node("n1").waitFor();
+  await page.getByText("Node n1: one round of one cell").waitFor();
+  await page.waitForTimeout(300);
+  const n1 = await node("n1").boundingBox();
+  assert.ok(Math.abs(n1.x + n1.width / 2 - (pane.x + 200)) < 8, "the new node is not under the pointer, across");
+  assert.ok(Math.abs(n1.y + n1.height / 2 - (pane.y + 60)) < 8, "the new node is not under the pointer, down");
+  assert.deepEqual(await node("s").boundingBox(), sWas);
+  step("a right click on the empty canvas offers a node there, and adding it moves no other node");
+
+  await node("n1").click({ button: "right" });
+  await page.getByRole("menuitem", { name: /^Add an edge from n1…/ }).waitFor();
+  await page.waitForTimeout(300);
+  await page.screenshot({ path: new URL("canvas-menu.png", out).pathname, clip: { x: 400, y: 80, width: 900, height: 520 } });
+  await page.getByRole("menuitem", { name: /^Add an edge from n1…/ }).click();
+  await t("linking").waitFor();
+  await node("j").click();
+  await t("linking").waitFor({ state: "detached" });
+  await page.locator(".react-flow__edge.selected").waitFor();
+  assert.equal(await count("edge"), 5);
+  await page.locator('[data-edge="e5"]').click({ button: "right" });
+  await page.getByRole("menuitem", { name: /^Make it chosen/ }).click();
+  await page.waitForFunction(() => document.querySelector('[data-edge="e5"]')?.textContent?.includes("CHOSEN"));
+  await page.keyboard.press("k");
+  await page.waitForFunction(() => document.querySelector('[data-edge="e5"]')?.textContent?.includes("computed"));
+  step("a node's menu starts an edge and a click on another node ends it; the edge's menu and K change its kind");
+
+  await page.keyboard.press("Delete");
+  await page.waitForFunction(() => document.querySelectorAll(".react-flow__edge").length === 4);
+  await page.keyboard.press("Control+z");
+  await page.waitForFunction(() => document.querySelectorAll(".react-flow__edge").length === 5);
+  await page.keyboard.press("Control+Shift+z");
+  await page.waitForFunction(() => document.querySelectorAll(".react-flow__edge").length === 4);
+  await page.keyboard.press("Control+z");
+  await node("n1").click();
+  await page.keyboard.press("s");
+  await node("n1").getByText("sink").waitFor();
+  await page.keyboard.press("e");
+  await t("linking").waitFor();
+  await page.keyboard.press("Escape");
+  await t("linking").waitFor({ state: "detached" });
+  const n1Was = await node("n1").boundingBox();
+  await page.keyboard.press("Backspace");
+  await node("n1").waitFor({ state: "detached" });
+  assert.equal(await count("edge"), 4);
+  await page.keyboard.press("Control+z");
+  await node("n1").waitFor();
+  assert.equal(await count("edge"), 5);
+  assert.deepEqual(await node("n1").boundingBox(), n1Was);
+  await page.keyboard.press("Control+y");
+  await node("n1").waitFor({ state: "detached" });
+  assert.equal(await save(), saved);
+  await t("canvas-frame").focus();
+  await page.keyboard.press("?");
+  await page.getByRole("dialog", { name: "Keys in the canvas" }).waitFor();
+  await page.keyboard.press("Escape");
+  await page.getByRole("dialog").waitFor({ state: "detached" });
+  step("Delete, undo and redo, S, E and Esc act from the keys; an undo brings a deleted node back where it was; with the node gone again the file is the same bytes");
+
+  canvas = await undock();
+  await canvas.keyboard.press("n");
+  await node("n1", canvas).waitFor();
+  await page.getByText("Node n1: one round of one cell").waitFor();
+  await node("n1", canvas).click({ button: "right" });
+  await canvas.getByRole("menuitem", { name: /^Delete node n1/ }).click();
+  await node("n1", canvas).waitFor({ state: "detached" });
+  await canvas.keyboard.press("Control+z");
+  await node("n1", canvas).waitFor();
+  await canvas.keyboard.press("Control+z");
+  await node("n1", canvas).waitFor({ state: "detached" });
+  await Promise.all([canvas.waitForEvent("close"), canvas.getByTestId("dock-canvas").click()]);
+  await page.waitForSelector(".react-flow__node");
+  await page.getByRole("button", { name: "Tidy layout" }).click();
+  await page.waitForTimeout(400);
+  await inView();
+  assert.equal(await save(), saved);
+  step("the same keys and menu act in the canvas's own window, on the file the editor's window holds");
 
   // ---- a cycle in a dag is refused, and is not a mesh until the author says so ----
   await t("add-edge").click();

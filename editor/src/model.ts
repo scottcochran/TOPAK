@@ -259,6 +259,56 @@ export function setKind(d: Definition, kind: Kind, n?: number): Definition {
   return { ...d, kind, budget: null };
 }
 
+// ---- what the canvas may ask for -------------------------------------------------------------------
+// The canvas's menu and keys make edits by naming one of these, and the editor's window applies it to the file
+// it holds. A command that names a node or an edge the file no longer has changes nothing.
+
+export type Selection =
+  | { type: "workflow" }
+  | { type: "node"; id: string }
+  | { type: "edge"; id: string }
+  | { type: "orchestrator" };
+
+export type Action =
+  | { type: "add-node" }
+  | { type: "connect"; from: string; to: string }
+  | { type: "remove-node"; id: string }
+  | { type: "remove-edge"; id: string }
+  | { type: "root"; id: string }
+  | { type: "sink"; id: string }
+  | { type: "outward"; id: string }
+  | { type: "edge-kind"; id: string };
+export type Command = Action | { type: "undo" } | { type: "redo" };
+
+/** Apply one action. `pick` is what the editor then selects, when the action says. */
+export function act(d: Definition, a: Action): { def: Definition; pick?: Selection } {
+  const node = (id: string) => id in d.nodes;
+  switch (a.type) {
+    case "add-node": {
+      const r = addNode(d);
+      return { def: r.def, pick: { type: "node", id: r.id } };
+    }
+    case "connect": {
+      if (!node(a.from) || !node(a.to)) return { def: d };
+      const r = addEdge(d, a.from, a.to);
+      return { def: r.def, pick: { type: "edge", id: r.id } };
+    }
+    case "remove-node":
+      return node(a.id) ? { def: removeNode(d, a.id), pick: { type: "workflow" } } : { def: d };
+    case "remove-edge":
+      return a.id in d.edges ? { def: removeEdge(d, a.id), pick: { type: "workflow" } } : { def: d };
+    case "root":
+      return { def: node(a.id) && d.root !== a.id ? { ...d, root: a.id } : d };
+    case "sink":
+      if (!node(a.id)) return { def: d };
+      return { def: { ...d, sinks: d.sinks.includes(a.id) ? d.sinks.filter((s) => s !== a.id) : [...d.sinks, a.id].sort() } };
+    case "outward":
+      return { def: node(a.id) ? setNode(d, a.id, { outward: !d.nodes[a.id].outward }) : d };
+    case "edge-kind":
+      return { def: a.id in d.edges ? setEdge(d, a.id, { kind: d.edges[a.id].kind === "chosen" ? "computed" : "chosen" }) : d };
+  }
+}
+
 export const hasChosen = (d: Definition): boolean => Object.values(d.edges).some((e) => e.kind === "chosen");
 
 /** What the file is, as the text the reference is asked about. Two spaces, as a person would keep it. */

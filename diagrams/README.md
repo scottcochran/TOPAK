@@ -83,7 +83,7 @@ own key takes that key as its id: a record (`H2-adr-map-2026.10.05.svg#ADR-0057`
 the sources' own names, so a link stays good when a layout changes.
 
 **The pins.** Every link out opens `github.com/scottcochran/TOPAK/blob/<commit>/…` at a commit, never a branch:
-`PIN_LINKS` in [`topak/src/lib.py`](topak/src/lib.py) (`d66eda9`, the merge of pull request #148 on main, 2026.12.06), or
+`PIN_LINKS` in [`topak/src/lib.py`](topak/src/lib.py) (`b354320`, 2026.12.07, the first commit of the pull request that moved it, on main once that merges), or
 `PIN_G12` for H9, which reads its files there; the Theory of Operation at its revision's tag (`PIN_TOO_REV14`
 to `16`). Lines are found in the file at that commit with git ([`topak/src/sources.py`](topak/src/sources.py)), not in
 the tree, so a link lands on the line it was made for after the file moves on. A heading of a Markdown file is opened
@@ -400,6 +400,16 @@ The release is the tag `diagrams-v0.8.0` on `317cadf`, the merge of pull request
 85 SVGs with `pins.json` and `SHA256SUMS`. Its message corrects that of `diagrams-v0.7.0`, which says B11 and H2
 print the pin's short name; B11 and H1 do. Checked after the release: every SVG's checksum matches the tree at the
 tag, `pins.json` names the tag and `PIN_LINKS` `d66eda9`, and the Pages site names the tag.
+
+**Pin moved, links only, 2026.12.07; not yet released.** [`editor/README.md`](../editor/README.md) gained two rows
+of its first table, a row of its layout table and a clause of its test table: the canvas in a window of its own,
+and a menu and keys for authoring on the canvas. H1 reads that file at the pin and checks it equal to the tree, so
+`PIN_LINKS` moved to `b354320`, the commit that changes it. H1 quotes none of the lines that changed. **Not
+changed:** every diagram's drawing and text, but for the pin's short name, which B11, H1 and H2 print; 84 diagrams
+changed in their links, and H9, which reads at `PIN_G12`, did not change. The family is still 85 diagrams. Checked:
+85 diagrams build with no error or warning, and a second run under `PYTHONHASHSEED=1` gives the same bytes; with
+every link stripped, only B11, H1 and H2 differ from main, each in the pin's short name alone; `check-links.py`
+(`55124504f6288a66`) accepts 29,072 links. `check-heading-anchors.py` was not run.
 
 | Id | Diagram | What it shows |
 |---|---|---|

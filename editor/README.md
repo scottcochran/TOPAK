@@ -13,6 +13,8 @@ the page it was served from, and has no control that runs, deploys, loads, grant
 |---|---|
 | **Opens** | A `workflow.json`, the issued rules whose `seats` the load check reads, and a list that names digests. Two examples are built in: the dag and the mesh of the reference's own test support |
 | **Draws** | Each node as a seating. A computed edge is solid with a closed arrow and the word `computed`. A chosen edge is dashed with an open arrow and the word `CHOSEN`. The kind, the mesh budget and the orchestrator are above the canvas |
+| **Undocks** | The canvas moves to a window of its own with **Undock**, and back with **Dock** or by closing that window. The editor's window keeps the file, and sends it to the canvas's window on every change. A node stays where it was dragged to across the move |
+| **Authors on the canvas** | A right click opens a menu for what is under the pointer: add a node there, start an edge from a node, make a node the root, mark it as a sink or as reaching outward, change an edge between computed and chosen, delete a node or an edge. The same edits have keys, listed by **Keys** above the canvas or by `?`: `N`, `E`, `R`, `S`, `O`, `K`, Delete. Undo and redo cover every edit to the open file, from the canvas or the forms, and are forgotten when a file is opened |
 | **Lists** | Every node, edge and digest again as a table, so that nothing is only in the picture. Every edit can be made from the tables and the forms |
 | **Checks** | `Definition::parse` and `Definition::check`, compiled from `mechanism/crates/topak-core` to WebAssembly and called. They are not rewritten. The page names the commit and the digests of what it asks |
 | **Saves** | The reference's `canonical_json` of the parsed definition, and shows the artifact digest of those bytes before the save. A file the reference does not parse cannot be saved as a workflow |
@@ -70,7 +72,7 @@ npm run preview    # serves dist/ on http://127.0.0.1:4173, until Ctrl-C
 |---|---|---|
 | Fixtures | `cd wasm && cargo test` | The files in `fixtures/` are what the reference's test support and the native checks produce today. `TOPAK_EDITOR_WRITE_FIXTURES=1 cargo test` writes them again |
 | Checks in the page's form | `npm test` | The WebAssembly module gives the native report, byte for byte, on every fixture. Edits made through the model give files the reference judges as expected |
-| The page | `npm run build && npm run smoke` | In a real browser: both examples open and save with the native digest, a saved file opened and saved again is the same bytes, a cycle in a dag is refused and stays a dag, the overlay file is refused and not savable, and no request leaves the page's origin |
+| The page | `npm run build && npm run smoke` | In a real browser: both examples open and save with the native digest, a saved file opened and saved again is the same bytes, the canvas undocks into its own window and docks again with the file unchanged, the menu and the keys add, join, change, delete and undo in both windows, a cycle in a dag is refused and stays a dag, the overlay file is refused and not savable, and no request leaves the page's origin |
 
 `npm run smoke` drives Chromium through Playwright, which the lockfile pins. The browser itself is not a package:
 `npx playwright install chromium` fetches the build that version names.
@@ -92,6 +94,7 @@ so the checks in the page are built from what the reference is built from.
 | `src/model.ts` | The file's shape and every edit, with no drawing in it |
 | `src/check.ts` | The call into the module |
 | `src/Canvas.tsx`, `Outline.tsx`, `Inspector.tsx`, `ChecksPanel.tsx`, `App.tsx` | The canvas, the tables, the forms, the check results and the page |
+| `src/CanvasWindow.tsx` | The canvas's own window, `index.html?canvas`: the canvas alone, drawn from what the editor's window sends it |
 | `tests/` | The tests above |
 
 ## Known limits of the drawing
