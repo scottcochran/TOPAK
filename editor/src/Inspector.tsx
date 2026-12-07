@@ -26,7 +26,7 @@ import {
 export interface SeatInfo {
   kind: string;
   domain: string;
-  rung: number;
+  rung?: number; // the reference's rules give a seat no rung today
 }
 
 interface Common {
@@ -47,7 +47,7 @@ function SeatingForm(p: { s: Seating; set(patch: Partial<Seating>): void; book: 
           label="Seat"
           value={s.seat ?? ""}
           onChange={(seat) => set({ seat })}
-          options={declared.map(([id, d]) => ({ value: id, label: `${id} · ${d.kind}, ${d.domain}, rung ${d.rung}` }))}
+          options={declared.map(([id, d]) => ({ value: id, label: `${id} · ${d.kind}, ${d.domain}${typeof d.rung === "number" ? `, rung ${d.rung}` : ""}` }))}
           help={`From the issued rules. The reference wants a ${p.want} seat in Run.`}
         />
       ) : (

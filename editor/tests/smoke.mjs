@@ -108,6 +108,45 @@ try {
   assert.equal(await save(), saved);
   step("a saved file, opened and saved again, is the same bytes");
 
+  // ---- a rename leaves the picture as it was, and a seat's label says only what the rules say ----
+  const boxes = async () => {
+    const out = {};
+    for (const n of await page.locator(".react-flow__node").all()) out[await n.getAttribute("data-id")] = await n.boundingBox();
+    return out;
+  };
+  const rename = async (to) => {
+    await page.getByRole("textbox", { name: "Name", exact: true }).fill(to);
+    await page.keyboard.press("Enter");
+    await page.locator(`.react-flow__node[data-id="${to}"]`).waitFor();
+    await page.waitForTimeout(400);
+  };
+  // Node c is dragged first, so that a layout computed again would show: it would put c back.
+  const tidyWas = await boxes();
+  await page.mouse.move(tidyWas.c.x + 60, tidyWas.c.y + 10);
+  await page.mouse.down();
+  await page.mouse.move(tidyWas.c.x + 60, tidyWas.c.y - 30, { steps: 8 });
+  await page.mouse.up();
+  await page.locator('.react-flow__node[data-id="b"]').click();
+  const { b: bWas, ...othersWere } = await boxes();
+  assert.notDeepEqual(othersWere.c, tidyWas.c);
+  await rename("review");
+  const { review, ...others } = await boxes();
+  assert.deepEqual(review, bWas);
+  assert.deepEqual(others, othersWere);
+  await rename("b");
+  assert.deepEqual(await boxes(), { b: bWas, ...othersWere });
+  assert.equal(await save(), saved);
+  await page.getByRole("combobox", { name: "Seat", exact: true }).click();
+  const seatLabels = await page.getByRole("option").allInnerTexts();
+  assert.ok(seatLabels.includes("wb · thinker, run"), seatLabels.join("; "));
+  assert.ok(!seatLabels.some((l) => /undefined/.test(l)), seatLabels.join("; "));
+  await page.keyboard.press("Escape");
+  await page.getByRole("listbox").waitFor({ state: "detached" });
+  await page.getByRole("button", { name: "Tidy layout" }).click();
+  await page.waitForTimeout(400);
+  assert.deepEqual(await boxes(), tidyWas);
+  step("a rename, and renaming back, moves no node and leaves the same bytes; a seat's label has no rung the rules do not give");
+
   // ---- the canvas in a window of its own ----
   // Node b sits below every other node: true after the drag below, and of no layout the editor computes.
   const bLowest = async (pg) => {
