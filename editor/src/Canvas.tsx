@@ -245,13 +245,16 @@ export function Canvas({ def, book, selection, onSelect, onCommand, can, places,
 
   // The file is the model. The canvas keeps only where each node sits, and that is not in the file.
   useEffect(() => {
-    for (const id of placed.current) if (!(id in def.nodes)) placed.current.delete(id);
+    const gone = [...placed.current].filter((id) => !(id in def.nodes));
+    const come = Object.keys(def.nodes).filter((id) => !placed.current.has(id));
+    for (const id of gone) placed.current.delete(id);
+    // One node gone and one come in the same edit is a rename, or the undo of one: the node stays where it sat.
+    const renamed = gone.length === 1 && come.length === 1 ? last.current[gone[0]] : undefined;
     // A node that is new to the canvas goes where the author asked for it, or where it last sat. Only a node
     // with neither has the layout computed again, for every node.
     const given: Places = {};
-    for (const id of Object.keys(def.nodes)) {
-      if (placed.current.has(id)) continue;
-      const at = wanted.current ?? last.current[id];
+    for (const id of come) {
+      const at = wanted.current ?? renamed ?? last.current[id];
       wanted.current = null;
       if (at) {
         given[id] = at;
