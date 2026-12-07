@@ -383,7 +383,7 @@ The release is the tag `diagrams-v0.7.0` on `aaf6bb3`, the merge of pull request
 85 SVGs with `pins.json` and `SHA256SUMS`. Checked after the release: every SVG's checksum matches the tree at the
 tag, `pins.json` names the tag and `PIN_LINKS` `2b4530a`, and the Pages site names the tag and lists 85 diagrams.
 
-**Pin moved a second time and H2 amended, 2026.12.06; not released.** Pull request #148, ADR-0082 R4 (a lineage
+**Pin moved a second time and H2 amended, 2026.12.06; released as `diagrams-v0.8.0`.** Pull request #148, ADR-0082 R4 (a lineage
 view in §3, Persona drafting in §4), merged to main as `d66eda9` with the pin still at `2b4530a`, which holds
 ADR-0082 at R3. H2 reads the record at the pin and checks it equal to the tree, so the `diagrams` workflow failed on
 main from that merge. `PIN_LINKS` moved to `d66eda9`, which holds both R4 and FL-0984. **Amended:** H2, whose row
@@ -395,6 +395,11 @@ letter, so it is linked where `2b4530a` was not (`_KEY` in [`topak/src/lib.py`](
 reads at `PIN_G12`, did not change. The family is still 85 diagrams. Checked: 85 diagrams build with no error or
 warning, and a second run under `PYTHONHASHSEED=1` gives the same bytes; with every link stripped, only H2's bytes
 differ from main; `check-links.py` (`55124504f6288a66`) accepts 29,072 links. `check-heading-anchors.py` was not run.
+
+The release is the tag `diagrams-v0.8.0` on `317cadf`, the merge of pull request #151, from run 47661345827:
+85 SVGs with `pins.json` and `SHA256SUMS`. Its message corrects that of `diagrams-v0.7.0`, which says B11 and H2
+print the pin's short name; B11 and H1 do. Checked after the release: every SVG's checksum matches the tree at the
+tag, `pins.json` names the tag and `PIN_LINKS` `d66eda9`, and the Pages site names the tag.
 
 | Id | Diagram | What it shows |
 |---|---|---|
