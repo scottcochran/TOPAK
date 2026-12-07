@@ -106,3 +106,35 @@ test("a file with a field the reference does not know can be drawn and is not ac
   assert.match(r.parse_error, /lease/);
   assert.equal(m.toText(def).includes('"lease"'), true, "the field is kept as it was read");
 });
+
+test("the canvas's commands make the edits the forms make, and one that names nothing changes nothing", () => {
+  const d = dag();
+  const added = m.act(d, { type: "add-node" });
+  assert.deepEqual(added.pick, { type: "node", id: "n1" });
+  const joined = m.act(added.def, { type: "connect", from: "n1", to: "j" });
+  assert.deepEqual(joined.pick, { type: "edge", id: "e5" });
+  assert.deepEqual(joined.def.edges.e5, { from: "n1", to: "j", kind: "computed", guard: "true", delivery: "handle" });
+  assert.equal(m.act(joined.def, { type: "edge-kind", id: "e5" }).def.edges.e5.kind, "chosen");
+  const gone = m.act(joined.def, { type: "remove-node", id: "n1" });
+  assert.deepEqual(gone.def, d);
+  assert.deepEqual(errors(gone.def), []);
+
+  assert.equal(m.act(d, { type: "root", id: "b" }).def.root, "b");
+  assert.deepEqual(m.act(d, { type: "sink", id: "b" }).def.sinks, ["b", "j"]);
+  assert.deepEqual(m.act(m.act(d, { type: "sink", id: "b" }).def, { type: "sink", id: "b" }).def, d);
+  assert.equal(m.act(d, { type: "outward", id: "b" }).def.nodes.b.outward, true);
+  assert.deepEqual(m.act(d, { type: "remove-edge", id: "e1" }).def.edges.e1, undefined);
+
+  for (const a of [
+    { type: "connect", from: "b", to: "nowhere" },
+    { type: "remove-node", id: "nowhere" },
+    { type: "remove-edge", id: "nowhere" },
+    { type: "root", id: "nowhere" },
+    { type: "root", id: d.root },
+    { type: "sink", id: "nowhere" },
+    { type: "outward", id: "nowhere" },
+    { type: "edge-kind", id: "nowhere" },
+  ]) {
+    assert.equal(m.act(d, a).def, d, JSON.stringify(a));
+  }
+});

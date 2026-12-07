@@ -3,17 +3,18 @@
 // grant, vote or approve, and it makes no request to anything but its own page (§1 E-1).
 import { Alert, AppBar, Box, Button, Dialog, DialogActions, DialogContent, DialogTitle, Menu, MenuItem, Stack, TextField, Toolbar, Typography } from "@mui/material";
 import { ReactFlowProvider } from "@xyflow/react";
-import { useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import dagText from "../fixtures/dag.workflow.json?raw";
 import bookText from "../fixtures/digests.json?raw";
 import meshText from "../fixtures/mesh.workflow.json?raw";
 import rulesExample from "../fixtures/rules.json?raw";
-import { Canvas, type Selection } from "./Canvas";
+import { Canvas, type Places } from "./Canvas";
+import { CANVAS_WINDOW, type FromCanvas, type ToCanvas } from "./CanvasWindow";
 import type { Checker } from "./check";
 import { ChecksPanel } from "./ChecksPanel";
 import { Pick } from "./fields";
 import { Inspector, type SeatInfo } from "./Inspector";
-import { addEdge, addNode, drawable, emptyDefinition, kindOf, parseBook, setKind, toText, type BookEntry, type Definition, type DigestKind } from "./model";
+import { act, drawable, emptyDefinition, kindOf, parseBook, setKind, toText, type BookEntry, type Command, type Definition, type DigestKind, type Selection } from "./model";
 import { Outline } from "./Outline";
 
 function download(name: string, text: string) {
@@ -51,6 +52,20 @@ export function App({ checker }: { checker: Checker }) {
   const [canvasKey, setCanvasKey] = useState(0);
   const pick = useRef<{ what: "workflow" | "rules" | "book" }>({ what: "workflow" });
   const input = useRef<HTMLInputElement>(null);
+  // Where the nodes sit: the canvas's own, kept here only so that it survives a move to another window.
+  const places = useRef<Places>({});
+  const onPlaces = useCallback((p: Places) => void (places.current = p), []);
+  // The canvas's own window, when it has one. This window stays the only holder of the file.
+  const [popup, setPopup] = useState<Window | null>(null);
+  // The definitions before each edit and after each undo, for this file only. Not saved, and gone on open.
+  const hist = useRef<{ past: Definition[]; future: Definition[] }>({ past: [], future: [] });
+  const shown = useRef({ def, book, selection, canvasKey });
+  shown.current = { def, book, selection, canvasKey };
+  const afresh = () => {
+    places.current = {};
+    hist.current = { past: [], future: [] };
+    setCanvasKey((k) => k + 1);
+  };
 
   const text = def ? toText(def) : raw;
   const report = useMemo(() => checker.inspect(text, rules), [checker, text, rules]);
@@ -65,7 +80,7 @@ export function App({ checker }: { checker: Checker }) {
     }
     setOpened({ name, digest: checker.inspect(content, "").digest });
     setSelection({ type: "workflow" });
-    setCanvasKey((k) => k + 1);
+    afresh();
     if (drawable(parsed)) {
       setDef({ ...parsed, sinks: Array.isArray(parsed.sinks) ? parsed.sinks : [] });
       setRaw("");
@@ -106,7 +121,64 @@ export function App({ checker }: { checker: Checker }) {
     setExamples(null);
   };
 
-  const change = (d: Definition) => setDef(d);
+  const change = (d: Definition) => {
+    const was = shown.current.def;
+    if (was && was !== d) hist.current = { past: [...hist.current.past.slice(-199), was], future: [] };
+    setDef(d);
+  };
+  const can = { undo: !!def && hist.current.past.length > 0, redo: !!def && hist.current.future.length > 0 };
+  // What the canvas asks for, from its menu or its keys, in this window or its own.
+  const command = (c: Command) => {
+    const d = shown.current.def;
+    if (!d) return;
+    if (c.type === "undo" || c.type === "redo") {
+      const { past, future } = hist.current;
+      const to = c.type === "undo" ? past.at(-1) : future.at(-1);
+      if (!to) return;
+      hist.current = c.type === "undo" ? { past: past.slice(0, -1), future: [...future, d] } : { past: [...past, d], future: future.slice(0, -1) };
+      setDef(to);
+      return;
+    }
+    const r = act(d, c);
+    if (r.def !== d) change(r.def);
+    if (r.pick) setSelection(r.pick);
+  };
+
+  const undock = () => {
+    const w = window.open(`${location.pathname}?${CANVAS_WINDOW}`, "topak-editor-canvas", "popup,width=1280,height=820");
+    if (w) setPopup(w);
+    else setNotice("The browser did not open a window for the canvas, so it stays here.");
+  };
+  const dock = useCallback(() => {
+    setPopup((w) => (w?.close(), null));
+  }, []);
+
+  // What the canvas's window is told, and what it may say back. It is sent the file again on every change and
+  // when it asks, and it holds no copy this window does not have.
+  useEffect(() => {
+    if (!popup) return;
+    const tell = () => popup.postMessage({ type: "state", ...shown.current, places: places.current, can } satisfies ToCanvas, location.origin);
+    tell();
+    const hear = (e: MessageEvent<FromCanvas>) => {
+      if (e.source !== popup || e.origin !== location.origin) return;
+      const m = e.data;
+      if (m.type === "ready") tell();
+      else if (m.type === "select") setSelection(m.selection);
+      else if (m.type === "command") command(m.command);
+      else if (m.type === "places") places.current = m.places;
+      else if (m.type === "dock") dock();
+    };
+    // A canvas window the person closed is a canvas that comes back here.
+    const watch = setInterval(() => popup.closed && dock(), 300);
+    const leave = () => popup.close();
+    window.addEventListener("message", hear);
+    window.addEventListener("pagehide", leave);
+    return () => {
+      clearInterval(watch);
+      window.removeEventListener("message", hear);
+      window.removeEventListener("pagehide", leave);
+    };
+  }, [popup, def, book, selection, canvasKey, dock]);
   const mesh = def ? kindOf(def) === "mesh" : false;
 
   return (
@@ -115,7 +187,7 @@ export function App({ checker }: { checker: Checker }) {
         <Toolbar variant="dense" sx={{ gap: 1, flexWrap: "wrap", py: 0.5 }}>
           <Typography sx={{ fontWeight: 700, mr: 1 }}>TOPAK workflow editor</Typography>
           <Typography sx={{ fontSize: 12, opacity: 0.9, mr: "auto" }}>prototype · ADR-0082, Proposed</Typography>
-          <Button color="inherit" size="small" onClick={() => { setDef(emptyDefinition()); setRaw(""); setOpened(null); setNotice(""); setCanvasKey((k) => k + 1); setSelection({ type: "workflow" }); }}>
+          <Button color="inherit" size="small" onClick={() => { setDef(emptyDefinition()); setRaw(""); setOpened(null); setNotice(""); afresh(); setSelection({ type: "workflow" }); }}>
             New
           </Button>
           <Button color="inherit" size="small" onClick={() => choose("workflow")}>
@@ -175,11 +247,7 @@ export function App({ checker }: { checker: Checker }) {
                 book={book}
                 selection={selection}
                 select={setSelection}
-                addNode={() => {
-                  const r = addNode(def);
-                  change(r.def);
-                  setSelection({ type: "node", id: r.id });
-                }}
+                addNode={() => command({ type: "add-node" })}
                 addEdge={() => setEdgeDialog({ from: Object.keys(def.nodes)[0], to: Object.keys(def.nodes)[0] })}
               />
               <Button size="small" sx={{ mt: 1 }} onClick={() => setEntry({ digest: "", kind: "bundle", label: "" })}>
@@ -190,19 +258,41 @@ export function App({ checker }: { checker: Checker }) {
               </Button>
             </Box>
             <Box component="main" sx={{ flex: 1, minWidth: 0 }}>
-              <ReactFlowProvider key={canvasKey}>
-                <Canvas
-                  def={def}
-                  book={book}
-                  selection={selection}
-                  onSelect={setSelection}
-                  onConnect={(from, to) => {
-                    const r = addEdge(def, from, to);
-                    change(r.def);
-                    setSelection({ type: "edge", id: r.id });
-                  }}
-                />
-              </ReactFlowProvider>
+              {popup ? (
+                <Stack spacing={1} sx={{ p: 3, alignItems: "flex-start" }} data-testid="canvas-undocked">
+                  <Typography sx={{ fontWeight: 700 }}>The canvas is in its own window</Typography>
+                  <Typography sx={{ fontSize: 12, maxWidth: 520 }}>
+                    It shows this file and follows every edit made here. The outline and the forms on either side hold everything the canvas draws. Closing that
+                    window brings the canvas back.
+                  </Typography>
+                  <Stack direction="row" spacing={1}>
+                    <Button size="small" variant="outlined" onClick={dock} data-testid="dock-canvas">
+                      Dock the canvas here
+                    </Button>
+                    <Button size="small" onClick={() => popup.focus()}>
+                      Show its window
+                    </Button>
+                  </Stack>
+                </Stack>
+              ) : (
+                <ReactFlowProvider key={canvasKey}>
+                  <Canvas
+                    def={def}
+                    book={book}
+                    selection={selection}
+                    onSelect={setSelection}
+                    onCommand={command}
+                    can={can}
+                    places={places.current}
+                    onPlaces={onPlaces}
+                    windowControl={
+                      <Button size="small" onClick={undock} sx={{ alignSelf: "center", whiteSpace: "nowrap" }} data-testid="undock-canvas">
+                        Undock
+                      </Button>
+                    }
+                  />
+                </ReactFlowProvider>
+              )}
             </Box>
             <Box component="aside" aria-label="Inspector" sx={{ width: 380, overflow: "auto", p: 1.5, borderLeft: 1, borderColor: "divider", bgcolor: "#fff" }}>
               <Inspector def={def} book={book} seats={seats} change={change} select={setSelection} selection={selection} askKind={() => setKindDialog(true)} />
@@ -267,11 +357,7 @@ export function App({ checker }: { checker: Checker }) {
             variant="contained"
             data-testid="confirm-edge"
             onClick={() => {
-              if (def && edgeDialog) {
-                const r = addEdge(def, edgeDialog.from, edgeDialog.to);
-                change(r.def);
-                setSelection({ type: "edge", id: r.id });
-              }
+              if (edgeDialog) command({ type: "connect", from: edgeDialog.from, to: edgeDialog.to });
               setEdgeDialog(null);
             }}
           >
