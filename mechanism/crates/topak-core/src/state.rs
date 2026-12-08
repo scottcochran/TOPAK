@@ -707,6 +707,18 @@ pub struct Seal {
     pub seq: u64,
 }
 
+/// A round an observer seat may read and name in a heartbeat (`State::watched_rounds`): whose it
+/// is, its topic, the sequence number it has reached (its final one when `sealed`), and the
+/// observer's own watermark on it.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct WatchedRound {
+    pub thinker: SeatId,
+    pub topic: String,
+    pub seq: u64,
+    pub sealed: bool,
+    pub mark: u64,
+}
+
 pub const BREAK_GLASS_PURPOSE: &str = "break-glass";
 
 impl State {
@@ -812,6 +824,66 @@ impl State {
             return bad("watermark falls below the last one reported");
         }
         Ok(())
+    }
+
+    /// The rounds an observer seat may read (ADR-0038 §2, `W(p)` as a read authorization): for
+    /// each coupled seat it watches, that seat's live round and its last sealed round. They are
+    /// the rounds `check_heartbeat` accepts a topic from, so an Observer can read exactly what it
+    /// can vouch for. The reach is the declared one (`Rules::watches`); a seat kind other than
+    /// `observer` watches nothing. Read by the read path only: nothing here is applied.
+    pub fn watched_rounds(&self, observer: &str) -> Vec<WatchedRound> {
+        let mut out = Vec::new();
+        for (t, d) in &self.rules.seats {
+            if !d.kind.is_coupled() || !self.rules.watches(observer, t) {
+                continue;
+            }
+            if let Some(seal) = self.seals.get(t) {
+                out.push(WatchedRound {
+                    thinker: t.clone(),
+                    topic: seal.topic.clone(),
+                    seq: seal.seq,
+                    sealed: true,
+                    mark: self.mark(observer, &seal.topic),
+                });
+            }
+            if let Some(rec) = self.live_lease(t)
+                && let Some(topic) = self.topic_of(rec)
+            {
+                let mark = self.mark(observer, &topic);
+                out.push(WatchedRound { thinker: t.clone(), topic, seq: rec.seq, sealed: false, mark });
+            }
+        }
+        out
+    }
+
+    /// The lease checks a read passes: the lease at `fence` is the seat's, of the current epoch
+    /// and rules epoch, not ended, and on an `observer` seat. `check_live` without the alphabet,
+    /// the round bound and the action's preconditions, since a read is not an action. Expiry is
+    /// the caller's, on its own clock, as it is for an admit.
+    pub fn check_reader(&self, seat: &str, fence: LogIndex, epoch: Epoch) -> Result<&LeaseRecord, MechanismDeny> {
+        let rec = self.leases.get(&fence).ok_or(MechanismDeny::UnknownLease)?;
+        if rec.lease.seat != seat {
+            return Err(MechanismDeny::WrongSeat);
+        }
+        if rec.lease.epoch != self.epoch {
+            return Err(MechanismDeny::FencedEpoch { lease: rec.lease.epoch, current: self.epoch });
+        }
+        if epoch != rec.lease.epoch {
+            return Err(MechanismDeny::RequestEpochMismatch { request: epoch, lease: rec.lease.epoch });
+        }
+        if rec.lease.rules_epoch != self.rules.rules_epoch {
+            return Err(MechanismDeny::FencedRulesEpoch {
+                lease: rec.lease.rules_epoch,
+                current: self.rules.rules_epoch,
+            });
+        }
+        if let Some(r) = rec.ended {
+            return Err(MechanismDeny::LeaseEnded(r));
+        }
+        if self.rules.seat_kind(seat) != Some(SeatKind::Observer) {
+            return Err(MechanismDeny::Other("only an observer seat reads round topics (ADR-0038 §2)".into()));
+        }
+        Ok(rec)
     }
 
     pub fn live_lease(&self, seat: &str) -> Option<&LeaseRecord> {

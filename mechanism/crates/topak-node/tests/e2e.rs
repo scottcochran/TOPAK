@@ -950,6 +950,113 @@ async fn observer_liveness_couples_run_admits() {
     }
 }
 
+// ---- ADR-0038 §2: W(p) as the read authorization -------------------------------------------
+
+async fn op(m: &Mechanism, token: &str, op: AgentOp) -> AgentResponse {
+    m.act(AgentRequest { token: token.into(), op }).await
+}
+
+fn read_op(topic: &str, from: i64) -> AgentOp {
+    AgentOp::ReadTopic { topic: topic.into(), from, max: None }
+}
+
+/// The read path (I8 realized): an observer seat reads exactly the rounds it may name in a
+/// heartbeat, the live and last sealed rounds of the seats in its reach, and its watermark is
+/// earned from what it read. A Thinker reads nothing, a cell Observer reads no other cell, a
+/// correlator reads every cell of its domain and none of another, an ended lease reads nothing.
+/// Reads are not ordered: the log does not move.
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn an_observer_reads_the_rounds_it_watches_and_no_others() {
+    let f = fixture("readpath").await;
+    let c = cluster(&f, true).await;
+    let n1 = &c.nodes[0];
+    let chain = n1.state.read().unwrap().chain.clone();
+    let r1 = grant(n1, &f, "r1", 1, RoundRole::Author, RUN, 60_000).await;
+    let ro1 = grant(n1, &f, "ro1", 1, RoundRole::Author, RUN_OBS, 60_000).await;
+    let t1 = topak_core::lift::topic_name(&chain, Domain::Run, "r1", 0, 1);
+
+    // A Thinker reads nothing, its own round included.
+    let r = op(n1, &r1, AgentOp::Watched).await;
+    assert!(deny_reason(&r).contains("only an observer seat"), "{}", r.detail);
+    let r = op(n1, &r1, read_op(&t1, 0)).await;
+    assert!(deny_reason(&r).contains("only an observer seat"), "{}", r.detail);
+
+    // The cell Observer is told its Thinker's live round, and reads it: the opening record first.
+    let before = n1.state.read().unwrap().last_applied;
+    let r = op(n1, &ro1, AgentOp::Watched).await;
+    assert!(r.admitted, "{}", r.detail);
+    assert_eq!(r.detail["watched"], json!([{ "thinker": "r1", "topic": t1, "seq": 0, "sealed": false, "mark": 0 }]));
+    let r = op(n1, &ro1, read_op(&t1, 0)).await;
+    assert!(r.admitted, "{}", r.detail);
+    let read = &r.detail["read"];
+    assert_eq!(read["records"][0]["kind"], "open");
+    assert_eq!(read["records"][0]["seq"], Value::Null, "the opening record is outside the watermark");
+    assert_eq!(read["sealed"], Value::Null);
+    let next = read["next"].as_i64().unwrap();
+    assert_eq!(n1.state.read().unwrap().last_applied, before, "a read orders nothing");
+
+    // The watermark is earned: the Thinker reports, the Observer reads, and vouches for what it read.
+    let r = act(n1, &ro1, Action::Report { record: heartbeat(&t1, 0) }).await;
+    assert!(r.admitted, "{}", r.detail);
+    for i in 0..3 {
+        let r = act(n1, &r1, Action::Report { record: json!({ "i": i }) }).await;
+        assert!(r.admitted, "{}", r.detail);
+    }
+    let r = op(n1, &ro1, read_op(&t1, next)).await;
+    assert!(r.admitted, "{}", r.detail);
+    let records = r.detail["read"]["records"].as_array().unwrap().clone();
+    let seqs: Vec<u64> = records.iter().filter_map(|x| x["seq"].as_u64()).collect();
+    assert_eq!(seqs, vec![1, 2, 3], "every report, in order: {records:?}");
+    assert_eq!(records[2]["payload"], json!({ "i": 2 }), "payloads included (ADR-0038 §1)");
+    let next = r.detail["read"]["next"].as_i64().unwrap();
+    let r = act(n1, &ro1, Action::Report { record: heartbeat(&t1, *seqs.last().unwrap()) }).await;
+    assert!(r.admitted, "{}", r.detail);
+    let r = op(n1, &ro1, AgentOp::Watched).await;
+    assert_eq!(r.detail["watched"][0]["mark"], 3);
+
+    // Outside its reach: refused, whether the topic exists or not.
+    let a1 = grant(n1, &f, "a1", 1, RoundRole::Author, AUTHOR, 60_000).await;
+    let ta1 = topak_core::lift::topic_name(&chain, Domain::Build, "a1", 0, 1);
+    for t in [ta1.as_str(), "topak.nobody", &topak_core::lift::topic_name(&chain, Domain::Run, "r1", 0, 2)] {
+        let r = op(n1, &ro1, read_op(t, 0)).await;
+        assert!(deny_reason(&r).contains("not a round this observer watches"), "{t}: {}", r.detail);
+    }
+
+    // Build: the cell Observer of a1 and the correlator read a1's round; neither reaches Run.
+    let o1 = grant(n1, &f, "o1", 1, RoundRole::Voter, VOTER, 60_000).await;
+    let corr = grant(n1, &f, "corr", 1, RoundRole::Voter, VOTER, 60_000).await;
+    for (who, tok) in [("o1", &o1), ("corr", &corr)] {
+        let r = op(n1, tok, AgentOp::Watched).await;
+        let topics: Vec<&str> =
+            r.detail["watched"].as_array().unwrap().iter().map(|w| w["topic"].as_str().unwrap()).collect();
+        assert_eq!(topics, vec![ta1.as_str()], "{who}");
+        let r = op(n1, tok, read_op(&ta1, 0)).await;
+        assert!(r.admitted, "{who}: {}", r.detail);
+        let r = op(n1, tok, read_op(&t1, 0)).await;
+        assert!(deny_reason(&r).contains("not a round this observer watches"), "{who}: {}", r.detail);
+    }
+    let r = op(n1, &a1, AgentOp::Watched).await;
+    assert!(!r.admitted, "a Build Thinker reads nothing either");
+
+    // The seal: the ended round is listed sealed at its final sequence, and a read reaches the seal.
+    let r = end_round(n1, &f, "r1").await;
+    assert_eq!(r["ok"], true, "{r}");
+    let r = op(n1, &ro1, AgentOp::Watched).await;
+    assert_eq!(r.detail["watched"], json!([{ "thinker": "r1", "topic": t1, "seq": 3, "sealed": true, "mark": 3 }]));
+    let r = op(n1, &ro1, read_op(&t1, next)).await;
+    assert!(r.admitted, "{}", r.detail);
+    assert!(r.detail["read"]["sealed"].is_string(), "the read reached the seal: {}", r.detail);
+    // Every round it may read is one it may vouch for: a heartbeat at its mark is admitted.
+    let r = act(n1, &ro1, Action::Report { record: heartbeat(&t1, 3) }).await;
+    assert!(r.admitted, "{}", r.detail);
+
+    // An ended lease reads nothing.
+    let r = end_round(n1, &f, "ro1").await;
+    assert_eq!(r["ok"], true, "{r}");
+    let r = op(n1, &ro1, read_op(&t1, 0)).await;
+    assert!(deny_reason(&r).contains("LeaseEnded"), "{}", r.detail);
+}
+
 // ---- ADR-0042: the sequence counts effects, every Actuate leaves a record, the lease seals ----
 
 /// RunCoupling.tla restated against the running mechanism (ADR-0042 §8, Proposed). The three
