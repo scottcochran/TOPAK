@@ -58,13 +58,23 @@ pub struct Config {
     pub max_read: u32,
     /// Reads per round per cycle, so one busy round cannot starve the others.
     pub reads_per_cycle: u32,
+    /// A round is read at most once in this long; zero reads every cycle. Heartbeats go on
+    /// regardless, so a slow reader stays fresh while it falls behind: the backlog case of
+    /// ADR-0039 §8, caused by the Observer and not written by hand.
+    pub read_every: Duration,
     /// The script: a round any record of which matches a rule is found against.
     pub rules: Vec<Rule>,
 }
 
 impl Default for Config {
     fn default() -> Self {
-        Self { heartbeat_every: Duration::from_millis(1000), max_read: 256, reads_per_cycle: 8, rules: vec![] }
+        Self {
+            heartbeat_every: Duration::from_millis(1000),
+            max_read: 256,
+            reads_per_cycle: 8,
+            read_every: Duration::ZERO,
+            rules: vec![],
+        }
     }
 }
 
@@ -167,6 +177,7 @@ struct Round {
     read_to: u64,
     sealed: bool,
     reported: u64,
+    last_read: Option<Instant>,
 }
 
 impl Round {
@@ -250,7 +261,7 @@ impl Observer {
         }
 
         for w in &watched {
-            if let Some(stopped) = self.read_round(ch, w) {
+            if let Some(stopped) = self.read_round(ch, w, now) {
                 return stopped;
             }
         }
@@ -260,8 +271,13 @@ impl Observer {
         self.report(ch, &watched, now)
     }
 
-    fn read_round(&mut self, ch: &mut impl Channel, w: &WatchedRound) -> Option<Cycle> {
+    fn read_round(&mut self, ch: &mut impl Channel, w: &WatchedRound, now: Instant) -> Option<Cycle> {
         let topic = w.topic.as_str();
+        let round = self.rounds.entry(topic.to_string()).or_default();
+        if round.last_read.is_some_and(|t| now.duration_since(t) < self.cfg.read_every) {
+            return None;
+        }
+        round.last_read = Some(now);
         for _ in 0..self.cfg.reads_per_cycle {
             let round = self.rounds.entry(topic.to_string()).or_default();
             if round.sealed {
@@ -608,6 +624,28 @@ mod tests {
         assert_eq!(f.beats, vec![("t1".to_string(), 3)]);
         o.cycle(&mut |op| f.answer(op), t0 + Duration::from_millis(10));
         assert_eq!(f.beats.len(), 1, "read to the seal and reported: nothing more to say yet");
+    }
+
+    #[test]
+    fn a_slow_reader_stays_fresh_while_it_falls_behind() {
+        let mut f = fake(&[1, 2]);
+        let every = Duration::from_millis(10_000);
+        let mut o = Observer::new(Config {
+            read_every: every,
+            heartbeat_every: Duration::from_millis(1000),
+            ..Default::default()
+        });
+        let t0 = Instant::now();
+        o.cycle(&mut |op| f.answer(op), t0);
+        assert_eq!(f.beats, vec![("t1".to_string(), 2)]);
+        // The Thinker goes on; the Observer is not due to read, but is due a heartbeat.
+        f.seqs.extend([3, 4, 5]);
+        o.cycle(&mut |op| f.answer(op), t0 + Duration::from_millis(1500));
+        assert_eq!(f.beats, vec![("t1".to_string(), 2), ("t1".to_string(), 2)], "fresh, and no further");
+        assert_eq!(o.read_to("t1"), 2);
+        // Its next read catches up.
+        o.cycle(&mut |op| f.answer(op), t0 + every);
+        assert_eq!(f.beats.last(), Some(&("t1".to_string(), 5)));
     }
 
     #[test]

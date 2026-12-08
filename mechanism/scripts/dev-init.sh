@@ -5,6 +5,9 @@
 #   scripts/dev-init.sh --kafka    # Kafka at 127.0.0.1:9092 (docker compose up kafka)
 #   scripts/dev-init.sh --opa      # OPA sidecar at 127.0.0.1:8181 (docker compose up opa; host port 18181)
 #
+# It also writes dev/observers.json: one scripted cell Observer for each observer seat with a cell,
+# which scripts/smoke.py seats and starts (topak-demo-observer at rung 0, over the agent socket).
+#
 # DEV RULES, NOT GENESIS RULES. Keys are generated here and their secrets are written to
 # dev/secrets/ in the clear. Nothing produced by this script is a genesis bundle.
 set -euo pipefail
@@ -19,6 +22,7 @@ for a in "$@"; do
 done
 
 cargo build -q --manifest-path "$here/Cargo.toml" -p topak-node
+cargo build -q --manifest-path "$here/Cargo.toml" -p topak-contain --bin topak-demo-observer
 bin="$here/target/debug"
 # The bundle build is quiet unless it fails: then say why (most often, policies/ changed and docker is not running).
 log="$(mktemp)"
@@ -73,6 +77,17 @@ jq -n --argjson corpus "$corpus" --arg tool "$tool_id" '{
   after_topic_limit: 64
 }' > "$dev/params.json"
 
+# One scripted cell Observer per declared cell (ADR-0039 §1), read from the rules so the two cannot
+# disagree. Its alphabet is its domain's reporting variant (a heartbeat is an Emit in Build and a
+# Report in Run) and, in Build, the Vote that makes a finding a denial (ADR-0038 §6). It heartbeats
+# every second, under T_obs; each heartbeat is an admit against its round bound.
+jq '[.seats | to_entries[] | select(.value.kind == "observer" and .value.cell != null) | {
+  seat: .key, domain: .value.domain, cell: .value.cell,
+  alphabet: (if .value.domain == "build" then ["Read", "Emit", "Vote"] else ["Consult", "Report"] end),
+  role: (if .value.domain == "build" then "voter" else "author" end),
+  args: ["--heartbeat-ms", "1000", "--cycle-ms", "200"]
+}]' "$dev/rules.json" > "$dev/observers.json"
+
 for i in 1 2 3; do
   jq -n --argjson id "$i" --argjson kafka "$kafka" --argjson opa "$opa" \
     --arg tool "$tool_id" --arg cmd "$bin/topak-demo-tool" --arg bin_sha "$tool_bin" '{
@@ -89,3 +104,4 @@ done
 echo "bundle   $rev  (signed copy in dev/bundles/, key dev/secrets/bundle.json)"
 echo "tool     $tool_id"
 echo "configs  $dev/n{1,2,3}.json"
+echo "observer $(jq -r 'map("\(.seat) watching \(.cell) (\(.domain))") | join(", ")' "$dev/observers.json")"

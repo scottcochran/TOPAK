@@ -4,6 +4,7 @@
 //! topak-demo-observer --model <model.json> [--rung 1]                 # launched: the guest channel on stdio
 //! topak-demo-observer --socket <agent.sock> --token <token>           # seated: the agent socket (rung 0)
 //!                     [--rules <rules.json>] [--heartbeat-ms 1000] [--cycle-ms 200] [--max-read 256] [--cycles N]
+//!                     [--read-every-ms 0]
 //! ```
 //!
 //! Launched, it is an occupant in the shape of `topak-demo-guest`: it checks its Persona bundle and
@@ -16,6 +17,9 @@
 //! `name` and at least one of `kind`, `seq`, `tool`, `key`. A round any record of which matches is
 //! found against: a `Deny` vote on its artifact in Build, a finding record in Run. No rules, no
 //! findings: the Observer only reads and reports.
+//!
+//! `--read-every-ms` slows the reading and not the heartbeats: a round is read at most once in that
+//! long, so the Observer stays fresh while its Thinker's backlog grows (ADR-0039 §8's backlog case).
 //!
 //! Every event is one JSON line on stderr; stdout is the guest channel. It stops when its lease can
 //! do nothing more (its round bound, its end, its expiry), when the host shuts it down, or after
@@ -72,6 +76,7 @@ fn args() -> Args {
             "--cycle-ms" => a.cycle = Duration::from_millis(num(it.next(), "--cycle-ms")),
             "--max-read" => a.cfg.max_read = num(it.next(), "--max-read") as u32,
             "--cycles" => a.cycles = Some(num(it.next(), "--cycles")),
+            "--read-every-ms" => a.cfg.read_every = Duration::from_millis(num(it.next(), "--read-every-ms")),
             "--rules" => {
                 let path = it.next().unwrap_or_else(|| die(2, "--rules <path>"));
                 let text = std::fs::read(&path).unwrap_or_else(|e| die(2, &format!("{path}: {e}")));

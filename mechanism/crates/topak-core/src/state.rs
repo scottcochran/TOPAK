@@ -775,7 +775,7 @@ impl State {
         })
     }
 
-    pub(crate) fn topic_of(&self, rec: &LeaseRecord) -> Option<String> {
+    pub fn topic_of(&self, rec: &LeaseRecord) -> Option<String> {
         let d = self.rules.seat_domain(&rec.lease.seat)?;
         Some(crate::lift::topic_name(&self.chain, d, &rec.lease.seat, rec.lease.epoch, rec.lease.round))
     }

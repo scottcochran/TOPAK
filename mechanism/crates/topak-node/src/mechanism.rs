@@ -1509,6 +1509,7 @@ impl Mechanism {
                     "seat": r.lease.seat, "fence": r.lease.fence, "epoch": r.lease.epoch, "round": r.lease.round,
                     "role": r.lease.role, "actions": r.actions, "alphabet": r.lease.alphabet,
                     "rung": r.lease.confinement.rung, "contained": st.contained(r.lease.fence),
+                    "topic": st.topic_of(r), "seq": r.seq,
                 })
             })
             .collect();
@@ -1535,6 +1536,11 @@ impl Mechanism {
             "params": self.params.digest(),
             "live_leases": live,
             "candidates": candidates,
+            // ADR-0039: what coupling reads. A Thinker's unread backlog is its lease's `seq` less
+            // its cell Observer's mark on the lease's `topic`; a sealed round's, the seal's less it.
+            "observer": st.observer,
+            "marks": st.marks,
+            "seals": st.seals,
             "launched": self.launched.lock().unwrap().iter().map(|(seat, g)| json!({
                 "seat": seat, "fence": g.fence, "instance": g.handle.instance(),
             })).collect::<Vec<_>>(),
