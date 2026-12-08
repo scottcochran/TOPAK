@@ -83,7 +83,7 @@ own key takes that key as its id: a record (`H2-adr-map-2026.10.05.svg#ADR-0057`
 the sources' own names, so a link stays good when a layout changes.
 
 **The pins.** Every link out opens `github.com/scottcochran/TOPAK/blob/<commit>/…` at a commit, never a branch:
-`PIN_LINKS` in [`topak/src/lib.py`](topak/src/lib.py) (`fb94ba2`, 2026.12.07, the first commit of the pull request that moved it, on main once that merges), or
+`PIN_LINKS` in [`topak/src/lib.py`](topak/src/lib.py) (`31a657c`, 2026.12.08, the last commit of the scripted cell Observer's work before the move, on main once the plan's branch and that work merge by merge commits), or
 `PIN_G12` for H9, which reads its files there; the Theory of Operation at its revision's tag (`PIN_TOO_REV14`
 to `16`). Lines are found in the file at that commit with git ([`topak/src/sources.py`](topak/src/sources.py)), not in
 the tree, so a link lands on the line it was made for after the file moves on. A heading of a Markdown file is opened
@@ -434,6 +434,27 @@ The release is the tag `diagrams-v0.10.0` on `35451bf`, the merge of pull reques
 85 SVGs with `pins.json` and `SHA256SUMS`. Its message carries the same correction. Checked after the release:
 every SVG's checksum matches the tree at the tag, `pins.json` names the tag and `PIN_LINKS` `fb94ba2`, and the
 Pages site names the tag, serves the same `pins.json` and lists 85 diagrams.
+
+**Pin moved and six diagrams amended, 2026.12.08; a release is owed.** The scripted cell Observer
+(`derived/topak-scripted-cell-observer-plan-2026.12.08.md`, step 10) changed `mechanism/GAPS-AND-ASSUMPTIONS.md`
+(I8, I27, I49, a new I50, G12 narrowed), `mechanism/README.md`, ADR-0033 (A21, pending, with
+`SHA256SUMS-REF-2026.12.08`) and `findings/ledger.tsv` (FL-0985 to FL-0992, with a paragraph of `findings/README.md`).
+`PIN_LINKS` moved from `fb94ba2` to `31a657c`, the commit that adds that paragraph. **Amended:** H1, whose ledger card
+counts nine rows found in session over two sessions; H12, with its counts moved by the eight rows, a group of its own
+in the table by source, and band 3's note, which said the counts of `appears addressed` and `applied` happen to be
+equal and now names FL-0990, graded appears addressed and undecided; H13, with a fourth entry after the last pass and
+the new last line of the running totals; H2, whose ADR-0033 tile marks A21 pending, standing alone, outside the
+count of pending amendments, which counts those dependent on a Proposed record; E1, whose §2 card says `W(p)` is a
+read authorization at the reference for reads through the mechanism and the transport has no ACL, whose findings and
+operators cards say where reach is enforced, and whose scripted Run cell card is now the scripted cell Observer's;
+E2, whose placeholders gain what was measured (I27), which sets no value, and whose paragraph on the reference and
+scripted Run cell card say what a running Observer now causes. E1 and E2 check what they say against GAPS and the code
+at the pin. The six carry a new footer, `AMENDED_1208`. **Not changed:** every other diagram's drawing and text; 78 of
+them changed in their links alone. H9, which reads at `PIN_G12`, did not change. The family is still 85 diagrams.
+Checked: 85 diagrams build with no error or warning, and runs under `PYTHONHASHSEED=0` and `1` give the same bytes;
+with every link stripped, only the six differ from main; `check-links.py` (`55124504f6288a66`) accepts 29,089 links.
+`check-heading-anchors.py` was not run. B11 labels the family's pin "2026.12.04 (the diagram's column)" at every pin
+since that day; that is not changed here.
 
 | Id | Diagram | What it shows |
 |---|---|---|
