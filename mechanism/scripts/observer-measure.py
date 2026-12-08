@@ -18,7 +18,9 @@ process on replica 1's agent socket), and has r1 report while ro1 reads. It reco
     first of the next. The spent round's lease covers r1 until it is ended, so r1 is refused only in what is left;
   - refusals by reason: the floor sees one bit for all of ADR-0039 §8's causes, so the cause is read from status
     just before and just after each refusal;
-  - and how long a new round of r1's waits for ro1's first heartbeat on it, before which r1 is refused.
+  - and how long a new round of r1's takes to get ro1's first heartbeat on it. The harness waits for it before r1
+    reports, so that the first round on a fresh cluster, when ro1 has never been heard, is not refused. A later round
+    does not need the wait: freshness is ro1's, not the round's, and the mark on a new topic counts from 0.
 
 Three parts:
   A  r1 reports at a steady rate (1/s, 4/s, 10/s) and unpaced, under two Observer profiles.
@@ -244,8 +246,8 @@ class Thinker:
         granted = now_us()
         self.topic = lease(status(), THINKER)["topic"]
         self.n = 0
-        # The round starts once ro1 has a heartbeat on it: before that, r1 is refused (never heard on a fresh
-        # cluster, and its mark on the new topic is what the backlog counts from). The wait is measured.
+        # The round starts once ro1 has a heartbeat on it. Only the first round on a fresh cluster needs this, since
+        # ro1 has not been heard yet; later rounds are covered at once while ro1 is fresh. The wait is measured.
         smoke.wait_until(lambda: self.topic in status()["marks"].get(OBSERVER, {}), 30,
                          f"{OBSERVER}'s first heartbeat on {THINKER}'s round")
         ROUND_STARTS.append((now_us() - granted) / 1000)
