@@ -83,7 +83,7 @@ own key takes that key as its id: a record (`H2-adr-map-2026.10.05.svg#ADR-0057`
 the sources' own names, so a link stays good when a layout changes.
 
 **The pins.** Every link out opens `github.com/scottcochran/TOPAK/blob/<commit>/…` at a commit, never a branch:
-`PIN_LINKS` in [`topak/src/lib.py`](topak/src/lib.py) (`b354320`, 2026.12.07, the first commit of the pull request that moved it, on main once that merges), or
+`PIN_LINKS` in [`topak/src/lib.py`](topak/src/lib.py) (`fb94ba2`, 2026.12.07, the first commit of the pull request that moved it, on main once that merges), or
 `PIN_G12` for H9, which reads its files there; the Theory of Operation at its revision's tag (`PIN_TOO_REV14`
 to `16`). Lines are found in the file at that commit with git ([`topak/src/sources.py`](topak/src/sources.py)), not in
 the tree, so a link lands on the line it was made for after the file moves on. A heading of a Markdown file is opened
@@ -410,6 +410,20 @@ changed in their links, and H9, which reads at `PIN_G12`, did not change. The fa
 85 diagrams build with no error or warning, and a second run under `PYTHONHASHSEED=1` gives the same bytes; with
 every link stripped, only B11, H1 and H2 differ from main, each in the pin's short name alone; `check-links.py`
 (`55124504f6288a66`) accepts 29,072 links. `check-heading-anchors.py` was not run.
+
+**Pin moved a second time and H1 amended, 2026.12.07; not yet released.** The root [`README.md`](../README.md)
+gained notes on two checks, commands for the newer tools, an example TLC config, and in its layout table a row for
+`findings/` and a longer row for `tools/`. H1 reads that file at the pin and checks it equal to the tree, and it
+said `README.md` had no row for `findings/`, so `PIN_LINKS` moved to `fb94ba2`, the commit that changes it, which
+also holds pull request #154. **Amended:** H1, whose `findings/` row in section 4 now says `README.md` has a row for
+it since 2026.12.07 and quotes it, whose check compares that row and still requires that `README.md` name none of
+`AI_SAFETY_README.md`, `AI_ALIGNMENT_README.md`, `FUNDING.md` and `editor`, and which carries the footer
+`AMENDED_1207`. **Not changed:** every other diagram's drawing and text, but for the pin's short name, which B11
+and H2 print as H1 does; 84 diagrams changed, 81 of them in their links alone, and H9, which reads at `PIN_G12`,
+did not change. The family is still 85 diagrams. Checked: 85 diagrams build with no error or warning, and a second
+run under `PYTHONHASHSEED=1` gives the same bytes; with every link stripped, only B11, H1 and H2 differ from main;
+`check-links.py` (`55124504f6288a66`) accepts 29,072 links. `check-heading-anchors.py` was not run. This move and
+the one before it are owed one release.
 
 | Id | Diagram | What it shows |
 |---|---|---|

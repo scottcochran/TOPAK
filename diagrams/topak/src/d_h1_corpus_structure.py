@@ -20,7 +20,12 @@ document (`IN_SESSION`, a fourth part of `LEDGER_PARTS`).
 Amended 2026.12.04, with the family's pin, because the tree gained a directory at its top level: `editor/`, a
 prototype editor for workflow files, a first slice of what ADR-0082 (Proposed) describes. It gets a card in the row
 below Layer 4 and a row in section 4's layout table, both from `editor/README.md`. Nothing else is changed, and the
-ledger's counts are the ones read on 2026.12.02, compared again at this pin."""
+ledger's counts are the ones read on 2026.12.02, compared again at this pin.
+
+Amended 2026.12.07, with the family's pin, because the root `README.md` gained a row for `findings/` in its layout
+table and a section of commands for the ledger's tools. The `findings/` row of section 4 said `README.md` had no
+row for it; it now says the row is there since that day (`README_FINDINGS_ROW`, compared in `_check`). Nothing else
+is changed: `README.md` still names none of the three root documents and has no row for `editor/`."""
 import re
 
 import lib
@@ -41,6 +46,10 @@ TOP_ADDED_SINCE = ("AI_ALIGNMENT_README.md", "AI_SAFETY_README.md", "FUNDING.md"
                    "findings")                                                               # `editor` 2026.12.04
 TOP_NEVER_DRAWN = (".claude", ".gitignore", "ADOPTERS_GUIDE_README.md", "CODEOWNERS", "LICENSE", "LICENSE-DOCS",
                    "NOTICE", "SECURITY.md")                                                    # at lib.PIN_G12 too
+# the row of README.md's layout table for `findings/`, since 2026.12.07; the names above it still has no word of
+README_FINDINGS_ROW = ("| [`findings/`](findings/) | The findings ledger, the reasons for items not entered, and the "
+                       "disposition passes ([README](findings/README.md)) |")
+README_NAMES_NONE_OF = ("AI_ALIGNMENT_README.md", "AI_SAFETY_README.md", "FUNDING.md", "editor")
 FINDINGS_TOP = ("README.md", "ledger.tsv", "not-entered.tsv", "passes")
 PASS_FILES = ("pass.txt", "presentation.md", "selection.txt", "sheet.tsv")
 PASSES = ("2026.11.29-1", "2026.11.30-1", "2026.11.30-2", "2026.11.30-3", "2026.12.01-1", "2026.12.01-2",
@@ -176,8 +185,10 @@ def _check():
     for name in TOP_ADDED_SINCE:
         _need(f"  {name}" not in g12, f"SHA256SUMS-G12 measures {name}")
     readme = M.text("README.md")
-    for name in TOP_ADDED_SINCE:
-        _need(name not in readme, f"README.md now names {name}: re-read it, and the two rows of the layout table")
+    _need(set(README_NAMES_NONE_OF) | {"findings"} == set(TOP_ADDED_SINCE), "README_NAMES_NONE_OF: not TOP_ADDED_SINCE")
+    for name in README_NAMES_NONE_OF:
+        _need(name not in readme, f"README.md now names {name}: re-read it, and the rows of the layout table")
+    _need(readme.count(README_FINDINGS_ROW + "\n") == 1, "README.md: its layout row for findings/ moved")
     _need(tuple(sorted(f[6:] for f in pin.files if f.startswith("tools/findings-"))) == FINDINGS_TOOLS,
           "tools/findings-*: other than FINDINGS_TOOLS")
     chk = M.text(".github/workflows/checks.yml")
@@ -228,7 +239,7 @@ def build():
                "NOTICE, their first lines; CODEOWNERS; manifests/EXCLUDE; manifests/SHA256SUMS-G12; "
                ".github/workflows/checks.yml. Amended 2026.12.04 from: editor/README.md; ADR-0082 (Proposed) Status "
                "line; the tree's top level at " + lib.PIN_LINKS[:7])
-    c.note = lib.AMENDED_1206
+    c.note = lib.AMENDED_1207
     X0, X1 = c.x0, c.x1
     W = X1 - X0
     y = c.y
@@ -575,10 +586,11 @@ def build():
          "`main`; `sources` has never run; the required-checks ruleset is disabled; CI gates nothing (G12 §5, §8, items "
          "113, 114)", "excluded (`EXCLUDE`: `^\\.github/`)"],
         ["`diagrams/`", "Diagrams and their generators", "Derived from the records", "excluded (item 76)"],
-        # added 2026.12.02: not in README.md's layout table, which has no row for either
+        # added 2026.12.02; README.md's layout table has a row for the first since 2026.12.07, and none for the others
         {"cells": ["`findings/`", "The findings ledger, `ledger.tsv`; `not-entered.tsv`; `passes/`, one directory "
-                   "for each disposition pass; `README.md` (from `findings/README.md`: `README.md` has no row for "
-                   "it)", "A living file, not a record; a draft built to [[amber|ADR-0078, "
+                   "for each disposition pass; `README.md` (from `findings/README.md`; `README.md` has a row for "
+                   "it since 2026.12.07: \"The findings ledger, the reasons for items not entered, and the "
+                   "disposition passes\")", "A living file, not a record; a draft built to [[amber|ADR-0078, "
                    "Proposed]], whose dispositions are made as [[amber|ADR-0079, Proposed]], has them",
                    "no manifest yet: added after G12's cut; `EXCLUDE` does not name it"], "accent": "amber"},
         {"cells": ["`AI_SAFETY_README.md`, `AI_ALIGNMENT_README.md`, `FUNDING.md`", "Two statements of position and "
