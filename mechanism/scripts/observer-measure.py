@@ -477,15 +477,15 @@ def write(out, sups, head):
             took += [b["took_us"] / 1000 for b in bs]
             ts = [b["at_us"] for b in bs]
             every += [(b - a) / 1000 for a, b in zip(ts, ts[1:])]
-            fts = [b["at_us"] for b in bs if b["fresh_only"]]
-            fresh_every += [(b - a) / 1000 for a, b in zip(fts, fts[1:])]
+            # A freshness-only heartbeat is sent when none has been for --heartbeat-ms: the silence it ends.
+            fresh_every += [(b["at_us"] - a["at_us"]) / 1000 for a, b in zip(bs, bs[1:]) if b["fresh_only"]]
             if bs and not pr.killed and pr is not sup.procs[-1]:
                 per_round.append(len(bs))
                 length.append((ts[-1] - ts[0]) / 1000)
         p(f"  {label:<10}admit latency          {stats(took)}")
         p(f"  {'':<10}interval, any           {stats(every)}")
         if fresh_every:
-            p(f"  {'':<10}interval, freshness only {stats(fresh_every)}")
+            p(f"  {'':<10}silence a freshness-only beat ended {stats(fresh_every)}")
         if per_round:
             p(f"  {'':<10}rounds spent: {len(per_round)}, heartbeats each {sorted(set(per_round))}, "
               f"length first to last beat {stats(length)}")

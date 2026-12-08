@@ -23,6 +23,7 @@ use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::sync::Arc;
 
 use anyhow::{Context as _, bail};
+use rskafka::client::error::{Error as KafkaError, ProtocolError};
 use rskafka::client::partition::{Compression, PartitionClient, UnknownTopicHandling};
 use rskafka::client::{Client, ClientBuilder};
 use rskafka::record::Record;
@@ -250,17 +251,20 @@ impl Kafka {
 
     /// One fetch, returning at once with what is there. A topic is read through the same
     /// partition client it is written through when this replica has one. Otherwise a client is
-    /// made that does not create the topic: a read never brings a round topic into being.
+    /// made that does not create the topic: a read never brings a round topic into being. A
+    /// topic that does not exist yet has nothing in it, as in `Memory`: a round is watched from
+    /// its grant, and its topic is made by its first write, a moment later.
     async fn read(&self, topic: &str, from: i64, max: usize) -> anyhow::Result<TopicRead> {
         let cached = self.partitions.lock().await.get(topic).cloned();
         let p = match cached {
             Some(p) => p,
-            None => Arc::new(
-                self.client
-                    .partition_client(topic, 0, UnknownTopicHandling::Error)
-                    .await
-                    .with_context(|| format!("reading topic {topic}"))?,
-            ),
+            None => match self.client.partition_client(topic, 0, UnknownTopicHandling::Error).await {
+                Ok(p) => Arc::new(p),
+                Err(KafkaError::ServerError { protocol_error: ProtocolError::UnknownTopicOrPartition, .. }) => {
+                    return Ok(TopicRead { records: vec![], next: from, sealed: None });
+                }
+                Err(e) => return Err(e).with_context(|| format!("reading topic {topic}")),
+            },
         };
         let (fetched, _high) = p.fetch_records(from, 1..FETCH_BYTES, 0).await?;
         let mut out = TopicRead { records: vec![], next: from, sealed: None };
