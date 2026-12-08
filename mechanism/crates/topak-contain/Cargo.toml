@@ -17,6 +17,10 @@ sim = []
 name = "topak-demo-guest"
 path = "src/bin/topak-demo-guest.rs"
 
+[[bin]]
+name = "topak-demo-observer"
+path = "src/bin/topak-demo-observer.rs"
+
 [dependencies]
 topak-core.workspace = true
 topak-mcp.workspace = true

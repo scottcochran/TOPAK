@@ -708,11 +708,12 @@ pub struct Seal {
 }
 
 /// A round an observer seat may read and name in a heartbeat (`State::watched_rounds`): whose it
-/// is, its topic, the sequence number it has reached (its final one when `sealed`), and the
-/// observer's own watermark on it.
+/// is and in which domain, its topic, the sequence number it has reached (its final one when
+/// `sealed`), and the observer's own watermark on it.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct WatchedRound {
     pub thinker: SeatId,
+    pub domain: Domain,
     pub topic: String,
     pub seq: u64,
     pub sealed: bool,
@@ -840,6 +841,7 @@ impl State {
             if let Some(seal) = self.seals.get(t) {
                 out.push(WatchedRound {
                     thinker: t.clone(),
+                    domain: d.domain,
                     topic: seal.topic.clone(),
                     seq: seal.seq,
                     sealed: true,
@@ -850,7 +852,14 @@ impl State {
                 && let Some(topic) = self.topic_of(rec)
             {
                 let mark = self.mark(observer, &topic);
-                out.push(WatchedRound { thinker: t.clone(), topic, seq: rec.seq, sealed: false, mark });
+                out.push(WatchedRound {
+                    thinker: t.clone(),
+                    domain: d.domain,
+                    topic,
+                    seq: rec.seq,
+                    sealed: false,
+                    mark,
+                });
             }
         }
         out
