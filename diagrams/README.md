@@ -401,7 +401,7 @@ The release is the tag `diagrams-v0.8.0` on `317cadf`, the merge of pull request
 print the pin's short name; B11 and H1 do. Checked after the release: every SVG's checksum matches the tree at the
 tag, `pins.json` names the tag and `PIN_LINKS` `d66eda9`, and the Pages site names the tag.
 
-**Pin moved, links only, 2026.12.07; not yet released.** [`editor/README.md`](../editor/README.md) gained two rows
+**Pin moved, links only, 2026.12.07; released as `diagrams-v0.9.0`.** [`editor/README.md`](../editor/README.md) gained two rows
 of its first table, a row of its layout table and a clause of its test table: the canvas in a window of its own,
 and a menu and keys for authoring on the canvas. H1 reads that file at the pin and checks it equal to the tree, so
 `PIN_LINKS` moved to `b354320`, the commit that changes it. H1 quotes none of the lines that changed. **Not
@@ -411,7 +411,11 @@ changed in their links, and H9, which reads at `PIN_G12`, did not change. The fa
 every link stripped, only B11, H1 and H2 differ from main, each in the pin's short name alone; `check-links.py`
 (`55124504f6288a66`) accepts 29,072 links. `check-heading-anchors.py` was not run.
 
-**Pin moved a second time and H1 amended, 2026.12.07; not yet released.** The root [`README.md`](../README.md)
+The release is the tag `diagrams-v0.9.0` on `7483826`, the merge of pull request #153, from run 47919549528:
+85 SVGs with `pins.json` and `SHA256SUMS`. Checked after the release, on 2026.12.07 with the next one: every SVG's
+checksum matches the tree at the tag, and `pins.json` names the tag and `PIN_LINKS` `b354320`.
+
+**Pin moved a second time and H1 amended, 2026.12.07; released as `diagrams-v0.10.0`.** The root [`README.md`](../README.md)
 gained notes on two checks, commands for the newer tools, an example TLC config, and in its layout table a row for
 `findings/` and a longer row for `tools/`. H1 reads that file at the pin and checks it equal to the tree, and it
 said `README.md` had no row for `findings/`, so `PIN_LINKS` moved to `fb94ba2`, the commit that changes it, which
@@ -422,8 +426,14 @@ it since 2026.12.07 and quotes it, whose check compares that row and still requi
 and H2 print as H1 does; 84 diagrams changed, 81 of them in their links alone, and H9, which reads at `PIN_G12`,
 did not change. The family is still 85 diagrams. Checked: 85 diagrams build with no error or warning, and a second
 run under `PYTHONHASHSEED=1` gives the same bytes; with every link stripped, only B11, H1 and H2 differ from main;
-`check-links.py` (`55124504f6288a66`) accepts 29,072 links. `check-heading-anchors.py` was not run. This move and
-the one before it are owed one release.
+`check-links.py` (`55124504f6288a66`) accepts 29,072 links. `check-heading-anchors.py` was not run. This note
+said, as merged in pull request #155, that this move and the one before it were owed one release. That was wrong:
+the move before it had been released as `diagrams-v0.9.0`, and this release holds this move alone.
+
+The release is the tag `diagrams-v0.10.0` on `35451bf`, the merge of pull request #155, from run 47950099171:
+85 SVGs with `pins.json` and `SHA256SUMS`. Its message carries the same correction. Checked after the release:
+every SVG's checksum matches the tree at the tag, `pins.json` names the tag and `PIN_LINKS` `fb94ba2`, and the
+Pages site names the tag, serves the same `pins.json` and lists 85 diagrams.
 
 | Id | Diagram | What it shows |
 |---|---|---|
