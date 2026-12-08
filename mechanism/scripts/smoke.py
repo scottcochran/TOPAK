@@ -5,7 +5,7 @@ speaking JSON-RPC to `topak mcp` on stdio — the path a real agent takes. Then 
 four refusals, each caused by what a running Observer does.
 
 Run `scripts/dev-init.sh [--kafka] [--opa]` first."""
-import json, os, subprocess, sys, time, pathlib
+import contextlib, json, os, subprocess, sys, time, pathlib
 
 HERE = pathlib.Path(__file__).resolve().parent.parent
 DEV, BIN = HERE / "dev", HERE / "target" / "debug" / "topak"
@@ -121,7 +121,9 @@ def show(label, ok_detail):
     print(f"  {'ADMIT' if ok else 'DENY '}  {label:<44} {json.dumps(why)[:110]}")
     return ok, d
 
-def main():
+@contextlib.contextmanager
+def replicas():
+    """The three replicas `dev-init.sh` configured, up with a leader for the body, then stopped."""
     for n in (1, 2, 3):
         (DEV / f"run/n{n}").mkdir(parents=True, exist_ok=True)
     logs = [open(DEV / f"run/n{n}.log", "w") for n in (1, 2, 3)]
@@ -137,6 +139,15 @@ def main():
             time.sleep(0.1)
         else:
             sys.exit(f"the replicas did not come up with a leader in 15 s: see {DEV}/run/n*.log")
+        yield
+    finally:
+        for p in nodes:
+            p.terminate()
+        for p in nodes:
+            p.wait(timeout=5)
+
+def main():
+    with replicas():
         params = json.loads((DEV / "params.json").read_text())
         bundle = open(HERE / ".env").read().strip().split("=", 1)[1]
         obj = params["corpus"][0]
@@ -187,11 +198,6 @@ def main():
             s = op(n, {"op": "status"})
             print(f"replica {n}: leader={s['leader']} last_applied={s['last_applied']} epoch={s['epoch']} "
                   f"candidates={len(s['candidates'])} live={len(s['live_leases'])}")
-    finally:
-        for p in nodes:
-            p.terminate()
-        for p in nodes:
-            p.wait(timeout=5)
 
 def four_refusals(ob, bundle):
     """ADR-0039 §8: a Run Thinker's admits refused for each of the four ways its cell Observer can fail

@@ -29,7 +29,7 @@
 //! over the guest channel at rung 1 or the agent socket at rung 0 (`topak-demo-observer`).
 
 use std::collections::{BTreeMap, BTreeSet};
-use std::time::{Duration, Instant};
+use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
@@ -47,6 +47,17 @@ impl<F: FnMut(AgentOp) -> Option<AgentResponse>> Channel for F {
     fn op(&mut self, op: AgentOp) -> Option<AgentResponse> {
         self(op)
     }
+}
+
+/// One op over the channel, timed for the measurements (plan step 8): the answer, when it arrived
+/// in microseconds since the Unix epoch, and how long it took. The times are written into the
+/// events and never read by the Observer's own logic, which runs on the `now` it is given.
+fn timed(ch: &mut impl Channel, op: AgentOp) -> Option<(AgentResponse, u64, u64)> {
+    let t0 = Instant::now();
+    let r = ch.op(op)?;
+    let took_us = t0.elapsed().as_micros() as u64;
+    let at_us = SystemTime::now().duration_since(UNIX_EPOCH).map_or(0, |d| d.as_micros() as u64);
+    Some((r, at_us, took_us))
 }
 
 #[derive(Clone, Debug)]
@@ -126,6 +137,9 @@ pub enum Event {
         seqs: Vec<u64>,
         sealed: bool,
         read_to: u64,
+        /// When the answer arrived, in microseconds since the Unix epoch, and how long the read took.
+        at_us: u64,
+        took_us: u64,
     },
     Heartbeat {
         topic: String,
@@ -133,6 +147,8 @@ pub enum Event {
         fresh_only: bool,
         admitted: bool,
         detail: Value,
+        at_us: u64,
+        took_us: u64,
     },
     Refused {
         op: String,
@@ -285,7 +301,7 @@ impl Observer {
             }
             let from = round.position;
             let op = AgentOp::ReadTopic { topic: topic.to_string(), from, max: Some(self.cfg.max_read) };
-            let Some(r) = ch.op(op) else { return Some(self.stop("the channel closed".into())) };
+            let Some((r, at_us, took_us)) = timed(ch, op) else { return Some(self.stop("the channel closed".into())) };
             if !r.admitted {
                 self.events.push(Event::Refused { op: "read_topic".into(), detail: r.detail.clone() });
                 return terminal(&r.detail).then(|| self.stop(format!("read refused: {}", r.detail)));
@@ -308,7 +324,16 @@ impl Observer {
             round.position = read["next"].as_i64().unwrap_or(from);
             round.sealed = read["sealed"].is_string();
             let (next, sealed, read_to) = (round.position, round.sealed, round.read_to);
-            self.events.push(Event::Read { topic: topic.to_string(), from, next, seqs, sealed, read_to });
+            self.events.push(Event::Read {
+                topic: topic.to_string(),
+                from,
+                next,
+                seqs,
+                sealed,
+                read_to,
+                at_us,
+                took_us,
+            });
             if records.is_empty() || sealed {
                 return None;
             }
@@ -413,13 +438,17 @@ impl Observer {
             Domain::Build => Action::Emit { record },
             Domain::Run => Action::Report { record },
         };
-        let Some(r) = ch.op(AgentOp::Act { action }) else { return Err(self.stop("the channel closed".into())) };
+        let Some((r, at_us, took_us)) = timed(ch, AgentOp::Act { action }) else {
+            return Err(self.stop("the channel closed".into()));
+        };
         self.events.push(Event::Heartbeat {
             topic: w.topic.clone(),
             watermark,
             fresh_only,
             admitted: r.admitted,
             detail: r.detail.clone(),
+            at_us,
+            took_us,
         });
         if r.admitted {
             self.rounds.entry(w.topic.clone()).or_default().reported = watermark;
