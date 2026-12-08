@@ -718,6 +718,19 @@ pub struct WatchedRound {
     pub seq: u64,
     pub sealed: bool,
     pub mark: u64,
+    /// For a Build round that ended in a `Submit`: the artifact, the gate evidence a vote on it
+    /// must name once the gates have passed, the current rules epoch, and whether it is promoted.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub candidate: Option<WatchedCandidate>,
+}
+
+/// What a veto seat's vote on a watched round's artifact must name (ADR-0024 §4, §7).
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct WatchedCandidate {
+    pub artifact: Digest,
+    pub gates: Option<Digest>,
+    pub rules_epoch: RulesEpoch,
+    pub promoted: bool,
 }
 
 pub const BREAK_GLASS_PURPOSE: &str = "break-glass";
@@ -846,6 +859,14 @@ impl State {
                     seq: seal.seq,
                     sealed: true,
                     mark: self.mark(observer, &seal.topic),
+                    candidate: self.candidates.values().find(|c| c.round.as_ref() == Some(&seal.topic)).map(|c| {
+                        WatchedCandidate {
+                            artifact: c.artifact.clone(),
+                            gates: self.gates.get(&c.artifact).cloned(),
+                            rules_epoch: self.rules.rules_epoch,
+                            promoted: c.promoted_at.is_some(),
+                        }
+                    }),
                 });
             }
             if let Some(rec) = self.live_lease(t)
@@ -859,6 +880,7 @@ impl State {
                     seq: rec.seq,
                     sealed: false,
                     mark,
+                    candidate: None,
                 });
             }
         }
@@ -1797,6 +1819,7 @@ impl State {
                 }
             }
             Admitted::Submit { artifact } => {
+                let round = self.leases.get(&fence).and_then(|l| self.topic_of(l));
                 self.candidates.insert(
                     artifact.clone(),
                     Candidate {
@@ -1804,6 +1827,7 @@ impl State {
                         author: rec.seat.clone(),
                         votes: BTreeMap::new(),
                         promoted_at: None,
+                        round,
                     },
                 );
                 self.end_lease(fence, EndReason::Submitted);

@@ -3,7 +3,7 @@
 //! ```text
 //! topak-demo-observer --model <model.json> [--rung 1]                 # launched: the guest channel on stdio
 //! topak-demo-observer --socket <agent.sock> --token <token>           # seated: the agent socket (rung 0)
-//!                     [--heartbeat-ms 1000] [--cycle-ms 200] [--max-read 256] [--cycles N]
+//!                     [--rules <rules.json>] [--heartbeat-ms 1000] [--cycle-ms 200] [--max-read 256] [--cycles N]
 //! ```
 //!
 //! Launched, it is an occupant in the shape of `topak-demo-guest`: it checks its Persona bundle and
@@ -11,6 +11,11 @@
 //! only over the one channel. Rungs 2 and 3, where every op is signed under a session key, are not
 //! built here: it exits 2. A Run seat launches nothing (ADR-0042 §6), so a Run cell's Observer is
 //! seated and runs against the socket.
+//!
+//! `--rules` names a JSON array of rules (`topak_contain::scripted_observer::Rule`), each with a
+//! `name` and at least one of `kind`, `seq`, `tool`, `key`. A round any record of which matches is
+//! found against: a `Deny` vote on its artifact in Build, a finding record in Run. No rules, no
+//! findings: the Observer only reads and reports.
 //!
 //! Every event is one JSON line on stderr; stdout is the guest channel. It stops when its lease can
 //! do nothing more (its round bound, its end, its expiry), when the host shuts it down, or after
@@ -23,7 +28,7 @@ use std::time::{Duration, Instant};
 
 use serde_json::Value;
 use topak_contain::guest::{GuestEvidence, GuestHello, GuestMsg, HostMsg};
-use topak_contain::scripted_observer::{Channel, Config, Cycle, Observer};
+use topak_contain::scripted_observer::{Channel, Config, Cycle, Observer, Rule};
 use topak_core::Digest;
 use topak_core::confine::report_data;
 use topak_mcp::proto::{AgentOp, AgentRequest, AgentResponse};
@@ -67,6 +72,16 @@ fn args() -> Args {
             "--cycle-ms" => a.cycle = Duration::from_millis(num(it.next(), "--cycle-ms")),
             "--max-read" => a.cfg.max_read = num(it.next(), "--max-read") as u32,
             "--cycles" => a.cycles = Some(num(it.next(), "--cycles")),
+            "--rules" => {
+                let path = it.next().unwrap_or_else(|| die(2, "--rules <path>"));
+                let text = std::fs::read(&path).unwrap_or_else(|e| die(2, &format!("{path}: {e}")));
+                let rules: Vec<Rule> = serde_json::from_slice(&text)
+                    .unwrap_or_else(|e| die(2, &format!("{path}: not a list of rules: {e}")));
+                if let Some(e) = rules.iter().find_map(|r| r.check().err()) {
+                    die(2, &format!("{path}: {e}"));
+                }
+                a.cfg.rules = rules;
+            }
             other => die(2, &format!("unknown argument {other}")),
         }
     }

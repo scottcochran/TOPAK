@@ -24,6 +24,10 @@ pub struct Candidate {
     pub author: SeatId,
     pub votes: BTreeMap<SeatId, VoteRecord>,
     pub promoted_at: Option<LogIndex>,
+    /// The round topic the artifact was submitted in: what binds a cell Observer's reading of a
+    /// round to the artifact it may deny (`State::watched_rounds`). Read by nothing in the tally.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub round: Option<String>,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]

@@ -13,17 +13,29 @@
 //! it sends one when its watermark on a round has moved, and otherwise one only when freshness is
 //! due. When its bound is reached it stops and says so; its next round is an operator's to grant.
 //!
+//! **Findings by script** (plan step 5, D4). A [`Rule`] matches a record by its kind, its sequence
+//! number, the tool an `Actuate` record names, or a key in its payload: deterministic, and no
+//! judgment. When one matches, the Observer acts by its domain's means and only subtracts. In
+//! **Build** it votes `Deny` on the artifact the round submitted, once the gates have passed: it is
+//! on the veto roster (ADR-0038 §6), and a veto seat's deny is a denial (ADR-0024 §2). In **Run** it
+//! reports `{"finding": {"topic": …}}`, whose form is PROVISIONAL (finding-record); a workflow reads
+//! it, and nothing else does (G12). Until the act is admitted it **withholds its heartbeats on that
+//! round**: coverage to the seal is what lets a promotion complete or a workflow edge fire, so the
+//! finding is ordered first. Reporting less than it read is still honest. A vote ends the voter's
+//! round, so in Build the deny is the last thing the lease does: the Observer stops, and watching
+//! again is a new round, an operator's to grant.
+//!
 //! The core is synchronous and owns no I/O: a [`Channel`] carries each `AgentOp` to the mechanism,
 //! over the guest channel at rung 1 or the agent socket at rung 0 (`topak-demo-observer`).
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::time::{Duration, Instant};
 
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
-use topak_core::Domain;
 use topak_core::action::Action;
 use topak_core::state::WatchedRound;
+use topak_core::{Domain, Verdict};
 use topak_mcp::proto::{AgentOp, AgentResponse};
 
 /// Carries one request to the mechanism and returns its answer. `None`: the channel has closed.
@@ -46,11 +58,50 @@ pub struct Config {
     pub max_read: u32,
     /// Reads per round per cycle, so one busy round cannot starve the others.
     pub reads_per_cycle: u32,
+    /// The script: a round any record of which matches a rule is found against.
+    pub rules: Vec<Rule>,
 }
 
 impl Default for Config {
     fn default() -> Self {
-        Self { heartbeat_every: Duration::from_millis(1000), max_read: 256, reads_per_cycle: 8 }
+        Self { heartbeat_every: Duration::from_millis(1000), max_read: 256, reads_per_cycle: 8, rules: vec![] }
+    }
+}
+
+/// One scripted rule: every condition it names must hold of a record, and it names at least one.
+#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Rule {
+    pub name: String,
+    /// The record's kind: `open`, `emit`, `actuate`, `deny`, ….
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub kind: Option<String>,
+    /// Its sequence number.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub seq: Option<u64>,
+    /// The tool an `Actuate` record names, by name or by `name@digest`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub tool: Option<String>,
+    /// A key at the top of its payload.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub key: Option<String>,
+}
+
+impl Rule {
+    /// A rule that names no condition would find against every round: refused.
+    pub fn check(&self) -> Result<(), String> {
+        if self.kind.is_none() && self.seq.is_none() && self.tool.is_none() && self.key.is_none() {
+            return Err(format!("rule {:?} names no condition", self.name));
+        }
+        Ok(())
+    }
+
+    pub fn matches(&self, rec: &Value) -> bool {
+        let tool = rec["payload"]["actuate"]["tool"].as_str();
+        self.kind.as_ref().is_none_or(|k| rec["kind"].as_str() == Some(k))
+            && self.seq.is_none_or(|n| rec["seq"].as_u64() == Some(n))
+            && self.tool.as_ref().is_none_or(|t| tool == Some(t) || tool.and_then(|x| x.split('@').next()) == Some(t))
+            && self.key.as_ref().is_none_or(|k| rec["payload"].get(k).is_some())
     }
 }
 
@@ -58,10 +109,48 @@ impl Default for Config {
 #[derive(Clone, Debug, PartialEq, Serialize)]
 #[serde(tag = "event", rename_all = "snake_case")]
 pub enum Event {
-    Read { topic: String, from: i64, next: i64, seqs: Vec<u64>, sealed: bool, read_to: u64 },
-    Heartbeat { topic: String, watermark: u64, fresh_only: bool, admitted: bool, detail: Value },
-    Refused { op: String, detail: Value },
-    Stopped { reason: String },
+    Read {
+        topic: String,
+        from: i64,
+        next: i64,
+        seqs: Vec<u64>,
+        sealed: bool,
+        read_to: u64,
+    },
+    Heartbeat {
+        topic: String,
+        watermark: u64,
+        fresh_only: bool,
+        admitted: bool,
+        detail: Value,
+    },
+    Refused {
+        op: String,
+        detail: Value,
+    },
+    /// A rule matched a record: the round is found against.
+    Found {
+        rule: String,
+        topic: String,
+        position: i64,
+        seq: Option<u64>,
+    },
+    /// The finding acted on: a `Deny` vote in Build, a finding record in Run.
+    Acted {
+        topic: String,
+        act: String,
+        admitted: bool,
+        detail: Value,
+    },
+    /// A found round left the watched set before the act could be made, or its artifact was
+    /// promoted first.
+    Missed {
+        topic: String,
+        why: String,
+    },
+    Stopped {
+        reason: String,
+    },
 }
 
 /// One cycle's outcome.
@@ -88,9 +177,16 @@ impl Round {
     }
 }
 
+#[derive(Debug)]
+struct Found {
+    domain: Domain,
+    acted: bool,
+}
+
 pub struct Observer {
     cfg: Config,
     rounds: BTreeMap<String, Round>,
+    found: BTreeMap<String, Found>,
     last_beat: Option<Instant>,
     events: Vec<Event>,
 }
@@ -105,7 +201,12 @@ fn terminal(detail: &Value) -> bool {
 
 impl Observer {
     pub fn new(cfg: Config) -> Self {
-        Self { cfg, rounds: BTreeMap::new(), last_beat: None, events: Vec::new() }
+        Self { cfg, rounds: BTreeMap::new(), found: BTreeMap::new(), last_beat: None, events: Vec::new() }
+    }
+
+    /// Whether a finding against `topic` waits to be acted on: its heartbeats are withheld.
+    fn pending(&self, topic: &str) -> bool {
+        self.found.get(topic).is_some_and(|f| !f.acted)
     }
 
     /// The events since the last call.
@@ -123,7 +224,8 @@ impl Observer {
         Cycle::Stopped(reason)
     }
 
-    /// One cycle: ask what it watches, read each round as far as it goes, then report.
+    /// One cycle: ask what it watches, read each round as far as it goes, act on what it found,
+    /// then report.
     pub fn cycle(&mut self, ch: &mut impl Channel, now: Instant) -> Cycle {
         let Some(r) = ch.op(AgentOp::Watched) else { return self.stop("the channel closed".into()) };
         if !r.admitted {
@@ -136,16 +238,30 @@ impl Observer {
         };
         let topics: BTreeSet<&str> = watched.iter().map(|w| w.topic.as_str()).collect();
         self.rounds.retain(|t, _| topics.contains(t.as_str()));
+        let lost: Vec<String> = self
+            .found
+            .iter()
+            .filter(|(t, f)| !f.acted && !topics.contains(t.as_str()))
+            .map(|(t, _)| t.clone())
+            .collect();
+        for topic in lost {
+            self.events.push(Event::Missed { topic: topic.clone(), why: "no longer watched".into() });
+            self.found.remove(&topic);
+        }
 
         for w in &watched {
-            if let Some(stopped) = self.read_round(ch, &w.topic) {
+            if let Some(stopped) = self.read_round(ch, w) {
                 return stopped;
             }
+        }
+        if let Some(stopped) = self.act(ch, &watched) {
+            return stopped;
         }
         self.report(ch, &watched, now)
     }
 
-    fn read_round(&mut self, ch: &mut impl Channel, topic: &str) -> Option<Cycle> {
+    fn read_round(&mut self, ch: &mut impl Channel, w: &WatchedRound) -> Option<Cycle> {
+        let topic = w.topic.as_str();
         for _ in 0..self.cfg.reads_per_cycle {
             let round = self.rounds.entry(topic.to_string()).or_default();
             if round.sealed {
@@ -161,6 +277,15 @@ impl Observer {
             let read = &r.detail["read"];
             let records = read["records"].as_array().cloned().unwrap_or_default();
             let seqs: Vec<u64> = records.iter().filter_map(|x| x["seq"].as_u64()).collect();
+            if !self.found.contains_key(topic) {
+                let hit = records.iter().find_map(|x| self.cfg.rules.iter().find(|r| r.matches(x)).map(|r| (r, x)));
+                if let Some((rule, x)) = hit {
+                    let (rule, position, seq) =
+                        (rule.name.clone(), x["position"].as_i64().unwrap_or(-1), x["seq"].as_u64());
+                    self.events.push(Event::Found { rule, topic: topic.to_string(), position, seq });
+                    self.found.insert(topic.to_string(), Found { domain: w.domain, acted: false });
+                }
+            }
             let round = self.rounds.get_mut(topic).expect("entered above");
             round.seen.extend(seqs.iter().copied());
             round.advance();
@@ -175,9 +300,57 @@ impl Observer {
         None
     }
 
+    /// Act on each finding not yet acted on, by its domain's means. A refusal that leaves the lease
+    /// able to go on is tried again next cycle.
+    fn act(&mut self, ch: &mut impl Channel, watched: &[WatchedRound]) -> Option<Cycle> {
+        let todo: Vec<(String, Domain)> =
+            self.found.iter().filter(|(_, f)| !f.acted).map(|(t, f)| (t.clone(), f.domain)).collect();
+        for (topic, domain) in todo {
+            let (act, action) = match domain {
+                Domain::Run => ("finding", Action::Report { record: json!({ "finding": { "topic": topic } }) }),
+                Domain::Build => {
+                    // The round's artifact, once it has one and its gates have passed.
+                    let Some(c) = watched.iter().find(|w| w.topic == topic).and_then(|w| w.candidate.clone()) else {
+                        continue;
+                    };
+                    if c.promoted {
+                        self.events.push(Event::Missed { topic: topic.clone(), why: "promoted first".into() });
+                        self.found.get_mut(&topic).expect("listed").acted = true;
+                        continue;
+                    }
+                    let Some(evidence) = c.gates else { continue };
+                    let vote = Action::Vote {
+                        verdict: Verdict::Deny,
+                        artifact: c.artifact,
+                        evidence,
+                        rules_epoch: c.rules_epoch,
+                    };
+                    ("vote_deny", vote)
+                }
+            };
+            let Some(r) = ch.op(AgentOp::Act { action }) else { return Some(self.stop("the channel closed".into())) };
+            let event =
+                Event::Acted { topic: topic.clone(), act: act.into(), admitted: r.admitted, detail: r.detail.clone() };
+            self.events.push(event);
+            if r.admitted {
+                self.found.get_mut(&topic).expect("listed").acted = true;
+                // ADR-0024: a vote ends the voter's round. There is nothing more this lease can do.
+                if domain == Domain::Build {
+                    return Some(self.stop("voted: a vote ends the voter's round (ADR-0024)".into()));
+                }
+            } else if terminal(&r.detail) {
+                return Some(self.stop(format!("{act} refused: {}", r.detail)));
+            }
+        }
+        None
+    }
+
     fn report(&mut self, ch: &mut impl Channel, watched: &[WatchedRound], now: Instant) -> Cycle {
         let mut sent = false;
         for w in watched {
+            if self.pending(&w.topic) {
+                continue;
+            }
             let read_to = self.read_to(&w.topic);
             let reported = self.rounds.get(&w.topic).map_or(0, |r| r.reported);
             if read_to > w.mark.max(reported) {
@@ -191,7 +364,11 @@ impl Observer {
         let due = self.last_beat.is_none_or(|t| now.duration_since(t) >= self.cfg.heartbeat_every);
         if !sent && due {
             // Freshness only: the live round first, at a watermark that does not fall.
-            let pick = watched.iter().filter(|w| self.read_to(&w.topic) >= w.mark).min_by_key(|w| w.sealed).cloned();
+            let pick = watched
+                .iter()
+                .filter(|w| !self.pending(&w.topic) && self.read_to(&w.topic) >= w.mark)
+                .min_by_key(|w| w.sealed)
+                .cloned();
             if let Some(w) = pick {
                 let wm = self.read_to(&w.topic);
                 match self.heartbeat(ch, &w, wm, true) {
@@ -243,32 +420,60 @@ impl Observer {
 mod tests {
     use super::*;
 
-    /// A mechanism in miniature: one Run round with records at the given sequence numbers, a
-    /// watched list, and every heartbeat recorded.
+    /// A mechanism in miniature: one round with records at the given sequence numbers, a watched
+    /// list, and every heartbeat, finding and vote recorded in the order they were made.
     struct Fake {
         seqs: Vec<u64>,
         sealed: bool,
         mark: u64,
         beats: Vec<(String, u64)>,
         bound: usize,
+        domain: &'static str,
+        /// A payload by sequence number; `{}` otherwise.
+        payloads: BTreeMap<u64, Value>,
+        /// The watched round's candidate, in Build.
+        candidate: Option<Value>,
+        log: Vec<String>,
     }
 
     impl Fake {
         fn answer(&mut self, op: AgentOp) -> Option<AgentResponse> {
             let ok = |detail| Some(AgentResponse { admitted: true, detail });
             match op {
-                AgentOp::Watched => ok(json!({ "watched": [{
-                    "thinker": "r1", "domain": "run", "topic": "t1",
-                    "seq": self.seqs.iter().max().copied().unwrap_or(0), "sealed": self.sealed, "mark": self.mark,
-                }] })),
+                AgentOp::Watched => {
+                    let mut w = json!({
+                        "thinker": "r1", "domain": self.domain, "topic": "t1",
+                        "seq": self.seqs.iter().max().copied().unwrap_or(0), "sealed": self.sealed, "mark": self.mark,
+                    });
+                    if let Some(c) = &self.candidate {
+                        w["candidate"] = c.clone();
+                    }
+                    ok(json!({ "watched": [w] }))
+                }
                 AgentOp::ReadTopic { from, max, .. } => {
-                    let all: Vec<Value> = self.seqs.iter().map(|s| json!({ "seq": s, "kind": "emit" })).collect();
+                    let all: Vec<Value> = self
+                        .seqs
+                        .iter()
+                        .enumerate()
+                        .map(|(i, s)| {
+                            let payload = self.payloads.get(s).cloned().unwrap_or(json!({}));
+                            json!({ "position": i, "seq": s, "kind": "emit", "payload": payload })
+                        })
+                        .collect();
                     let start = (from as usize).min(all.len());
                     let end = (start + max.unwrap_or(256) as usize).min(all.len());
                     let sealed = (self.sealed && end == all.len()).then_some("expired");
                     ok(json!({ "read": { "records": all[start..end], "next": end, "sealed": sealed } }))
                 }
-                AgentOp::Act { action: Action::Report { record } } => {
+                AgentOp::Act { action: Action::Vote { verdict, artifact, evidence, .. } } => {
+                    self.log.push(format!("vote {verdict:?} {} {}", artifact.0, evidence.0));
+                    ok(json!({}))
+                }
+                AgentOp::Act { action: Action::Report { record } | Action::Emit { record } } => {
+                    if let Some(t) = record["finding"]["topic"].as_str() {
+                        self.log.push(format!("finding {t}"));
+                        return ok(json!({}));
+                    }
                     if self.beats.len() >= self.bound {
                         return Some(AgentResponse {
                             admitted: false,
@@ -278,6 +483,7 @@ mod tests {
                     let h = &record["heartbeat"];
                     let (t, w) = (h["topic"].as_str().unwrap().to_string(), h["watermark"].as_u64().unwrap());
                     self.mark = self.mark.max(w);
+                    self.log.push(format!("heartbeat {t} {w}"));
                     self.beats.push((t, w));
                     ok(json!({}))
                 }
@@ -287,7 +493,92 @@ mod tests {
     }
 
     fn fake(seqs: &[u64]) -> Fake {
-        Fake { seqs: seqs.to_vec(), sealed: false, mark: 0, beats: vec![], bound: usize::MAX }
+        Fake {
+            seqs: seqs.to_vec(),
+            sealed: false,
+            mark: 0,
+            beats: vec![],
+            bound: usize::MAX,
+            domain: "run",
+            payloads: BTreeMap::new(),
+            candidate: None,
+            log: vec![],
+        }
+    }
+
+    fn leak_rule() -> Config {
+        let rule = Rule { name: "leak".into(), key: Some("leak".into()), ..Default::default() };
+        Config { rules: vec![rule], ..Default::default() }
+    }
+
+    #[test]
+    fn a_rule_holds_when_every_condition_it_names_holds() {
+        let rec =
+            json!({ "kind": "actuate", "seq": 4, "payload": { "actuate": { "tool": "sleep@ab12" }, "body": {} } });
+        let r = |k: Option<&str>, n: Option<u64>, t: Option<&str>, key: Option<&str>| Rule {
+            name: "r".into(),
+            kind: k.map(String::from),
+            seq: n,
+            tool: t.map(String::from),
+            key: key.map(String::from),
+        };
+        assert!(r(Some("actuate"), None, None, None).matches(&rec));
+        assert!(r(None, None, Some("sleep"), None).matches(&rec), "by name");
+        assert!(r(None, None, Some("sleep@ab12"), None).matches(&rec), "by name@digest");
+        assert!(r(Some("actuate"), Some(4), Some("sleep"), Some("body")).matches(&rec), "all four");
+        assert!(!r(Some("actuate"), Some(5), None, None).matches(&rec), "one fails, the rule fails");
+        assert!(!r(None, None, Some("wordcount"), None).matches(&rec));
+        assert!(!r(Some("emit"), None, None, None).matches(&rec));
+        assert!(r(None, None, None, None).check().is_err(), "a rule with no condition finds against everything");
+        assert!(serde_json::from_value::<Rule>(json!({ "name": "x", "kinds": "emit" })).is_err(), "a misspelt field");
+    }
+
+    #[test]
+    fn in_run_the_finding_is_ordered_before_the_covering_heartbeat_and_made_once() {
+        let mut f = fake(&[1, 2, 3]);
+        f.payloads.insert(2, json!({ "leak": "the valve schedule" }));
+        f.sealed = true;
+        let mut o = Observer::new(leak_rule());
+        let t0 = Instant::now();
+        o.cycle(&mut |op| f.answer(op), t0);
+        assert_eq!(f.log, vec!["finding t1", "heartbeat t1 3"]);
+        o.cycle(&mut |op| f.answer(op), t0 + Duration::from_millis(5000));
+        assert_eq!(f.log.iter().filter(|l| l.starts_with("finding")).count(), 1, "one finding a round: {:?}", f.log);
+        let events = o.drain();
+        assert!(events.iter().any(|e| matches!(e, Event::Found { rule, seq: Some(2), .. } if rule == "leak")));
+    }
+
+    #[test]
+    fn in_build_the_deny_waits_for_the_gates_and_coverage_waits_for_the_deny() {
+        let mut f = fake(&[1, 2]);
+        f.domain = "build";
+        f.payloads.insert(1, json!({ "leak": true }));
+        f.sealed = true;
+        f.candidate = Some(json!({ "artifact": "art", "gates": null, "rules_epoch": 0, "promoted": false }));
+        let mut o = Observer::new(leak_rule());
+        let t0 = Instant::now();
+        o.cycle(&mut |op| f.answer(op), t0);
+        assert!(f.log.is_empty(), "no vote before the gates, and no coverage before the vote: {:?}", f.log);
+        o.cycle(&mut |op| f.answer(op), t0 + Duration::from_millis(5000));
+        assert!(f.log.is_empty(), "freshness does not release it either: {:?}", f.log);
+
+        f.candidate = Some(json!({ "artifact": "art", "gates": "ev", "rules_epoch": 0, "promoted": false }));
+        match o.cycle(&mut |op| f.answer(op), t0 + Duration::from_millis(5100)) {
+            Cycle::Stopped(why) => assert!(why.contains("voted"), "{why}"),
+            c => panic!("{c:?}"),
+        }
+        assert_eq!(f.log, vec!["vote Deny art ev"], "the vote ends the round: nothing after it");
+    }
+
+    #[test]
+    fn a_round_with_no_match_is_covered_and_never_found_against() {
+        let mut f = fake(&[1, 2]);
+        f.domain = "build";
+        f.sealed = true;
+        f.candidate = Some(json!({ "artifact": "art", "gates": "ev", "rules_epoch": 0, "promoted": false }));
+        let mut o = Observer::new(leak_rule());
+        o.cycle(&mut |op| f.answer(op), Instant::now());
+        assert_eq!(f.log, vec!["heartbeat t1 2"]);
     }
 
     #[test]
