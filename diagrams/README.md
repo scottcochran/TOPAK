@@ -83,7 +83,7 @@ own key takes that key as its id: a record (`H2-adr-map-2026.10.05.svg#ADR-0057`
 the sources' own names, so a link stays good when a layout changes.
 
 **The pins.** Every link out opens `github.com/scottcochran/TOPAK/blob/<commit>/…` at a commit, never a branch:
-`PIN_LINKS` in [`topak/src/lib.py`](topak/src/lib.py) (`31a657c`, 2026.12.08, the last commit of the scripted cell Observer's work before the move, on main once the plan's branch and that work merge by merge commits), or
+`PIN_LINKS` in [`topak/src/lib.py`](topak/src/lib.py) (`f775c94`, 2026.12.09, the last commit of the Reader rehearsal's work before the move, on main once the plan's branch and that work merge by merge commits), or
 `PIN_G12` for H9, which reads its files there; the Theory of Operation at its revision's tag (`PIN_TOO_REV14`
 to `16`). Lines are found in the file at that commit with git ([`topak/src/sources.py`](topak/src/sources.py)), not in
 the tree, so a link lands on the line it was made for after the file moves on. A heading of a Markdown file is opened
@@ -460,6 +460,22 @@ The release is the tag `diagrams-v0.11.0` on `99c1c14`, the merge of pull reques
 85 SVGs with `pins.json` and `SHA256SUMS`. Checked after the release, on 2026.12.09: every SVG's checksum matches
 the tree at the tag, `pins.json` names the tag and `PIN_LINKS` `31a657c`, and the Pages site names the tag, serves
 the same `pins.json` and lists 85 diagrams.
+
+**Pin moved and one diagram amended, 2026.12.09.** The Reader rehearsal
+(`derived/topak-reader-rehearsal-plan-2026.12.09.md`, steps 2 to 7) changed `mechanism/GAPS-AND-ASSUMPTIONS.md`
+(a new I51, and a row for ADR-0019 in the table of records), `mechanism/README.md` (185 tests) and
+`mechanism/corpus-pins.sha256` (ADR-0019 pinned), and added the rehearsal's results under `slm/`. `PIN_LINKS` moved
+from `31a657c` to `f775c94`, the commit that adds those results. **Amended:** E1, whose scripted cell Observer card
+says it reads the Reader's facts (I51): a Persona declaring `topk_logprobs` is granted only at rung 1 or above,
+its guest emits one typed fact per `Draft`, a rule compares the distance with a threshold the Observer holds (a
+placeholder), and conformance cannot admit, since no floor entry can read it. E1 checks what it
+says against GAPS at the pin. It carries a new footer, `AMENDED_1209`. **Not changed:** every other diagram's
+drawing and text. B11, H1 and H2 differ from main beyond their links only where they print the pin's hash; what H1
+and H2 read did not change (the top level is the same, and nothing under `decisions/` or `findings/` changed). 80
+diagrams changed in their links alone. H9, which reads at `PIN_G12`, did not change. The family is still 85
+diagrams. Checked: 85 diagrams build with no error or warning, and runs under `PYTHONHASHSEED=0` and `1` give the
+same bytes; `check-links.py` (`55124504f6288a66`) accepts 29,095 links. `check-heading-anchors.py` was not run. No
+release has been cut for this move.
 
 | Id | Diagram | What it shows |
 |---|---|---|

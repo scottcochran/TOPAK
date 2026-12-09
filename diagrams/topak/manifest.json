@@ -470,7 +470,7 @@
   ],
   "links": 110,
   "links_out": 139,
-  "links_ext": 699
+  "links_ext": 701
  },
  "C1": {
   "file": "C1-principal-seat-cell-2026.10.05.svg",
@@ -1337,7 +1337,7 @@
   ],
   "links": 4,
   "links_out": 30,
-  "links_ext": 133
+  "links_ext": 135
  },
  "E2": {
   "file": "E2-liveness-coupling-2026.10.05.svg",
@@ -1810,7 +1810,7 @@
   ],
   "links": 14,
   "links_out": 38,
-  "links_ext": 371
+  "links_ext": 373
  },
  "H2": {
   "file": "H2-adr-map-2026.10.05.svg",
