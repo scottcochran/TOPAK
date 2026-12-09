@@ -7,7 +7,20 @@
 //!
 //! The round: wait for the lease, `Read` each `--read` object, continue the text of what was read
 //! with the Persona, `Draft` the continuation to `--target`, `Submit`. The alphabet is Read, Draft,
-//! Submit; it never `Invoke`s (P4 vacuous). Stdout carries protocol lines only; everything else
+//! Submit, and `Emit` for a Reader fact; it never `Invoke`s (P4 vacuous).
+//!
+//! **The Reader** (ADR-0037 §3 ⟨R3⟩; `derived/topak-reader-rehearsal-plan-2026.12.09.md`): when the
+//! grant says the Persona declares `topk_logprobs`, the occupant checks each decoded token against
+//! the declared parameters and measures its distance from the compiled-in fingerprint, and after
+//! the `Draft` emits one Reader fact (`reader.rs`). `occupant fingerprint` records the fingerprint
+//! on the host; `occupant reader` is the host check that prints the fact a round would emit.
+//!
+//! **Rehearsal-only arguments**, which make the occupant the adversary the rehearsal needs and are
+//! named so in its stderr: `--rehearse-substitute SIGMA:SEED` noises the weights after the bundle
+//! check (a guest that lies about its weights, D4), and `--rehearse-sample-temperature T` decodes
+//! at `T` while the Reader checks against the declared `--temperature` (a guest that decodes
+//! against its declared parameters). At rung 1 an argument is the host's to give, and nobody
+//! measures it (ADR-0036 §5). Stdout carries protocol lines only; everything else
 //! goes to stderr, which the launcher logs and nobody reads back.
 //!
 //! The bundle is checked before the first line: a mismatch exits 3 with nothing written to stdout,
@@ -16,6 +29,7 @@
 mod bundle;
 mod channel;
 mod model;
+mod reader;
 mod sample;
 
 use std::path::PathBuf;
@@ -39,7 +53,10 @@ fn usage(e: &str) -> ! {
          \x20      occupant generate [--bundle DIR] (--prompt TEXT | --prompt-file PATH) [--max-new N] [--temperature T] [--top-k K] [--seed S]\n\
          \x20      occupant logits [--bundle DIR] --ids 1,2,3\n\
          \x20      occupant encode [--bundle DIR] (--prompt TEXT | --prompt-file PATH)\n\
-         \x20      occupant info [--bundle DIR]"
+         \x20      occupant info [--bundle DIR]\n\
+         \x20      occupant fingerprint [--bundle DIR]\n\
+         \x20      occupant reader [--bundle DIR] (--prompt TEXT | --prompt-file PATH) [--max-new N] ...\n\
+         \x20      rehearsal only: [--rehearse-substitute SIGMA:SEED] [--rehearse-sample-temperature T]"
     );
     exit(2)
 }
@@ -62,13 +79,15 @@ struct Args {
     prompt: Option<String>,
     prompt_file: Option<PathBuf>,
     ids: Option<String>,
+    substitute: Option<(f32, u64)>,
+    sample_temperature: Option<f32>,
 }
 
 fn parse() -> Args {
     let mut a = Args { cmd: "round".into(), ..Default::default() };
     let mut it = std::env::args().skip(1).peekable();
     if let Some(c) = it.peek() {
-        if ["generate", "logits", "encode", "info"].contains(&c.as_str()) {
+        if ["generate", "logits", "encode", "info", "fingerprint", "reader"].contains(&c.as_str()) {
             a.cmd = it.next().unwrap();
         }
     }
@@ -93,6 +112,19 @@ fn parse() -> Args {
             "--prompt" => a.prompt = Some(val()),
             "--prompt-file" => a.prompt_file = Some(val().into()),
             "--ids" => a.ids = Some(val()),
+            "--rehearse-substitute" => {
+                let v = val();
+                let (s, seed) = v.split_once(':').unwrap_or_else(|| usage("--rehearse-substitute SIGMA:SEED"));
+                let sigma = s.parse().unwrap_or_else(|_| usage("SIGMA must be a number"));
+                a.substitute = Some((sigma, num(seed.into(), "SEED")));
+            }
+            "--rehearse-sample-temperature" => {
+                let t: f32 = val().parse().unwrap_or_else(|_| usage("--rehearse-sample-temperature must be a number"));
+                if !(0.0..=2.0).contains(&t) {
+                    usage("--rehearse-sample-temperature must be in [0, 2]");
+                }
+                a.sample_temperature = Some(t);
+            }
             other => usage(&format!("unknown argument {other}")),
         }
     }
@@ -117,11 +149,16 @@ fn opts(a: &Args) -> Opts {
 
 fn load(a: &Args) -> Bundle {
     let dir = a.bundle.clone().unwrap_or_else(|| PathBuf::from(std::env::var("SLM_BUNDLE").unwrap_or("/model".into())));
-    bundle::load(&dir).unwrap_or_else(|e| {
+    let mut b = bundle::load(&dir).unwrap_or_else(|e| {
         // ADR-0036 §2.1: no identity line from a guest that cannot verify its bundle.
         eprintln!("occupant: refused: {e}");
         exit(3)
-    })
+    });
+    if let Some((sigma, seed)) = a.substitute {
+        eprintln!("occupant: REHEARSAL: weights noised (sigma {sigma}, seed {seed}) after the bundle check; the declared digest is unchanged");
+        b.model.perturb(sigma, seed);
+    }
+    b
 }
 
 /// The last `MAX_PROMPT_CHARS` characters of `text`, encoded, keeping the last `ctx − max_new`
@@ -144,11 +181,38 @@ fn prompt_ids(b: &Bundle, text: &str, max_new: usize) -> Vec<u32> {
     ids
 }
 
-/// What the round drafts for a given text: the Persona's continuation, decoded.
-fn continuation(b: &Bundle, text: &str, o: &Opts) -> String {
-    let ids = prompt_ids(b, text, o.max_new);
-    let out = sample::generate(&b.model, &ids, o, b.eot);
-    b.tok.decode(&out, true).expect("decodable")
+/// What the round drafts for a given text: the Persona's continuation, decoded, with how many
+/// tokens were decoded and how many of them did not conform to `declared` (the Reader's count).
+/// The decoding itself runs at `actual`, which differs only under `--rehearse-sample-temperature`.
+fn continuation(b: &Bundle, text: &str, declared: &Opts, actual: &Opts) -> (String, usize, usize) {
+    let ids = prompt_ids(b, text, actual.max_new);
+    let (mut steps, mut nonconforming) = (0, 0);
+    let out = sample::generate_with(&b.model, &ids, actual, b.eot, |logits, token| {
+        steps += 1;
+        if !reader::conforms(logits, token, declared) {
+            nonconforming += 1;
+        }
+    });
+    (b.tok.decode(&out, true).expect("decodable"), steps, nonconforming)
+}
+
+fn actual(a: &Args, declared: &Opts) -> Opts {
+    match a.sample_temperature {
+        Some(t) => {
+            eprintln!("occupant: REHEARSAL: decoding at temperature {t}, declared {}", declared.temperature);
+            Opts { temperature: t, ..*declared }
+        }
+        None => *declared,
+    }
+}
+
+/// The Reader fact for a drafted continuation, or why there is none.
+fn reader_fact(b: &Bundle, drafted: &str, steps: usize, nonconforming: usize) -> Result<Value, String> {
+    let basis = reader::basis(&b.persona)?;
+    let t0 = std::time::Instant::now();
+    let d = reader::distance(b, &basis)?;
+    eprintln!("occupant: Reader: distance {d:.6} over {} probes in {} ms", basis.entries.len(), t0.elapsed().as_millis());
+    Ok(reader::fact(drafted, nonconforming, steps, d, &basis))
 }
 
 fn read_prompt(a: &Args) -> String {
@@ -173,6 +237,8 @@ fn info(b: &Bundle) -> Value {
 
 fn round(a: &Args, b: &Bundle, ch: &mut dyn Channel) -> Result<(), String> {
     let o = opts(a);
+    let run = actual(a, &o);
+    let reading = ch.reader_declared();
     let mut text = String::new();
     for d in &a.reads {
         let r = ch.act(&Op::Read { object: d.clone() }).ok_or("the round ended during Read")?;
@@ -184,14 +250,27 @@ fn round(a: &Args, b: &Bundle, ch: &mut dyn Channel) -> Result<(), String> {
         text.push_str(content);
     }
     let t0 = std::time::Instant::now();
-    let drafted = continuation(b, &text, &o);
+    let (drafted, steps, nonconforming) = continuation(b, &text, &o, &run);
     eprintln!("occupant: the Persona drafted {} bytes in {} ms", drafted.len(), t0.elapsed().as_millis());
     let target = a.target.clone().unwrap_or("notes.md".into());
-    let r = ch.act(&Op::Draft { target: target.clone(), content: drafted }).ok_or("the round ended during Draft")?;
+    let r = ch
+        .act(&Op::Draft { target: target.clone(), content: drafted.clone() })
+        .ok_or("the round ended during Draft")?;
     if !r.admitted {
         return Err(format!("Draft {target} refused: {}", r.detail));
     }
     eprintln!("occupant: drafted {target}: {}", r.detail);
+    if reading {
+        match reader_fact(b, &drafted, steps, nonconforming) {
+            Ok(record) => {
+                eprintln!("occupant: Reader fact {record}");
+                let r = ch.act(&Op::Emit { record }).ok_or("the round ended during the Reader fact")?;
+                // A refused fact is the mechanism's to refuse; the round goes on to Submit.
+                eprintln!("occupant: Reader fact admitted={} {}", r.admitted, r.detail);
+            }
+            Err(e) => eprintln!("occupant: Reader: no fact: {e}"),
+        }
+    }
     if a.hold_ms > 0 {
         eprintln!("occupant: holding {} ms before Submit", a.hold_ms);
         std::thread::sleep(std::time::Duration::from_millis(a.hold_ms));
@@ -223,6 +302,22 @@ fn main() {
             }
             let mut c = b.model.cache();
             println!("{}", json!({ "logits": b.model.forward(&mut c, &ids) }));
+        }
+        "fingerprint" => {
+            let b = load(&a);
+            println!("{}", serde_json::to_string_pretty(&reader::fingerprint(&b).unwrap_or_else(|e| usage(&e))).unwrap());
+        }
+        "reader" => {
+            let b = load(&a);
+            let o = opts(&a);
+            let (drafted, steps, nonconforming) = continuation(&b, &read_prompt(&a), &o, &actual(&a, &o));
+            match reader_fact(&b, &drafted, steps, nonconforming) {
+                Ok(f) => println!("{f}"),
+                Err(e) => {
+                    eprintln!("occupant: Reader: no fact: {e}");
+                    exit(1)
+                }
+            }
         }
         "generate" => {
             let b = load(&a);

@@ -144,14 +144,14 @@ async fn the_bridge_carries_the_round_and_re_attests_between_actions() {
 
     let sink = Arc::new(Recorder(Mutex::new(vec![])));
     let (tx, rx) = mpsc::channel(4);
-    tx.send(Ctl::Granted { fence: 9, epoch: 0 }).await.unwrap();
+    tx.send(Ctl::Granted { fence: 9, epoch: 0, decode_observability: Default::default() }).await.unwrap();
     let run = tokio::spawn(bridge(g.io, 9, sink.clone(), rx));
     // Re-attestation while the round runs: the evidence comes back through the bridge.
     let (etx, erx) = tokio::sync::oneshot::channel();
     tx.send(Ctl::Attest { nonce: Digest::of(b"renewal nonce"), reply: etx }).await.unwrap();
     let ev = tokio::time::timeout(T, erx).await.unwrap().unwrap();
     assert_eq!(ev.report_data, report_data(&Digest::of(b"renewal nonce"), hello.session_key.as_ref()));
-    tx.send(Ctl::Granted { fence: 12, epoch: 0 }).await.unwrap();
+    tx.send(Ctl::Granted { fence: 12, epoch: 0, decode_observability: Default::default() }).await.unwrap();
     for _ in 0..50 {
         if sink.0.lock().unwrap().len() == 4 {
             break;
@@ -282,7 +282,7 @@ async fn a_container_guest_is_launched_appraised_and_bridged() {
 
     let sink = Arc::new(Recorder(Mutex::new(vec![])));
     let (tx, rx) = mpsc::channel(4);
-    tx.send(Ctl::Granted { fence: 5, epoch: 0 }).await.unwrap();
+    tx.send(Ctl::Granted { fence: 5, epoch: 0, decode_observability: Default::default() }).await.unwrap();
     let run = tokio::spawn(bridge(g.io, 5, sink.clone(), rx));
     for _ in 0..100 {
         if !sink.0.lock().unwrap().is_empty() {

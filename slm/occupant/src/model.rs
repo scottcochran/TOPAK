@@ -135,6 +135,37 @@ impl Model {
         })
     }
 
+    /// The rehearsal's substitute (`derived/topak-reader-rehearsal-plan-2026.12.09.md`, D4): every
+    /// weight moved by seeded Gaussian noise of standard deviation `sigma` times the tensor's own RMS.
+    /// The bundle check has already passed and the declared digest is unchanged, so this is a guest
+    /// that lies about its weights. Nothing in the reference calls it.
+    pub fn perturb(&mut self, sigma: f32, seed: u64) {
+        let mut s = seed ^ 0x9e37_79b9_7f4a_7c15;
+        let mut next = || {
+            // splitmix64, then Box-Muller.
+            s = s.wrapping_add(0x9e37_79b9_7f4a_7c15);
+            let mut z = s;
+            z = (z ^ (z >> 30)).wrapping_mul(0xbf58_476d_1ce4_e5b9);
+            z = (z ^ (z >> 27)).wrapping_mul(0x94d0_49bb_1331_11eb);
+            ((z ^ (z >> 31)) >> 11) as f64 / (1u64 << 53) as f64
+        };
+        let mut noise = |t: &mut Vec<f32>| {
+            let rms = (t.iter().map(|x| (*x as f64).powi(2)).sum::<f64>() / t.len().max(1) as f64).sqrt();
+            for x in t.iter_mut() {
+                let (u1, u2) = (next().max(1e-300), next());
+                let g = (-2.0 * u1.ln()).sqrt() * (2.0 * std::f64::consts::PI * u2).cos();
+                *x += (g * rms * sigma as f64) as f32;
+            }
+        };
+        noise(&mut self.embed);
+        noise(&mut self.norm);
+        for l in &mut self.layers {
+            for t in [&mut l.norm1, &mut l.qkv, &mut l.o, &mut l.norm2, &mut l.gate_up, &mut l.down] {
+                noise(t);
+            }
+        }
+    }
+
     pub fn cache(&self) -> Cache {
         Cache { k: vec![Vec::new(); self.cfg.layers], v: vec![Vec::new(); self.cfg.layers], len: 0 }
     }

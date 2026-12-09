@@ -121,7 +121,7 @@ impl Guest {
                         return None;
                     }
                 }
-                HostMsg::Granted { fence, epoch } => {
+                HostMsg::Granted { fence, epoch, .. } => {
                     eprintln!("{}", serde_json::json!({ "event": "granted", "fence": fence, "epoch": epoch }));
                     if !self.granted {
                         self.granted = true;

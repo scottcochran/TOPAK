@@ -1,0 +1,21 @@
+{
+  "_what": "The Reader's probe set (ADR-0037 §3 ⟨R3⟩; derived/topak-reader-rehearsal-plan-2026.12.09.md, D4). Fixed public prompts, in the register of the L-A training corpus (FineWeb-Edu). The occupant runs each at temperature 0 and compares the top-k of its next-token distribution with the fingerprint's. Its digest is sha256 of this file's bytes, and it is compiled into the occupant, so the image digest covers it. Not a corpus record.",
+  "probes": [
+    "The water cycle describes how water moves between the oceans, the air and the land. When the sun heats",
+    "Photosynthesis is the process by which green plants use sunlight to make",
+    "In 1492, Christopher Columbus sailed across the Atlantic Ocean with three",
+    "A fraction has two parts. The number above the line is called the",
+    "The heart is a muscle that pumps blood through the body. It has four",
+    "Students should always cite their sources when writing a research paper, because",
+    "The French Revolution began in 1789, when the people of Paris",
+    "To find the area of a rectangle, multiply its length by its",
+    "Volcanoes form where molten rock, called magma, rises toward the",
+    "The first step in the scientific method is to ask a",
+    "Bacteria are single-celled organisms. Some bacteria cause disease, while others",
+    "A sentence must have a subject and a",
+    "The Industrial Revolution changed the way goods were made, moving production from homes to",
+    "Earth orbits the Sun once every",
+    "Good nutrition includes eating a variety of fruits, vegetables, whole grains and",
+    "The Constitution of the United States was signed in"
+  ]
+}

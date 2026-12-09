@@ -30,10 +30,11 @@ pub enum Ctl {
         nonce: topak_core::Digest,
         reply: oneshot::Sender<GuestEvidence>,
     },
-    /// The lease moved to a new fence (renewal).
+    /// The lease, at grant and after a renewal moved it to a new fence.
     Granted {
         fence: LogIndex,
         epoch: Epoch,
+        decode_observability: topak_core::confine::DecodeObservability,
     },
     Shutdown,
 }
@@ -78,9 +79,9 @@ pub async fn bridge(
                         return BridgeEnd::GuestClosed;
                     }
                 }
-                Some(Ctl::Granted { fence: f, epoch }) => {
+                Some(Ctl::Granted { fence: f, epoch, decode_observability }) => {
                     fence = f;
-                    if io.send(&HostMsg::Granted { fence: f, epoch }).await.is_err() {
+                    if io.send(&HostMsg::Granted { fence: f, epoch, decode_observability }).await.is_err() {
                         return BridgeEnd::GuestClosed;
                     }
                 }

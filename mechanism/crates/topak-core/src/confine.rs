@@ -335,6 +335,24 @@ impl Provenance {
     }
 }
 
+/// ADR-0016 §9, ADR-0019: what a Persona declares of its decoding. `none` is the only unconditional
+/// value. `topk_logprobs` is admissible only for ADR-0019's two uses, decoding conformance and
+/// substitution detection, and is rung-gated: the reference grants it at rung 1 or above, where the
+/// Reader runs inside the Thinker's guest (ADR-0037 §3 ⟨R3⟩). It adds no capability: a Persona that
+/// declares it may report Reader facts on its own round topic, which only an Observer acts on, and
+/// only to deny.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum DecodeObservability {
+    #[default]
+    None,
+    TopkLogprobs,
+}
+
+/// The lowest rung at which a Persona declaring `topk_logprobs` is granted (ADR-0016 §9 "rung-gated",
+/// on the reading of ADR-0037 §3 that the Reader runs inside the guest at rung ≥ 1).
+pub const TOPK_LOGPROBS_MIN_RUNG: u8 = 1;
+
 /// ADR-0035's criterion, in force when an anchor issuance carries it. `Contained` reads only
 /// whether it is set (ADR-0034 §4); what it names is the record and the values it was ratified
 /// with.

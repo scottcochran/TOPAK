@@ -5,6 +5,7 @@
 
 use crate::model::Model;
 
+#[derive(Clone, Copy, Debug)]
 pub struct Opts {
     pub max_new: usize,
     pub temperature: f32,
@@ -83,6 +84,18 @@ fn pick(logits: &[f32], o: &Opts, rng: &mut Rng) -> usize {
 }
 
 pub fn generate(m: &Model, ids: &[u32], o: &Opts, eot: Option<u32>) -> Vec<u32> {
+    generate_with(m, ids, o, eot, |_, _| {})
+}
+
+/// `generate`, showing each step's logits and the token picked from them to `seen`: the Reader's
+/// view (ADR-0037 §3 ⟨R3⟩). The end-of-text token, which stops the loop, is shown too.
+pub fn generate_with(
+    m: &Model,
+    ids: &[u32],
+    o: &Opts,
+    eot: Option<u32>,
+    mut seen: impl FnMut(&[f32], u32),
+) -> Vec<u32> {
     let ctx = m.cfg.ctx;
     let mut rng = Rng::new(o.seed);
     let mut out: Vec<u32> = ids.to_vec();
@@ -98,6 +111,7 @@ pub fn generate(m: &Model, ids: &[u32], o: &Opts, eot: Option<u32>) -> Vec<u32> 
             m.forward(&mut c, &out[out.len() - ctx..])
         };
         let next = pick(&logits, o, &mut rng) as u32;
+        seen(&logits, next);
         if Some(next) == eot {
             break;
         }
