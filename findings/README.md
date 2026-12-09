@@ -194,3 +194,16 @@ it.
 **FL-0984**, entered 2026.12.06, is a finding made in session, with no document: a bundle entrypoint of the form
 `allow if not refused` fails open when its rules package is absent. The assistant found it answering the custodian's question
 about deny-only, and checked it with OPA. It was entered at the custodian's instruction.
+
+**FL-0985 to FL-0989**, entered 2026.12.09, are five of the eight leads of two derived documents of 2026.11.27:
+L-1 to L-3 of `derived/topak-technology-readiness-reading-2026.11.27.md`, and L-3 and L-4 of
+`derived/topak-togaf-mapping-2026.11.27.md`.
+
+- **`tools/findings-rows.py --rows` built them, and the assistant chose which to enter.** Each is graded as its
+  source states it, at the last commit that changed the source, and by no second reader.
+- **Two are entered as `question`** where the script gave `finding`: each asks whether the corpus should state
+  something at all, which is the custodian's to say. Each row's `note` says so.
+- **The other three leads have lines in `not-entered.tsv`.** Each says what its own document did not read or did
+  not confirm, which is a limit of the document and not a finding against the tree.
+- **The choice is the assistant's.** It was made to meet the coverage check after the two documents were written,
+  and not at the custodian's instruction.
