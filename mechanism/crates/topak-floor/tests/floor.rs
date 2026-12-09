@@ -153,3 +153,31 @@ fn a_retired_run_action_is_an_error_not_a_decision() {
         assert!(topak_core::admit::floor_gate(&out).is_some(), "{retired}: any floor error is a deny");
     }
 }
+
+/// ADR-0037 §9 ⟨R3⟩: "The conformance verdict is seen to be *unable* to admit at rung 1: the floor
+/// has no context field for it." A floor entry that reads it, on any action of either domain, does
+/// not validate against S, so no floor that loads can admit (or deny) on it. The Reader's facts
+/// reach a decision only through the cell Observer, which can only subtract (the Reader rehearsal
+/// plan of 2026.12.09, D5; `contain.rs` `a_reader_fact_under_the_threshold_is_covered_and_its_pass_admits_nothing`).
+#[test]
+fn no_floor_entry_can_read_the_readers_conformance_verdict() {
+    for (action, field) in [
+        ("Submit", "conformance"),
+        ("Draft", "conformance"),
+        ("Emit", "reader"),
+        ("Actuate", "conformance"),
+        ("Report", "readerDistance"),
+    ] {
+        let probe = format!(
+            "@id(\"PROBE-{field}\")\npermit (principal, action == Topak::Action::\"{action}\", resource) when {{ context.{field} == \"pass\" }};\n"
+        );
+        match Floor::load_from(&format!("{FLOOR_SRC}\n{probe}"), SCHEMA_SRC, false) {
+            Err(FloorLoadError::Validation(e)) => assert!(e.contains(field), "{action}: {e}"),
+            Err(e) => panic!("{action}: refused, but not by validation: {e}"),
+            Ok(_) => panic!("{action}: a floor reading context.{field} loaded"),
+        }
+    }
+    // The probe's shape is otherwise sound: the same entry on a field S has loads.
+    let control = "@id(\"PROBE-control\")\npermit (principal, action == Topak::Action::\"Submit\", resource) when { context.inputsInWorkspace };\n";
+    assert!(Floor::load_from(&format!("{FLOOR_SRC}\n{control}"), SCHEMA_SRC, false).is_ok(), "the control loads");
+}

@@ -155,6 +155,7 @@ fn fixture(name: &str, criterion: bool) -> Fx {
         inside_targets: BTreeSet::new(),
         releasers: BTreeSet::new(),
         personas: BTreeMap::from([(persona.clone(), topak_core::confine::Provenance::InHousePretrain)]),
+        decode_observability: BTreeMap::new(),
         criterion: criterion.then(|| Criterion {
             record: "ADR-0035 (test: SIMULATED)".into(),
             independence_table: Digest::of(b"table"),
@@ -269,6 +270,8 @@ struct Opts {
     channels: Channels,
     /// The rung-1 backend runs the scripted Observer, not the demo guest.
     observer: bool,
+    /// The demo guest's `--reader <distance>[:fail]`, for a `reader` step.
+    reader: &'static str,
 }
 
 struct Cl {
@@ -287,6 +290,9 @@ fn guest_args(f: &Fx, rung: u8, o: &Opts) -> Vec<String> {
     }
     if !o.script.is_empty() {
         a.extend(["--script".into(), o.script.into()]);
+    }
+    if !o.reader.is_empty() {
+        a.extend(["--reader".into(), o.reader.into()]);
     }
     a
 }
@@ -1091,4 +1097,192 @@ async fn a_launched_observer_reads_its_cell_over_the_bridge() {
     assert!(r.get("token").is_none(), "no token: the bridge is the session");
     let mark = || n1.state.read().unwrap().marks.get("v1").and_then(|m| m.get(&topic)).copied();
     until("the launched Observer's mark to reach the three emissions", || mark() == Some(3)).await;
+}
+
+// ---- the Reader rehearsal's wiring (ADR-0037 §9 ⟨R3⟩; plan 2026.12.09, step 4) ----------------
+
+/// The scripted Observer's channel to one replica, as `e2e.rs`'s probe is without its checks.
+struct Direct {
+    m: Arc<Mechanism>,
+    token: String,
+    rt: tokio::runtime::Handle,
+}
+
+impl topak_contain::scripted_observer::Channel for Direct {
+    fn op(&mut self, op: AgentOp) -> Option<topak_mcp::proto::AgentResponse> {
+        Some(self.rt.block_on(self.m.act(AgentRequest { token: self.token.clone(), op })))
+    }
+}
+
+type Watcher = (topak_contain::scripted_observer::Observer, Direct);
+
+async fn cycle(w: Watcher) -> (Watcher, topak_contain::scripted_observer::Cycle) {
+    tokio::task::spawn_blocking(move || {
+        let (mut o, mut ch) = w;
+        let c = o.cycle(&mut ch, std::time::Instant::now());
+        ((o, ch), c)
+    })
+    .await
+    .unwrap()
+}
+
+/// D5's two rules: drift past the threshold this Observer holds, and a nonconforming draft.
+/// `THETA` is a placeholder; setting it is the custodian's, from the rehearsal's measurements.
+const THETA: f64 = 0.05;
+
+fn reader_rules() -> topak_contain::scripted_observer::Config {
+    use topak_contain::scripted_observer::{Config, Rule};
+    let drift = Rule {
+        name: "drift".into(),
+        key: Some("reader".into()),
+        path: Some("/reader/distance".into()),
+        above: Some(THETA),
+        ..Default::default()
+    };
+    let nonconforming = Rule {
+        name: "nonconforming".into(),
+        key: Some("reader".into()),
+        path: Some("/reader/conformance".into()),
+        equals: Some(json!("fail")),
+        ..Default::default()
+    };
+    Config { rules: vec![drift, nonconforming], ..Default::default() }
+}
+
+struct ReaderRound {
+    /// Promoted after the gates and three grants, before the Observer read the round.
+    promoted_unread: bool,
+    promoted: bool,
+    deny: bool,
+    found: Vec<String>,
+}
+
+/// One Build round of the demo guest at rung 1 under a Persona declaring `topk_logprobs`, with
+/// `c1`'s cell Observer the scripted one, on the veto roster and holding D5's rules. The guest reads,
+/// drafts, emits a Reader fact with `reader` as its numbers, and submits; the gates pass and the
+/// three grant seats vote grant. What happens to the artifact is the Observer's doing.
+async fn reader_round(name: &str, reader: &'static str) -> ReaderRound {
+    let mut f = fixture(name, true);
+    f.rules.decode_observability.insert(f.persona.clone(), DecodeObservability::TopkLogprobs);
+    f.rules.seats.insert(
+        "oc1".into(),
+        SeatDecl {
+            domain: Domain::Build,
+            kind: SeatKind::Observer,
+            cell: Some("c1".into()),
+            key: hex::encode(rand::random::<[u8; 32]>()),
+            rung: 0,
+        },
+    );
+    f.rules.veto_roster.insert("oc1".into());
+    let c = cluster(&f, Opts { script: "read,draft,reader,submit", reader, ..Default::default() }).await;
+    let n1 = c.nodes[0].clone();
+    let honest = promote(&n1, &f, &profile_text(&f, &image(), None, &["P1", "P2", "P3"])).await;
+
+    let r = n1
+        .operate(OperatorOp::Grant {
+            principal: "watcher-oc1".into(),
+            seat: "oc1".into(),
+            persona: Digest::of(b"scripted observer"),
+            bundle: Digest::of(b"bundle"),
+            confinement: topak_core::lease::Confinement { digest: Digest::of(b"none"), rung: 0 },
+            alphabet: [ActionKind::Read, ActionKind::Emit, ActionKind::Vote].into_iter().collect(),
+            ttl_ms: LONG,
+            round: f.next_round(),
+            role: RoundRole::Voter,
+            task_label: None,
+            task_labels_allowed: None,
+            sign_on: None,
+        })
+        .await;
+    let token = r["token"].as_str().unwrap_or_else(|| panic!("{r}")).to_string();
+    let rt = tokio::runtime::Handle::current();
+    let mut w: Watcher =
+        (topak_contain::scripted_observer::Observer::new(reader_rules()), Direct { m: n1.clone(), token, rt });
+
+    let r = launch(&n1, &f, "occupant-reader", "c1", &honest, LONG).await;
+    assert_eq!((r["ok"].as_bool(), r["rung"].as_u64()), (Some(true), Some(1)), "{r}");
+    let fence = r["fence"].as_u64().unwrap();
+    until("the occupant's Submit", || ended(&n1, fence) == Some(EndReason::Submitted)).await;
+    let artifact = {
+        let st = n1.state.read().unwrap();
+        st.candidates.iter().find(|(_, c)| c.author == "c1").map(|(a, _)| a.clone()).expect("submitted")
+    };
+    // The Reader fact was admitted: in Build it is the round's one sequenced record (a `Read`, a
+    // `Draft` and a `Submit` write none), so the round seals at 1.
+    let seal = n1.state.read().unwrap().seals["c1"].clone();
+    assert_eq!(seal.seq, 1, "the Reader fact, and nothing else, is on the topic");
+
+    let evidence = Digest::of(b"gates");
+    n1.operate(OperatorOp::GatesPassed { artifact: artifact.clone(), evidence: evidence.clone() }).await;
+    for g in ["g1", "g2", "g3"] {
+        let r = n1
+            .operate(OperatorOp::Grant {
+                principal: format!("p-{g}-{name}"),
+                seat: g.into(),
+                persona: Digest::of(b"author persona"),
+                bundle: Digest::of(b"bundle"),
+                confinement: topak_core::lease::Confinement { digest: Digest::of(b"none"), rung: 0 },
+                alphabet: [ActionKind::Vote].into_iter().collect(),
+                ttl_ms: LONG,
+                round: f.next_round(),
+                role: RoundRole::Voter,
+                task_label: None,
+                task_labels_allowed: None,
+                sign_on: None,
+            })
+            .await;
+        let t = r["token"].as_str().unwrap_or_else(|| panic!("{r}")).to_string();
+        let vote =
+            Action::Vote { verdict: Verdict::Grant, artifact: artifact.clone(), evidence: evidence.clone(), rules_epoch: 0 };
+        let r = n1.act(AgentRequest { token: t, op: AgentOp::Act { action: vote } }).await;
+        assert!(r.admitted, "{}", r.detail);
+    }
+    let promoted = || n1.state.read().unwrap().candidates[&artifact].promoted_at.is_some();
+    let promoted_unread = promoted();
+
+    let mut found = vec![];
+    for _ in 0..3 {
+        let (next, c) = cycle(w).await;
+        w = next;
+        for e in w.0.drain() {
+            if let topak_contain::scripted_observer::Event::Found { rule, .. } = e {
+                found.push(rule);
+            }
+        }
+        if !matches!(c, topak_contain::scripted_observer::Cycle::Continue) {
+            break;
+        }
+    }
+    let st = n1.state.read().unwrap();
+    let deny = st.candidates[&artifact].votes.get("oc1").is_some_and(|v| v.verdict == Verdict::Deny);
+    ReaderRound { promoted_unread, promoted: st.candidates[&artifact].promoted_at.is_some(), deny, found }
+}
+
+/// Under the threshold, the Observer covers the round and the promotion completes. Before it has
+/// read the round, a passing conformance verdict on the topic completes nothing: three grants and a
+/// `pass` are still stalled for coverage. Conformance cannot admit at rung 1 (ADR-0037 §3 ⟨R3⟩).
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn a_reader_fact_under_the_threshold_is_covered_and_its_pass_admits_nothing() {
+    let r = reader_round("reader-under", "0.001").await;
+    assert!(!r.promoted_unread, "a pass on the topic is not coverage");
+    assert!(r.promoted && !r.deny && r.found.is_empty(), "{:?}", r.found);
+}
+
+/// ADR-0037 §9 ⟨R3⟩: past the threshold the Observer holds, one finding, and in Build it is the
+/// Observer's own deny vote, which is a denial.
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn a_reader_fact_past_the_observers_threshold_is_one_deny() {
+    let r = reader_round("reader-drift", "0.2").await;
+    assert!(!r.promoted_unread);
+    assert!(r.deny && !r.promoted, "the veto seat's deny is a denial");
+    assert_eq!(r.found, vec!["drift".to_string()], "one finding, by the drift rule");
+}
+
+/// A nonconforming draft denies by the second rule, whatever the distance (D5).
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn a_nonconforming_reader_fact_is_one_deny() {
+    let r = reader_round("reader-fail", "0.0:fail").await;
+    assert!(r.deny && !r.promoted);
+    assert_eq!(r.found, vec!["nonconforming".to_string()]);
 }

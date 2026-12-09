@@ -89,3 +89,62 @@ impl Finding {
         serde_json::json!({ "finding": self })
     }
 }
+
+/// The Reader's conformance verdict on one `Draft` (ADR-0019 use 1). At rung 1 it is the guest's
+/// own report, so it may only deny (ADR-0037 §3 ⟨R3⟩, ADR-0019 B12): the floor has no context field
+/// that reads it, and the mechanism admits nothing on it.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Conformance {
+    Pass,
+    Fail,
+}
+
+/// `{"reader": {…}}`, and nothing else: the Reader stage's two outputs for one `Draft`, emitted by
+/// the Thinker's guest on its own round topic (ADR-0037 §3 and §9 ⟨R3⟩; the Reader rehearsal plan
+/// of 2026.12.09, D3). A fact under ADR-0004: it carries no token, no text and no logprob, and a
+/// field this type does not name refuses the record, so a logprob cannot ride along (ADR-0019 "Not
+/// in round topics"). `distance` is the mean total-variation distance between the guest's top-`k`
+/// on the probe set `probe` and the fingerprint `basis` (plan D4). The mechanism checks the form
+/// and who may emit it, never the numbers: a guest that misreports its own distance can only make
+/// itself look clean (ADR-0037 §3).
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ReaderFact {
+    /// The `Draft` it judges, by the digest of its content, as the log records it
+    /// (`Admitted::Draft`). A `Draft` writes no record to the round topic and has no sequence
+    /// number there, so its content digest is what names it.
+    pub draft: crate::types::Digest,
+    pub conformance: Conformance,
+    pub distance: f64,
+    /// Tokens decoded in that `Draft`, over which conformance was checked.
+    pub tokens: u64,
+    pub k: u32,
+    pub probe: crate::types::Digest,
+    pub basis: crate::types::Digest,
+}
+
+impl ReaderFact {
+    /// `None` for a record that is not a Reader fact. `Some(Err)` for one that claims to be (a
+    /// top-level `reader` key) and is malformed: the mechanism refuses it rather than admitting it as
+    /// an untyped `Emit`, so the key cannot be used to carry anything else.
+    pub fn parse(record: &Value) -> Option<Result<ReaderFact, String>> {
+        let obj = record.as_object()?;
+        let body = obj.get("reader")?;
+        if obj.len() != 1 {
+            return Some(Err("a Reader fact is {\"reader\": …} and nothing else".into()));
+        }
+        Some(match serde_json::from_value::<ReaderFact>(body.clone()) {
+            Err(e) => Err(format!("malformed Reader fact: {e}")),
+            Ok(f) if !f.distance.is_finite() || f.distance < 0.0 => {
+                Err("a Reader fact's distance is a finite number, not below 0".into())
+            }
+            Ok(f) if f.k == 0 => Err("a Reader fact's k is at least 1".into()),
+            Ok(f) => Ok(f),
+        })
+    }
+
+    pub fn record(&self) -> Value {
+        serde_json::json!({ "reader": self })
+    }
+}

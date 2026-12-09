@@ -61,6 +61,12 @@ pub enum HostMsg {
     Granted {
         fence: LogIndex,
         epoch: Epoch,
+        /// ADR-0016 §9: what the granted Persona declares of its decoding, as the issued rules say,
+        /// so that a guest whose Persona declares `topk_logprobs` runs its Reader (ADR-0037 §3 ⟨R3⟩;
+        /// the Reader rehearsal plan of 2026.12.09, D1). It grants nothing: a Reader fact from a
+        /// Persona that declares `none` is refused at admit whatever the guest was told.
+        #[serde(default)]
+        decode_observability: topak_core::confine::DecodeObservability,
     },
     Response {
         response: AgentResponse,

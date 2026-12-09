@@ -14,10 +14,15 @@
 //! | `M_PROFILE`              | `contained_is_a_lookup_and_each_conjunct_matters`             |
 //! | ADR-0034 §1 (domain)     | `a_run_seat_is_never_granted_on_a_build_profile`              |
 //! | `NeverContested` at 1    | `a_contested_verdict_never_grants_and_revokes_the_principal`  |
+//!
+//! ADR-0016 §9's rung gate on `topk_logprobs`, and who may report a Reader fact (ADR-0037 §3 ⟨R3⟩),
+//! are at the end: `topk_logprobs_is_granted_only_at_rung_1_or_above`,
+//! `a_reader_fact_is_the_declaring_thinkers_alone_and_typed`.
 
 use std::collections::{BTreeMap, BTreeSet};
 
 use serde_json::{Value, json};
+use topak_core::action::ActionRequest;
 use topak_core::authentic::{self, KeyHex};
 use topak_core::confine::*;
 use topak_core::lease::Confinement;
@@ -74,6 +79,7 @@ fn rules() -> Rules {
         inside_targets: BTreeSet::new(),
         releasers: BTreeSet::new(),
         personas: BTreeMap::from([(persona(), Provenance::InHousePretrain)]),
+        decode_observability: BTreeMap::new(),
         criterion: Some(Criterion {
             record: "ADR-0035 (test)".into(),
             independence_table: Digest::of(b"table"),
@@ -772,4 +778,111 @@ fn channel_fidelity_is_checked_at_apply() {
     let a = log.apply(admit_entry(&id, "r3", fence, actuate(NATIVE_TOOL), Some(proof(&GUEST_A, fence, 1))));
     assert!(matches!(a, Applied::Admitted { .. }), "{a:?}");
     assert!(!log.s.contained(fence).contained);
+}
+
+// ---- decode observability and the Reader's facts (ADR-0016 §9, ADR-0019, ADR-0037 §3 ⟨R3⟩) ------
+
+fn declaring(mut r: Rules) -> Rules {
+    r.decode_observability.insert(persona(), DecodeObservability::TopkLogprobs);
+    r
+}
+
+fn reader_record(body: Value) -> Value {
+    json!({ "reader": body })
+}
+
+fn a_fact() -> Value {
+    json!({ "draft": Digest::of(b"drafted"), "conformance": "pass", "distance": 0.003, "tokens": 48, "k": 8,
+            "probe": Digest::of(b"probe"), "basis": Digest::of(b"basis") })
+}
+
+fn emit(seat: &str, lease: LogIndex, record: Value) -> ActionRequest {
+    ActionRequest { seat: seat.into(), lease, epoch: 0, action: topak_core::action::Action::Emit { record } }
+}
+
+fn reader_refusal(log: &Log, req: &ActionRequest) -> Option<String> {
+    match log.s.check_live(req, &params()) {
+        Ok(_) => None,
+        Err(MechanismDeny::BadReaderFact(why)) => Some(why),
+        Err(e) => panic!("refused, but not as a Reader fact: {e:?}"),
+    }
+}
+
+#[test]
+fn a_decode_declaration_is_on_a_persona_entry() {
+    assert!(check_well_formed(&declaring(rules())).is_empty(), "persona() has an entry in personas");
+    let mut r = declaring(rules());
+    r.personas.clear();
+    let v = check_well_formed(&r);
+    assert!(v.iter().any(|v| v.detail.contains("no entry in personas")), "{v:?}");
+    assert_eq!(rules().decode_of(&persona()), DecodeObservability::None, "a Persona not named declares none");
+    let text = serde_json::to_value(declaring(rules())).unwrap();
+    assert_eq!(text["decode_observability"][&persona().0], "topk_logprobs");
+    assert!(serde_json::to_value(rules()).unwrap().get("decode_observability").is_none(), "omitted when empty");
+}
+
+#[test]
+fn topk_logprobs_is_granted_only_at_rung_1_or_above() {
+    // Rung 0: refused with the declaration, granted without it (the gate discriminates).
+    for (r, granted) in [(declaring(rules()), false), (rules(), true)] {
+        let mut log = Log::new(r);
+        let ask = Ask::new(&log, 0, "p-z0", &Digest::of(b"none"));
+        let id = log.id("g0");
+        let a = log.apply(Entry::Grant { id, req: ask.grant_req("z0", BUILD), appraisal: None });
+        if granted {
+            assert!(matches!(a, Applied::LeaseGranted { .. }), "{a:?}");
+        } else {
+            assert!(rejected(&a, "declares topk_logprobs, granted at rung 1 or above, not 0"), "{a:?}");
+        }
+    }
+    // Rung 1: granted, and still contained (the field adds no capability).
+    let mut log = Log::new(declaring(rules()));
+    let (d, _) = log.promote_and_register(&profile_text(&[], ClauseVerdict::Vacuous));
+    let mut ask = Ask::new(&log, 1, "p-c1", &d);
+    ask.signer = Some(VERIFIER);
+    let Applied::LeaseGranted { fence } = ask.grant(&mut log, "c1", BUILD) else { panic!() };
+    assert!(log.s.contained(fence).contained);
+}
+
+#[test]
+fn a_reader_fact_is_the_declaring_thinkers_alone_and_typed() {
+    let granted = |r: Rules| {
+        let mut log = Log::new(r);
+        let (d, _) = log.promote_and_register(&profile_text(&[], ClauseVerdict::Vacuous));
+        let mut ask = Ask::new(&log, 1, "p-c1", &d);
+        ask.signer = Some(VERIFIER);
+        let Applied::LeaseGranted { fence } = ask.grant(&mut log, "c1", BUILD) else { panic!() };
+        (log, fence)
+    };
+    let (mut log, c1) = granted(declaring(rules()));
+    assert_eq!(reader_refusal(&log, &emit("c1", c1, reader_record(a_fact()))), None, "the declaring Thinker's");
+    let fail = reader_record({ let mut f = a_fact(); f["conformance"] = json!("fail"); f });
+    assert_eq!(reader_refusal(&log, &emit("c1", c1, fail)), None, "a failing verdict is a fact like a passing one");
+
+    // Typed: nothing rides along, and the key cannot carry anything else.
+    let mut with_logprobs = a_fact();
+    with_logprobs["logprobs"] = json!([[-0.1, -2.3]]);
+    for (record, why) in [
+        (reader_record(with_logprobs), "unknown field `logprobs`"),
+        (json!({ "reader": a_fact(), "text": "hello" }), "nothing else"),
+        (reader_record(json!({ "distance": 0.1 })), "malformed Reader fact"),
+        (reader_record({ let mut f = a_fact(); f["distance"] = json!(-1.0); f }), "not below 0"),
+        (reader_record({ let mut f = a_fact(); f["k"] = json!(0); f }), "k is at least 1"),
+        (reader_record({ let mut f = a_fact(); f["conformance"] = json!("admit"); f }), "malformed Reader fact"),
+    ] {
+        let got = reader_refusal(&log, &emit("c1", c1, record.clone())).unwrap_or_default();
+        assert!(got.contains(why), "{record}: {got:?}");
+    }
+    // An untyped Emit without the key is unaffected.
+    assert_eq!(reader_refusal(&log, &emit("c1", c1, json!({ "note": 1 }))), None);
+
+    // Not a thinker: an observer's Emit of a Reader fact.
+    let o1 = log.grant_plain("o1", RoundRole::Author, &[ActionKind::Emit]);
+    let why = reader_refusal(&log, &emit("o1", o1, reader_record(a_fact()))).unwrap();
+    assert!(why.contains("is not a thinker"), "{why}");
+
+    // A Persona that declares none has no Reader.
+    let (log, c1) = granted(rules());
+    let why = reader_refusal(&log, &emit("c1", c1, reader_record(a_fact()))).unwrap();
+    assert!(why.contains("declares decode_observability none"), "{why}");
 }

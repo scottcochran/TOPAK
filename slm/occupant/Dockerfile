@@ -16,6 +16,8 @@ FROM ${RUST} AS build
 WORKDIR /src
 COPY Cargo.toml Cargo.lock ./
 COPY src ./src
+# The Reader's probe set and fingerprint are compiled in (src/reader.rs), so the image digest covers them.
+COPY reader/probes.json reader/fingerprint.json ./reader/
 RUN cargo build --locked --release && cp target/release/occupant /occupant
 
 FROM scratch

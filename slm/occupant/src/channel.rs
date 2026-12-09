@@ -21,6 +21,8 @@ pub const MAX_LINE: usize = 8 << 20;
 pub enum Op {
     Read { object: String },
     Draft { target: String, content: String },
+    /// A Reader fact (ADR-0037 §3 ⟨R3⟩), and nothing else: the occupant emits no other record.
+    Emit { record: Value },
     Submit,
 }
 
@@ -32,6 +34,12 @@ pub struct Reply {
 pub trait Channel {
     /// `None`: the other side ended the round (shutdown or closed).
     fn act(&mut self, op: &Op) -> Option<Reply>;
+
+    /// Whether the grant said the Persona declares `topk_logprobs` (ADR-0016 §9), so the Reader
+    /// runs. At rung 0 nothing says so, and the mechanism refuses such a grant anyway.
+    fn reader_declared(&self) -> bool {
+        false
+    }
 }
 
 /// Read one line of at most `MAX_LINE` bytes. `Ok(None)` at end of stream.
@@ -62,6 +70,7 @@ pub struct Stdio<R: BufRead, W: Write> {
     input: R,
     out: W,
     granted: Option<(u64, u64)>,
+    decode: String,
 }
 
 /// `report_data` at rungs 0 and 1: the digest of `{"nonce", "sessionKey": null}` in canonical JSON
@@ -73,7 +82,7 @@ pub fn report_data(nonce: &str) -> String {
 
 impl<R: BufRead, W: Write> Stdio<R, W> {
     pub fn new(input: R, out: W) -> Self {
-        Stdio { input, out, granted: None }
+        Stdio { input, out, granted: None, decode: "none".into() }
     }
 
     pub fn send(&mut self, m: &Value) {
@@ -116,7 +125,8 @@ impl<R: BufRead, W: Write> Stdio<R, W> {
                 }
                 Some("granted") => {
                     let lease = (m["fence"].as_u64().unwrap_or(0), m["epoch"].as_u64().unwrap_or(0));
-                    eprintln!("occupant: granted at fence {}, epoch {}", lease.0, lease.1);
+                    self.decode = m["decode_observability"].as_str().unwrap_or("none").to_string();
+                    eprintln!("occupant: granted at fence {}, epoch {}, decode {}", lease.0, lease.1, self.decode);
                     let first = self.granted.is_none();
                     self.granted = Some(lease);
                     if first {
@@ -154,10 +164,15 @@ impl<R: BufRead, W: Write> Channel for Stdio<R, W> {
             Op::Draft { target, content } => {
                 json!({ "op": "act", "action": { "kind": "Draft", "target": target, "content": content } })
             }
+            Op::Emit { record } => json!({ "op": "act", "action": { "kind": "Emit", "record": record } }),
             Op::Submit => json!({ "op": "submit_workspace" }),
         };
         self.send(&json!({ "msg": "op", "op": op, "proof": null }));
         self.next()
+    }
+
+    fn reader_declared(&self) -> bool {
+        self.decode == "topk_logprobs"
     }
 }
 
@@ -218,6 +233,7 @@ impl Channel for Mcp {
         let (name, args) = match op {
             Op::Read { object } => ("read", json!({ "object": object })),
             Op::Draft { target, content } => ("draft", json!({ "target": target, "content": content })),
+            Op::Emit { record } => ("emit", json!({ "record": record })),
             Op::Submit => ("submit", json!({})),
         };
         let r = match self.rpc("tools/call", json!({ "name": name, "arguments": args })) {

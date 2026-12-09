@@ -52,6 +52,11 @@ GAPS = {
             "**It is seated two ways** (D5): at rung 1 by the launcher, Build seats only, since a Run seat launches "
             "nothing (ADR-0042 §6); and at rung 0 on the agent socket.",
             "an Observer that judges with a model"),
+    "I51": ("A grant naming a Persona that declares `topk_logprobs` is refused below rung 1",
+            "**A Reader fact is a typed record** (D3)",
+            "a JSON pointer into the payload compared `above` a threshold or `equals` a value, the threshold held in "
+            "the Observer's script and nowhere in the floor's values",
+            "**Conformance cannot admit**: no floor entry that reads a conformance field validates against S"),
     "G12": ("No Observer judges with a model; there is no correlator and no quarantine gate (ADR-0039 finding 1)",),
 }
 CODE = {
@@ -200,7 +205,7 @@ def _build():
                "mechanism/GAPS-AND-ASSUMPTIONS.md I8, I45, I50, G12; topak-core rules.rs `watches`, types.rs "
                "`is_coupled`, workflow.rs `check_finding`; ToO rev 14 §2.10, §3.3, §5.1, §7.10; "
                "G10 §2.5, §7 items 43, 45, 46, 49, 97, §8")
-    c.note = lib.AMENDED_1208
+    c.note = lib.AMENDED_1209
     X0, X1 = c.x0, c.x1
     y = c.y
     sx = X0
@@ -425,14 +430,17 @@ def _build():
             "At the reference the read path serves only the rounds of Thinker and orchestrator seats (`watches`), so "
             "no operator reads these topics through the mechanism; the transport has no ACL (I8; item 46).",
         ], "blue", "provisional", "ADR-0050"),
-        ("The scripted cell Observer (I50, 2026.12.08)", [
+        ("The scripted cell Observer (I50, 2026.12.08; I51, 2026.12.09)", [
             "**Built at the reference**: `topak-demo-observer` reads its cell's rounds through the mechanism, earns "
             "coverage with heartbeats, and judges by deterministic rules. In Build it votes `Deny` on the round's "
             "artifact; in Run it reports a finding (I49 (a)).",
             "**Seated two ways**: at rung 1 by the launcher, Build seats only, since a Run seat launches nothing "
             "(ADR-0042 §6); and at rung 0 on the agent socket.",
             "No Observer judges with a model. A scripted correlator is not built (ADR-0051 §10; item 97).",
-        ], "teal", "built", "2026.12.08"),
+            "**It reads the Reader's facts** (I51; ADR-0037 §9 R3): a Persona declaring `topk_logprobs` is granted "
+            "only at rung 1 or above, its guest emits one typed fact per `Draft`, and a rule compares the distance "
+            "with a threshold the Observer holds, a placeholder. Conformance cannot admit: no floor entry can read it.",
+        ], "teal", "built", "2026.12.09"),
     ]
     hs = [c.card(0, 0, w4n, t, b, accent=a, status=st, status_extra=sx, draw=False, size=14) for t, b, a, st, sx in new]
     hh = max(hs)

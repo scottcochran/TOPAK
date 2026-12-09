@@ -10,6 +10,10 @@ Brought to pin 532ea06 the same day: the note under the degeneracy table said AD
 table and no more", and ADR-0037 R6, a revision to pending A6, gave it a second note, under §5: three pairs of seats
 where that section has one. The sentence is restated from the record; LAST_R and three quotes are added to catch the
 like.
+Amended 2026.12.09, with the family's pin, for ADR-0037 A7 (pending, with ADR-0033 A22): a note that §9's Reader-facts
+step is met, and one under Open obligations. C1 draws neither §9 nor the obligations, so A7 is expected in PENDING and
+not drawn, and the sources name it. A7's two notes are indented under their list items, as ADR-0040's and ADR-0047's
+are; `_expect` now finds an inline note so written, where it found only one at the start of a line.
 """
 import re
 
@@ -25,8 +29,9 @@ ID, SLUG = "C1", "principal-seat-cell"
 PENDING = {
     "ADR-0017": ("A1",),         # three lineages where the decision says two (with ADR-0081)
     "ADR-0016": ("A3",),         # §5: seat distinctness over every pair of seats in a cell (with ADR-0081)
+    # A7: §9's Reader-facts step met, with ADR-0033 A22 (not drawn: C1 draws neither §9 nor the obligations);
     # A6: a pointer below §8's table to D-0081-1, and since R6 three pairs where §5 has one; A5: `orchestrator`
-    "ADR-0037": ("A6", "A5"),
+    "ADR-0037": ("A7", "A6", "A5"),
     "ADR-0038": ("A1", "A2"),    # A1: `W(p)` over a read on the reading (ADR-0080); A2: two cell Observers (ADR-0081)
     "ADR-0003": ("A4",),         # no `observer` seat reads a round topic itself (with ADR-0080)
 }
@@ -63,7 +68,7 @@ def _expect():
         if rec in PENDING:
             m = re.search(r"^\*\*Pending:\*\* (.+?)(?=\n\*\*[A-Z]|\n\n|\n---)", t, re.M | re.S)
             line = tuple(re.findall(r"\*\*([AE]\d+)\*\*, drafted", m.group(1))) if m else None
-            notes = sorted(set(re.findall(r"^\*Pending ⟨([AE]\d+)⟩, not applied\.", t, re.M)))
+            notes = sorted(set(re.findall(r"^ *\*Pending ⟨([AE]\d+)⟩, not applied\.", t, re.M)))
             if line != PENDING[rec] or notes != sorted(PENDING[rec]):
                 raise M.CorpusError(f"{rel}: {ID} expects {PENDING[rec]} pending; the Pending line names {line} and "
                                     f"the inline notes {notes}: read the record again and amend {ID}")
@@ -107,11 +112,11 @@ def build():
                "Seats-proof-results-2026.10.02.txt and Seats-proof-cert-results-2026.10.04.txt; ADR-0037 B25; ADR-0046 A1; "
                "ADR-0033 A7 (B29), A11, A12; pending, with ADR-0081 §1, §2, §8 "
                "(Proposed): ADR-0017 A1, ADR-0016 A3, ADR-0037 A6 (and History R6, a revision to it), ADR-0038 A2, "
-               "each with its Pending line; pending, "
+               "each with its Pending line; ADR-0037 A7 (pending, with ADR-0033 A22: §9, read and not drawn); pending, "
                "with ADR-0080 §5 (Proposed): ADR-0038 A1, ADR-0003 A4; "
                "mechanism topak-core rules.rs (`SeatDecl`), types.rs (`SeatKind`), "
                "control.rs (`Seating`); G10 §1.2, §3, §7 items 40, 43, 64, 85; G11 §1.1, §2.3, §7 items 41, 97, 101, 106")
-    c.note = lib.AMENDED_1202
+    c.note = lib.AMENDED_1209
     _expect()
     X0, X1 = c.x0, c.x1
     y = c.y

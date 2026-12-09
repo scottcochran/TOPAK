@@ -83,7 +83,7 @@ own key takes that key as its id: a record (`H2-adr-map-2026.10.05.svg#ADR-0057`
 the sources' own names, so a link stays good when a layout changes.
 
 **The pins.** Every link out opens `github.com/scottcochran/TOPAK/blob/<commit>/…` at a commit, never a branch:
-`PIN_LINKS` in [`topak/src/lib.py`](topak/src/lib.py) (`31a657c`, 2026.12.08, the last commit of the scripted cell Observer's work before the move, on main once the plan's branch and that work merge by merge commits), or
+`PIN_LINKS` in [`topak/src/lib.py`](topak/src/lib.py) (`854616d`, 2026.12.09, the last commit of the Reader rehearsal's work before the move, on main once the plan's branch and that work merge by merge commits), or
 `PIN_G12` for H9, which reads its files there; the Theory of Operation at its revision's tag (`PIN_TOO_REV14`
 to `16`). Lines are found in the file at that commit with git ([`topak/src/sources.py`](topak/src/sources.py)), not in
 the tree, so a link lands on the line it was made for after the file moves on. A heading of a Markdown file is opened
@@ -460,6 +460,30 @@ The release is the tag `diagrams-v0.11.0` on `99c1c14`, the merge of pull reques
 85 SVGs with `pins.json` and `SHA256SUMS`. Checked after the release, on 2026.12.09: every SVG's checksum matches
 the tree at the tag, `pins.json` names the tag and `PIN_LINKS` `31a657c`, and the Pages site names the tag, serves
 the same `pins.json` and lists 85 diagrams.
+
+**Pin moved and six diagrams amended, 2026.12.09.** The Reader rehearsal
+(`derived/topak-reader-rehearsal-plan-2026.12.09.md`, steps 2 to 9) changed `mechanism/GAPS-AND-ASSUMPTIONS.md`
+(a new I51, and a row for ADR-0019 in the table of records), `mechanism/README.md` (185 tests),
+`mechanism/corpus-pins.sha256` (ADR-0019 pinned; ADR-0033 and ADR-0037 re-pinned), ADR-0033 (A22, pending, with
+`SHA256SUMS-REF-2026.12.09`), ADR-0037 (A7, pending) and `findings/ledger.tsv` (FL-0993 to FL-0998, with a paragraph
+of `findings/README.md`), and added the rehearsal's results under `slm/`. `PIN_LINKS` moved from `31a657c` to
+`854616d`, the commit that adds that paragraph. **Amended:** E1, whose scripted cell Observer card says it reads the
+Reader's facts (I51): a Persona declaring `topk_logprobs` is granted only at rung 1 or above, its guest emits one
+typed fact per `Draft`, a rule compares the distance with a threshold the Observer holds (a placeholder), and
+conformance cannot admit, since no floor entry can read it; E1 checks what it says against GAPS at the pin. C1, which
+expects ADR-0037's pending entries, now expects A7 and does not draw it, since it draws neither §9 nor the
+obligations; its check now finds a `Pending` note indented under a list item, as A7's two are, where it found only
+one at the start of a line. H2, whose ADR-0033 tile marks A22 pending, standing alone, and whose ADR-0037 tile marks
+A7 pending, dependent on A22; neither is in the count of pending amendments, which counts those dependent on a
+Proposed record. H12, with its counts moved by the six rows and a group of its own in the table by source. H13, with
+a fifth entry after the last pass and the new last line of the running totals. H1, whose ledger card counts fifteen
+rows found in session over three sessions. The six carry a new footer, `AMENDED_1209`. **Not changed:** every other
+diagram's drawing and text. B11 differs from main beyond its links only where it prints the pin's hash; 77 diagrams
+changed in their links alone. H9, which reads at `PIN_G12`, did not change. B7's count of pending amendments is G12's
+and Batch 40's, and is left as it was for A21. The family is still 85 diagrams. Checked: 85 diagrams build with no
+error or warning, and runs under `PYTHONHASHSEED=0` and `1` give the same bytes; with every link stripped, only those
+seven differ from main; `check-links.py` (`55124504f6288a66`) accepts 29,100 links. `check-heading-anchors.py` was not
+run. No release has been cut for this move.
 
 | Id | Diagram | What it shows |
 |---|---|---|
