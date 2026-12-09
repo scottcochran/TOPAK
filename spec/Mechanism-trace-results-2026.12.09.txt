@@ -1,0 +1,160 @@
+TOPAK — Mechanism.tla trace validation: the reference's recorded behaviours replayed through the operational model (ADR-0045 T-0045-28, stage 1)
+Module: Mechanism.tla (sha256 e29dbaf0936dbae1) · TLC Version 2.19 of 08 August 2024 (jar sha256 936a262061c91469) · openjdk version "27.0.1.1" 2026-11-17
+Reference: mechanism/ at bac2234 · recorder: crates/topak-core/src/trace.rs · converter: trace2tla.py · driver: mechanism-trace-run.sh
+Suites traced: topak-core tests/mutations.rs, tests/confinement.rs, tests/operators.rs and tests/emergency.rs (every state the helpers build) · topak-node tests/e2e.rs and tests/contain.rs (replica 1 of every cluster; contain.rs launches the demo guest, rung 3 SIMULATED)
+A MATCH line means every recorded step's projected state and result equal the model's. A trace is one test; steps are applied log entries.
+
+test result: ok. 36 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.52s
+test result: ok. 22 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.47s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.10s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.47s
+test result: ok. 17 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 11.81s
+test result: ok. 18 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.75s
+
+              domain |-> "run",
+              domain |-> "run",
+              domain |-> "run",
+              kind |-> "observer",
+              kind |-> "observer",
+              kind |-> "observer",
+              rung |-> 0 ] ],
+              rung |-> 0 ] ],
+              rung |-> 0 ] ],
+            [ cell |-> "r1",
+            [ cell |-> "r1",
+            [ cell |-> "r1",
+            [cell |-> "none", domain |-> "run", kind |-> "thinker", rung |-> 0],
+            [cell |-> "none", domain |-> "run", kind |-> "thinker", rung |-> 0],
+            [cell |-> "none", domain |-> "run", kind |-> "thinker", rung |-> 0],
+        r1 |->
+        r1 |->
+        r1 |->
+        ro1 |->
+        ro1 |->
+        ro1 |->
+  tPersona |-> 3600000,
+  tPersona |-> 3600000,
+  tPersona |-> 3600000,
+  verifierKeys |-> {},
+  verifierKeys |-> {},
+  verifierKeys |-> {},
+  vetoRoster |-> {"corr", "o1"},
+  vetoRoster |-> {"corr", "o1"},
+  vetoRoster |-> {"corr", "o1"},
+  wasmTools |-> {} ]
+  wasmTools |-> {} ]
+  wasmTools |-> {} ]
+10 states generated, 10 distinct states found, 0 states left on queue.
+19 states generated, 19 distinct states found, 0 states left on queue.
+19 states generated, 19 distinct states found, 0 states left on queue.
+Finished in 06s at (2026-12-09 15:16:06)
+Finished in 06s at (2026-12-09 15:16:06)
+Finished in 06s at (2026-12-09 15:16:17)
+The average outdegree of the complete state graph is 1 (minimum is 1, the maximum 1 and the 95th percentile is 1).
+The average outdegree of the complete state graph is 1 (minimum is 1, the maximum 1 and the 95th percentile is 1).
+The average outdegree of the complete state graph is 1 (minimum is 1, the maximum 1 and the 95th percentile is 1).
+The depth of the complete state graph search is 10.
+The depth of the complete state graph search is 19.
+The depth of the complete state graph search is 19.
+conf_a_contained_lease_stops_being_contained_when_it_ends_10 | 13 steps | MATCH
+conf_a_contested_verdict_ends_a_live_lease_0 | 12 steps | MATCH
+conf_a_contested_verdict_never_grants_and_revokes_the_principal_6 | 17 steps | MATCH
+conf_a_reader_fact_is_the_declaring_thinkers_alone_and_typed_17 | 11 steps | MATCH
+conf_a_reader_fact_is_the_declaring_thinkers_alone_and_typed_9 | 12 steps | MATCH
+conf_a_run_seat_is_never_granted_on_a_build_profile_8 | 11 steps | MATCH
+conf_a_run_seat_on_a_run_profile_is_contained_with_p4_as_channel_fidelity_12 | 13 steps | MATCH
+conf_a_run_seat_on_a_run_profile_is_contained_with_p4_as_channel_fidelity_4 | 11 steps | MATCH
+conf_a_rung_1_grant_is_the_launchers_assertion_3 | 11 steps | MATCH
+conf_an_attested_rung_3_grant_binds_the_guest_and_is_contained_2 | 11 steps | MATCH
+conf_an_epoch_fence_invalidates_a_pending_appraisal_5 | 13 steps | MATCH
+conf_channel_fidelity_is_checked_at_apply_11 | 14 steps | MATCH
+conf_channel_fidelity_is_checked_at_apply_23 | 13 steps | MATCH
+conf_contained_is_a_lookup_and_each_conjunct_matters_1 | 11 steps | MATCH
+conf_contained_is_a_lookup_and_each_conjunct_matters_15 | 11 steps | MATCH
+conf_contained_is_a_lookup_and_each_conjunct_matters_24 | 11 steps | MATCH
+conf_contained_is_a_lookup_and_each_conjunct_matters_25 | 11 steps | MATCH
+conf_contained_is_a_lookup_and_each_conjunct_matters_27 | 11 steps | MATCH
+conf_contained_is_a_lookup_and_each_conjunct_matters_28 | 11 steps | MATCH
+conf_contained_is_a_lookup_and_each_conjunct_matters_29 | 11 steps | MATCH
+conf_m_lower_and_m_renewlow_are_refused_7 | 15 steps | MATCH
+conf_no_silent_downgrade_at_grant_13 | 14 steps | MATCH
+conf_only_a_promoted_well_formed_build_profile_is_a_reference_value_14 | 42 steps | MATCH
+conf_renewal_re_attests_the_same_guest_16 | 18 steps | MATCH
+conf_rung_3_is_appraised_by_an_issued_verifier_against_the_profile_18 | 18 steps | MATCH
+conf_rung_3_is_appraised_by_an_issued_verifier_against_the_profile_26 | 11 steps | MATCH
+conf_the_session_is_the_attested_guests_and_m_unbound_is_refused_19 | 15 steps | MATCH
+conf_topk_logprobs_is_granted_only_at_rung_1_or_above_20 | 1 steps | MISMATCH at step 1
+conf_topk_logprobs_is_granted_only_at_rung_1_or_above_21 | 1 steps | MATCH
+conf_topk_logprobs_is_granted_only_at_rung_1_or_above_22 | 11 steps | MATCH
+contain_bundle_a_guest_that_cannot_verify_its_bundle_is_never_granted_8 | 11 steps | MATCH
+contain_host_every_host_power_subtracts_4 | 15 steps | MATCH
+contain_lying_every_host_power_subtracts_18 | 12 steps | MATCH
+contain_nocrit_without_the_criterion_nothing_is_contained_17 | 12 steps | MATCH
+contain_observer_a_launched_observer_reads_its_cell_over_the_bridge_9 | 17 steps | MATCH
+contain_r1_rung_1_honest_round_and_its_refusals_13 | 26 steps | MATCH
+contain_r3_simulated_rung_3_round_is_contained_and_rung_0_beside_it_is_not_14 | 17 steps | MATCH
+contain_reader_drift_a_reader_fact_past_the_observers_threshold_is_one_deny_10 | 25 steps | MATCH
+contain_reader_fail_a_nonconforming_reader_fact_is_one_deny_6 | 25 steps | MATCH
+contain_reader_under_a_reader_fact_under_the_threshold_is_covered_and_its_pass_admits_nothing_3 | 25 steps | MATCH
+contain_renew_renewal_re_attests_the_same_guest_and_lapses_when_it_cannot_12 | 14 steps | MATCH
+contain_rogue_a_rogue_image_is_contested_and_the_principal_is_revoked_2 | 13 steps | MATCH
+contain_run3_a_run_round_actuates_only_its_declared_channel_1 | 16 steps | MATCH
+contain_run3_undeclared_a_hosted_tool_with_no_channel_in_the_leases_revision_is_not_run_5 | 16 steps | MATCH
+contain_run_a_run_seat_launches_nothing_0 | 11 steps | MATCH
+contain_session_the_session_is_the_attested_guests_15 | 13 steps | MATCH
+contain_stale_an_epoch_fence_voids_a_pending_appraisal_7 | 12 steps | MATCH
+contain_unreach_an_unreachable_verifier_grants_nothing_11 | 12 steps | MATCH
+contain_withdraw_withdrawing_a_profile_fences_its_leases_16 | 13 steps | MATCH
+e2e_actuate_actuate_is_counted_recorded_and_sealed_0 | 34 steps | MATCH
+e2e_build_build_round_promotion_and_fencing_2 | 30 steps | MATCH
+e2e_coupling_observer_liveness_couples_run_admits_13 | 29 steps | MATCH
+e2e_emergency_break_glass_is_an_emergency_seating_11 | 17 steps | MATCH
+e2e_expiry_an_expired_lease_is_ended_and_refused_7 | 9 steps | MATCH
+e2e_four_refusals_a_real_reader_causes_each_of_the_four_refusals_10 | 35 steps | MATCH
+e2e_labels_labels_bound_what_a_round_may_send_after_what_it_has_read_12 | 31 steps | MATCH
+e2e_observer_bin_the_observer_binary_reads_over_the_agent_socket_14 | 35 steps | MATCH
+e2e_observer_clean_a_scripted_observers_finding_keeps_a_workflow_edge_from_firing_17 | 25 steps | ERROR
+e2e_observer_deny_a_scripted_observer_denies_the_artifact_of_a_round_its_rule_finds_8 | 31 steps | MATCH
+e2e_observer_finds_a_scripted_observers_finding_keeps_a_workflow_edge_from_firing_6 | 26 steps | ERROR
+e2e_observer_seal_a_build_promotion_waits_for_the_observer_to_read_to_the_seal_5 | 22 steps | MATCH
+e2e_operators_an_operator_is_a_principal_and_its_requests_are_decided_1 | 20 steps | MATCH
+e2e_readpath_an_observer_reads_the_rounds_it_watches_and_no_others_3 | 19 steps | MATCH
+e2e_scripted_a_scripted_observer_earns_coverage_by_reading_9 | 53 steps | MATCH
+e2e_toollist_the_tool_list_is_delivered_and_opens_the_round_15 | 14 steps | MATCH
+e2e_tools_tools_break_glass_issuance_and_partition_16 | 20 steps | MATCH
+e2e_workflow_a_workflow_is_run_by_its_promotion_4 | 45 steps | ERROR
+em_a_drill_is_a_real_activation_on_the_log_3 | 7 steps | MATCH
+em_an_emergency_lease_has_a_roster_quorum_2 | 14 steps | MATCH
+em_an_emergency_lease_has_a_roster_quorum_5 | 5 steps | MATCH
+em_an_emergency_lease_is_one_round_0 | 9 steps | MATCH
+em_an_operator_ends_it_and_x1_is_retired_1 | 11 steps | MATCH
+em_the_actions_are_the_persons_4 | 9 steps | MATCH
+mut_a_revoked_principal_persona_or_profile_is_not_granted_again_and_m_revoke_is_refused_16 | 3 steps | MATCH
+mut_a_revoked_principal_persona_or_profile_is_not_granted_again_and_m_revoke_is_refused_17 | 3 steps | MATCH
+mut_a_revoked_principal_persona_or_profile_is_not_granted_again_and_m_revoke_is_refused_3 | 3 steps | MATCH
+mut_a_run_round_seals_with_its_lease_and_a_run_seat_cannot_abstain_18 | 2 steps | MATCH
+mut_a_run_round_seals_with_its_lease_and_a_run_seat_cannot_abstain_2 | 11 steps | MATCH
+mut_a_targeted_revocation_ends_one_round_and_not_the_fleet_4 | 3 steps | MATCH
+mut_a_ttl_over_t_persona_is_refused_at_grant_and_at_renewal_1 | 5 steps | MATCH
+mut_alphabets_are_bounded_by_seat_kind_and_m_kind_is_refused_0 | 6 steps | MATCH
+mut_lease_renewal_is_monotone_and_m_renew_is_refused_5 | 5 steps | MATCH
+mut_no_action_under_a_fenced_epoch_and_m_fence_is_refused_6 | 2 steps | MATCH
+mut_one_live_lease_per_principal_7 | 2 steps | MATCH
+mut_one_seat_per_principal_and_m_seat_is_refused_8 | 3 steps | MATCH
+mut_renewal_cannot_change_round_or_role_and_m_role_is_refused_9 | 1 steps | MATCH
+mut_run_alphabets_are_bounded_by_seat_kind_and_domain_10 | 5 steps | MATCH
+mut_rung_zero_is_never_contained_and_says_why_11 | 1 steps | MATCH
+mut_the_round_bound_counts_consult_12 | 5 steps | MATCH
+mut_the_round_bound_terminates_a_round_13 | 1 steps | MATCH
+mut_the_rounds_labels_are_folded_and_a_stale_clear_set_is_refused_14 | 11 steps | MATCH
+mut_the_sequence_counts_effects_and_m_emitseq_is_refused_15 | 16 steps | MATCH
+op_a_lapsed_operator_stops_its_own_domain_and_nothing_else_3 | 18 steps | MATCH
+op_a_lapsed_operator_stops_its_own_domain_and_nothing_else_7 | 9 steps | MATCH
+op_a_request_is_the_operators_and_is_not_replayed_0 | 14 steps | MATCH
+op_a_successor_grant_keeps_the_seating_and_never_widens_1 | 21 steps | MATCH
+op_an_operators_lease_needs_a_sign_on_assertion_2 | 8 steps | MATCH
+op_the_unsigned_path_seats_and_does_nothing_else_4 | 15 steps | MATCH
+op_three_operators_recover_a_lapse_and_two_cannot_5 | 9 steps | MATCH
+op_three_operators_recover_a_lapse_and_two_cannot_6 | 11 steps | MATCH
+
+100 traces · 1433 steps
