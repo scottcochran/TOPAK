@@ -199,3 +199,8 @@ about deny-only, and checked it with OPA. It was entered at the custodian's inst
 measuring the scripted cell Observer of ADR-0039 §8 found in the reference, its read path and its transports. They
 were entered at the custodian's go-ahead for step 9 of that day's plan, each is graded as the session found it, at
 `c60e431`, and by no second reader. FL-0990 was fixed in the same session, and its row is `appears addressed`.
+
+**FL-0993 to FL-0998**, entered 2026.12.09, are findings made in session, with no document: what building the
+Reader's facts of ADR-0037 §9 and running the Reader rehearsal at rung 1 found in the reference, its models, the
+occupant's run and an earlier plan. They were entered at the custodian's go-ahead for step 9 of that day's plan, each
+is graded as the session found it, at `1f32ea6`, and by no second reader. None is addressed.
