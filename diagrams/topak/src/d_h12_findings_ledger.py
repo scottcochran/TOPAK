@@ -12,11 +12,16 @@ DF-1 to DF-41 of `derived/topak-diagram-batch-findings-2026.12.02.md`, a group o
 (`BATCH_STATES`).
 
 Brought on 2026.12.06 to the pin `2b4530a`, where the ledger holds one more row, FL-0984, a finding made in session
-with no document (`IN_SESSION`): a group of its own in the table by source."""
+with no document (`IN_SESSION`): a group of its own in the table by source.
+
+Brought on 2026.12.08 to the pin `31a657c`, where the ledger holds eight more rows, FL-0985 to FL-0992, found in
+session building and measuring the scripted cell Observer (`SESSION_1208`): a group of their own in the table by
+source. One of them, FL-0990, is graded appears addressed and has no disposition, so the counts of `appears addressed`
+and `applied` are no longer equal, and band 3's note says so."""
 import re
 
 import findings as F
-from lib import AMENDED_1206, Canvas, STATE_1202, linked, poster_link
+from lib import AMENDED_1208, Canvas, STATE_1202, linked, poster_link
 
 ID, SLUG = "H12", "findings-ledger"
 RECORDS = ('ADR-0078',)   # the records this diagram draws in full: a name of one opens it
@@ -26,8 +31,8 @@ S = 14
 ADR = "decisions/ADR-0078.md"
 
 # ---------------------------------------------------------------------------------------------- what is expected
-ROWS, DIGEST = 984, "cc08559683d63192"
-ENTERED = {"2026.11.29": 938, "2026.12.01": 4, "2026.12.02": 41, "2026.12.06": 1}
+ROWS, DIGEST = 992, "aeb3edbeeccef6f5"
+ENTERED = {"2026.11.29": 938, "2026.12.01": 4, "2026.12.02": 41, "2026.12.06": 1, "2026.12.08": 8}
 # the seed (findings/README.md "The seed"; ADR-0078 §9 Z-1, Z-2, Z-7): first row, last row, what
 SEED = [(1, 340, "Part I of `register.tsv`, every row but the open obligations and pending amendments"),
         (341, 825, "the 485 findings of `findings.tsv` that a verifier confirmed"),
@@ -65,21 +70,38 @@ IN_SESSION_CELLS = ("exposure", "ungraded", "open", "none", "", "")
 IN_SESSION_AT = "28a6b03"
 IN_SESSION_README = ("**FL-0984**, entered 2026.12.06, is a finding made in session, with no document: a bundle "
                      "entrypoint of the form `allow if not refused` fails open when its rules package is absent.")
+# the rows found in session on 2026.12.08 (findings/README.md, its last paragraph): first, last, source; how each
+# stands (kind, severity, state, carrier, disposition, same_as); those with a proposal; the commit they are graded at;
+# the README's lead
+SESSION_1208 = (985, 992, "session 2026.12.08")
+SESSION_1208_CELLS = [("finding", "ungraded", "open", "GAPS I50; ADR-0039 open obligations", "", ""),
+                      ("finding", "ungraded", "open", "GAPS I50", "", ""),
+                      ("gap", "ungraded", "open", "GAPS I50", "", ""),
+                      ("finding", "ungraded", "open", "GAPS I50", "", ""),
+                      ("exposure", "ungraded", "open", "none", "", ""),
+                      ("finding", "ungraded", "appears addressed", "none", "", ""),
+                      ("finding", "ungraded", "open", "none", "", ""),
+                      ("gap", "ungraded", "open", "none", "", "")]
+SESSION_1208_PROPOSED = ["FL-0985", "FL-0990"]
+SESSION_1208_AT = "c60e431"
+SESSION_1208_README = ("**FL-0985 to FL-0992**, entered 2026.12.08, are findings made in session, with no document: "
+                       "what building and measuring the scripted cell Observer of ADR-0039 §8 found in the reference, "
+                       "its read path and its transports.")
 # the items of that document that state what band 7 notes of ADR-0078's text, and how each row's statement begins
 BATCH_STATES = {"DF-21": "ADR-0078's Status note says \"No row has a disposition.\"",
                 "DF-22": "ADR-0078 §11 marks \"The custodian has dispositioned at least one row each way\" as Not "
                          "met, and cites the ledger by the digest `30ba0f44906dc756`, 938 rows.",
                 "DF-41": "`findings/README.md` says \"*Appears addressed* is not closed: only a disposition closes a "
                          "row.\""}
-BY_KIND = {"finding": 669, "gap": 45, "exposure": 40, "stale sentence": 72, "suggested entry": 142, "question": 16}
-BY_SEVERITY = {"High": 11, "Medium-High": 12, "Medium": 108, "Low-Medium": 192, "Low": 188, "ungraded": 473}
-BY_STATE = {"open": 817, "partly addressed": 56, "appears addressed": 87, "superseded": 7, "cannot tell": 17}
-BY_DISP = {"applied": 87, "declined": 25, "carried": 162, F.NONE: 710}            # the cells as written
-BY_DISP_COUNTED = {"applied": 87, "declined": 25, "carried": 168, F.NONE: 704}    # as the lint's --counts counts
+BY_KIND = {"finding": 674, "gap": 47, "exposure": 41, "stale sentence": 72, "suggested entry": 142, "question": 16}
+BY_SEVERITY = {"High": 11, "Medium-High": 12, "Medium": 108, "Low-Medium": 192, "Low": 188, "ungraded": 481}
+BY_STATE = {"open": 824, "partly addressed": 56, "appears addressed": 88, "superseded": 7, "cannot tell": 17}
+BY_DISP = {"applied": 87, "declined": 25, "carried": 162, F.NONE: 718}            # the cells as written
+BY_DISP_COUNTED = {"applied": 87, "declined": 25, "carried": 168, F.NONE: 712}    # as the lint's --counts counts
 # rows by severity and by state against the disposition the lint counts: applied, declined, carried, none
 SEV_X_DISP = {"High": [0, 0, 10, 1], "Medium-High": [0, 0, 1, 11], "Medium": [6, 0, 17, 85],
-              "Low-Medium": [5, 0, 8, 179], "Low": [6, 1, 3, 178], "ungraded": [70, 24, 129, 250]}
-STATE_X_DISP = {"open": [0, 3, 125, 689], "partly addressed": [0, 0, 43, 13], "appears addressed": [87, 0, 0, 0],
+              "Low-Medium": [5, 0, 8, 179], "Low": [6, 1, 3, 178], "ungraded": [70, 24, 129, 258]}
+STATE_X_DISP = {"open": [0, 3, 125, 696], "partly addressed": [0, 0, 43, 13], "appears addressed": [87, 0, 0, 1],
                 "superseded": [0, 7, 0, 0], "cannot tell": [0, 15, 0, 2]}
 # C-3: High or Medium-High, neither applied nor declined
 SERIOUS_OWED = ["FL-0341", "FL-0382", "FL-0383", "FL-0439", "FL-0466", "FL-0596", "FL-0624", "FL-0625", "FL-0676",
@@ -92,12 +114,12 @@ STALE = 869
 GRADED = {"bbda621": (796, True), "d58070e": (52, True), "f972e5c": (41, False), "25515b5": (19, False),
           "5a77f97": (18, False), "a366bbc": (13, True), "ba7fefd": (12, False), "34e610c": (10, False),
           "2bf7cc5": (8, True), "d0d2bca": (7, False), "fb0998e": (3, False), "8a21243": (2, False),
-          "02f3715": (1, False), "ad52395": (1, False), "28a6b03": (1, False)}
+          "02f3715": (1, False), "ad52395": (1, False), "28a6b03": (1, False), "c60e431": (8, False)}
 SEED_PIN = "bbda621"
 SAME_AS = {"FL-0021": "FL-0005", "FL-0027": "FL-0001", "FL-0028": "FL-0005", "FL-0040": "FL-0005",
            "FL-0041": "FL-0001", "FL-0046": "FL-0036"}
-CARRIER_NONE, CARRIER_NONE_UNDECIDED = 675, 624
-PROPOSED, PROPOSED_UNDECIDED = 282, 8
+CARRIER_NONE, CARRIER_NONE_UNDECIDED = 679, 628
+PROPOSED, PROPOSED_UNDECIDED = 284, 10
 NOT_ENTERED = (6, "derived/topak-adr-skills-comparison-2026.11.18.md", ["G-1", "G-2", "G-3", "G-4", "G-5", "G-6"],
                "a claim an outside answer made about the corpus, which the document corrects; not a finding against "
                "the tree")
@@ -217,7 +239,23 @@ def read_all():
     F.need(bool(one) and bool(one[0]["proposed"]), F.LEDGER, f"{F.fl(IN_SESSION[0])} has no proposal: amend H12")
     F.need(_fold(IN_SESSION_README) in _fold(readme), F.README,
            f"its paragraph on {F.fl(IN_SESSION[0])} is not the one H12 quotes: re-read it, and amend H12")
-    _expect(IN_SESSION[0], ROWS, "the last row the README lists", F.README)
+    _expect(IN_SESSION[0] + 1, SESSION_1208[0], "the first row entered on 2026.12.08", F.README)
+    s8 = F.span(rows, *SESSION_1208[:2])
+    _expect({(r["source"], r["entered"]) for r in s8}, {(SESSION_1208[2], "2026.12.08")},
+            f"the source of {F.fl(SESSION_1208[0])} to {F.fl(SESSION_1208[1])}")
+    _expect([r["source_id"] for r in s8], [f"line {i}" for i in range(1, len(s8) + 1)],
+            "the identifiers of the rows entered on 2026.12.08")
+    _expect([tuple(r[k] for k in ("kind", "severity", "state", "carrier", "disposition", "same_as")) for r in s8],
+            SESSION_1208_CELLS, "how the rows entered on 2026.12.08 stand")
+    _expect([r["id"] for r in s8 if r["proposed"]], SESSION_1208_PROPOSED, "those of them with a proposal")
+    _expect({r["checked_at"][:7] for r in s8}, {SESSION_1208_AT}, "the commit they are graded at")
+    F.need(_fold(SESSION_1208_README) in _fold(readme), F.README,
+           "its paragraph on the rows entered on 2026.12.08 is not the one H12 quotes: re-read it, and amend H12")
+    F.need("FL-0990 was fixed in the same session" in _fold(readme), F.README,
+           "no longer says FL-0990 was fixed in the same session: amend H12's band 3")
+    _expect([r["id"] for r in rows if r["state"] == "appears addressed" and not eff[r["id"]]],
+            [F.fl(SESSION_1208[0] + 5)], "the rows graded appears addressed with no disposition")
+    _expect(SESSION_1208[1], ROWS, "the last row the README lists", F.README)
     # C-3 and S-4
     owed = [r["id"] for r in rows if r["severity"] in F.SERIOUS and eff[r["id"]] not in ("applied", "declined")]
     _expect(owed, SERIOUS_OWED, "the High and Medium-High rows neither applied nor declined (C-3)")
@@ -336,7 +374,7 @@ def build():
                "diagram does not run the lint, and L-6 and L-9 are not recomputed. Columns and cards headed as the "
                "diagram's reading are its own; no record makes them.",
                state=STATE_1202)
-    c.note = AMENDED_1206
+    c.note = AMENDED_1208
     X0, X1 = c.x0, c.x1
     WW = X1 - X0
     y = c.y
@@ -524,6 +562,12 @@ def build():
                 "accent": "brown"})
     src.append([F.fl(IN_SESSION[0]), f"`{IN_SESSION[1]}`, no document: \"a bundle entrypoint of the form `allow if "
                 "not refused` fails open when its rules package is absent\"", str(len(one)), now(one)])
+    s8 = F.span(rows, *SESSION_1208[:2])
+    src.append({"group": f"Found in session · {F.fl(SESSION_1208[0])} to {F.fl(SESSION_1208[1])} · {len(s8)} rows · "
+                         "entered 2026.12.08", "accent": "brown"})
+    src.append([f"{F.fl(SESSION_1208[0])} to {F.fl(SESSION_1208[1])}", f"`{SESSION_1208[2]}`, no document: \"what "
+                "building and measuring the scripted cell Observer of ADR-0039 §8 found in the reference, its read path "
+                "and its transports\"", str(len(s8)), now(s8)])
     src.append(["**All rows**", f"**{F.fl(1)} to {F.fl(n)}**", f"**{n}**", f"**{now(rows)}**"])
     st = c.table(X0, y + 32, [("Rows", 210, {"bold": True}), ("Source, and what", lw_ - 210 - 90 - 250),
                               ("Rows", 90), ("Now: applied · declined · carried · none", 250)], src, size=S,
@@ -548,7 +592,10 @@ def build():
         f"**Found in session**: {F.fl(IN_SESSION[0])}, \"a finding made in session, with no document\", so `source` is "
         f"`{IN_SESSION[1]}` and `source_id` its line (README, \"What gets a row\"). Kind `{IN_SESSION_CELLS[0]}`, "
         f"`{IN_SESSION_CELLS[1]}`, `{IN_SESSION_CELLS[2]}` at `{IN_SESSION_AT}`, with carrier `{IN_SESSION_CELLS[3]}`, "
-        "a proposal by the assistant and no disposition.",
+        "a proposal by the assistant and no disposition. "
+        f"{F.fl(SESSION_1208[0])} to {F.fl(SESSION_1208[1])} likewise, eight rows of `{SESSION_1208[2]}`, all "
+        f"`ungraded` at `{SESSION_1208_AT}` and with no disposition: four carried by GAPS I50, four with carrier "
+        f"`none`, and a proposal on {' and '.join(SESSION_1208_PROPOSED)}.",
         "**Not entered** (README): a finding a document states only in prose, with no identifier; and anything from "
         "the six later documents that have neither an identified finding nor a suggested-entries section. The last "
         "column counts a row with a `same_as` under the row it names, as the lint's `--counts` does.",
@@ -565,12 +612,14 @@ def build():
          f"{BY_DISP_COUNTED[F.NONE]}."),
         ("By state, each graded at the commit in `checked_at`", _parts(BY_STATE, F.STATE_ACCENT),
          "**A state is a grading, not a decision.** `appears addressed` is drawn teal and `applied` green because "
-         "they are different things: at the pin the two counts happen to be equal, since L-4 lets `applied` be "
-         "written only on a row graded appears addressed or superseded."),
+         "they are different things: L-4 lets `applied` be written only on a row graded appears addressed or "
+         f"superseded, and at the pin {STATE_X_DISP['appears addressed'][3]} row graded appears addressed has no "
+         f"disposition: {F.fl(SESSION_1208[0] + 5)}, \"fixed in the same session\" (README)."),
         ("By severity, the source's own grade", _parts(BY_SEVERITY, F.SEV_ACCENT),
          "**The ledger does not regrade a severity** (§4). Only the verified findings of the self review and SF-1 to "
          "SF-26 carry one; a suggested entry, all of Part I and "
-         f"{BATCH[3]} to {BATCH[4]} and {F.fl(IN_SESSION[0])} are `ungraded`."),
+         f"{BATCH[3]} to {BATCH[4]}, {F.fl(IN_SESSION[0])} and {F.fl(SESSION_1208[0])} to {F.fl(SESSION_1208[1])} are "
+         "`ungraded`."),
         ("By kind, the register's six (F-4)", _parts(BY_KIND, F.KIND_ACCENT), None),
     ]
     for title, parts, note in bars:

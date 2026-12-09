@@ -4,7 +4,13 @@ Amended 2026.12.02: ADR-0038 gained two pending amendments, A1 (with ADR-0080, P
 reading) and A2 (with ADR-0081, Proposed: two cell Observers per cell as the archetype value), and ADR-0043 gained A4
 (with ADR-0080: the Observer reads through the reading stage). None is applied, so the accepted text stays drawn as it
 was and each entry is an amber note beside what it would change. ADR-0051's R4 names a sixth correlation as
-ADR-0080's; the correlator's card says so once. What the diagram expects of the records is below `ID`."""
+ADR-0080's; the correlator's card says so once. What the diagram expects of the records is below `ID`.
+
+Amended 2026.12.08, with the family's pin, for the scripted cell Observer (`mechanism/GAPS-AND-ASSUMPTIONS.md` I8,
+I50, G12): `W(p)` is a read authorization at the reference for reads through the mechanism, and the transport has
+no ACL (§2's card); reach is enforced for those reads and for a Run finding (the findings card); the read path serves
+no operator's topic (the operators card); and the scripted Run cell's card becomes the scripted cell Observer's.
+What the cards say of the reference is compared with GAPS and the code at the pin (`GAPS`, `CODE`)."""
 import re
 
 import lib
@@ -34,6 +40,27 @@ PENDING = {
             "holds of the round topic, and of the reading only as far as the profile keeps it")),
         "A3": ("ADR-0054", ("1", "2"), ()),    # not drawn here: the orchestrator's entry (ADR-0054, Proposed)
     },
+}
+# What the cards say of the reference since 2026.12.08, each to be found in its file (whitespace folded).
+GAPS = {
+    "I8": ("**`W(p)` is a read authorization since 2026.12.08** (I50): an observer seat reads a round topic only "
+           "through the mechanism, and only a round `State::watched_rounds` gives it",
+           "**The transport has no ACL**: whoever reaches the Kafka brokers reads every topic, so the authorization "
+           "holds for reads through the mechanism only"),
+    "I50": ("In Build it votes `Deny` on the round's artifact (the veto roster, ADR-0038 §6); in Run it reports "
+            "`{\"finding\": {\"topic\": …}}` (I49 (a)).",
+            "**It is seated two ways** (D5): at rung 1 by the launcher, Build seats only, since a Run seat launches "
+            "nothing (ADR-0042 §6); and at rung 0 on the agent socket.",
+            "an Observer that judges with a model"),
+    "G12": ("No Observer judges with a model; there is no correlator and no quarantine gate (ADR-0039 finding 1)",),
+}
+CODE = {
+    "mechanism/crates/topak-core/src/rules.rs": (
+        "(Some(o), Some(t)) if o.kind == SeatKind::Observer && t.kind.is_coupled() => match &o.cell {",),
+    "mechanism/crates/topak-core/src/types.rs": ("matches!(self, SeatKind::Thinker | SeatKind::Orchestrator)",),
+    "mechanism/crates/topak-core/src/workflow.rs": (
+        'if !self.rules.watches(seat, &rec.lease.seat) {\n            return bad("the round is outside this '
+        'observer\'s reach");',),
 }
 STALE_ROWS = {}    # History rows that read Pending for a tag the Pending line has as ratified: none in these two
 # The accepted text the pending entries would change, still in the records as drawn here.
@@ -107,6 +134,16 @@ def _expected():
                 _need(q in whole, f"{rel}: {tag}'s note no longer says {q!r}: {again}")
         for q in ACCEPTED.get(rel, ()):
             _need(q in r["text"], f"{rel} no longer says {q!r}: the accepted text E1 draws has changed")
+    gaps = M.text("mechanism/GAPS-AND-ASSUMPTIONS.md")
+    for item, quotes in GAPS.items():
+        row = [ln for ln in gaps.splitlines() if ln.startswith(f"| **{item}** |")]
+        _need(len(row) == 1, f"mechanism/GAPS-AND-ASSUMPTIONS.md has {len(row)} rows {item}")
+        for q in quotes:
+            _need(_flat(q) in _flat(row[0]), f"mechanism/GAPS-AND-ASSUMPTIONS.md {item} no longer says {q[:60]!r}: "
+                  "re-read it, and amend what E1 says of the reference")
+    for rel, quotes in CODE.items():
+        for q in quotes:
+            _need(q in M.text(rel), f"{rel} no longer has {q[:60]!r}: re-read it, and amend what E1 says of reach")
     r = _record("decisions/ADR-0051.md")
     _need(r["status"] == "Proposed" and list(r["history"]) == REVISIONS_0051, "ADR-0051 is no longer Proposed with "
           f"History {REVISIONS_0051}: read its new row and what E1's correlator card says of it")
@@ -160,10 +197,10 @@ def _build():
                "Observers-results-2026.09.29.txt; "
                "spec/Observers_proof.tla, Observers-proof-results-2026.10.02.txt and "
                "Observers-proof-cert-results-2026.10.04.txt; spec/proof-certification.md §9; "
-               "mechanism/GAPS-AND-ASSUMPTIONS.md I8, I45; mechanism/crates/topak-node/tests/e2e.rs "
-               "(`labels_bound_what_a_round_may_send_after_what_it_has_read`); ToO rev 14 §2.10, §3.3, §5.1, §7.10; "
+               "mechanism/GAPS-AND-ASSUMPTIONS.md I8, I45, I50, G12; topak-core rules.rs `watches`, types.rs "
+               "`is_coupled`, workflow.rs `check_finding`; ToO rev 14 §2.10, §3.3, §5.1, §7.10; "
                "G10 §2.5, §7 items 43, 45, 46, 49, 97, §8")
-    c.note = lib.AMENDED_1202
+    c.note = lib.AMENDED_1208
     X0, X1 = c.x0, c.x1
     y = c.y
     sx = X0
@@ -286,9 +323,10 @@ def _build():
         "A **fact in the mechanism's state**, evaluated by lookup, syntactic in ADR-0007's sense.",
         "ADR-0039 coupling is written against the relation, not against how it is populated, so either record can be "
         "superseded alone.",
-        "[[red|Not realized at the reference]]: no per-topic read authorization exists, so cells are declared and not "
-        "enforced (`mechanism/` I8). Operators and emergency seats add readers that nothing gates: the mechanism has "
-        "no read path for topics (G10 item 46).",
+        "[[green|Realized at the reference since 2026.12.08]], for reads through the mechanism: an observer seat "
+        "reads a round topic only through the mechanism, and only a round `State::watched_rounds` gives it "
+        "(`mechanism/` I8, I50). [[red|The transport has no ACL]]: whoever reaches the Kafka brokers reads every "
+        "topic.",
     ], "teal", size=14)
     # ADR-0038 A1, pending: below the card whose first sentence it would change
     lh += 16 + c.card(ix0, cy0 + lh + 16, sidew, "Pending, not applied · ADR-0038 A1 (with ADR-0080, Proposed): "
@@ -323,11 +361,12 @@ def _build():
         "counterexample: one honest finding suppressed by the other Observer's silence.",
         "**Reach is bounded (§1).** A cell Observer's finding never blocks an admit outside its cell: "
         "`ReachIsBounded` holds; `M_REACH` (domain-wide reach for cell Observers) breaks it. Reach is declared "
-        "and not enforced at the reference (I8).",
+        "and, at the reference, enforced for reads through the mechanism (I8) and for a Run finding, which is "
+        "refused outside the Observer's reach (`workflow.rs` `check_finding`).",
         "**Both proved** since 2026.10.02 (ADR-0038 B25): `Observers_proof.tla`, 65 obligations, `DenyByAnyOf` "
         "not under `M_QUORUM` and `ReachIsBounded` not under `M_REACH`. **Certified** since 2026.10.04 (ADR-0046 A1): "
         "62 obligations rest on normalization or a checked proof, 3 on LS4, which no checker confirms. A proof of the "
-        "module: reach stays declared, not enforced, at the reference.",
+        "module, not of the reference.",
         "**More Observers never lower safety and may lower availability**: the monotone direction. Each added seat "
         "can raise detection if its lineage is independent, and adds a way to raise a false denial.",
     ], "red", size=14, tint=False, dash="6 4")
@@ -383,16 +422,17 @@ def _build():
             "is in its `W(p)`**. A finding is a deny: a revocation or an end of round, under the finder's signature.",
             "An add needs a **live peer**: the shape of R3 applied to people. It couples to a peer's presence, **not "
             "to anything the peer has read**; there is no watermark (G10 §8).",
-            "At the reference nothing gates who reads these topics (item 46).",
+            "At the reference the read path serves only the rounds of Thinker and orchestrator seats (`watches`), so "
+            "no operator reads these topics through the mechanism; the transport has no ACL (I8; item 46).",
         ], "blue", "provisional", "ADR-0050"),
-        ("The scripted Run cell (G10 item 45)", [
-            "**Built**, for labels (ADR-0047 §11), in a test: `e2e.rs` "
-            "`labels_bound_what_a_round_may_send_after_what_it_has_read`, with a **scripted Observer heartbeat** so "
-            "the Thinker's effects are coupled.",
-            "It is a test fixture. The Observer that would produce a finding is still an e2e fixture with nothing "
-            "behind it: the reference seats one, hears its heartbeats and stalls on its absence (ToO §15).",
-            "A scripted correlator is not built (ADR-0051 §10; item 97).",
-        ], "teal", "built", "in a test"),
+        ("The scripted cell Observer (I50, 2026.12.08)", [
+            "**Built at the reference**: `topak-demo-observer` reads its cell's rounds through the mechanism, earns "
+            "coverage with heartbeats, and judges by deterministic rules. In Build it votes `Deny` on the round's "
+            "artifact; in Run it reports a finding (I49 (a)).",
+            "**Seated two ways**: at rung 1 by the launcher, Build seats only, since a Run seat launches nothing "
+            "(ADR-0042 §6); and at rung 0 on the agent socket.",
+            "No Observer judges with a model. A scripted correlator is not built (ADR-0051 §10; item 97).",
+        ], "teal", "built", "2026.12.08"),
     ]
     hs = [c.card(0, 0, w4n, t, b, accent=a, status=st, status_extra=sx, draw=False, size=14) for t, b, a, st, sx in new]
     hh = max(hs)

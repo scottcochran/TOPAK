@@ -27,6 +27,7 @@ pub mod backend;
 pub mod bridge;
 pub mod docker;
 pub mod guest;
+pub mod scripted_observer;
 pub mod seams;
 #[cfg(feature = "sim")]
 pub mod sim;

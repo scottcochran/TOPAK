@@ -26,7 +26,12 @@ new records is compared with the files at the pin (`_check`).
 
 Amended 2026.12.06, with the family's pin, for ADR-0082 R4 (pull request #148): the lineage view of §3 and the Persona
 drafting of §4, decided and not built. Its header now depends on ADR-0016 and relates to ADR-0035 and ADR-0036
-(HEADER_1204), its last revision is R4 (LAST_R), and its row says so. No other record changed."""
+(HEADER_1204), its last revision is R4 (LAST_R), and its row says so. No other record changed.
+
+Amended 2026.12.08, with the family's pin, for ADR-0033 A21: an addendum for the read path and the scripted cell
+Observer, drafted that day and pending. It stands alone, dependent on no Proposed record, so the count of pending
+amendments, which counts those dependent on one, is unchanged; ADR-0033's tile marks it pending (`ALONE_1208`). No
+other record changed."""
 import math
 import re
 
@@ -100,7 +105,8 @@ R = {
     33: ("The mechanism has a reference implementation: evidence, not the verified object", "accepted", "",
          "0010, 0015, 0022, 0024, 0026, 0029, 0032", "A1–A20; A7–A15 in B29, B31–B35; A19, A20 (B40, 2026.11.17): the "
          "reference measured at G12 and after `Paxos.tla`; §7 finding 9 closed; [[amber|A16, A17, A18 pending]] (0054, "
-         "0055, 0057)"),
+         "0055, 0057); [[amber|A21 pending]], standing alone (2026.12.08): the read path and the scripted cell "
+         "Observer"),
     34: ("Confinement is attested at lease grant; the archetype rung is a confidential VM", "accepted", "C2, C4",
          "0016, 0017, 0022, 0023, 0024, 0031, 0032, 0033, 0035", "Discharges 0022 §6 for Build; A2, the Run profile "
          "(B30); A3 (B29)"),
@@ -348,6 +354,10 @@ INPLACE_1202 = {
     80: (("ADR-0035", "R9"), ("ADR-0051", "R4")),
     81: (("ADR-0035", "R10"), ("ADR-0051", "R5"), ("ADR-0054", "R8"), ("ADR-0055", "R4")),
 }
+# amendments pending on accepted records that stand alone, dependent on no Proposed record (the record's Pending line
+# and its History row): record, amendment, how the Pending line names it
+ALONE_1208 = {33: ("A21", "**A21**, drafted 2026.12.08 (the read path and the scripted cell Observer, with the "
+                          "Observer's measurements; `c60e431`), standing alone.")}
 # History rows of kind "Revision (to pending An)" on accepted records, where An is one of PENDING_1202's: a revision
 # of an amendment already pending, not a new amendment, so it adds nothing to the count of pending. (record, row, An)
 REVPENDING_1202 = {
@@ -576,7 +586,15 @@ def _check():
         _need("Batch 41" not in pin.text(rel) and "⟨B41⟩" not in pin.text(rel),
               f"{rel} names a Batch 41, and the diagram says no batch is made since Batch 40")
     accepted_moved = {n for n in moved if R[n][1] != "proposed"}
-    _need(accepted_moved == {int(r[4:]) for v in PENDING_1202.values() for r, _ in v},
+    for n, (a, said) in ALONE_1208.items():
+        rel = f"decisions/ADR-{n:04d}.md"
+        t = pin.text(rel)
+        m = re.search(r"^\*\*Pending:\*\* (.*?)(?=\n\*\*[A-Z]|\n\n)", t, re.S | re.M)
+        _need(m and _flat(said) in _flat(m.group(1)), f"{rel}: its Pending line no longer names {a} as H2 quotes it")
+        _need(re.search(rf"^\| {a} \| Amendment \| ", t, re.M), f"{rel}: no History row for the pending {a}")
+        _need(re.search(rf"\[\[amber\|{a} pending\]\]", R[n][4]), f"ADR-{n:04d}'s tile does not mark {a} pending")
+        _need(n in accepted_moved, f"{rel} has not moved since lib.PIN_G12, and H2 draws {a} pending on it")
+    _need(accepted_moved == {int(r[4:]) for v in PENDING_1202.values() for r, _ in v} | set(ALONE_1208),
           f"accepted records moved since lib.PIN_G12 other than by a pending amendment drawn here: {accepted_moved}")
     return what
 
@@ -670,8 +688,9 @@ def build():
                "from: decisions/README.md (the rows for ADR-0082 and ADR-0083, and its counts); the title, Status, "
                "Status note, Pending, Deployment position, Depends on, Companions, Relates to and Carries a debt "
                "against lines and the History rows of ADR-0082 and ADR-0083; the Status and Pending lines and the "
-               f"History rows of every record at {lib.PIN_LINKS[:7]}")
-    c.note = lib.AMENDED_1206
+               f"History rows of every record at {lib.PIN_LINKS[:7]}. Amended 2026.12.08 from: ADR-0033's Pending line "
+               "and its History row A21")
+    c.note = lib.AMENDED_1208
     X0 = c.x0
     tw, ig, rp = 330, 20, 22       # tile width, inner gap, region padding
     rgap, band_gap = 60, 110

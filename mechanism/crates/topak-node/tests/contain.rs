@@ -55,6 +55,13 @@ const BUILD: &[ActionKind] = &[ActionKind::Read, ActionKind::Draft, ActionKind::
 /// that are not about renewal; the renewal tests choose their own TTL.
 const LONG: u64 = 600_000;
 
+fn observer_bin() -> PathBuf {
+    let me = std::env::current_exe().unwrap();
+    let bin = me.parent().unwrap().parent().unwrap().join("topak-demo-observer");
+    assert!(bin.exists(), "build it first: cargo build -p topak-contain --bins (same profile as the tests)");
+    bin
+}
+
 fn guest_bin() -> PathBuf {
     // The demo guest is topak-contain's binary; cargo builds it into the same target directory.
     let me = std::env::current_exe().unwrap();
@@ -133,6 +140,8 @@ fn fixture(name: &str, criterion: bool) -> Fx {
             ("d3".into(), seat(Domain::Build, SeatKind::Thinker, 3)),
             ("z0".into(), seat(Domain::Build, SeatKind::Thinker, 0)),
             ("r3".into(), seat(Domain::Run, SeatKind::Thinker, 3)),
+            // A second cell Observer of w1, declared at rung 1 so that it can be launched.
+            ("v1".into(), SeatDecl { cell: Some("w1".into()), ..seat(Domain::Build, SeatKind::Observer, 1) }),
         ]),
         grant_roster: ["g1", "g2", "g3"].into_iter().map(String::from).collect(),
         veto_roster: BTreeSet::new(),
@@ -258,6 +267,8 @@ struct Opts {
     tool: String,
     /// What each bundle revision's entry declares as a tool's channel.
     channels: Channels,
+    /// The rung-1 backend runs the scripted Observer, not the demo guest.
+    observer: bool,
 }
 
 struct Cl {
@@ -285,7 +296,12 @@ async fn cluster(f: &Fx, o: Opts) -> Cl {
     let platform = SimPlatform::new(f.chip_secret, 6);
     let sim = Arc::new(SimCvmBackend::new(guest_bin(), guest_args(f, 3, &o), f.model.clone(), platform.clone()));
     let verifier = Arc::new(SimVerifier::new(f.verifier_secret, platform.endorsement_key()));
-    let process = ProcessBackend { command: guest_bin(), args: guest_args(f, 1, &o) };
+    let process = if o.observer {
+        let args = ["--model", &f.model.display().to_string(), "--cycle-ms", "50", "--heartbeat-ms", "300"];
+        ProcessBackend { command: observer_bin(), args: args.iter().map(|a| a.to_string()).collect() }
+    } else {
+        ProcessBackend { command: guest_bin(), args: guest_args(f, 1, &o) }
+    };
     let rung1: Arc<dyn Backend> = if o.lying { Arc::new(LyingBackend(process)) } else { Arc::new(process) };
     let floor_exc = Floor::load().unwrap().exception_count();
     let mut nodes = Vec::new();
@@ -1014,4 +1030,65 @@ async fn a_hosted_tool_with_no_channel_in_the_leases_revision_is_not_run() {
         !recs.iter().any(|r| r.kind == topak_transport::RecordKind::Actuate && r.payload["actuate"]["outcome"] == "returned"),
         "no call returned"
     );
+}
+
+// ---- the scripted cell Observer at rung 1 (plan step 4, D5) --------------------------------------
+
+/// The scripted Observer launched as an occupant: appraised like any guest, given no token, and
+/// reading its Thinker's round over the bridge alone. A Build cell, since a Run seat launches
+/// nothing (ADR-0042 §6). Its heartbeats are `Emit`s, and its mark reaches the Thinker's emissions.
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn a_launched_observer_reads_its_cell_over_the_bridge() {
+    let f = fixture("observer", true);
+    let c = cluster(&f, Opts { observer: true, ..Default::default() }).await;
+    let n1 = &c.nodes[0];
+    let image = file_digest(&observer_bin()).unwrap();
+    let profile = promote(n1, &f, &profile_text(&f, &image, None, &["P1", "P2", "P3"])).await;
+
+    // The watched Thinker's round, seated at rung 0, with three emissions.
+    let round = f.next_round();
+    let r = n1
+        .operate(OperatorOp::Grant {
+            principal: "thinker-w1".into(),
+            seat: "w1".into(),
+            persona: Digest::of(b"author persona"),
+            bundle: Digest::of(b"bundle"),
+            confinement: topak_core::lease::Confinement { digest: Digest::of(b"none"), rung: 0 },
+            alphabet: [ActionKind::Emit].into_iter().collect(),
+            ttl_ms: LONG,
+            round,
+            role: RoundRole::Author,
+            task_label: None,
+            task_labels_allowed: None,
+            sign_on: None,
+        })
+        .await;
+    let token = r["token"].as_str().unwrap_or_else(|| panic!("{r}")).to_string();
+    for i in 0..3 {
+        let op = AgentOp::Act { action: Action::Emit { record: json!({ "i": i }) } };
+        let r = n1.act(AgentRequest { token: token.clone(), op }).await;
+        assert!(r.admitted, "{}", r.detail);
+    }
+    let topic = {
+        let st = n1.state.read().unwrap();
+        topak_core::lift::topic_name(&st.chain, Domain::Build, "w1", st.epoch, round)
+    };
+
+    let r = n1
+        .operate(OperatorOp::Launch {
+            principal: "watcher".into(),
+            seat: "v1".into(),
+            profile,
+            bundle: Digest::of(b"bundle"),
+            alphabet: [ActionKind::Read, ActionKind::Emit].into_iter().collect(),
+            ttl_ms: LONG,
+            round: f.next_round(),
+            role: RoundRole::Voter,
+            task_label: None,
+        })
+        .await;
+    assert_eq!((r["ok"].as_bool(), r["verdict"].as_str()), (Some(true), Some("attested")), "{r}");
+    assert!(r.get("token").is_none(), "no token: the bridge is the session");
+    let mark = || n1.state.read().unwrap().marks.get("v1").and_then(|m| m.get(&topic)).copied();
+    until("the launched Observer's mark to reach the three emissions", || mark() == Some(3)).await;
 }
