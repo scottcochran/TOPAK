@@ -404,6 +404,7 @@ fn candidate(author: &str, votes: &[(&str, Verdict)], ev: &Digest, re: RulesEpoc
             .map(|(s, v)| (s.to_string(), VoteRecord { verdict: *v, evidence: ev.clone(), rules_epoch: re }))
             .collect(),
         promoted_at: None,
+        round: None,
     }
 }
 
@@ -594,6 +595,7 @@ fn a_correlator_on_the_veto_roster_vetoes_and_its_silence_does_not() {
         author: "a1".into(),
         votes: votes.clone(),
         promoted_at: None,
+        round: None,
     };
     assert_eq!(tally(&cand(&votes), &r, Some(&ev)), Tally::Promoted, "a silent correlator does not veto");
     votes.insert("corr".into(), vote(Verdict::Deny));

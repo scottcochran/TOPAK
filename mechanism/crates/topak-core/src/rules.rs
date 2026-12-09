@@ -159,7 +159,8 @@ impl Rules {
     }
 
     /// Whether `observer` is in `W(thinker)` (ADR-0038 §2): its cell Observer, or a correlator
-    /// in the same domain. The reference has no topic read ACL, so this is the declared reach.
+    /// in the same domain. The read path enforces it for reads through the mechanism
+    /// (`State::watched_rounds`); the transport itself has no topic read ACL.
     pub fn watches(&self, observer: &str, thinker: &str) -> bool {
         match (self.seats.get(observer), self.seats.get(thinker)) {
             (Some(o), Some(t)) if o.kind == SeatKind::Observer && t.kind.is_coupled() => match &o.cell {

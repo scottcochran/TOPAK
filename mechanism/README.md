@@ -30,13 +30,13 @@ affirmative bundle `true`, from the bundle revision the lease names, is a deny.
 | `topak-bundle` | OPA sidecar client; local OPA WASM fallback bound to the lease's bundle | HTTP |
 | `topak-transport` | Round topics over `rskafka` (or in memory) | Kafka |
 | `topak-mcp` | The alphabet as MCP tools (`rmcp` server); downstream tool host (`rmcp` client) | stdio |
-| `topak-contain` | The launcher (ADR-0036 §6): backends, the guest channel, appraisers, the bridge; `topak-demo-guest`, a scripted occupant. Rung 1 real; rung 3 SIMULATED behind feature `sim`. And the Run tool host, `wasmtool` (ADR-0034 A2, pending) | processes, docker, the declared target |
+| `topak-contain` | The launcher (ADR-0036 §6): backends, the guest channel, appraisers, the bridge; `topak-demo-guest`, a scripted occupant; `topak-demo-observer`, a scripted cell Observer (`scripted_observer`). Rung 1 real; rung 3 SIMULATED behind feature `sim`. And the Run tool host, `wasmtool` (ADR-0034 A2, pending) | processes, docker, the declared target |
 | `topak-node` | Replica: Paxos driver, WAL, admit pipeline, effects, sockets, `topak` CLI | all |
 
 ## Run it
 
 ```sh
-cargo test --workspace --release           # 155 tests (2026.10.08); needs a built bundle (next line); builds topak-demo-guest
+cargo test --workspace --release           # 177 tests (2026.12.08); needs a built bundle (next line); builds topak-demo-guest
 TOPAK_DOCKER_IMAGE=<image with python3> cargo test --release -p topak-contain --test launch   # + a real container round (skipped without it)
 scripts/build-bundle.sh                    # policies/ → bundles/<revision>.tar.gz (docker, OPA); TOPAK_BUNDLE_SECRET=<hex> also writes <revision>.sig
 
@@ -52,7 +52,10 @@ TOPAK_TRACE_DIR=/tmp/p cargo test --release -p topak-paxos --test sim      # rec
 (cd lean && ./coupling-replay.sh > CouplingReplay-results-<date>.txt)   # … and through the Coupling-shaped model on it
 ../tools/lean-sync.sh                      # STALE when a file the Lean results transcribe, model or replay moved
 scripts/dev-init.sh                        # 3 replicas, in-memory transport, WASM bundle only; no docker while policies/ matches the tracked bundle
-python3 scripts/smoke.py                   # live: processes, TCP, operator CLI, MCP client; repeatable, each run takes the seat's next round
+python3 scripts/smoke.py                   # live: processes, TCP, operator CLI, MCP client, the cell Observers and ADR-0039 §8's four
+                                           #   refusals; repeatable, each run takes the seat's next round
+python3 scripts/observer-measure.py        # the Observer measured for ADR-0039's T_obs and K: observer-measure-<transport>-results-<date>.txt;
+                                           #   after a fresh dev-init.sh (a replica restarted on a long log spends its first seconds in elections)
 
 docker compose up -d                       # Kafka :9092, OPA sidecar :18181
 scripts/dev-init.sh --kafka --opa
@@ -154,6 +157,27 @@ only by an `activate` request carrying a quorum of the break-glass roster's sign
 person's key, one round and the task. The person then signs each action with that key; there is no
 bearer token to the lease. The seat may call what its seating's envelope holds: by default every
 Run allowlist entry in force in the domain. An operator may stop it and nobody may regrant it.
+
+## Cell Observers (ADR-0038, ADR-0039)
+
+An observer seat reads the rounds it watches through the mechanism, on the agent socket or a launched guest's
+channel: `{"op":"watched"}` lists them, each with its topic, its reach, whether it is sealed and the seat's own mark,
+and `{"op":"read_topic","topic":…,"from":…,"max":…}` reads one from a transport position. A round outside the seat's
+reach is refused, and a read is not an action: it is checked against the lease and ordered nothing. What the seat
+reports having read is its heartbeat, which is an admit (`GAPS-AND-ASSUMPTIONS.md` I27, I50).
+
+`topak-demo-observer` is such a seat's occupant, scripted, with no model. `dev-init.sh` writes `dev/observers.json`,
+one per observer seat with a cell, and `smoke.py` starts them:
+
+```sh
+topak-demo-observer --socket dev/run/n1/agent.sock --token <token> [--rules rules.json]   # seated, rung 0
+topak-demo-observer --model <dir>/model.json --rung 1                                     # launched (Build seats)
+    [--heartbeat-ms 1000] [--cycle-ms 200] [--max-read 256] [--read-every-ms 0] [--cycles N]
+```
+
+A rule (`{"name": …, "kind" | "seq" | "tool" | "key": …}`) that matches a record of a watched round is a finding:
+the Observer votes `Deny` on the round's artifact in Build, and reports `{"finding": {"topic": …}}` in Run, which
+keeps a workflow's computed edge out of that round from firing. Every event is a JSON line on stderr.
 
 ## Workflows and meshes (ADR-0054, ADR-0055; Proposed)
 

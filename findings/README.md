@@ -194,3 +194,8 @@ it.
 **FL-0984**, entered 2026.12.06, is a finding made in session, with no document: a bundle entrypoint of the form
 `allow if not refused` fails open when its rules package is absent. The assistant found it answering the custodian's question
 about deny-only, and checked it with OPA. It was entered at the custodian's instruction.
+
+**FL-0985 to FL-0992**, entered 2026.12.08, are findings made in session, with no document: what building and
+measuring the scripted cell Observer of ADR-0039 §8 found in the reference, its read path and its transports. They
+were entered at the custodian's go-ahead for step 9 of that day's plan, each is graded as the session found it, at
+`c60e431`, and by no second reader. FL-0990 was fixed in the same session, and its row is `appears addressed`.

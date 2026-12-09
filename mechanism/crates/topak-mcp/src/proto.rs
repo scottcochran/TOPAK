@@ -29,6 +29,19 @@ pub enum AgentOp {
     /// Not an action: the tool list this session's lease was given (ADR-0048 §2). It is a
     /// function of the grant, so it needs no admit, and it is the same answer for the whole round.
     ToolList,
+    /// Not an action: the rounds an observer seat may read (ADR-0038 §2), each with its topic,
+    /// how far it has reached, whether it is sealed, and the observer's own watermark on it.
+    Watched,
+    /// Not an action: read a watched round topic from a transport position (ADR-0038 §1). A read
+    /// has no effect, so it is not ordered; the heartbeat that reports it is (ADR-0039 §1).
+    ReadTopic {
+        topic: String,
+        #[serde(default)]
+        from: i64,
+        /// At most this many records; the mechanism caps it.
+        #[serde(default)]
+        max: Option<u32>,
+    },
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize)]

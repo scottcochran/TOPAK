@@ -23,6 +23,7 @@ use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::sync::Arc;
 
 use anyhow::{Context as _, bail};
+use rskafka::client::error::{Error as KafkaError, ProtocolError};
 use rskafka::client::partition::{Compression, PartitionClient, UnknownTopicHandling};
 use rskafka::client::{Client, ClientBuilder};
 use rskafka::record::Record;
@@ -89,6 +90,40 @@ impl Transport {
             Transport::Memory(m) => m.seal(topic, reason).await,
         }
     }
+
+    /// Read a round topic from transport position `from`, at most `max` records: the read side
+    /// an Observer's watermark is earned from (ADR-0038 §1, ADR-0039 §1). Who may read is not
+    /// the transport's to decide: the mechanism checks `W(p)` before it calls this.
+    ///
+    /// A position is the transport's own (a Kafka offset, an index in memory), not a sequence
+    /// number: the opening record and denials have none, and a reader sees them too. The seal
+    /// marker is not returned as a record; once a read reaches it, `sealed` carries its reason.
+    pub async fn read(&self, topic: &str, from: i64, max: usize) -> anyhow::Result<TopicRead> {
+        if from < 0 {
+            bail!("a read starts at position 0 or later");
+        }
+        match self {
+            Transport::Kafka(k) => k.read(topic, from, max).await,
+            Transport::Memory(m) => m.read(topic, from, max).await,
+        }
+    }
+}
+
+/// One record as a reader is given it: its transport position and the record.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct ReadRecord {
+    pub position: i64,
+    #[serde(flatten)]
+    pub record: EmitRecord,
+}
+
+/// The answer to a read: the records, the position to read from next, and the seal's reason
+/// once the read has reached the seal marker.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct TopicRead {
+    pub records: Vec<ReadRecord>,
+    pub next: i64,
+    pub sealed: Option<String>,
 }
 
 fn headers(rec: &EmitRecord) -> BTreeMap<String, Vec<u8>> {
@@ -114,6 +149,44 @@ fn headers(rec: &EmitRecord) -> BTreeMap<String, Vec<u8>> {
     }
     h
 }
+
+/// The inverse of `headers` and the payload encoding: a Kafka record back into the record that
+/// was emitted. `None` for the seal marker, which is not an emitted record.
+fn from_kafka(topic: &str, rec: &Record) -> anyhow::Result<Option<EmitRecord>> {
+    if rec.headers.contains_key("topak-seal") {
+        return Ok(None);
+    }
+    let h = |k: &str| -> anyhow::Result<String> {
+        let v = rec.headers.get(k).with_context(|| format!("record without header {k}"))?;
+        Ok(String::from_utf8(v.clone())?)
+    };
+    let opt = |k: &str| -> anyhow::Result<Option<u64>> {
+        rec.headers.get(k).map(|v| Ok(String::from_utf8(v.clone())?.parse::<u64>()?)).transpose()
+    };
+    let kind: RecordKind = serde_json::from_value(Value::String(h("topak-kind")?))?;
+    let payload = match &rec.value {
+        Some(v) => serde_json::from_slice(v)?,
+        None => Value::Null,
+    };
+    Ok(Some(EmitRecord {
+        topic: topic.to_string(),
+        seat: h("topak-seat")?,
+        fence: h("topak-fence")?.parse()?,
+        kind,
+        admit: opt("topak-admit")?,
+        seq: opt("topak-seq")?,
+        digest: Digest(h("topak-digest")?),
+        payload,
+    }))
+}
+
+/// The seal marker's reason, if `rec` is one.
+fn seal_reason(rec: &Record) -> Option<String> {
+    rec.headers.get("topak-seal").map(|v| String::from_utf8_lossy(v).into_owned())
+}
+
+/// The most bytes one Kafka fetch asks for. A read returns at most `max` records whatever this is.
+const FETCH_BYTES: i32 = 1 << 20;
 
 // ---- Kafka -----------------------------------------------------------------------------------
 
@@ -175,6 +248,44 @@ impl Kafka {
         p.produce(vec![record], Compression::NoCompression).await?;
         Ok(())
     }
+
+    /// One fetch, returning at once with what is there. A topic is read through the same
+    /// partition client it is written through when this replica has one. Otherwise a client is
+    /// made that does not create the topic: a read never brings a round topic into being. A
+    /// topic that does not exist yet has nothing in it, as in `Memory`: a round is watched from
+    /// its grant, and its topic is made by its first write, a moment later.
+    async fn read(&self, topic: &str, from: i64, max: usize) -> anyhow::Result<TopicRead> {
+        let cached = self.partitions.lock().await.get(topic).cloned();
+        let p = match cached {
+            Some(p) => p,
+            None => match self.client.partition_client(topic, 0, UnknownTopicHandling::Error).await {
+                Ok(p) => Arc::new(p),
+                Err(KafkaError::ServerError { protocol_error: ProtocolError::UnknownTopicOrPartition, .. }) => {
+                    return Ok(TopicRead { records: vec![], next: from, sealed: None });
+                }
+                Err(e) => return Err(e).with_context(|| format!("reading topic {topic}")),
+            },
+        };
+        let (fetched, _high) = p.fetch_records(from, 1..FETCH_BYTES, 0).await?;
+        let mut out = TopicRead { records: vec![], next: from, sealed: None };
+        for r in fetched {
+            if r.offset < from {
+                continue; // a fetch may begin inside a batch that starts earlier
+            }
+            if let Some(reason) = seal_reason(&r.record) {
+                out.next = r.offset + 1;
+                out.sealed = Some(reason);
+                break;
+            }
+            if out.records.len() >= max {
+                break;
+            }
+            let rec = from_kafka(topic, &r.record)?.context("not the seal, and no record")?;
+            out.records.push(ReadRecord { position: r.offset, record: rec });
+            out.next = r.offset + 1;
+        }
+        Ok(out)
+    }
 }
 
 // ---- in-memory, for tests and single-process demos ------------------------------------------
@@ -199,5 +310,93 @@ impl Memory {
     async fn seal(&self, topic: &str, reason: &str) -> anyhow::Result<()> {
         self.sealed.lock().await.entry(topic.to_string()).or_insert_with(|| reason.to_string());
         Ok(())
+    }
+
+    /// PROVISIONAL (memory-read): this store is one replica's, so a read sees only the records
+    /// this replica wrote. Kafka is shared, and a read there sees every replica's.
+    async fn read(&self, topic: &str, from: i64, max: usize) -> anyhow::Result<TopicRead> {
+        let t = self.topics.lock().await;
+        let all = t.get(topic).map(Vec::as_slice).unwrap_or(&[]);
+        let start = (from as usize).min(all.len());
+        let end = start.saturating_add(max).min(all.len());
+        let records = all[start..end]
+            .iter()
+            .enumerate()
+            .map(|(i, r)| ReadRecord { position: (start + i) as i64, record: r.clone() })
+            .collect();
+        let sealed = if end == all.len() { self.sealed.lock().await.get(topic).cloned() } else { None };
+        Ok(TopicRead { records, next: end as i64, sealed })
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use serde_json::json;
+
+    fn rec(topic: &str, kind: RecordKind, seq: Option<u64>) -> EmitRecord {
+        EmitRecord {
+            topic: topic.into(),
+            seat: "r1".into(),
+            fence: 7,
+            kind,
+            admit: seq.map(|s| 10 + s),
+            seq,
+            digest: Digest::of(b"x"),
+            payload: json!({ "seq": seq }),
+        }
+    }
+
+    #[tokio::test]
+    async fn a_memory_read_returns_positions_in_order_and_the_seal_at_the_end() {
+        let t = Transport::Memory(Memory::default());
+        let topic = "topak.c.run.r1.e0.r1";
+        t.emit(&rec(topic, RecordKind::Open, None)).await.unwrap();
+        for s in 1..=3 {
+            t.emit(&rec(topic, RecordKind::Emit, Some(s))).await.unwrap();
+        }
+
+        let r = t.read(topic, 0, 2).await.unwrap();
+        assert_eq!(r.records.iter().map(|r| r.position).collect::<Vec<_>>(), vec![0, 1]);
+        assert_eq!(r.records[0].record.kind, RecordKind::Open, "the opening record is read too");
+        assert_eq!((r.next, r.sealed.clone()), (2, None));
+
+        t.seal(topic, "expired").await.unwrap();
+        let r = t.read(topic, 2, 2).await.unwrap();
+        assert_eq!(r.records.iter().map(|r| r.record.seq).collect::<Vec<_>>(), vec![Some(2), Some(3)]);
+        assert_eq!(r.sealed.as_deref(), Some("expired"), "the read reached the seal");
+
+        let r = t.read(topic, 1, 1).await.unwrap();
+        assert_eq!(r.sealed, None, "a read short of the end has not reached the seal");
+        let r = t.read(topic, 99, 5).await.unwrap();
+        assert!(r.records.is_empty());
+        assert_eq!(r.next, 4, "past the end reads nothing and points at the end");
+        let r = t.read("topak.nobody", 0, 5).await.unwrap();
+        assert!(r.records.is_empty() && r.sealed.is_none(), "a topic never written is empty");
+        assert!(t.read(topic, -1, 5).await.is_err());
+    }
+
+    #[test]
+    fn a_kafka_record_reads_back_as_the_record_emitted() {
+        for r in
+            [rec("t", RecordKind::Emit, Some(4)), rec("t", RecordKind::Deny, None), rec("t", RecordKind::Open, None)]
+        {
+            let k = Record {
+                key: Some(r.seat.clone().into_bytes()),
+                value: Some(serde_json::to_vec(&r.payload).unwrap()),
+                headers: headers(&r),
+                timestamp: chrono::Utc::now(),
+            };
+            assert_eq!(from_kafka("t", &k).unwrap(), Some(r.clone()));
+            assert_eq!(seal_reason(&k), None);
+        }
+        let seal = Record {
+            key: None,
+            value: None,
+            headers: BTreeMap::from([("topak-seal".to_owned(), b"routed".to_vec())]),
+            timestamp: chrono::Utc::now(),
+        };
+        assert_eq!(from_kafka("t", &seal).unwrap(), None);
+        assert_eq!(seal_reason(&seal).as_deref(), Some("routed"));
     }
 }

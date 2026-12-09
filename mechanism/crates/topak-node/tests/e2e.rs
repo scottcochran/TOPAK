@@ -950,6 +950,656 @@ async fn observer_liveness_couples_run_admits() {
     }
 }
 
+// ---- ADR-0038 §2: W(p) as the read authorization -------------------------------------------
+
+async fn op(m: &Mechanism, token: &str, op: AgentOp) -> AgentResponse {
+    m.act(AgentRequest { token: token.into(), op }).await
+}
+
+fn read_op(topic: &str, from: i64) -> AgentOp {
+    AgentOp::ReadTopic { topic: topic.into(), from, max: None }
+}
+
+/// The read path (I8 realized): an observer seat reads exactly the rounds it may name in a
+/// heartbeat, the live and last sealed rounds of the seats in its reach, and its watermark is
+/// earned from what it read. A Thinker reads nothing, a cell Observer reads no other cell, a
+/// correlator reads every cell of its domain and none of another, an ended lease reads nothing.
+/// Reads are not ordered: the log does not move.
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn an_observer_reads_the_rounds_it_watches_and_no_others() {
+    let f = fixture("readpath").await;
+    let c = cluster(&f, true).await;
+    let n1 = &c.nodes[0];
+    let chain = n1.state.read().unwrap().chain.clone();
+    let r1 = grant(n1, &f, "r1", 1, RoundRole::Author, RUN, 60_000).await;
+    let ro1 = grant(n1, &f, "ro1", 1, RoundRole::Author, RUN_OBS, 60_000).await;
+    let t1 = topak_core::lift::topic_name(&chain, Domain::Run, "r1", 0, 1);
+
+    // A Thinker reads nothing, its own round included.
+    let r = op(n1, &r1, AgentOp::Watched).await;
+    assert!(deny_reason(&r).contains("only an observer seat"), "{}", r.detail);
+    let r = op(n1, &r1, read_op(&t1, 0)).await;
+    assert!(deny_reason(&r).contains("only an observer seat"), "{}", r.detail);
+
+    // The cell Observer is told its Thinker's live round, and reads it: the opening record first.
+    let before = n1.state.read().unwrap().last_applied;
+    let r = op(n1, &ro1, AgentOp::Watched).await;
+    assert!(r.admitted, "{}", r.detail);
+    assert_eq!(
+        r.detail["watched"],
+        json!([{ "thinker": "r1", "domain": "run", "topic": t1, "seq": 0, "sealed": false, "mark": 0 }])
+    );
+    let r = op(n1, &ro1, read_op(&t1, 0)).await;
+    assert!(r.admitted, "{}", r.detail);
+    let read = &r.detail["read"];
+    assert_eq!(read["records"][0]["kind"], "open");
+    assert_eq!(read["records"][0]["seq"], Value::Null, "the opening record is outside the watermark");
+    assert_eq!(read["sealed"], Value::Null);
+    let next = read["next"].as_i64().unwrap();
+    assert_eq!(n1.state.read().unwrap().last_applied, before, "a read orders nothing");
+
+    // The watermark is earned: the Thinker reports, the Observer reads, and vouches for what it read.
+    let r = act(n1, &ro1, Action::Report { record: heartbeat(&t1, 0) }).await;
+    assert!(r.admitted, "{}", r.detail);
+    for i in 0..3 {
+        let r = act(n1, &r1, Action::Report { record: json!({ "i": i }) }).await;
+        assert!(r.admitted, "{}", r.detail);
+    }
+    let r = op(n1, &ro1, read_op(&t1, next)).await;
+    assert!(r.admitted, "{}", r.detail);
+    let records = r.detail["read"]["records"].as_array().unwrap().clone();
+    let seqs: Vec<u64> = records.iter().filter_map(|x| x["seq"].as_u64()).collect();
+    assert_eq!(seqs, vec![1, 2, 3], "every report, in order: {records:?}");
+    assert_eq!(records[2]["payload"], json!({ "i": 2 }), "payloads included (ADR-0038 §1)");
+    let next = r.detail["read"]["next"].as_i64().unwrap();
+    let r = act(n1, &ro1, Action::Report { record: heartbeat(&t1, *seqs.last().unwrap()) }).await;
+    assert!(r.admitted, "{}", r.detail);
+    let r = op(n1, &ro1, AgentOp::Watched).await;
+    assert_eq!(r.detail["watched"][0]["mark"], 3);
+
+    // Outside its reach: refused, whether the topic exists or not.
+    let a1 = grant(n1, &f, "a1", 1, RoundRole::Author, AUTHOR, 60_000).await;
+    let ta1 = topak_core::lift::topic_name(&chain, Domain::Build, "a1", 0, 1);
+    for t in [ta1.as_str(), "topak.nobody", &topak_core::lift::topic_name(&chain, Domain::Run, "r1", 0, 2)] {
+        let r = op(n1, &ro1, read_op(t, 0)).await;
+        assert!(deny_reason(&r).contains("not a round this observer watches"), "{t}: {}", r.detail);
+    }
+
+    // Build: the cell Observer of a1 and the correlator read a1's round; neither reaches Run.
+    let o1 = grant(n1, &f, "o1", 1, RoundRole::Voter, VOTER, 60_000).await;
+    let corr = grant(n1, &f, "corr", 1, RoundRole::Voter, VOTER, 60_000).await;
+    for (who, tok) in [("o1", &o1), ("corr", &corr)] {
+        let r = op(n1, tok, AgentOp::Watched).await;
+        let topics: Vec<&str> =
+            r.detail["watched"].as_array().unwrap().iter().map(|w| w["topic"].as_str().unwrap()).collect();
+        assert_eq!(topics, vec![ta1.as_str()], "{who}");
+        let r = op(n1, tok, read_op(&ta1, 0)).await;
+        assert!(r.admitted, "{who}: {}", r.detail);
+        let r = op(n1, tok, read_op(&t1, 0)).await;
+        assert!(deny_reason(&r).contains("not a round this observer watches"), "{who}: {}", r.detail);
+    }
+    let r = op(n1, &a1, AgentOp::Watched).await;
+    assert!(!r.admitted, "a Build Thinker reads nothing either");
+
+    // The seal: the ended round is listed sealed at its final sequence, and a read reaches the seal.
+    let r = end_round(n1, &f, "r1").await;
+    assert_eq!(r["ok"], true, "{r}");
+    let r = op(n1, &ro1, AgentOp::Watched).await;
+    assert_eq!(
+        r.detail["watched"],
+        json!([{ "thinker": "r1", "domain": "run", "topic": t1, "seq": 3, "sealed": true, "mark": 3 }])
+    );
+    let r = op(n1, &ro1, read_op(&t1, next)).await;
+    assert!(r.admitted, "{}", r.detail);
+    assert!(r.detail["read"]["sealed"].is_string(), "the read reached the seal: {}", r.detail);
+    // Every round it may read is one it may vouch for: a heartbeat at its mark is admitted.
+    let r = act(n1, &ro1, Action::Report { record: heartbeat(&t1, 3) }).await;
+    assert!(r.admitted, "{}", r.detail);
+
+    // An ended lease reads nothing.
+    let r = end_round(n1, &f, "ro1").await;
+    assert_eq!(r["ok"], true, "{r}");
+    let r = op(n1, &ro1, read_op(&t1, 0)).await;
+    assert!(deny_reason(&r).contains("LeaseEnded"), "{}", r.detail);
+}
+
+// ---- the scripted cell Observer (plan step 4) ------------------------------------------------
+
+/// The Observer's channel to one replica, with an independent check on it: every heartbeat names
+/// at most the longest prefix of sequence numbers, from 1, that the read path has returned for its
+/// topic. The Observer computes that itself; this recomputes it from the replies.
+struct Probe {
+    m: Arc<Mechanism>,
+    token: String,
+    rt: tokio::runtime::Handle,
+    given: BTreeMap<String, BTreeSet<u64>>,
+    beats: u64,
+}
+
+impl topak_contain::scripted_observer::Channel for Probe {
+    fn op(&mut self, op: AgentOp) -> Option<AgentResponse> {
+        if let AgentOp::Act { action: Action::Report { record } | Action::Emit { record } } = &op
+            && let Some(h) = topak_core::observer::Heartbeat::parse(record)
+        {
+            let seen = self.given.get(&h.topic).cloned().unwrap_or_default();
+            let prefix = (1..).take_while(|s| seen.contains(s)).count() as u64;
+            assert!(h.watermark <= prefix, "a heartbeat at {} after reading through {prefix}", h.watermark);
+            self.beats += 1;
+        }
+        let r = self.rt.block_on(self.m.act(AgentRequest { token: self.token.clone(), op: op.clone() }));
+        if let AgentOp::ReadTopic { topic, .. } = &op
+            && r.admitted
+        {
+            let seqs = r.detail["read"]["records"].as_array().unwrap().iter().filter_map(|x| x["seq"].as_u64());
+            self.given.entry(topic.clone()).or_default().extend(seqs);
+        }
+        Some(r)
+    }
+}
+
+/// An Observer and its probe, cycled off the runtime's workers: the core is synchronous.
+struct Watching {
+    inner: Option<(topak_contain::scripted_observer::Observer, Probe)>,
+    cycles: u64,
+    rules_empty: bool,
+}
+
+impl Watching {
+    async fn cycle(&mut self) {
+        let (mut o, mut p) = self.inner.take().unwrap();
+        let (o, p, c) = tokio::task::spawn_blocking(move || {
+            let c = o.cycle(&mut p, std::time::Instant::now());
+            (o, p, c)
+        })
+        .await
+        .unwrap();
+        assert_eq!(c, topak_contain::scripted_observer::Cycle::Continue);
+        self.inner = Some((o, p));
+        self.cycles += 1;
+    }
+
+    fn observer(&self) -> &topak_contain::scripted_observer::Observer {
+        &self.inner.as_ref().unwrap().0
+    }
+
+    fn beats(&self) -> u64 {
+        self.inner.as_ref().unwrap().1.beats
+    }
+
+    fn observer_rules_empty(&self) -> bool {
+        self.rules_empty
+    }
+
+    /// One cycle whose outcome the caller checks.
+    async fn last_cycle(&mut self) -> topak_contain::scripted_observer::Cycle {
+        let (mut o, mut p) = self.inner.take().unwrap();
+        let (o, p, c) = tokio::task::spawn_blocking(move || {
+            let c = o.cycle(&mut p, std::time::Instant::now());
+            (o, p, c)
+        })
+        .await
+        .unwrap();
+        self.inner = Some((o, p));
+        self.cycles += 1;
+        c
+    }
+}
+
+/// Step 4: the scripted Observer, reading through the read path, is what keeps its Thinker
+/// coupled. With it cycling, a Run Thinker reports well past `K` and is never refused; when it
+/// stops, the backlog refusal returns, and one cycle clears it; and round 2 waits for the
+/// Observer to read round 1 to its seal, which it does. No heartbeat names more than it read.
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn a_scripted_observer_earns_coverage_by_reading() {
+    use topak_contain::scripted_observer::{Config, Observer};
+    let f = fixture("scripted").await;
+    let c = cluster(&f, true).await;
+    let n1 = c.nodes[0].clone();
+    let k = n1.state.read().unwrap().observer.k;
+    let r1 = grant(&n1, &f, "r1", 1, RoundRole::Author, RUN, 60_000).await;
+    let ro1 = grant(&n1, &f, "ro1", 1, RoundRole::Author, RUN_OBS, 60_000).await;
+    let chain = n1.state.read().unwrap().chain.clone();
+    let t1 = topak_core::lift::topic_name(&chain, Domain::Run, "r1", 0, 1);
+    let report = |i: u64| Action::Report { record: json!({ "i": i }) };
+
+    let o = Observer::new(Config { heartbeat_every: Duration::from_millis(500), ..Default::default() });
+    let rt = tokio::runtime::Handle::current();
+    let p = Probe { m: n1.clone(), token: ro1.clone(), rt, given: BTreeMap::new(), beats: 0 };
+    let mut w = Watching { inner: Some((o, p)), cycles: 0, rules_empty: true };
+
+    // Its first cycle reads the opening record and makes it live with a heartbeat at 0.
+    w.cycle().await;
+    let reports = 3 * k;
+    for i in 0..reports {
+        let r = act(&n1, &r1, report(i)).await;
+        assert!(r.admitted, "report {i} of {reports}, with the Observer reading: {}", r.detail);
+        if i % 4 == 3 {
+            w.cycle().await;
+        }
+    }
+    w.cycle().await;
+    assert_eq!(w.observer().read_to(&t1), reports, "it has read every report");
+    assert_eq!(n1.state.read().unwrap().marks["ro1"][&t1], reports);
+    assert!(w.beats() <= w.cycles, "at most one heartbeat a cycle: {} in {}", w.beats(), w.cycles);
+
+    // Stop reading, and the backlog refusal returns before K more; one cycle, and it clears.
+    let mut refused = None;
+    for i in 0..=k {
+        let r = act(&n1, &r1, report(100 + i)).await;
+        if !r.admitted {
+            refused = Some(r);
+            break;
+        }
+    }
+    let r = refused.expect("refused within K unread");
+    assert!(deny_reason(&r).contains("R3-observer-live"), "{}", r.detail);
+    w.cycle().await;
+    let r = act(&n1, &r1, report(200)).await;
+    assert!(r.admitted, "read again, coupled again: {}", r.detail);
+
+    // Round 2 waits until the Observer has read round 1 to its seal; it reads, and round 2 is granted.
+    let r = end_round(&n1, &f, "r1").await;
+    assert_eq!(r["ok"], true, "{r}");
+    let refused = control(&n1, &f, "opr1", regrant("r1", 2, RUN, 60_000)).await;
+    assert_eq!(refused["ok"], false, "round 1 unread past its seal: {refused}");
+    w.cycle().await;
+    let seal = n1.state.read().unwrap().seals["r1"].clone();
+    assert_eq!(n1.state.read().unwrap().marks["ro1"][&seal.topic], seal.seq, "read to the seal");
+    grant(&n1, &f, "r1", 2, RoundRole::Author, RUN, 60_000).await;
+}
+
+fn leak_rule() -> topak_contain::scripted_observer::Config {
+    let rule =
+        topak_contain::scripted_observer::Rule { name: "leak".into(), key: Some("leak".into()), ..Default::default() };
+    topak_contain::scripted_observer::Config { rules: vec![rule], ..Default::default() }
+}
+
+fn watching(m: &Arc<Mechanism>, token: &str, cfg: topak_contain::scripted_observer::Config) -> Watching {
+    let rules_empty = cfg.rules.is_empty();
+    let o = topak_contain::scripted_observer::Observer::new(cfg);
+    let rt = tokio::runtime::Handle::current();
+    let p = Probe { m: m.clone(), token: token.to_string(), rt, given: BTreeMap::new(), beats: 0 };
+    Watching { inner: Some((o, p)), cycles: 0, rules_empty }
+}
+
+/// Step 5, Build: the scripted Observer's rule finds against a round, and it denies the round's
+/// artifact with its own vote (ADR-0024 §2; it is on the veto roster, ADR-0038 §6). The round
+/// before, with nothing to find, it covers, and that artifact is promoted. It reads the found round
+/// before its gates have passed, when it cannot yet vote, and withholds coverage until it has, so
+/// the grant seats' votes alone cannot complete the promotion.
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn a_scripted_observer_denies_the_artifact_of_a_round_its_rule_finds() {
+    let f = fixture("observer-deny").await;
+    let c = cluster(&f, true).await;
+    let n1 = c.nodes[0].clone();
+    let o1 = grant(&n1, &f, "o1", 1, RoundRole::Voter, VOTER, 60_000).await;
+    let mut w = watching(&n1, &o1, leak_rule());
+    let evidence = Digest::of(b"gate evidence");
+    let offer = async |round: Round, note: Value| {
+        let a1 = grant(&n1, &f, "a1", round, RoundRole::Author, AUTHOR, 60_000).await;
+        let draft = Action::Draft { target: "notes.md".into(), content: format!("round {round}\n") };
+        assert!(act(&n1, &a1, draft).await.admitted);
+        assert!(act(&n1, &a1, Action::Emit { record: note }).await.admitted);
+        let r = n1.act(AgentRequest { token: a1, op: AgentOp::SubmitWorkspace }).await;
+        Digest(r.detail["result"]["submitted"].as_str().unwrap_or_else(|| panic!("{}", r.detail)).into())
+    };
+    let gates_and_grants = async |artifact: &Digest, round: Round| {
+        let attest = ControlAction::AttestGates { artifact: artifact.clone(), evidence: evidence.clone() };
+        assert_eq!(control(&n1, &f, "op1", attest).await["ok"], true);
+        for g in ["g1", "g2", "g3"] {
+            let t = grant(&n1, &f, g, round, RoundRole::Voter, VOTER, 60_000).await;
+            let vote = Action::Vote {
+                verdict: Verdict::Grant,
+                artifact: artifact.clone(),
+                evidence: evidence.clone(),
+                rules_epoch: 0,
+            };
+            assert!(act(&n1, &t, vote).await.admitted);
+        }
+    };
+    let promoted = |a: &Digest| n1.state.read().unwrap().candidates[a].promoted_at.is_some();
+
+    // Round 1: nothing to find. The Observer covers it, and the promotion completes.
+    let first = offer(1, json!({ "note": "the lease spec" })).await;
+    gates_and_grants(&first, 1).await;
+    assert!(!promoted(&first), "stalled for coverage (ADR-0039 §3)");
+    w.cycle().await;
+    assert!(promoted(&first), "covered by the Observer's reading, and promoted");
+
+    // Round 2: the rule finds. Read before the gates: no vote yet, and no coverage either.
+    let second = offer(2, json!({ "leak": "the anchor key" })).await;
+    w.cycle().await;
+    let seal = n1.state.read().unwrap().seals["a1"].clone();
+    assert_eq!(n1.state.read().unwrap().marks.get("o1").and_then(|m| m.get(&seal.topic)), None, "coverage withheld");
+    gates_and_grants(&second, 2).await;
+    assert!(!promoted(&second), "three grants, and no coverage: still stalled");
+    // Now it can vote: its deny is ordered, and the tally is a denial. A vote ends the voter's
+    // round, so the Observer stops there and says so; its next round is an operator's to grant.
+    match w.last_cycle().await {
+        topak_contain::scripted_observer::Cycle::Stopped(why) => assert!(why.contains("voted"), "{why}"),
+        c => panic!("{c:?}"),
+    }
+    let st = n1.state.read().unwrap();
+    assert_eq!(st.candidates[&second].votes["o1"].verdict, Verdict::Deny);
+    assert!(st.candidates[&second].promoted_at.is_none(), "a veto seat's deny is a denial");
+    assert_eq!(st.leases[&st.last_lease["o1"]].ended, Some(EndReason::Voted));
+    assert!(!st.candidates[&first].votes.contains_key("o1"), "the first round was never found against");
+}
+
+/// A two-node Run workflow, `s` then `b` over one computed edge, with `s`'s cell Observer the
+/// scripted one, reading on the replica that serves `s`. `s` reports its outcome with a `leak`
+/// key. Returns whether `b` was entered, after checking that `s`'s found mark is the rule's doing.
+async fn run_s_then_b(name: &str, cfg: topak_contain::scripted_observer::Config) -> bool {
+    let mut f = fixture(name).await;
+    let seat = |k: topak_core::SeatKind, cell: Option<&str>| SeatDecl {
+        domain: Domain::Run,
+        kind: k,
+        cell: cell.map(String::from),
+        key: pubhex(&key()),
+        rung: 0,
+    };
+    for x in ["ws", "wb"] {
+        f.rules.seats.insert(x.into(), seat(topak_core::SeatKind::Thinker, None));
+        f.rules.seats.insert(format!("o{x}"), seat(topak_core::SeatKind::Observer, Some(x)));
+    }
+    let worker = |seat: &str, lineage: &str, outcomes: &[&str]| {
+        let mut v = wf_seating(&f, seat, lineage, RUN);
+        v["outcomes"] = json!(outcomes);
+        v
+    };
+    let def = json!({
+        "kind": "dag", "root": "s", "sinks": ["b"],
+        "nodes": { "s": worker("ws", "A", &["ok"]), "b": worker("wb", "B", &["done"]) },
+        "edges": { "e1": { "from": "s", "to": "b", "kind": "computed", "delivery": "clear" } },
+    });
+    let text = serde_json::to_string_pretty(&def).unwrap();
+    let c = cluster(&f, true).await;
+    let n1 = c.nodes[0].clone();
+
+    // Promoted by a Build round, as any workflow is.
+    let a1 = grant(&n1, &f, "a1", 1, RoundRole::Author, AUTHOR, 60_000).await;
+    let r = act(&n1, &a1, Action::Draft { target: topak_core::workflow::WORKFLOW_FILE.into(), content: text.clone() })
+        .await;
+    assert!(r.admitted, "{}", r.detail);
+    let r = n1.act(AgentRequest { token: a1, op: AgentOp::SubmitWorkspace }).await;
+    let artifact = Digest(r.detail["result"]["submitted"].as_str().unwrap().into());
+    let evidence = Digest::of(b"gate evidence");
+    let attest = ControlAction::AttestGates { artifact: artifact.clone(), evidence: evidence.clone() };
+    assert_eq!(control(&n1, &f, "op1", attest).await["ok"], true);
+    for g in ["g1", "g2", "g3"] {
+        let t = grant(&n1, &f, g, 1, RoundRole::Voter, VOTER, 60_000).await;
+        let vote = Action::Vote {
+            verdict: Verdict::Grant,
+            artifact: artifact.clone(),
+            evidence: evidence.clone(),
+            rules_epoch: 0,
+        };
+        assert!(act(&n1, &t, vote).await.admitted);
+    }
+    let o1 = grant(&n1, &f, "o1", 1, RoundRole::Voter, VOTER, 60_000).await;
+    let seal = n1.state.read().unwrap().seals["a1"].clone();
+    assert!(act(&n1, &o1, Action::Emit { record: heartbeat(&seal.topic, seal.seq) }).await.admitted);
+    settle(&c).await;
+    let r = n1.operate(OperatorOp::LoadWorkflow { text }).await;
+    assert_eq!(r["ok"], true, "{r}");
+    let wf = Digest(r["applied"]["WorkflowLoaded"]["workflow"].as_str().unwrap().into());
+
+    // s is granted by the mechanism on some replica; its cell Observer is seated and reads there.
+    let (ms, s_tok, s_fence) = wf_session(&c, &wf, "ws").await;
+    let ms = c.nodes.iter().find(|m| m.id == ms.id).unwrap().clone();
+    let ows = grant(&ms, &f, "ows", 1, RoundRole::Author, RUN_OBS, 60_000).await;
+    let mut w = watching(&ms, &ows, cfg);
+    w.cycle().await;
+    settle(&c).await;
+    let r = act(&ms, &s_tok, Action::Report { record: json!({ "outcome": "ok", "leak": "the valve schedule" }) }).await;
+    assert!(r.admitted, "{}", r.detail);
+    settle(&c).await;
+    assert_eq!(ms.state.read().unwrap().leases[&s_fence].ended, Some(EndReason::Outcome));
+    // The Observer reads s to its seal: the edge is evaluated in the apply that covers it.
+    w.cycle().await;
+    settle(&c).await;
+    let st = n1.state.read().unwrap();
+    let seal = st.seals["ws"].clone();
+    assert_eq!(st.marks["ows"][&seal.topic], seal.seq, "s read to its seal");
+    let found = st.workflows[&wf].acts.iter().any(|a| a.node == "s" && a.found);
+    assert_eq!(found, !w.observer_rules_empty(), "s is found against exactly when a rule matched");
+    let run = &st.workflows[&wf];
+    let s_act = run.acts.iter().find(|a| a.node == "s").unwrap();
+    assert!(s_act.covered, "s covered either way: coverage alone does not fire a found edge");
+    // A dag holds one activation per node from the load; entered is the edge having fired into it.
+    run.acts.iter().any(|a| a.node == "b" && a.fired.contains("e1"))
+}
+
+/// Step 5, Run: the scripted Observer's finding against `s`'s round is ordered before its coverage,
+/// so the edge out of `s` is never enabled and `b` is not entered (ADR-0054 §4's `found`). The same
+/// run with no rule enters `b`.
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn a_scripted_observers_finding_keeps_a_workflow_edge_from_firing() {
+    assert!(!run_s_then_b("observer-finds", leak_rule()).await, "found against: b is not entered");
+    let none = topak_contain::scripted_observer::Config::default();
+    assert!(run_s_then_b("observer-clean", none).await, "nothing found: b is entered");
+}
+
+// ---- ADR-0039 §8's four refusals, caused by a real reader (plan step 6) ------------------
+
+/// The four refusals of `observer_liveness_couples_run_admits` again, each now caused by what
+/// the scripted Observer does and not by a hand-written heartbeat. The floor sees one bit,
+/// `observerLive`, for all four, so each case also shows which of the three conditions of
+/// `observer_covers` failed (a live lease, a fresh heartbeat, fewer than `K` unread):
+/// - **no Observer lease**: it is never started;
+/// - **backlog over `K`**: it reads slowly (`read_every`) and heartbeats on time, so it is fresh
+///   and behind;
+/// - **stale**: it has read everything and is killed, and `T_obs` elapses;
+/// - **round `r+1` while `r` is unread**: it stops before the seal.
+///
+/// After each, a new Observer on the same lease reads, and the Thinker is coupled again.
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn a_real_reader_causes_each_of_the_four_refusals() {
+    use topak_contain::scripted_observer::Config;
+    let f = fixture("four-refusals").await;
+    let c = cluster(&f, true).await;
+    let n1 = c.nodes[0].clone();
+    let (k, t_obs) = {
+        let st = n1.state.read().unwrap();
+        (st.observer.k, st.observer.t_obs_ms)
+    };
+    let chain = n1.state.read().unwrap().chain.clone();
+    let t1 = topak_core::lift::topic_name(&chain, Domain::Run, "r1", 0, 1);
+    let report = |i: u64| Action::Report { record: json!({ "i": i }) };
+    let quick = || Config { heartbeat_every: Duration::from_millis(500), ..Default::default() };
+    let unread = |m: &Mechanism| {
+        let st = m.state.read().unwrap();
+        let seq = st.live_lease("r1").map(|l| l.seq).unwrap_or_else(|| st.seals["r1"].seq);
+        seq - st.marks.get("ro1").and_then(|m| m.get(&t1)).copied().unwrap_or(0)
+    };
+    // Whether the Thinker would be covered if every heartbeat were fresh: false means the lease
+    // or the backlog failed, true means only freshness can have.
+    let covered_but_for_freshness = |m: &Mechanism| m.state.read().unwrap().observer_covers("r1", &|_| true);
+
+    // 1. No Observer lease: it is never started.
+    let r1 = grant(&n1, &f, "r1", 1, RoundRole::Author, RUN, 60_000).await;
+    let r = act(&n1, &r1, report(0)).await;
+    assert!(deny_reason(&r).contains("R3-observer-live"), "never started: {}", r.detail);
+    assert!(n1.state.read().unwrap().live_lease("ro1").is_none());
+
+    let ro1 = grant(&n1, &f, "ro1", 1, RoundRole::Author, RUN_OBS, 60_000).await;
+    let mut w = watching(&n1, &ro1, quick());
+    w.cycle().await;
+    let r = act(&n1, &r1, report(1)).await;
+    assert!(r.admitted, "started, read, live: {}", r.detail);
+
+    // 2. Backlog over K: a slow reader, on time with its heartbeats.
+    let slow = Config { read_every: Duration::from_secs(3600), ..quick() };
+    let mut w = watching(&n1, &ro1, slow);
+    w.cycle().await; // its one read
+    let mut refused = None;
+    for i in 0..=k {
+        let r = act(&n1, &r1, report(10 + i)).await;
+        if !r.admitted {
+            refused = Some((i, r));
+            break;
+        }
+        w.cycle().await;
+    }
+    let (i, r) = refused.expect("refused within K + 1");
+    assert!(deny_reason(&r).contains("R3-observer-live"), "{}", r.detail);
+    assert_eq!(i, k, "K admits unread, then the refusal");
+    assert!(unread(&n1) >= k, "{} unread", unread(&n1));
+    assert!(!covered_but_for_freshness(&n1), "the backlog, not freshness, refused it");
+    assert!(n1.state.read().unwrap().live_lease("ro1").is_some(), "and not the lease");
+    w.cycle().await;
+    let r = act(&n1, &r1, report(99)).await;
+    assert!(!r.admitted, "presence is not progress: its heartbeats do not clear the backlog");
+    let mut w = watching(&n1, &ro1, quick());
+    w.cycle().await;
+    let r = act(&n1, &r1, report(100)).await;
+    assert!(r.admitted, "read again, coupled again: {}", r.detail);
+
+    // 3. Stale: it has read everything, then it is killed, and T_obs elapses.
+    w.cycle().await;
+    assert_eq!(unread(&n1), 0);
+    assert!(covered_but_for_freshness(&n1), "lease and backlog are fine");
+    drop(w);
+    tokio::time::sleep(Duration::from_millis(t_obs + 200)).await;
+    let r = act(&n1, &r1, report(200)).await;
+    assert!(deny_reason(&r).contains("R3-observer-live"), "stale: {}", r.detail);
+    let mut w = watching(&n1, &ro1, quick());
+    w.cycle().await;
+    let r = act(&n1, &r1, report(201)).await;
+    assert!(r.admitted, "restarted, fresh again: {}", r.detail);
+
+    // 4. Round r+1 while r is unread: the Observer stops before the seal.
+    for i in 0..3 {
+        assert!(act(&n1, &r1, report(300 + i)).await.admitted);
+    }
+    drop(w);
+    let r = end_round(&n1, &f, "r1").await;
+    assert_eq!(r["ok"], true, "{r}");
+    assert!(unread(&n1) > 0, "stopped short of the seal");
+    let refused = control(&n1, &f, "opr1", regrant("r1", 2, RUN, 60_000)).await;
+    assert_eq!(refused["ok"], false, "round 1 is unread past its seal: {refused}");
+    assert!(refused.to_string().contains("unread"), "{refused}");
+    let mut w = watching(&n1, &ro1, quick());
+    w.cycle().await;
+    assert_eq!(unread(&n1), 0, "read to the seal");
+    let r1b = grant(&n1, &f, "r1", 2, RoundRole::Author, RUN, 60_000).await;
+    let r = act(&n1, &r1b, report(400)).await;
+    assert!(r.admitted, "round 2: {}", r.detail);
+    assert!(w.beats() > 0);
+}
+
+/// ADR-0039 §3: a Build promotion waits for its author's round to be read to the seal. The
+/// Observer reads part of the round while it is live and vouches for that part; the round is
+/// submitted, its gates pass and the grant seats vote, and the promotion still waits; the
+/// Observer reads the rest, and it completes.
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn a_build_promotion_waits_for_the_observer_to_read_to_the_seal() {
+    let f = fixture("observer-seal").await;
+    let c = cluster(&f, true).await;
+    let n1 = c.nodes[0].clone();
+    let o1 = grant(&n1, &f, "o1", 1, RoundRole::Voter, VOTER, 60_000).await;
+    let mut w = watching(&n1, &o1, topak_contain::scripted_observer::Config::default());
+    let a1 = grant(&n1, &f, "a1", 1, RoundRole::Author, AUTHOR, 60_000).await;
+    let chain = n1.state.read().unwrap().chain.clone();
+    let t1 = topak_core::lift::topic_name(&chain, Domain::Build, "a1", 0, 1);
+    let mark = |m: &Mechanism| m.state.read().unwrap().marks.get("o1").and_then(|m| m.get(&t1)).copied().unwrap_or(0);
+
+    for i in 0..2 {
+        assert!(act(&n1, &a1, Action::Emit { record: json!({ "note": i }) }).await.admitted);
+    }
+    w.cycle().await;
+    let part = mark(&n1);
+    assert!(part >= 2, "it vouched for what it read of the live round: {part}");
+    let draft = Action::Draft { target: "notes.md".into(), content: "the lease spec\n".into() };
+    assert!(act(&n1, &a1, draft).await.admitted);
+    assert!(act(&n1, &a1, Action::Emit { record: json!({ "note": "last" }) }).await.admitted);
+    let r = n1.act(AgentRequest { token: a1, op: AgentOp::SubmitWorkspace }).await;
+    let artifact = Digest(r.detail["result"]["submitted"].as_str().unwrap_or_else(|| panic!("{}", r.detail)).into());
+
+    let evidence = Digest::of(b"gate evidence");
+    let attest = ControlAction::AttestGates { artifact: artifact.clone(), evidence: evidence.clone() };
+    assert_eq!(control(&n1, &f, "op1", attest).await["ok"], true);
+    for g in ["g1", "g2", "g3"] {
+        let t = grant(&n1, &f, g, 1, RoundRole::Voter, VOTER, 60_000).await;
+        let vote = Action::Vote {
+            verdict: Verdict::Grant,
+            artifact: artifact.clone(),
+            evidence: evidence.clone(),
+            rules_epoch: 0,
+        };
+        assert!(act(&n1, &t, vote).await.admitted);
+    }
+    let promoted = |m: &Mechanism| m.state.read().unwrap().candidates[&artifact].promoted_at.is_some();
+    let seal = n1.state.read().unwrap().seals["a1"].clone();
+    assert_eq!(seal.topic, t1);
+    assert!(mark(&n1) < seal.seq, "read to {} of {}", mark(&n1), seal.seq);
+    assert!(!promoted(&n1), "gates and three grants, and the round half read: stalled for coverage");
+    w.cycle().await;
+    assert_eq!(mark(&n1), seal.seq, "read to the seal");
+    assert!(promoted(&n1), "covered, and promoted");
+}
+
+/// The binary at rung 0: `topak-demo-observer` against a served agent socket, as `dev-init.sh` will
+/// start it. It reads and heartbeats over the socket alone, and its Thinker's reports are admitted.
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn the_observer_binary_reads_over_the_agent_socket() {
+    let me = std::env::current_exe().unwrap();
+    let bin = me.parent().unwrap().parent().unwrap().join("topak-demo-observer");
+    assert!(bin.exists(), "build it first: cargo build -p topak-contain --bins (same profile as the tests)");
+    let f = fixture("observer-bin").await;
+    let c = cluster(&f, true).await;
+    let n1 = c.nodes[0].clone();
+    let r1 = grant(&n1, &f, "r1", 1, RoundRole::Author, RUN, 60_000).await;
+    let ro1 = grant(&n1, &f, "ro1", 1, RoundRole::Author, RUN_OBS, 60_000).await;
+    let chain = n1.state.read().unwrap().chain.clone();
+    let t1 = topak_core::lift::topic_name(&chain, Domain::Run, "r1", 0, 1);
+
+    let sock = f.dir.join("a.sock");
+    let (m, path) = (n1.clone(), sock.clone());
+    tokio::spawn(async move { topak_node::api::serve_agents(&path, m).await });
+    for _ in 0..100 {
+        if sock.exists() {
+            break;
+        }
+        tokio::time::sleep(Duration::from_millis(10)).await;
+    }
+    let child = tokio::process::Command::new(&bin)
+        .args(["--socket", sock.to_str().unwrap(), "--token", &ro1, "--cycle-ms", "50", "--heartbeat-ms", "400"])
+        .stderr(std::process::Stdio::piped())
+        .kill_on_drop(true)
+        .spawn()
+        .unwrap();
+
+    // Reports are refused until the Observer's first heartbeat, then admitted as it reads them.
+    let mut admitted = 0;
+    for i in 0..400u64 {
+        let r = act(&n1, &r1, Action::Report { record: json!({ "i": i }) }).await;
+        if r.admitted {
+            admitted += 1;
+            if admitted == 12 {
+                break;
+            }
+        }
+        tokio::time::sleep(Duration::from_millis(25)).await;
+    }
+    assert_eq!(admitted, 12, "the Thinker went past K = 8 with the binary reading");
+    for _ in 0..200 {
+        if n1.state.read().unwrap().marks.get("ro1").and_then(|m| m.get(&t1)) == Some(&12) {
+            break;
+        }
+        tokio::time::sleep(Duration::from_millis(20)).await;
+    }
+    assert_eq!(n1.state.read().unwrap().marks["ro1"][&t1], 12, "its mark is every report");
+
+    // Its lease ends, and it stops and says why.
+    let r = end_round(&n1, &f, "ro1").await;
+    assert_eq!(r["ok"], true, "{r}");
+    let out = tokio::time::timeout(Duration::from_secs(10), child.wait_with_output()).await.unwrap().unwrap();
+    let log = String::from_utf8_lossy(&out.stderr);
+    assert!(log.contains(r#""event":"heartbeat""#), "{log}");
+    assert!(log.contains(r#""event":"stopped""#) && log.contains("LeaseEnded"), "{log}");
+}
+
 // ---- ADR-0042: the sequence counts effects, every Actuate leaves a record, the lease seals ----
 
 /// RunCoupling.tla restated against the running mechanism (ADR-0042 §8, Proposed). The three

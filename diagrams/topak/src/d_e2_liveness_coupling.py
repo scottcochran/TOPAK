@@ -10,7 +10,11 @@ amber note beside what it would change. What the diagram expects of the record i
 Brought to pin 532ea06 the same day: ADR-0039 gained History row R6, a revision to pending A5 and not a new
 amendment, and with it a third `Pending ⟨A5⟩` note in §2, under ⟨A3⟩'s pending text: a workflow's edge would wait on
 every declared cell Observer's coverage. E2 draws no workflow edge (A3 is ADR-0054's and is C9's to draw), so the
-note is expected, in NOT_DRAWN, and not drawn, as A3 is; the sources name R6 for what it is."""
+note is expected, in NOT_DRAWN, and not drawn, as A3 is; the sources name R6 for what it is.
+Amended 2026.12.08, with the family's pin, for the scripted cell Observer (`mechanism/GAPS-AND-ASSUMPTIONS.md` I8,
+I27, I50): the placeholders' table gains what was measured, which sets no value; the paragraph on the reference says
+`W(p)` is a read authorization for reads through the mechanism and each refusal is caused by a running Observer; and
+the scripted Run cell's card says a scripted cell Observer now reads. Compared with GAPS at the pin (`GAPS`)."""
 import re
 
 import lib
@@ -78,6 +82,26 @@ REVISES_PENDING = {
 }
 # History rows that read Pending for a tag the Pending line has as ratified: A1's row, ratified in Batch 20 (B20).
 STALE_ROWS = {"decisions/ADR-0039.md": ("A1",)}
+# What E2 says of the reference since 2026.12.08, each to be found in its GAPS row (whitespace folded).
+GAPS = {
+    "I8": ("**`W(p)` is a read authorization since 2026.12.08** (I50)",
+           "so the authorization holds for reads through the mechanism only"),
+    "I27": ("The gate-side `K < R` check; `T_obs` and `K` set from measurement.",
+            "from a Thinker's admit to the heartbeat covering it, p99 at most 0.35 s",
+            "the longest silence between heartbeats about 1.1 s",
+            "a Thinker refused 4.51 to 4.56 s after its Observer's last heartbeat, against `T_obs` less the lease "
+            "margin, 4.5 s",
+            "exactly `K` admits after the Observer stops, the next refused",
+            "Debug builds on one host.",
+            "They are evidence for ADR-0039's open obligation and not the values, which stay placeholders until the "
+            "custodian sets them"),
+    "I50": ("**Rounds** (D3): an Observer's rounds are long, and the hand-over between two is a fail-closed stall, "
+            "measured",
+            "`a_real_reader_causes_each_of_the_four_refusals`",
+            "`a_build_promotion_waits_for_the_observer_to_read_to_the_seal`",
+            "**It judges by deterministic rules** (D4)",
+            "an Observer that judges with a model"),
+}
 # The accepted text the pending entries would change, still in the record as drawn here.
 ACCEPTED = {
     "decisions/ADR-0039.md": (
@@ -165,6 +189,13 @@ def _expected():
             _need(q in r["text"], f"{rel} no longer says {q!r}: the accepted text E2 draws has changed")
     _need(ADR_0024_A5 in _record("decisions/ADR-0024.md")["pending_line"], "ADR-0024's Pending line no longer has "
           "A5 as pending with ADR-0081: read it, and what E2's Build card says of the tally")
+    gaps = M.text("mechanism/GAPS-AND-ASSUMPTIONS.md")
+    for item, quotes in GAPS.items():
+        row = [ln for ln in gaps.splitlines() if ln.startswith(f"| **{item}** |")]
+        _need(len(row) == 1, f"mechanism/GAPS-AND-ASSUMPTIONS.md has {len(row)} rows {item}")
+        for q in quotes:
+            _need(_flat(q) in _flat(row[0]), f"mechanism/GAPS-AND-ASSUMPTIONS.md {item} no longer says {q[:60]!r}: "
+                  "re-read it, and amend what E2 says of the reference")
 
 
 def _boldfix(s):
@@ -217,12 +248,12 @@ def _build():
                "floor/genesis-values.json (placeholders); spec/Coupling.tla, spec/RunCoupling.tla and their 2026.09.29 "
                "results; spec/Coupling_proof.tla, spec/RunCoupling_proof.tla, their 2026.10.02 proof results and "
                "2026.10.04 certified results; spec/premise-corrections-results-2026.10.02.txt; mechanism/"
-               "GAPS-AND-ASSUMPTIONS.md findings 19, 20; ToO rev 14 §3.3, §5.4, §10, §15; G10 §2.2, §2.5, §3 results 2 "
+               "GAPS-AND-ASSUMPTIONS.md findings 19, 20, and I8, I27, I50; ToO rev 14 §3.3, §5.4, §10, §15; G10 §2.2, §2.5, §3 results 2 "
                "and 8, §7 items 8, 45–49, 60, §8; ADR-0053 (B36) §1, §4; mechanism/lean/Topak/Clock.lean over "
                "mechanism/crates/topak-core/src/clock.rs; spec/lean/TopakSpec/Coupling.lean; the two Lean results files; "
                "spec/Coupling_live.tla, its 2026.10.07 results and 2026.10.08 proof and certified results; G11 §2.9, "
                "§7 item 105; ToO rev 15 §5.5")
-    c.note = lib.AMENDED_1202
+    c.note = lib.AMENDED_1208
     X0, X1 = c.x0, c.x1
     W = X1 - X0
     y = c.y
@@ -626,7 +657,7 @@ def _build():
     tw = X1 - tx
     th = c.text
     yy = y
-    c.text(tx, yy + 20, "§1 (R3) · The placeholders: chosen 2026.09.29 for order of magnitude, none measured", 17,
+    c.text(tx, yy + 20, "§1 (R3) · The placeholders: chosen 2026.09.29 for order of magnitude, none set from measurement", 17,
            "amber", bold=True)
     c.status(tx + 820, yy + 2, "genprov", "values file: PLACEHOLDERS · ratified only with the floor")
     yy += 38
@@ -649,6 +680,13 @@ def _build():
                  "Relaxing `T_obs` or `K` is an anchor issuance and a promotion; tightening is an ordinary promotion. "
                  "Each is a deployment or rung choice declared under ADR-0023 §6, not the pattern's value. Measured "
                  "values are open (item 47).", 14) + 10
+    yy += c.para(tx, yy, tw, "**Measured since 2026.12.08, and not the values** (`mechanism/` I27, by "
+                 "`scripts/observer-measure.py` with the scripted cell Observer): from a Thinker's admit to the "
+                 "heartbeat covering it, p99 at most 0.35 s; the longest silence between heartbeats about 1.1 s; a "
+                 "Thinker refused 4.51 to 4.56 s after its Observer's last heartbeat, against `T_obs` less the lease "
+                 "margin, 4.5 s; exactly `K` admits after the Observer stops, the next refused. Debug builds on one "
+                 "host. \"They are evidence for ADR-0039's open obligation and not the values, which stay placeholders "
+                 "until the custodian sets them.\"", 14, "teal") + 10
     yy += c.para(tx, yy, tw, "**A4 · pending, not applied** (with ADR-0080 §7, Proposed): the values file would gain "
                  "four bounds, \"a minimum for `ρ_plant`, a maximum for `m_plant`, a least profile for "
                  "`c_canon` and a "
@@ -759,8 +797,12 @@ def _build():
     y += c.para(X0, y, W, "At the reference (R4): every refusal seen to fire: no Observer lease, no heartbeat, a "
                 "dishonest heartbeat, a backlog of `K`, presence without progress, staleness after `T_obs`, a round-2 "
                 "grant while round 1 is unread; one Build promotion stalled for coverage and completed by a heartbeat "
-                "to the seal. Not realized: `W(p)` as an ACL and the gate-side `K < R` check (G10 item 46); how "
-                "Observer rounds are laid out against Thinker rounds (finding 3; item 60).", 14, "muted") + 30
+                "to the seal. Since 2026.12.08 each of the four refusals of §8 is also caused by what a running Observer "
+                "does, and a Build promotion waits for the Observer to read to the seal (I50); `W(p)` is a read "
+                "authorization for reads through the mechanism only (I8). Not realized: the gate-side `K < R` check "
+                "(I27; G10 item 46). Not decided: how Observer rounds are laid out against Thinker rounds (finding 3; "
+                "item 60); the scripted Observer's rounds are long, and the hand-over between two is a fail-closed "
+                "stall, measured (I50).", 14, "muted") + 30
 
     # ======================================================================== G10: the clock at the reference
     y += c.heading(X0, y, "Since G9: the clock at the reference, twice, and a scripted cell (G10 §3; ADR-0033 A13, "
@@ -792,6 +834,8 @@ def _build():
             "effects are coupled as R3 requires.",
             "It is a fixture: nothing behind it reads the topic or produces a finding (ToO §15). The coupling is "
             "exercised; detection is not.",
+            "**Since 2026.12.08 a scripted cell Observer reads** (`mechanism/` I50): it earns coverage by reading, and "
+            "judges by deterministic rules. No Observer judges with a model.",
         ], "teal", "built", "in a test"),
     ]
     hs = [c.card(0, 0, w3, t, b, a2, status=st, status_extra=sx, draw=False, size=14) for t, b, a2, st, sx in g]

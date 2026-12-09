@@ -1,12 +1,16 @@
 #!/usr/bin/env python3
 """Live smoke test: three `topak node` processes over TCP, the operator CLI, and an MCP client
-speaking JSON-RPC to `topak mcp` on stdio — the path a real agent takes.
+speaking JSON-RPC to `topak mcp` on stdio — the path a real agent takes. Then the cell Observers
+`dev-init.sh` declared, each a `topak-demo-observer` process on the agent socket, and ADR-0039 §8's
+four refusals, each caused by what a running Observer does.
 
 Run `scripts/dev-init.sh [--kafka] [--opa]` first."""
-import json, os, subprocess, sys, time, pathlib
+import contextlib, json, os, subprocess, sys, time, pathlib
 
 HERE = pathlib.Path(__file__).resolve().parent.parent
 DEV, BIN = HERE / "dev", HERE / "target" / "debug" / "topak"
+OBS = HERE / "target" / "debug" / "topak-demo-observer"
+RUN = ["Consult", "Actuate", "Report"]
 
 def op(node, req, quiet=False):
     # `topak op` prints the reply and exits non-zero when the reply is a refusal: return it either way,
@@ -52,13 +56,74 @@ class Mcp:
     def close(self):
         self.p.stdin.close(); self.p.wait(timeout=5)
 
+def grant_next(seat, alphabet, role, bundle):
+    """Grant the seat's next round it has not had. The replicas keep their logs under dev/run/, and a
+    round number is never reused, so a run after the first takes a later round. Any refusal other
+    than a used round number is returned as it is."""
+    for rnd in range(1, 1000):
+        g = op(1, {"op": "grant", "principal": f"agent-{seat}", "seat": seat, "persona": "00" * 32,
+                   "bundle": bundle, "confinement": {"digest": "00" * 32, "rung": 0},
+                   "alphabet": alphabet, "ttl_ms": 120000, "round": rnd, "role": role})
+        if g.get("ok") or "round numbers are not reused" not in json.dumps(g):
+            return rnd, g
+    sys.exit(f"no round left for {seat}")
+
+class Observer:
+    """A scripted cell Observer at rung 0, on replica 1's agent socket under a lease's token. Its events
+    are appended to dev/run/observer-<seat>.log, one JSON line each."""
+    def __init__(self, ob, token, *extra):
+        self.path = DEV / f"run/observer-{ob['seat']}.log"
+        self.log = open(self.path, "a")
+        self.start = self.log.tell()
+        self.p = subprocess.Popen([OBS, "--socket", DEV / "run/n1/agent.sock", "--token", token, *ob["args"], *extra],
+                                  stdout=subprocess.DEVNULL, stderr=self.log)
+
+    def events(self, kind):
+        with open(self.path) as f:
+            f.seek(self.start)
+            out = []
+            for line in f:
+                try:
+                    e = json.loads(line)
+                except json.JSONDecodeError:
+                    continue
+                if e.get("event") == kind:
+                    out.append(e)
+            return out
+
+    def kill(self):
+        if self.p.poll() is None:
+            self.p.kill()
+        self.p.wait(timeout=5)
+        self.log.close()
+
+def wait_until(pred, secs, what):
+    end = time.time() + secs
+    while time.time() < end:
+        if pred():
+            return
+        time.sleep(0.1)
+    sys.exit(f"timed out after {secs} s waiting for {what}")
+
+def coupling(thinker, observer):
+    """From replicated state: how many of the Thinker's records its cell Observer has not reported
+    reading (its live round's, or its last sealed round's), and whether the Observer holds a lease."""
+    s = op(1, {"op": "status"})
+    lease = next((l for l in s["live_leases"] if l["seat"] == thinker), None)
+    topic, seq = (lease["topic"], lease["seq"]) if lease else (s["seals"][thinker]["topic"], s["seals"][thinker]["seq"])
+    mark = s["marks"].get(observer, {}).get(topic)
+    return {"unread": seq - (mark or 0), "heard": mark is not None,
+            "observer_lease": any(l["seat"] == observer for l in s["live_leases"])}
+
 def show(label, ok_detail):
     ok, d = ok_detail
     why = d.get("floor") if ok else d.get("reason", d)
     print(f"  {'ADMIT' if ok else 'DENY '}  {label:<44} {json.dumps(why)[:110]}")
     return ok, d
 
-def main():
+@contextlib.contextmanager
+def replicas():
+    """The three replicas `dev-init.sh` configured, up with a leader for the body, then stopped."""
     for n in (1, 2, 3):
         (DEV / f"run/n{n}").mkdir(parents=True, exist_ok=True)
     logs = [open(DEV / f"run/n{n}.log", "w") for n in (1, 2, 3)]
@@ -74,23 +139,33 @@ def main():
             time.sleep(0.1)
         else:
             sys.exit(f"the replicas did not come up with a leader in 15 s: see {DEV}/run/n*.log")
+        yield
+    finally:
+        for p in nodes:
+            p.terminate()
+        for p in nodes:
+            p.wait(timeout=5)
+
+def main():
+    with replicas():
         params = json.loads((DEV / "params.json").read_text())
         bundle = open(HERE / ".env").read().strip().split("=", 1)[1]
         obj = params["corpus"][0]
         tool, digest = params["build_tools"][0].split("@")
 
-        # The replicas keep their logs under dev/run/, and a seat's round number is never reused, so a run
-        # after the first takes the next round the seat has not had. `dev-init.sh` starts again from round 1.
-        for rnd in range(1, 1000):
-            g = op(1, {"op": "grant", "principal": "agent-a1", "seat": "a1", "persona": "00" * 32,
-                       "bundle": bundle, "confinement": {"digest": "00" * 32, "rung": 0},
-                       "alphabet": ["Read", "Draft", "Invoke", "Emit", "Submit"], "ttl_ms": 120000,
-                       "round": rnd, "role": "author"})
-            if g.get("ok") or "round numbers are not reused" not in json.dumps(g):
-                break
+        observers = {o["cell"]: o for o in json.loads((DEV / "observers.json").read_text())}
+        # `dev-init.sh` starts again from round 1.
+        rnd, g = grant_next("a1", ["Read", "Draft", "Invoke", "Emit", "Submit"], "author", bundle)
         assert g.get("ok"), g
         why = "; ".join(map(str, g.get("because") or [])) or "no reason given"
         print(f"grant a1: round {rnd}, fence {g['fence']}, contained={g['contained']} ({why})")
+
+        # a1's cell Observer, seated and started before a1 acts.
+        ob = observers["a1"]
+        _, go = grant_next(ob["seat"], ob["alphabet"], ob["role"], bundle)
+        assert go.get("ok"), go
+        o1 = Observer(ob, go["token"])
+        print(f"observer {ob['seat']}: watching a1, round {_}, pid {o1.p.pid}")
 
         m = Mcp(1, g["token"])
         tools = [t["name"] for t in m.rpc("tools/list", {})["result"]["tools"]]
@@ -107,6 +182,14 @@ def main():
         show("submit(workspace)", m.call("submit", {}))
         show("emit after submit", m.call("emit", {"record": {"late": True}}))
         m.close()
+        # Submitting sealed a1's round. Its promotion waits for the Observer to read to the seal (ADR-0039 §3).
+        wait_until(lambda: coupling("a1", ob["seat"])["unread"] == 0, 10,
+                   f"{ob['seat']} to read a1's round to its seal")
+        print(f"observer {ob['seat']}: read a1's round to its seal; {len(o1.events('read'))} reads, "
+              f"{len([e for e in o1.events('heartbeat') if e['admitted']])} heartbeats admitted")
+        o1.kill()
+
+        four_refusals(observers["r1"], bundle)
 
         r = op(2, {"op": "fence_epoch", "reason": "smoke", "attribution": "smoke.py"})
         print(f"fence_epoch via replica 2: slot {r.get('slot')}, {r.get('applied')}")
@@ -115,11 +198,90 @@ def main():
             s = op(n, {"op": "status"})
             print(f"replica {n}: leader={s['leader']} last_applied={s['last_applied']} epoch={s['epoch']} "
                   f"candidates={len(s['candidates'])} live={len(s['live_leases'])}")
-    finally:
-        for p in nodes:
-            p.terminate()
-        for p in nodes:
-            p.wait(timeout=5)
+
+def four_refusals(ob, bundle):
+    """ADR-0039 §8: a Run Thinker's admits refused for each of the four ways its cell Observer can fail
+    it, each caused by the Observer process. The floor sees one bit for all four; the cause printed
+    under each is read from replicated state."""
+    print(f"\nADR-0039 §8 with a running Observer ({ob['seat']} watching r1):")
+    status = op(1, {"op": "status"})
+    k, t_obs = status["observer"]["K"], status["observer"]["T_obs_ms"]
+    seat = ob["seat"]
+    # A lease left from an earlier run is swept as expired: this replica never saw it start.
+    wait_until(lambda: not any(l["seat"] == seat for l in op(1, {"op": "status"})["live_leases"]), 10,
+               f"{seat}'s old lease to be swept")
+    rnd, g = grant_next("r1", RUN, "author", bundle)
+    if not g.get("ok"):
+        sys.exit(f"grant r1: {g}\n(a round left unread by an earlier run: run scripts/dev-init.sh again)")
+    r1 = Mcp(1, g["token"], domain="run")
+    n = iter(range(10**6))
+    report = lambda: r1.call("report", {"record": {"smoke": next(n)}})
+    def cause():
+        c = coupling("r1", seat)
+        lease = "yes" if c["observer_lease"] else "no"
+        return f"         lease={lease}, unread={c['unread']} (K={k}), heard={c['heard']}"
+
+    ok, _ = show("1. report, Observer never started", report())
+    assert not ok; print(cause())
+
+    _, go = grant_next(seat, ob["alphabet"], ob["role"], bundle)
+    assert go.get("ok"), go
+    obs = Observer(ob, go["token"])
+    wait_until(lambda: coupling("r1", seat)["heard"], 10, f"{seat}'s first heartbeat")
+    ok, _ = show("   report, Observer started and reading", report())
+    assert ok
+
+    obs.kill()
+    obs = Observer(ob, go["token"], "--read-every-ms", "3600000")
+    time.sleep(0.5)
+    for i in range(k + 1):
+        res = report()
+        if not res[0]:
+            break
+    ok, _ = show(f"2. report #{i + 1}, Observer slow to read", res)
+    assert not ok and i == k, (i, k)
+    print(cause())
+    obs.kill()
+    obs = Observer(ob, go["token"])
+    wait_until(lambda: coupling("r1", seat)["unread"] == 0, 10, f"{seat} to catch up")
+    ok, _ = show("   report, Observer caught up", report())
+    assert ok
+
+    wait_until(lambda: coupling("r1", seat)["unread"] == 0, 10, f"{seat} to read the last report")
+    obs.kill()
+    time.sleep(t_obs / 1000 + 0.3)
+    ok, _ = show(f"3. report, Observer killed {t_obs} ms ago", report())
+    assert not ok; print(cause())
+    obs = Observer(ob, go["token"])
+    wait_until(lambda: len([e for e in obs.events("heartbeat") if e["admitted"]]) > 0, 10, f"{seat}'s heartbeat")
+    ok, _ = show("   report, Observer restarted", report())
+    assert ok
+
+    for _ in range(3):
+        assert report()[0]
+    obs.kill()
+    r1.close()
+    assert op(1, {"op": "end_round", "token": g["token"]}).get("ok")
+    _, refused = grant_next("r1", RUN, "author", bundle)
+    rejected = (refused.get("applied") or {}).get("Rejected") or json.dumps(refused)
+    print(f"  {'GRANT' if refused.get('ok') else 'DENY '}  {'4. grant r1, Observer stopped before the seal':<44} "
+          f"{json.dumps(rejected.split(') ', 1)[-1], ensure_ascii=False)[:110]}")
+    assert not refused.get("ok"); print(cause())
+    obs = Observer(ob, go["token"])
+    wait_until(lambda: coupling("r1", seat)["unread"] == 0, 10, f"{seat} to read to the seal")
+    rnd2, g2 = grant_next("r1", RUN, "author", bundle)
+    assert g2.get("ok"), g2
+    r2 = Mcp(1, g2["token"], domain="run")
+    ok, _ = show(f"   report in round {rnd2}, round {rnd} read to its seal",
+                 r2.call("report", {"record": {"smoke": "r2"}}))
+    assert ok
+    r2.close()
+    # Leave nothing unread for the next run: end the round and let the Observer read it to the seal.
+    op(1, {"op": "end_round", "token": g2["token"]})
+    wait_until(lambda: coupling("r1", seat)["unread"] == 0, 10, f"{seat} to read round {rnd2} to its seal")
+    beats = [e for e in obs.events("heartbeat") if e["admitted"]]
+    obs.kill()
+    print(f"observer {seat}: {len(beats)} heartbeats admitted by its last process")
 
 if __name__ == "__main__":
     sys.exit(main())

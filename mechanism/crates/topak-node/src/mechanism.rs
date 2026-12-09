@@ -199,6 +199,9 @@ pub struct Mechanism {
 
 const COMMIT_DEADLINE: Duration = Duration::from_secs(5);
 const RETRY_EVERY: Duration = Duration::from_millis(750);
+/// Records per read when a reader names no number, and the most one read returns.
+const READ_DEFAULT: u32 = 256;
+const READ_CAP: u32 = 1024;
 
 fn deny(reason: DenyReason) -> AgentResponse {
     AgentResponse { admitted: false, detail: json!({ "decision": "deny", "reason": reason }) }
@@ -584,6 +587,53 @@ impl Mechanism {
         Ok(json!({ "digest": digest, "list": rec.payload["tool_list"] }))
     }
 
+    /// The rounds this session's observer seat may read (`State::watched_rounds`), after the
+    /// lease checks a read passes and the lease's expiry on this replica's clock.
+    fn watched(&self, sess: &Session) -> Result<Vec<WatchedRound>, MechanismDeny> {
+        let st = self.state.read().unwrap();
+        let rec = st.check_reader(&sess.seat, sess.fence, sess.epoch)?;
+        if self.expired(rec.lease.fence, rec.lease.ttl_ms) {
+            return Err(MechanismDeny::LeaseExpired);
+        }
+        Ok(st.watched_rounds(&sess.seat))
+    }
+
+    /// Read a watched round topic (ADR-0038 §1 and §2): `W(p)` as the read authorization the
+    /// reference lacked (I8). The topic must be one `watched` lists; anything else is refused
+    /// whether or not it exists. The records are given as the transport holds them, payloads
+    /// included, under the topic's ACL [0003.3].
+    ///
+    /// PROVISIONAL (read-clear): an `Actuate` record's result is read as stored; the delivery
+    /// table that decides clear or handle for a principal's own ingress (ADR-0047 §2) is not
+    /// applied to an Observer's read of the watched topic. PROVISIONAL (read-unsigned): at rungs 2
+    /// and 3 a read is not bound to the guest's session proof, as `ToolList` is not. A refused
+    /// read writes no denial record: there is no action to record, and it is logged here.
+    async fn read_topic(&self, sess: &Session, topic: &str, from: i64, max: Option<u32>) -> AgentResponse {
+        let allowed = self.watched(sess).and_then(|rounds| {
+            if rounds.iter().any(|w| w.topic == topic) {
+                Ok(())
+            } else {
+                Err(MechanismDeny::Other(format!("topic {topic} is not a round this observer watches (ADR-0038 §2)")))
+            }
+        });
+        if let Err(d) = allowed {
+            return self.read_refused(sess, d);
+        }
+        let max = max.unwrap_or(READ_DEFAULT).clamp(1, READ_CAP) as usize;
+        match self.transport.read(topic, from, max).await {
+            Ok(read) => AgentResponse {
+                admitted: true,
+                detail: json!({ "read": { "topic": topic, "records": read.records, "next": read.next, "sealed": read.sealed } }),
+            },
+            Err(e) => deny(DenyReason::Mechanism(MechanismDeny::Other(format!("transport: {e:#}")))),
+        }
+    }
+
+    fn read_refused(&self, sess: &Session, d: MechanismDeny) -> AgentResponse {
+        tracing::info!(seat = %sess.seat, lease = sess.fence, detail = ?d, "read refused");
+        deny(DenyReason::Mechanism(d))
+    }
+
     async fn act_session(&self, sess: &Session, op: AgentOp, proof: Option<SessionProof>) -> AgentResponse {
         let sess = sess.clone();
         let action = match op {
@@ -599,6 +649,14 @@ impl Mechanism {
                     None => deny(DenyReason::Mechanism(MechanismDeny::Other("no lease for this session".into()))),
                 };
             }
+            // Reads, not actions: no admit, no count, nothing on the log.
+            AgentOp::Watched => {
+                return match self.watched(&sess) {
+                    Ok(rounds) => AgentResponse { admitted: true, detail: json!({ "watched": rounds }) },
+                    Err(d) => self.read_refused(&sess, d),
+                };
+            }
+            AgentOp::ReadTopic { topic, from, max } => return self.read_topic(&sess, &topic, from, max).await,
             AgentOp::Act { action } => action,
             AgentOp::SubmitWorkspace => match self.workspace_digest(&sess) {
                 Ok(artifact) => Action::Submit { artifact },
@@ -1451,6 +1509,7 @@ impl Mechanism {
                     "seat": r.lease.seat, "fence": r.lease.fence, "epoch": r.lease.epoch, "round": r.lease.round,
                     "role": r.lease.role, "actions": r.actions, "alphabet": r.lease.alphabet,
                     "rung": r.lease.confinement.rung, "contained": st.contained(r.lease.fence),
+                    "topic": st.topic_of(r), "seq": r.seq,
                 })
             })
             .collect();
@@ -1477,6 +1536,11 @@ impl Mechanism {
             "params": self.params.digest(),
             "live_leases": live,
             "candidates": candidates,
+            // ADR-0039: what coupling reads. A Thinker's unread backlog is its lease's `seq` less
+            // its cell Observer's mark on the lease's `topic`; a sealed round's, the seal's less it.
+            "observer": st.observer,
+            "marks": st.marks,
+            "seals": st.seals,
             "launched": self.launched.lock().unwrap().iter().map(|(seat, g)| json!({
                 "seat": seat, "fence": g.fence, "instance": g.handle.instance(),
             })).collect::<Vec<_>>(),
