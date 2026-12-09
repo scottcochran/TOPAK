@@ -1,0 +1,19 @@
+# The campaign tally at ib1: one vote on everything the night needs (ADR-0060 §5).
+# "One tally votes a mission's bundle revision, its mesh, and the charters and seatings it needs, together."
+# Rule: every grant seat of ib1 (quorum: all, min_grant: 3). The first intent is this tally's grant ⟨Q13⟩.
+campaign: S-1206
+plane: ib1
+voters: [g1, g2, g3]
+artifacts:
+  instrument_bundle: e5e1097ab9b8ef99d8451b3cacae9a8270db463da45af61985f6a534f49f2745
+  campaign_bundle: 092d94f18585786c1a12a6b3d304195e4585dc17f5fced737bbc73767c507eb6
+  mesh: b2c012556e07fc603f923e667d5568c6c1ba3030d13f5089b05afb4c597ff719
+  ap1_charter: 17a298162db10de41e43104305e951c5f9b68004f2ca55244d868aae0984b728
+  ap1_seating: 3cf01959f81c855b1d4e41aa41cb77a2a65981a3c14f6564b06dfca46ad4a3f4
+gate_evidence:                     # What the gate computes for the voters (ADR-0055 §2). It refuses nothing
+  policy_tests: ["opa test 1-bundles/instrument", "opa test 4-mission"]
+  reachable_activations_within_budget: 96
+  edges_identically_true: []
+voted_declarations:                # What the voters were shown and accepted with the allowlist (A-0068-3, A-0068-9)
+  - "scope.acquire is declared reversible. Each exposure spends holes of a grid for good. The vote bounds how many: 88 squares of 40 movies"
+  - "scope.load_grid is `ordered` and refused while unattended. A cut link stops grid exchanges"

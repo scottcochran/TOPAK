@@ -1995,6 +1995,17 @@ async fn a_workflow_is_run_by_its_promotion() {
     // 3. s's lease is granted by the mechanism: no operator asked for it. Its round opens with its
     //    task, by template digest and label, and its outcomes.
     let (ms, s_tok, s_fence) = wf_session(&c, &wf, "ws").await;
+    // ADR-0083 §6 (Proposed): the run and its leases read with no session. Every replica answers from
+    // replicated state, names itself and the index it had applied, and hands out no token.
+    settle(&c).await;
+    for m in &c.nodes {
+        let r = m.operate(OperatorOp::WorkflowRun { workflow: wf.clone() }).await;
+        assert_eq!((&r["ok"], &r["replica"]), (&json!(true), &json!(m.id)), "{r}");
+        assert_eq!(r["basis"], json!(m.state.read().unwrap().last_applied));
+        let lease = r["leases"].as_array().unwrap().iter().find(|l| l["seat"] == "ws").unwrap_or_else(|| panic!("{r}"));
+        assert_eq!((&lease["fence"], &lease["live"], &lease["ended"]), (&json!(s_fence), &json!(true), &Value::Null), "{r}");
+        assert!(!r.to_string().contains(&s_tok) && !r.to_string().contains("token"), "no session is handed out: {r}");
+    }
     let chain = n1.state.read().unwrap().chain.clone();
     let s_topic = topak_core::lift::topic_name(&chain, Domain::Run, "ws", 0, 1);
     let open = memory(ms).topics.lock().await[&s_topic][0].clone();
@@ -2072,4 +2083,22 @@ async fn a_workflow_is_run_by_its_promotion() {
     assert_eq!(runs[0]["status"]["status"], "completed", "{}", runs[0]["status"]);
     let c_act = runs[0]["acts"].as_array().unwrap().iter().find(|a| a["node"] == "c").unwrap().clone();
     assert_eq!(c_act["status"]["status"], "skipped");
+    // The read with no session gives every replica's reader the same run and the same leases, each ended with its
+    // reason, and none of the four sessions that were opened along the way.
+    let mut reads = Vec::new();
+    for m in &c.nodes {
+        reads.push(m.operate(OperatorOp::WorkflowRun { workflow: wf.clone() }).await);
+    }
+    for r in &reads {
+        assert_eq!(r["run"], runs[0], "the read is the replicated run");
+        assert_eq!(r["leases"], reads[0]["leases"], "every replica lists the same leases");
+        let text = r.to_string();
+        assert!(![&s_tok, &o_tok, &b_tok, &j_tok].iter().any(|t| text.contains(t.as_str())) && !text.contains("token"), "{r}");
+    }
+    let ended = |seat: &str| reads[0]["leases"].as_array().unwrap().iter().find(|l| l["seat"] == seat).map(|l| l["ended"].clone());
+    assert_eq!(ended("ws"), Some(json!("outcome")), "{}", reads[0]["leases"]);
+    assert_eq!(ended("orc"), Some(json!("routed")), "{}", reads[0]["leases"]);
+    assert_eq!(reads[0]["leases"].as_array().unwrap().len(), 4, "s, the orchestrator, b and j: {}", reads[0]["leases"]);
+    let r = n1.operate(OperatorOp::WorkflowRun { workflow: Digest::of(b"no such workflow") }).await;
+    assert_eq!(r["ok"], false, "{r}");
 }

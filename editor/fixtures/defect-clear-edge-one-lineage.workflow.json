@@ -1,0 +1,173 @@
+{
+  "edges": {
+    "e1": {
+      "delivery": "clear",
+      "from": "s",
+      "guard": {
+        "outcome": {
+          "any_of": [
+            "ok"
+          ],
+          "node": "s"
+        }
+      },
+      "kind": "chosen",
+      "to": "b"
+    },
+    "e2": {
+      "delivery": "handle",
+      "from": "s",
+      "kind": "chosen",
+      "to": "c"
+    },
+    "e3": {
+      "delivery": "clear",
+      "from": "b",
+      "guard": {
+        "outcome": {
+          "any_of": [
+            "done"
+          ],
+          "node": "b"
+        }
+      },
+      "kind": "computed",
+      "to": "j"
+    },
+    "e4": {
+      "delivery": "handle",
+      "from": "c",
+      "kind": "computed",
+      "to": "j"
+    }
+  },
+  "kind": "dag",
+  "nodes": {
+    "b": {
+      "alphabet": [
+        "Consult",
+        "Actuate",
+        "Report"
+      ],
+      "bundle": "1e6ed65d77d6364eeaed5a745ba5c4985ae2b700dd85d7cf7f027bdf294a33fc",
+      "confinement": {
+        "digest": "140bedbf9c3f6d56a9846d2ba7088798683f4da0c248231336e6a05679e4fdfe",
+        "rung": 0
+      },
+      "lineage": "A",
+      "outcomes": [
+        "done",
+        "retry"
+      ],
+      "outward": false,
+      "persona": "3b45022ab36728cdae12e709e945bba267c50ee8a91e6e4388539a8e03a3fdcd",
+      "principal": "p-wb",
+      "seat": "wb",
+      "task": "9f7894c6568b22eb43dd1c8cbe64f250a5deae566b8b4f4ce196b4f6ddfc26c2",
+      "task_label": [
+        "internal"
+      ],
+      "ttl_ms": 1000
+    },
+    "c": {
+      "alphabet": [
+        "Consult",
+        "Actuate",
+        "Report"
+      ],
+      "bundle": "1e6ed65d77d6364eeaed5a745ba5c4985ae2b700dd85d7cf7f027bdf294a33fc",
+      "confinement": {
+        "digest": "140bedbf9c3f6d56a9846d2ba7088798683f4da0c248231336e6a05679e4fdfe",
+        "rung": 0
+      },
+      "lineage": "B",
+      "outcomes": [
+        "done"
+      ],
+      "outward": true,
+      "persona": "9c7d3cc1bee7acc045c697d6d56fd8d9a1732f31ccd59c2a56872456e648f72d",
+      "principal": "p-wc",
+      "seat": "wc",
+      "task": "3527862500b52bf3f5a06b120188be4cd26daf5b7178aef694b70382287bd1bb",
+      "task_label": [
+        "internal"
+      ],
+      "ttl_ms": 1000
+    },
+    "j": {
+      "alphabet": [
+        "Consult",
+        "Actuate",
+        "Report"
+      ],
+      "bundle": "1e6ed65d77d6364eeaed5a745ba5c4985ae2b700dd85d7cf7f027bdf294a33fc",
+      "confinement": {
+        "digest": "140bedbf9c3f6d56a9846d2ba7088798683f4da0c248231336e6a05679e4fdfe",
+        "rung": 0
+      },
+      "lineage": "A",
+      "outcomes": [
+        "done"
+      ],
+      "outward": false,
+      "persona": "4edc9f59edd930550f78ec771915b5b1362392a792d113f09e7f896b3e842101",
+      "principal": "p-wj",
+      "seat": "wj",
+      "task": "02feadcccac25b510c0ff50dbce9d0bfd4ff30a9a6bfce2c7d255e64f622522b",
+      "task_label": [
+        "internal"
+      ],
+      "ttl_ms": 1000
+    },
+    "s": {
+      "alphabet": [
+        "Consult",
+        "Actuate",
+        "Report"
+      ],
+      "bundle": "1e6ed65d77d6364eeaed5a745ba5c4985ae2b700dd85d7cf7f027bdf294a33fc",
+      "confinement": {
+        "digest": "140bedbf9c3f6d56a9846d2ba7088798683f4da0c248231336e6a05679e4fdfe",
+        "rung": 0
+      },
+      "lineage": "A",
+      "outcomes": [
+        "ok",
+        "bad"
+      ],
+      "outward": false,
+      "persona": "50a66195d31a5bb6afd46c844c16e396a6aaeb4c61b3f5e601ab4f487cd3f880",
+      "principal": "p-ws",
+      "seat": "ws",
+      "task": "906f5b924eb385a441c7db2e758b8c3fd7b6166b9523a0c030352a58ad94ff23",
+      "task_label": [
+        "internal"
+      ],
+      "ttl_ms": 1000
+    }
+  },
+  "orchestrator": {
+    "alphabet": [
+      "Route",
+      "Report"
+    ],
+    "bundle": "1e6ed65d77d6364eeaed5a745ba5c4985ae2b700dd85d7cf7f027bdf294a33fc",
+    "confinement": {
+      "digest": "140bedbf9c3f6d56a9846d2ba7088798683f4da0c248231336e6a05679e4fdfe",
+      "rung": 0
+    },
+    "lineage": "A",
+    "persona": "8524582ece256663733d3d776ed9b7652f67494e427ba21263d56ed389867071",
+    "principal": "p-orc",
+    "seat": "orc",
+    "task": "2d59d28d7c13401c6bbed3f997f1929e92f3edc2fae7acb8f57e1a969a9fe715",
+    "task_label": [
+      "internal"
+    ],
+    "ttl_ms": 1000
+  },
+  "root": "s",
+  "sinks": [
+    "j"
+  ]
+}

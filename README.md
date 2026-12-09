@@ -38,7 +38,8 @@ deployable system.
 | [`derived/`](derived/) | Dated, frozen analyses, reviews and assessments ([index](derived/README.md)) |
 | [`manifests/`](manifests/) | Digest manifests for checkpoint, reference and rehearsal cuts, with an index of what each measures ([README](manifests/README.md)) |
 | [`process/`](process/) | The genesis cleanup's process logs ([README](process/README.md)) |
-| [`tools/`](tools/) | The TLC jar and wrappers, the TLAPS wrapper and pin, the Lean pin, report and sync, the installers, and the manifest and reference checkers |
+| [`tools/`](tools/) | The TLC jar and wrappers, the TLAPS wrapper and pin, the Lean pin, report and sync, the OPA wrapper and pin, the installers, the pin, results, proof and upstream checkers CI runs, the findings-ledger tools, and the manifest and reference checkers |
+| [`findings/`](findings/) | The findings ledger, the reasons for items not entered, and the disposition passes ([README](findings/README.md)) |
 | [`diagrams/`](diagrams/) | Diagrams and their generators |
 | [`skills/`](skills/) | Agent skills drafted from the corpus's methods, each packaged as a plugin for use outside this repository: `writing-tla-specs-and-proofs`, the spec, model-checking and proof method as a reusable skill ([README](skills/writing-tla-specs-and-proofs/README.md)); `writing-lean-encodings-and-proofs`, its companion for the Lean 4 second derivations and the premise each one adds ([README](skills/writing-lean-encodings-and-proofs/README.md)); `generating-corpus-diagrams`, the diagram family's method, its rationale and its scripts ([README](skills/generating-corpus-diagrams/README.md)); `auditing-claims-against-evidence`, the reading of a document claim by claim against the evidence it rests on ([README](skills/auditing-claims-against-evidence/README.md)) |
 | [`.claude/skills/`](.claude/skills/) | Project skills for this corpus's own procedures, which a Claude Code session opened in this repository loads from that path: `drafting-records`, how a record in `decisions/` is drafted, revised and amended before it is settled; `ratifying-records`, the numbered Batch under ADR-0029 §2; `cutting-manifests`, the reference and checkpoint manifests and their index rows; `use-case-simulator`, a stated use case configured and played out as an illustrative deployment. They are here and not in `skills/` because they are about this repository's records and tools, and are not packaged for use elsewhere |
@@ -50,8 +51,19 @@ deployable system.
 `tools/tlc` and `tools/tlc-workers` wrap TLC over the tracked `tools/tla2tools.jar`; each module has a `*-run.sh` in
 `spec/` ([README](spec/README.md)).
 
-Run TLC on `Coupling` under a config you write, here `Coupling.cfg` with
-`SPECIFICATION Spec`, `INVARIANT Safe` and `CONSTANTS Mut = "none"  K = 1  R = 3  MaxRound = 2` (from `spec/`):
+TLC needs a config you write, which no script here keeps. Save this one as `Coupling.cfg` in `spec/`, where git ignores it: it checks
+the invariant `Safe` of `Coupling` with no mutation, within the bounds the module states (`K < R`, `MaxRound = 2`):
+```
+SPECIFICATION Spec
+INVARIANT Safe
+CONSTANTS
+  Mut = "none"
+  K = 1
+  R = 3
+  MaxRound = 2
+```
+
+Run TLC on `Coupling` under that config (from `spec/`):
 ```sh
 ../tools/tlc -config Coupling.cfg -deadlock Coupling.tla
 ```
@@ -65,6 +77,12 @@ Run a module's checks through its run script, which writes the config itself: he
 with no mutation, under a run named `c-none-safe` (from `spec/`; each script's header gives its arguments):
 ```sh
 ./coupling-run.sh c-none-safe none Safe
+```
+
+Regenerate a module's TLC results from its rows and compare them with its newest results file, here `Coupling_live`
+(about seven minutes; with no module named, every module `spec/modules.tsv` lists):
+```sh
+tools/check-results.sh Coupling_live
 ```
 
 ### Proofs
@@ -92,6 +110,12 @@ every `*_proof.tla`, about 16 minutes):
 Check every proof results file against the tree and the pin:
 ```sh
 spec/proof-sync.sh
+```
+
+Re-run a proof and compare its outcome with its newest results file, writing nothing, here `Coupling_proof` (with no
+module named, every `*_proof.tla`):
+```sh
+tools/check-proofs.sh Coupling
 ```
 
 ### Lean
@@ -123,7 +147,8 @@ Build and check the floor package (from `floor/lean/`; needs `cedar` on `PATH`):
 ./results.sh > TopakFloor-results-2026.10.13.txt
 ```
 
-Check every Lean results file against the tree and the pin:
+Check every Lean results file against the tree and the pin (as of 2026.12.07 it exits 1: the three `mechanism/lean`
+series are stale against the Rust they transcribe, which CI ratchets and does not fail on):
 ```sh
 tools/lean-sync.sh
 ```
@@ -135,9 +160,57 @@ Check every manifest at the commit it measured:
 tools/verify-manifest.sh --all
 ```
 
-Check every path a document cites:
+Check every path a document cites (as of 2026.12.07 it exits 1: 19 missing paths and 113 date tokens stand, mostly
+in `derived/`, which CI ratchets and does not fail on):
 ```sh
 tools/check-refs.py
+```
+
+### Pins
+
+Check that the pins agree with the tracked jar, with each other and with the files that run OPA:
+```sh
+tools/check-pins.sh
+```
+
+Ask whether upstream still serves the prover build `tools/TLAPS-PIN` names (needs network; exits 1 when upstream has
+moved, as it has as of 2026.12.07, and never edits a pin):
+```sh
+tools/check-sources.sh
+```
+
+Install the OPA binary `tools/OPA-PIN` names, which `tools/opa` then runs (Linux x86_64 only, not tracked; on another
+platform use the pinned image, as `mechanism/scripts/build-bundle.sh` does):
+```sh
+tools/install-opa.sh
+```
+
+### Findings ledger
+
+`findings/ledger.tsv` holds one row for each finding against the corpus (ADR-0078), and `findings/passes/` the passes
+in which the custodian dispositioned rows (ADR-0079) ([README](findings/README.md)).
+
+Check the ledger's form and print its counts (add `--base <ref>` to check that no row was removed or rewritten since
+that commit):
+```sh
+tools/findings-lint.py --counts
+```
+
+Check that the ledger's first rows are still the seed, and that every item a later derived document identifies has a
+row or a reason:
+```sh
+tools/findings-seed.py --check
+tools/findings-rows.py --check
+```
+
+Check that every pass agrees with the ledger:
+```sh
+tools/findings-present.py check
+```
+
+Open a pass's decision sheet in the terminal, here the pass `2026.12.02-2`:
+```sh
+tools/findings-sheet.py findings/passes/2026.12.02-2
 ```
 
 ### Floor, mechanism, SLM

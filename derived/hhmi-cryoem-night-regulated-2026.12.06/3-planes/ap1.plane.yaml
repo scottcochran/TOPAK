@@ -1,0 +1,56 @@
+# Plane ap1, the autonomous plane. Nobody is seated here, and it has no path that changes authority.
+# The charter is ap1.charter.yaml. `seating` is voted in the same tally. `runtime` adds no authority.
+plane: ap1
+charter: { file: ap1.charter.yaml, sha256: 31b1966b1f7f0d6e541d743b805ca62d8019201744bd7d182826432917392d7b }
+seats:
+  tm1: { domain: run, kind: thinker, body: m1, cell: wm1, key: "ed25519:af5ebd03a37f3365540f2dc59955cef58a3d08492464c2ede659aa27ad17054d" }
+  wm1: { domain: run, kind: observer, body: p1, cell: tm1, key: "ed25519:100a964d9ec3b1d9ee8d97e6a8f7bb7cbd689139a979cf5d64f1b7c50ccad6b5" }
+  tm2: { domain: run, kind: thinker, body: m2, cell: wm2, key: "ed25519:23da733847c1afc4fb1550aa0c17a65c15bbd4384930cd96830fe940627e9e1c" }
+  wm2: { domain: run, kind: observer, body: p2, cell: tm2, key: "ed25519:7c879e5a367b60f4d75beded74f2d2355f6ecd57ea4a63313d6dcbd565fe1705" }
+  tp1: { domain: run, kind: thinker, body: p1, cell: wp1, key: "ed25519:526deec7d66070b3270fbafac0054a963ceac0ea2cef6c8b162634065ff478f6" }
+  wp1: { domain: run, kind: observer, body: p2, cell: tp1, key: "ed25519:be51cbb2e16b1dc0bc3256e82aaeb77eb4b44c62408ba03f877b23b2e5e9ea9c" }
+  tp2: { domain: run, kind: thinker, body: p2, cell: wp2, key: "ed25519:e89a5e5f96d5c527f44d2e13b575c8aecf38f69260f77959488da2cb1bc36094" }
+  wp2: { domain: run, kind: observer, body: p3, cell: tp2, key: "ed25519:15071155491a217d85953049b06a83a68dd26f64038a8c5617b8fe762565a5fb" }
+  tp3: { domain: run, kind: thinker, body: p3, cell: wp3, key: "ed25519:d291aa4a2d773bc1c89008ef5ce9e977d776f8e170bb33ec88093c1f01503e18" }
+  wp3: { domain: run, kind: observer, body: p4, cell: tp3, key: "ed25519:70647540d97982db6ead6aa8e902cdebe973f7f124772d2442910c483bef7653" }
+  tp4: { domain: run, kind: thinker, body: p4, cell: wp4, key: "ed25519:fafa12eecedaae0291bab117a9cbc241250ef1933e9648a03f8ee615c6d59995" }
+  wp4: { domain: run, kind: observer, body: p1, cell: tp4, key: "ed25519:830fc447f4ab95acbf9d50cada406644523118b2d05cddf8c6510ae1d386b7d4" }
+  ta1: { domain: run, kind: thinker, body: a1, cell: wa1, key: "ed25519:6851cb23c9de12a3fd9d2a00524489b6a009f1049959695a0272895f81575395" }
+  wa1: { domain: run, kind: observer, body: m1, cell: ta1, key: "ed25519:13de31601ea8a2bf66d58a63f73b1324d5d2c9eae7b898fdbf1e43d55303ec38" }
+workflow: { file: ../2-workflows/night.mesh.json, kind: mesh, sha256: baac2e738d56b0cc8bb3e015c85256a4ba956b97abaf8034fb11882cbd174ccd }
+observer_placement: other_body       # ⟨Q9⟩ Each stack's Observer runs on another body's governor host. The ring is in the mesh
+seating:
+  bodies:
+    m1: { class: microscope }
+    m2: { class: microscope }
+    p1: { class: compute }
+    p2: { class: compute }
+    p3: { class: compute }
+    p4: { class: compute }
+    a1: { class: archive }
+  classes:
+    microscope:
+      safe_state: "beam blanked, column valves closed, stage held, the grid cold in the column"
+      safe_state_bound_ticks: 1          # Builder's obligation, not provable here (A-0068-4)
+      hold: "finish no new exposure; keep the grid cold"        # ⟨Q14⟩ Governor's, when an extent ends
+      terminal: "close the column valves and blank the beam. A series in progress is cut where it stands"
+    compute:
+      safe_state: "no job running, scratch intact"
+      safe_state_bound_ticks: 1
+      hold: "idle"
+      terminal: "kill the running job. Its batch goes back to the queue unprocessed"
+    archive:
+      safe_state: "no transfer in progress, every file either whole at the destination or absent"
+      safe_state_bound_ticks: 3
+      hold: "idle"
+      terminal: "finish the file in flight and stop"
+  release_interlock:                 # ADR-0066 §4. Checked by a governor before it carries out a relayed act
+    fresh_ticks: 10                  # ⟨Q16⟩ No more than ten of ap1's ticks past the tick the act names
+runtime:
+  transport: { primary: "facility instrument VLAN, switched", fallback: none }
+  policy: { engine: wasm, sidecar: none }
+  pbft: { view_change_timeout_ms: 6000, round_p99_ms_placeholder: 800 }
+  watchdog:
+    overdue_grace_ms: 10000          # ADR-0064 §5 read literally leaves no room for a round (recon-7, finding 2)
+  lease_margin_ms: 500
+  drain_ticks_after_expiry: 60       # Replicas stay up to seal and hand up the record. Grants nothing

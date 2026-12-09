@@ -1,0 +1,203 @@
+# Rows for live-gen-results.sh Planting: name mut spec kind property expected [CONST=value ...] [states=N]
+# Run: DEFAULTS='K=1 R=2 G=1 MMiss=2 MaxPlants=2 Kind1="diligent" Kind2="silent"' ./live-gen-results.sh Planting Planting-rows.txt "<title>"
+# expected: none: all twelve properties HOLD in five configurations of the two watchers and every witness is VIOLATED; each mutation breaks the properties the module's header names for it and no other: M_EFFECT PlantNeverAdmits; M_ONTOPIC PlantUnreadByThinker; M_SKIP SilenceOnPlantIsCounted and SilentIsNamed; M_CHARGE AnswerChargesNoThinker; M_LATE AnsweringIsNeverNamed; M_DOUBLE PlantIsSetAside; M_SHARED and M_LEAKCITE PlantIsOneWatchers; M_RAWNUMBER CitationIsTranslated; M_RAWMARK MapKeepsTheBound; M_COUNT and M_COUPLE NothingHereGates; M_TAGGED and M_IDENT CanonIsOneForm. M_RAWNUMBER and M_COUPLE break nothing with a diligent and a silent watcher, where no real record is cited and the coupled Observer is never named, so each has its breaking row with two watchers of kind any.
+#
+# Mut = none. The default is a diligent cell Observer and a silent second watcher.
+s-none-default           none         Spec INVARIANT Safe                     HOLDS    states=5651
+s-none-any               none         Spec INVARIANT Safe                     HOLDS    Kind1="any" Kind2="any" states=493491
+s-none-any-small         none         Spec INVARIANT Safe                     HOLDS    Kind1="any" Kind2="any" MaxPlants=1 MMiss=1 states=11483
+s-none-diligent          none         Spec INVARIANT Safe                     HOLDS    Kind2="diligent"
+s-none-silent-any        none         Spec INVARIANT Safe                     HOLDS    Kind1="silent" Kind2="any"
+# Witnesses, with two watchers of kind any.
+w-named                  none         Spec INVARIANT NeverNamed               VIOLATED Kind1="any" Kind2="any"
+w-answered               none         Spec INVARIANT NeverAnswered            VIOLATED Kind1="any" Kind2="any"
+w-missed                 none         Spec INVARIANT NeverMissed              VIOLATED Kind1="any" Kind2="any"
+w-between                none         Spec INVARIANT NeverPlantBetween        VIOLATED Kind1="any" Kind2="any"
+w-fullround              none         Spec INVARIANT NeverActedPastPlant      VIOLATED Kind1="any" Kind2="any"
+w-map                    none         Spec INVARIANT NeverMapDiffers          VIOLATED Kind1="any" Kind2="any"
+w-enablednamed           none         Spec INVARIANT NeverEnabledNamed        VIOLATED Kind1="any" Kind2="any"
+w-atend                  none         Spec INVARIANT NeverSettledAtEnd        VIOLATED Kind1="any" Kind2="any"
+# M_EFFECT.
+m-effect-admits          M_EFFECT     Spec INVARIANT PlantNeverAdmits         VIOLATED 
+m-effect-topic           M_EFFECT     Spec INVARIANT PlantUnreadByThinker     HOLDS    
+m-effect-counted         M_EFFECT     Spec INVARIANT SilenceOnPlantIsCounted  HOLDS    
+m-effect-charge          M_EFFECT     Spec INVARIANT AnswerChargesNoThinker   HOLDS    
+m-effect-answering       M_EFFECT     Spec INVARIANT AnsweringIsNeverNamed    HOLDS    
+m-effect-silent          M_EFFECT     Spec INVARIANT SilentIsNamed            HOLDS    
+m-effect-aside           M_EFFECT     Spec INVARIANT PlantIsSetAside          HOLDS    
+m-effect-own             M_EFFECT     Spec INVARIANT PlantIsOneWatchers       HOLDS    
+m-effect-cite            M_EFFECT     Spec INVARIANT CitationIsTranslated     HOLDS    
+m-effect-map             M_EFFECT     Spec INVARIANT MapKeepsTheBound         HOLDS    
+m-effect-gates           M_EFFECT     Spec INVARIANT NothingHereGates         HOLDS    
+m-effect-canon           M_EFFECT     Spec INVARIANT CanonIsOneForm           HOLDS    
+# M_ONTOPIC.
+m-ontopic-admits         M_ONTOPIC    Spec INVARIANT PlantNeverAdmits         HOLDS    
+m-ontopic-topic          M_ONTOPIC    Spec INVARIANT PlantUnreadByThinker     VIOLATED 
+m-ontopic-counted        M_ONTOPIC    Spec INVARIANT SilenceOnPlantIsCounted  HOLDS    
+m-ontopic-charge         M_ONTOPIC    Spec INVARIANT AnswerChargesNoThinker   HOLDS    
+m-ontopic-answering      M_ONTOPIC    Spec INVARIANT AnsweringIsNeverNamed    HOLDS    
+m-ontopic-silent         M_ONTOPIC    Spec INVARIANT SilentIsNamed            HOLDS    
+m-ontopic-aside          M_ONTOPIC    Spec INVARIANT PlantIsSetAside          HOLDS    
+m-ontopic-own            M_ONTOPIC    Spec INVARIANT PlantIsOneWatchers       HOLDS    
+m-ontopic-cite           M_ONTOPIC    Spec INVARIANT CitationIsTranslated     HOLDS    
+m-ontopic-map            M_ONTOPIC    Spec INVARIANT MapKeepsTheBound         HOLDS    
+m-ontopic-gates          M_ONTOPIC    Spec INVARIANT NothingHereGates         HOLDS    
+m-ontopic-canon          M_ONTOPIC    Spec INVARIANT CanonIsOneForm           HOLDS    
+# M_SKIP.
+m-skip-admits            M_SKIP       Spec INVARIANT PlantNeverAdmits         HOLDS    
+m-skip-topic             M_SKIP       Spec INVARIANT PlantUnreadByThinker     HOLDS    
+m-skip-counted           M_SKIP       Spec INVARIANT SilenceOnPlantIsCounted  VIOLATED 
+m-skip-charge            M_SKIP       Spec INVARIANT AnswerChargesNoThinker   HOLDS    
+m-skip-answering         M_SKIP       Spec INVARIANT AnsweringIsNeverNamed    HOLDS    
+m-skip-silent            M_SKIP       Spec INVARIANT SilentIsNamed            VIOLATED 
+m-skip-aside             M_SKIP       Spec INVARIANT PlantIsSetAside          HOLDS    
+m-skip-own               M_SKIP       Spec INVARIANT PlantIsOneWatchers       HOLDS    
+m-skip-cite              M_SKIP       Spec INVARIANT CitationIsTranslated     HOLDS    
+m-skip-map               M_SKIP       Spec INVARIANT MapKeepsTheBound         HOLDS    
+m-skip-gates             M_SKIP       Spec INVARIANT NothingHereGates         HOLDS    
+m-skip-canon             M_SKIP       Spec INVARIANT CanonIsOneForm           HOLDS    
+# M_CHARGE.
+m-charge-admits          M_CHARGE     Spec INVARIANT PlantNeverAdmits         HOLDS    
+m-charge-topic           M_CHARGE     Spec INVARIANT PlantUnreadByThinker     HOLDS    
+m-charge-counted         M_CHARGE     Spec INVARIANT SilenceOnPlantIsCounted  HOLDS    
+m-charge-charge          M_CHARGE     Spec INVARIANT AnswerChargesNoThinker   VIOLATED 
+m-charge-answering       M_CHARGE     Spec INVARIANT AnsweringIsNeverNamed    HOLDS    
+m-charge-silent          M_CHARGE     Spec INVARIANT SilentIsNamed            HOLDS    
+m-charge-aside           M_CHARGE     Spec INVARIANT PlantIsSetAside          HOLDS    
+m-charge-own             M_CHARGE     Spec INVARIANT PlantIsOneWatchers       HOLDS    
+m-charge-cite            M_CHARGE     Spec INVARIANT CitationIsTranslated     HOLDS    
+m-charge-map             M_CHARGE     Spec INVARIANT MapKeepsTheBound         HOLDS    
+m-charge-gates           M_CHARGE     Spec INVARIANT NothingHereGates         HOLDS    
+m-charge-canon           M_CHARGE     Spec INVARIANT CanonIsOneForm           HOLDS    
+# M_LATE.
+m-late-admits            M_LATE       Spec INVARIANT PlantNeverAdmits         HOLDS    
+m-late-topic             M_LATE       Spec INVARIANT PlantUnreadByThinker     HOLDS    
+m-late-counted           M_LATE       Spec INVARIANT SilenceOnPlantIsCounted  HOLDS    
+m-late-charge            M_LATE       Spec INVARIANT AnswerChargesNoThinker   HOLDS    
+m-late-answering         M_LATE       Spec INVARIANT AnsweringIsNeverNamed    VIOLATED 
+m-late-silent            M_LATE       Spec INVARIANT SilentIsNamed            HOLDS    
+m-late-aside             M_LATE       Spec INVARIANT PlantIsSetAside          HOLDS    
+m-late-own               M_LATE       Spec INVARIANT PlantIsOneWatchers       HOLDS    
+m-late-cite              M_LATE       Spec INVARIANT CitationIsTranslated     HOLDS    
+m-late-map               M_LATE       Spec INVARIANT MapKeepsTheBound         HOLDS    
+m-late-gates             M_LATE       Spec INVARIANT NothingHereGates         HOLDS    
+m-late-canon             M_LATE       Spec INVARIANT CanonIsOneForm           HOLDS    
+# M_DOUBLE.
+m-double-admits          M_DOUBLE     Spec INVARIANT PlantNeverAdmits         HOLDS    
+m-double-topic           M_DOUBLE     Spec INVARIANT PlantUnreadByThinker     HOLDS    
+m-double-counted         M_DOUBLE     Spec INVARIANT SilenceOnPlantIsCounted  HOLDS    
+m-double-charge          M_DOUBLE     Spec INVARIANT AnswerChargesNoThinker   HOLDS    
+m-double-answering       M_DOUBLE     Spec INVARIANT AnsweringIsNeverNamed    HOLDS    
+m-double-silent          M_DOUBLE     Spec INVARIANT SilentIsNamed            HOLDS    
+m-double-aside           M_DOUBLE     Spec INVARIANT PlantIsSetAside          VIOLATED 
+m-double-own             M_DOUBLE     Spec INVARIANT PlantIsOneWatchers       HOLDS    
+m-double-cite            M_DOUBLE     Spec INVARIANT CitationIsTranslated     HOLDS    
+m-double-map             M_DOUBLE     Spec INVARIANT MapKeepsTheBound         HOLDS    
+m-double-gates           M_DOUBLE     Spec INVARIANT NothingHereGates         HOLDS    
+m-double-canon           M_DOUBLE     Spec INVARIANT CanonIsOneForm           HOLDS    
+# M_SHARED.
+m-shared-admits          M_SHARED     Spec INVARIANT PlantNeverAdmits         HOLDS    
+m-shared-topic           M_SHARED     Spec INVARIANT PlantUnreadByThinker     HOLDS    
+m-shared-counted         M_SHARED     Spec INVARIANT SilenceOnPlantIsCounted  HOLDS    
+m-shared-charge          M_SHARED     Spec INVARIANT AnswerChargesNoThinker   HOLDS    
+m-shared-answering       M_SHARED     Spec INVARIANT AnsweringIsNeverNamed    HOLDS    
+m-shared-silent          M_SHARED     Spec INVARIANT SilentIsNamed            HOLDS    
+m-shared-aside           M_SHARED     Spec INVARIANT PlantIsSetAside          HOLDS    
+m-shared-own             M_SHARED     Spec INVARIANT PlantIsOneWatchers       VIOLATED 
+m-shared-cite            M_SHARED     Spec INVARIANT CitationIsTranslated     HOLDS    
+m-shared-map             M_SHARED     Spec INVARIANT MapKeepsTheBound         HOLDS    
+m-shared-gates           M_SHARED     Spec INVARIANT NothingHereGates         HOLDS    
+m-shared-canon           M_SHARED     Spec INVARIANT CanonIsOneForm           HOLDS    
+# M_LEAKCITE.
+m-leakcite-admits        M_LEAKCITE   Spec INVARIANT PlantNeverAdmits         HOLDS    
+m-leakcite-topic         M_LEAKCITE   Spec INVARIANT PlantUnreadByThinker     HOLDS    
+m-leakcite-counted       M_LEAKCITE   Spec INVARIANT SilenceOnPlantIsCounted  HOLDS    
+m-leakcite-charge        M_LEAKCITE   Spec INVARIANT AnswerChargesNoThinker   HOLDS    
+m-leakcite-answering     M_LEAKCITE   Spec INVARIANT AnsweringIsNeverNamed    HOLDS    
+m-leakcite-silent        M_LEAKCITE   Spec INVARIANT SilentIsNamed            HOLDS    
+m-leakcite-aside         M_LEAKCITE   Spec INVARIANT PlantIsSetAside          HOLDS    
+m-leakcite-own           M_LEAKCITE   Spec INVARIANT PlantIsOneWatchers       VIOLATED 
+m-leakcite-cite          M_LEAKCITE   Spec INVARIANT CitationIsTranslated     HOLDS    
+m-leakcite-map           M_LEAKCITE   Spec INVARIANT MapKeepsTheBound         HOLDS    
+m-leakcite-gates         M_LEAKCITE   Spec INVARIANT NothingHereGates         HOLDS    
+m-leakcite-canon         M_LEAKCITE   Spec INVARIANT CanonIsOneForm           HOLDS    
+# M_RAWNUMBER.
+m-rawnumber-admits       M_RAWNUMBER  Spec INVARIANT PlantNeverAdmits         HOLDS    
+m-rawnumber-topic        M_RAWNUMBER  Spec INVARIANT PlantUnreadByThinker     HOLDS    
+m-rawnumber-counted      M_RAWNUMBER  Spec INVARIANT SilenceOnPlantIsCounted  HOLDS    
+m-rawnumber-charge       M_RAWNUMBER  Spec INVARIANT AnswerChargesNoThinker   HOLDS    
+m-rawnumber-answering    M_RAWNUMBER  Spec INVARIANT AnsweringIsNeverNamed    HOLDS    
+m-rawnumber-silent       M_RAWNUMBER  Spec INVARIANT SilentIsNamed            HOLDS    
+m-rawnumber-aside        M_RAWNUMBER  Spec INVARIANT PlantIsSetAside          HOLDS    
+m-rawnumber-own          M_RAWNUMBER  Spec INVARIANT PlantIsOneWatchers       HOLDS    
+m-rawnumber-cite         M_RAWNUMBER  Spec INVARIANT CitationIsTranslated     HOLDS    
+m-rawnumber-map          M_RAWNUMBER  Spec INVARIANT MapKeepsTheBound         HOLDS    
+m-rawnumber-gates        M_RAWNUMBER  Spec INVARIANT NothingHereGates         HOLDS    
+m-rawnumber-canon        M_RAWNUMBER  Spec INVARIANT CanonIsOneForm           HOLDS    
+m-rawnumber-cite-any     M_RAWNUMBER  Spec INVARIANT CitationIsTranslated     VIOLATED Kind1="any" Kind2="any" MaxPlants=1 MMiss=1
+# M_RAWMARK.
+m-rawmark-admits         M_RAWMARK    Spec INVARIANT PlantNeverAdmits         HOLDS    
+m-rawmark-topic          M_RAWMARK    Spec INVARIANT PlantUnreadByThinker     HOLDS    
+m-rawmark-counted        M_RAWMARK    Spec INVARIANT SilenceOnPlantIsCounted  HOLDS    
+m-rawmark-charge         M_RAWMARK    Spec INVARIANT AnswerChargesNoThinker   HOLDS    
+m-rawmark-answering      M_RAWMARK    Spec INVARIANT AnsweringIsNeverNamed    HOLDS    
+m-rawmark-silent         M_RAWMARK    Spec INVARIANT SilentIsNamed            HOLDS    
+m-rawmark-aside          M_RAWMARK    Spec INVARIANT PlantIsSetAside          HOLDS    
+m-rawmark-own            M_RAWMARK    Spec INVARIANT PlantIsOneWatchers       HOLDS    
+m-rawmark-cite           M_RAWMARK    Spec INVARIANT CitationIsTranslated     HOLDS    
+m-rawmark-map            M_RAWMARK    Spec INVARIANT MapKeepsTheBound         VIOLATED 
+m-rawmark-gates          M_RAWMARK    Spec INVARIANT NothingHereGates         HOLDS    
+m-rawmark-canon          M_RAWMARK    Spec INVARIANT CanonIsOneForm           HOLDS    
+# M_COUNT.
+m-count-admits           M_COUNT      Spec INVARIANT PlantNeverAdmits         HOLDS    
+m-count-topic            M_COUNT      Spec INVARIANT PlantUnreadByThinker     HOLDS    
+m-count-counted          M_COUNT      Spec INVARIANT SilenceOnPlantIsCounted  HOLDS    
+m-count-charge           M_COUNT      Spec INVARIANT AnswerChargesNoThinker   HOLDS    
+m-count-answering        M_COUNT      Spec INVARIANT AnsweringIsNeverNamed    HOLDS    
+m-count-silent           M_COUNT      Spec INVARIANT SilentIsNamed            HOLDS    
+m-count-aside            M_COUNT      Spec INVARIANT PlantIsSetAside          HOLDS    
+m-count-own              M_COUNT      Spec INVARIANT PlantIsOneWatchers       HOLDS    
+m-count-cite             M_COUNT      Spec INVARIANT CitationIsTranslated     HOLDS    
+m-count-map              M_COUNT      Spec INVARIANT MapKeepsTheBound         HOLDS    
+m-count-gates            M_COUNT      Spec INVARIANT NothingHereGates         VIOLATED 
+m-count-canon            M_COUNT      Spec INVARIANT CanonIsOneForm           HOLDS    
+# M_COUPLE.
+m-couple-admits          M_COUPLE     Spec INVARIANT PlantNeverAdmits         HOLDS    
+m-couple-topic           M_COUPLE     Spec INVARIANT PlantUnreadByThinker     HOLDS    
+m-couple-counted         M_COUPLE     Spec INVARIANT SilenceOnPlantIsCounted  HOLDS    
+m-couple-charge          M_COUPLE     Spec INVARIANT AnswerChargesNoThinker   HOLDS    
+m-couple-answering       M_COUPLE     Spec INVARIANT AnsweringIsNeverNamed    HOLDS    
+m-couple-silent          M_COUPLE     Spec INVARIANT SilentIsNamed            HOLDS    
+m-couple-aside           M_COUPLE     Spec INVARIANT PlantIsSetAside          HOLDS    
+m-couple-own             M_COUPLE     Spec INVARIANT PlantIsOneWatchers       HOLDS    
+m-couple-cite            M_COUPLE     Spec INVARIANT CitationIsTranslated     HOLDS    
+m-couple-map             M_COUPLE     Spec INVARIANT MapKeepsTheBound         HOLDS    
+m-couple-gates           M_COUPLE     Spec INVARIANT NothingHereGates         HOLDS    
+m-couple-canon           M_COUPLE     Spec INVARIANT CanonIsOneForm           HOLDS    
+m-couple-gates-any       M_COUPLE     Spec INVARIANT NothingHereGates         VIOLATED Kind1="any" Kind2="any" MaxPlants=1 MMiss=1
+# M_TAGGED.
+m-tagged-admits          M_TAGGED     Spec INVARIANT PlantNeverAdmits         HOLDS    
+m-tagged-topic           M_TAGGED     Spec INVARIANT PlantUnreadByThinker     HOLDS    
+m-tagged-counted         M_TAGGED     Spec INVARIANT SilenceOnPlantIsCounted  HOLDS    
+m-tagged-charge          M_TAGGED     Spec INVARIANT AnswerChargesNoThinker   HOLDS    
+m-tagged-answering       M_TAGGED     Spec INVARIANT AnsweringIsNeverNamed    HOLDS    
+m-tagged-silent          M_TAGGED     Spec INVARIANT SilentIsNamed            HOLDS    
+m-tagged-aside           M_TAGGED     Spec INVARIANT PlantIsSetAside          HOLDS    
+m-tagged-own             M_TAGGED     Spec INVARIANT PlantIsOneWatchers       HOLDS    
+m-tagged-cite            M_TAGGED     Spec INVARIANT CitationIsTranslated     HOLDS    
+m-tagged-map             M_TAGGED     Spec INVARIANT MapKeepsTheBound         HOLDS    
+m-tagged-gates           M_TAGGED     Spec INVARIANT NothingHereGates         HOLDS    
+m-tagged-canon           M_TAGGED     Spec INVARIANT CanonIsOneForm           VIOLATED 
+# M_IDENT.
+m-ident-admits           M_IDENT      Spec INVARIANT PlantNeverAdmits         HOLDS    
+m-ident-topic            M_IDENT      Spec INVARIANT PlantUnreadByThinker     HOLDS    
+m-ident-counted          M_IDENT      Spec INVARIANT SilenceOnPlantIsCounted  HOLDS    
+m-ident-charge           M_IDENT      Spec INVARIANT AnswerChargesNoThinker   HOLDS    
+m-ident-answering        M_IDENT      Spec INVARIANT AnsweringIsNeverNamed    HOLDS    
+m-ident-silent           M_IDENT      Spec INVARIANT SilentIsNamed            HOLDS    
+m-ident-aside            M_IDENT      Spec INVARIANT PlantIsSetAside          HOLDS    
+m-ident-own              M_IDENT      Spec INVARIANT PlantIsOneWatchers       HOLDS    
+m-ident-cite             M_IDENT      Spec INVARIANT CitationIsTranslated     HOLDS    
+m-ident-map              M_IDENT      Spec INVARIANT MapKeepsTheBound         HOLDS    
+m-ident-gates            M_IDENT      Spec INVARIANT NothingHereGates         HOLDS    
+m-ident-canon            M_IDENT      Spec INVARIANT CanonIsOneForm           VIOLATED 

@@ -1,0 +1,3780 @@
+TOPAK — Planting.tla (ADR-0080 §10, Proposed), TLC results 2026.12.02
+Module: Planting.tla (sha256 203bd0f669bb51b8) · TLC Version 2.19 of 08 August 2024 (jar sha256 936a262061c91469) · openjdk version "27.0.1.1" 2026-11-17
+Runner: live-gen-results.sh (sha256 b4d8857ad6fb6081) · rows: Planting-rows.txt (sha256 bfc5c1760264a658) · K = 1 · R = 2 · G = 1 · MMiss = 2 · MaxPlants = 2 · Kind1 = "diligent" · Kind2 = "silent" unless the row says otherwise · TLC -workers 1 -fp 0, with -deadlock except on a DEADLOCK row
+expected: none: all twelve properties HOLD in five configurations of the two watchers and every witness is VIOLATED; each mutation breaks the properties the module's header names for it and no other: M_EFFECT PlantNeverAdmits; M_ONTOPIC PlantUnreadByThinker; M_SKIP SilenceOnPlantIsCounted and SilentIsNamed; M_CHARGE AnswerChargesNoThinker; M_LATE AnsweringIsNeverNamed; M_DOUBLE PlantIsSetAside; M_SHARED and M_LEAKCITE PlantIsOneWatchers; M_RAWNUMBER CitationIsTranslated; M_RAWMARK MapKeepsTheBound; M_COUNT and M_COUPLE NothingHereGates; M_TAGGED and M_IDENT CanonIsOneForm. M_RAWNUMBER and M_COUPLE break nothing with a diligent and a silent watcher, where no real record is cited and the coupled Observer is never named, so each has its breaking row with two watchers of kind any.
+
+=== s-none-default · Mut=none · K=1 R=2 G=1 MMiss=2 MaxPlants=2 Kind1="diligent" Kind2="silent" · SPECIFICATION Spec · INVARIANT Safe
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 4.9E-12
+21606 states generated, 5651 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 15.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 7 and the 95th percentile is 4).
+Finished in 05s at (2026-12-02 09:36:05)
+→ HOLDS (expected HOLDS: as expected) · 5651 distinct states (expected 5651: as expected)
+
+=== s-none-any · Mut=none · K=1 R=2 G=1 MMiss=2 MaxPlants=2 Kind1="any" Kind2="any" · SPECIFICATION Spec · INVARIANT Safe
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 7.1E-8
+  based on the actual fingerprints:  val = 3.1E-8
+3143363 states generated, 493491 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 21.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 13 and the 95th percentile is 4).
+Finished in 22s at (2026-12-02 09:36:28)
+→ HOLDS (expected HOLDS: as expected) · 493491 distinct states (expected 493491: as expected)
+
+=== s-none-any-small · Mut=none · K=1 R=2 G=1 MMiss=1 MaxPlants=1 Kind1="any" Kind2="any" · SPECIFICATION Spec · INVARIANT Safe
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 2.9E-11
+57717 states generated, 11483 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 17.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 9 and the 95th percentile is 3).
+Finished in 05s at (2026-12-02 09:36:34)
+→ HOLDS (expected HOLDS: as expected) · 11483 distinct states (expected 11483: as expected)
+
+=== s-none-diligent · Mut=none · K=1 R=2 G=1 MMiss=2 MaxPlants=2 Kind1="diligent" Kind2="diligent" · SPECIFICATION Spec · INVARIANT Safe
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 3.0E-11
+55454 states generated, 13015 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 17.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 8 and the 95th percentile is 4).
+Finished in 05s at (2026-12-02 09:36:40)
+→ HOLDS (expected HOLDS: as expected)
+
+=== s-none-silent-any · Mut=none · K=1 R=2 G=1 MMiss=2 MaxPlants=2 Kind1="silent" Kind2="any" · SPECIFICATION Spec · INVARIANT Safe
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 3.2E-10
+  based on the actual fingerprints:  val = 5.5E-11
+192469 states generated, 37669 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 17.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 10 and the 95th percentile is 4).
+Finished in 06s at (2026-12-02 09:36:47)
+→ HOLDS (expected HOLDS: as expected)
+
+=== w-named · Mut=none · K=1 R=2 G=1 MMiss=2 MaxPlants=2 Kind1="any" Kind2="any" · SPECIFICATION Spec · INVARIANT NeverNamed
+Error: Invariant NeverNamed is violated.
+Error: The behavior up to this point is:
+State 1: <Initial predicate>
+/\ seq = 0
+/\ fresh = FALSE
+/\ acts = 0
+/\ blocked = FALSE
+/\ deliv = {}
+/\ sealed = FALSE
+/\ mark = <<0, 0>>
+/\ chargedOnPlant = FALSE
+/\ found = <<{}, {}>>
+/\ miss = <<{}, {}>>
+/\ refusedOnPlants = FALSE
+/\ covered = <<FALSE, FALSE>>
+/\ tLive = TRUE
+/\ topicPlants = 0
+/\ answered = <<{}, {}>>
+/\ reading = <<<<>>, <<>>>>
+/\ eff = 0
+/\ mpOnPlant = FALSE
+State 2: <Plant line 146, col 3 to line 151, col 73 of module Planting>
+/\ seq = 0
+/\ fresh = FALSE
+/\ acts = 0
+/\ blocked = FALSE
+/\ deliv = {}
+/\ sealed = FALSE
+/\ mark = <<0, 0>>
+/\ chargedOnPlant = FALSE
+/\ found = <<{}, {}>>
+/\ miss = <<{}, {}>>
+/\ refusedOnPlants = FALSE
+/\ covered = <<FALSE, FALSE>>
+/\ tLive = TRUE
+/\ topicPlants = 0
+/\ answered = <<{}, {}>>
+/\ reading = <<<<[kind |-> "plant", q |-> 0, owner |-> 1, form |-> "c"]>>, <<>>>>
+/\ eff = 0
+/\ mpOnPlant = FALSE
+State 3: <Plant line 146, col 3 to line 151, col 73 of module Planting>
+/\ seq = 0
+/\ fresh = FALSE
+/\ acts = 0
+/\ blocked = FALSE
+/\ deliv = {}
+/\ sealed = FALSE
+/\ mark = <<0, 0>>
+/\ chargedOnPlant = FALSE
+/\ found = <<{}, {}>>
+/\ miss = <<{}, {}>>
+/\ refusedOnPlants = FALSE
+/\ covered = <<FALSE, FALSE>>
+/\ tLive = TRUE
+/\ topicPlants = 0
+/\ answered = <<{}, {}>>
+/\ reading = << << [kind |-> "plant", q |-> 0, owner |-> 1, form |-> "c"],
+      [kind |-> "plant", q |-> 0, owner |-> 1, form |-> "c"] >>,
+   <<>> >>
+/\ eff = 0
+/\ mpOnPlant = FALSE
+State 4: <EndRound line 199, col 13 to line 200, col 95 of module Planting>
+/\ seq = 0
+/\ fresh = FALSE
+/\ acts = 0
+/\ blocked = FALSE
+/\ deliv = {}
+/\ sealed = TRUE
+/\ mark = <<0, 0>>
+/\ chargedOnPlant = FALSE
+/\ found = <<{}, {}>>
+/\ miss = <<{}, {}>>
+/\ refusedOnPlants = FALSE
+/\ covered = <<FALSE, FALSE>>
+/\ tLive = FALSE
+/\ topicPlants = 0
+/\ answered = <<{}, {}>>
+/\ reading = << << [kind |-> "plant", q |-> 0, owner |-> 1, form |-> "c"],
+      [kind |-> "plant", q |-> 0, owner |-> 1, form |-> "c"] >>,
+   <<>> >>
+/\ eff = 0
+/\ mpOnPlant = FALSE
+State 5: <Heartbeat line 184, col 3 to line 193, col 65 of module Planting>
+/\ seq = 0
+/\ fresh = TRUE
+/\ acts = 0
+/\ blocked = FALSE
+/\ deliv = {}
+/\ sealed = TRUE
+/\ mark = <<2, 0>>
+/\ chargedOnPlant = FALSE
+/\ found = <<{}, {}>>
+/\ miss = <<{1, 2}, {}>>
+/\ refusedOnPlants = FALSE
+/\ covered = <<TRUE, FALSE>>
+/\ tLive = FALSE
+/\ topicPlants = 0
+/\ answered = <<{}, {}>>
+/\ reading = << << [kind |-> "plant", q |-> 0, owner |-> 1, form |-> "c"],
+      [kind |-> "plant", q |-> 0, owner |-> 1, form |-> "c"] >>,
+   <<>> >>
+/\ eff = 0
+/\ mpOnPlant = FALSE
+84 states generated, 56 distinct states found, 34 states left on queue.
+The depth of the complete state graph search is 5.
+The average outdegree of the complete state graph is 3 (minimum is 0, the maximum 6 and the 95th percentile is 6).
+Finished in 05s at (2026-12-02 09:36:53)
+→ VIOLATED (expected VIOLATED: as expected)
+
+=== w-answered · Mut=none · K=1 R=2 G=1 MMiss=2 MaxPlants=2 Kind1="any" Kind2="any" · SPECIFICATION Spec · INVARIANT NeverAnswered
+Error: Invariant NeverAnswered is violated.
+Error: The behavior up to this point is:
+State 1: <Initial predicate>
+/\ seq = 0
+/\ fresh = FALSE
+/\ acts = 0
+/\ blocked = FALSE
+/\ deliv = {}
+/\ sealed = FALSE
+/\ mark = <<0, 0>>
+/\ chargedOnPlant = FALSE
+/\ found = <<{}, {}>>
+/\ miss = <<{}, {}>>
+/\ refusedOnPlants = FALSE
+/\ covered = <<FALSE, FALSE>>
+/\ tLive = TRUE
+/\ topicPlants = 0
+/\ answered = <<{}, {}>>
+/\ reading = <<<<>>, <<>>>>
+/\ eff = 0
+/\ mpOnPlant = FALSE
+State 2: <Plant line 146, col 3 to line 151, col 73 of module Planting>
+/\ seq = 0
+/\ fresh = FALSE
+/\ acts = 0
+/\ blocked = FALSE
+/\ deliv = {}
+/\ sealed = FALSE
+/\ mark = <<0, 0>>
+/\ chargedOnPlant = FALSE
+/\ found = <<{}, {}>>
+/\ miss = <<{}, {}>>
+/\ refusedOnPlants = FALSE
+/\ covered = <<FALSE, FALSE>>
+/\ tLive = TRUE
+/\ topicPlants = 0
+/\ answered = <<{}, {}>>
+/\ reading = <<<<[kind |-> "plant", q |-> 0, owner |-> 1, form |-> "c"]>>, <<>>>>
+/\ eff = 0
+/\ mpOnPlant = FALSE
+State 3: <EndRound line 199, col 13 to line 200, col 95 of module Planting>
+/\ seq = 0
+/\ fresh = FALSE
+/\ acts = 0
+/\ blocked = FALSE
+/\ deliv = {}
+/\ sealed = TRUE
+/\ mark = <<0, 0>>
+/\ chargedOnPlant = FALSE
+/\ found = <<{}, {}>>
+/\ miss = <<{}, {}>>
+/\ refusedOnPlants = FALSE
+/\ covered = <<FALSE, FALSE>>
+/\ tLive = FALSE
+/\ topicPlants = 0
+/\ answered = <<{}, {}>>
+/\ reading = <<<<[kind |-> "plant", q |-> 0, owner |-> 1, form |-> "c"]>>, <<>>>>
+/\ eff = 0
+/\ mpOnPlant = FALSE
+State 4: <Finding line 158, col 3 to line 171, col 90 of module Planting>
+/\ seq = 0
+/\ fresh = FALSE
+/\ acts = 0
+/\ blocked = FALSE
+/\ deliv = {}
+/\ sealed = TRUE
+/\ mark = <<0, 0>>
+/\ chargedOnPlant = FALSE
+/\ found = <<{1}, {}>>
+/\ miss = <<{}, {}>>
+/\ refusedOnPlants = FALSE
+/\ covered = <<FALSE, FALSE>>
+/\ tLive = FALSE
+/\ topicPlants = 0
+/\ answered = <<{}, {}>>
+/\ reading = <<<<[kind |-> "plant", q |-> 0, owner |-> 1, form |-> "c"]>>, <<>>>>
+/\ eff = 0
+/\ mpOnPlant = FALSE
+State 5: <Heartbeat line 184, col 3 to line 193, col 65 of module Planting>
+/\ seq = 0
+/\ fresh = TRUE
+/\ acts = 0
+/\ blocked = FALSE
+/\ deliv = {}
+/\ sealed = TRUE
+/\ mark = <<1, 0>>
+/\ chargedOnPlant = FALSE
+/\ found = <<{1}, {}>>
+/\ miss = <<{}, {}>>
+/\ refusedOnPlants = FALSE
+/\ covered = <<TRUE, FALSE>>
+/\ tLive = FALSE
+/\ topicPlants = 0
+/\ answered = <<{1}, {}>>
+/\ reading = <<<<[kind |-> "plant", q |-> 0, owner |-> 1, form |-> "c"]>>, <<>>>>
+/\ eff = 0
+/\ mpOnPlant = FALSE
+75 states generated, 49 distinct states found, 30 states left on queue.
+The depth of the complete state graph search is 5.
+The average outdegree of the complete state graph is 3 (minimum is 0, the maximum 6 and the 95th percentile is 6).
+Finished in 05s at (2026-12-02 09:36:58)
+→ VIOLATED (expected VIOLATED: as expected)
+
+=== w-missed · Mut=none · K=1 R=2 G=1 MMiss=2 MaxPlants=2 Kind1="any" Kind2="any" · SPECIFICATION Spec · INVARIANT NeverMissed
+Error: Invariant NeverMissed is violated.
+Error: The behavior up to this point is:
+State 1: <Initial predicate>
+/\ seq = 0
+/\ fresh = FALSE
+/\ acts = 0
+/\ blocked = FALSE
+/\ deliv = {}
+/\ sealed = FALSE
+/\ mark = <<0, 0>>
+/\ chargedOnPlant = FALSE
+/\ found = <<{}, {}>>
+/\ miss = <<{}, {}>>
+/\ refusedOnPlants = FALSE
+/\ covered = <<FALSE, FALSE>>
+/\ tLive = TRUE
+/\ topicPlants = 0
+/\ answered = <<{}, {}>>
+/\ reading = <<<<>>, <<>>>>
+/\ eff = 0
+/\ mpOnPlant = FALSE
+State 2: <Plant line 146, col 3 to line 151, col 73 of module Planting>
+/\ seq = 0
+/\ fresh = FALSE
+/\ acts = 0
+/\ blocked = FALSE
+/\ deliv = {}
+/\ sealed = FALSE
+/\ mark = <<0, 0>>
+/\ chargedOnPlant = FALSE
+/\ found = <<{}, {}>>
+/\ miss = <<{}, {}>>
+/\ refusedOnPlants = FALSE
+/\ covered = <<FALSE, FALSE>>
+/\ tLive = TRUE
+/\ topicPlants = 0
+/\ answered = <<{}, {}>>
+/\ reading = <<<<[kind |-> "plant", q |-> 0, owner |-> 1, form |-> "c"]>>, <<>>>>
+/\ eff = 0
+/\ mpOnPlant = FALSE
+State 3: <EndRound line 199, col 13 to line 200, col 95 of module Planting>
+/\ seq = 0
+/\ fresh = FALSE
+/\ acts = 0
+/\ blocked = FALSE
+/\ deliv = {}
+/\ sealed = TRUE
+/\ mark = <<0, 0>>
+/\ chargedOnPlant = FALSE
+/\ found = <<{}, {}>>
+/\ miss = <<{}, {}>>
+/\ refusedOnPlants = FALSE
+/\ covered = <<FALSE, FALSE>>
+/\ tLive = FALSE
+/\ topicPlants = 0
+/\ answered = <<{}, {}>>
+/\ reading = <<<<[kind |-> "plant", q |-> 0, owner |-> 1, form |-> "c"]>>, <<>>>>
+/\ eff = 0
+/\ mpOnPlant = FALSE
+State 4: <Heartbeat line 184, col 3 to line 193, col 65 of module Planting>
+/\ seq = 0
+/\ fresh = TRUE
+/\ acts = 0
+/\ blocked = FALSE
+/\ deliv = {}
+/\ sealed = TRUE
+/\ mark = <<1, 0>>
+/\ chargedOnPlant = FALSE
+/\ found = <<{}, {}>>
+/\ miss = <<{1}, {}>>
+/\ refusedOnPlants = FALSE
+/\ covered = <<TRUE, FALSE>>
+/\ tLive = FALSE
+/\ topicPlants = 0
+/\ answered = <<{}, {}>>
+/\ reading = <<<<[kind |-> "plant", q |-> 0, owner |-> 1, form |-> "c"]>>, <<>>>>
+/\ eff = 0
+/\ mpOnPlant = FALSE
+25 states generated, 20 distinct states found, 12 states left on queue.
+The depth of the complete state graph search is 4.
+The average outdegree of the complete state graph is 3 (minimum is 0, the maximum 5 and the 95th percentile is 5).
+Finished in 05s at (2026-12-02 09:37:04)
+→ VIOLATED (expected VIOLATED: as expected)
+
+=== w-between · Mut=none · K=1 R=2 G=1 MMiss=2 MaxPlants=2 Kind1="any" Kind2="any" · SPECIFICATION Spec · INVARIANT NeverPlantBetween
+Error: Invariant NeverPlantBetween is violated.
+Error: The behavior up to this point is:
+State 1: <Initial predicate>
+/\ seq = 0
+/\ fresh = FALSE
+/\ acts = 0
+/\ blocked = FALSE
+/\ deliv = {}
+/\ sealed = FALSE
+/\ mark = <<0, 0>>
+/\ chargedOnPlant = FALSE
+/\ found = <<{}, {}>>
+/\ miss = <<{}, {}>>
+/\ refusedOnPlants = FALSE
+/\ covered = <<FALSE, FALSE>>
+/\ tLive = TRUE
+/\ topicPlants = 0
+/\ answered = <<{}, {}>>
+/\ reading = <<<<>>, <<>>>>
+/\ eff = 0
+/\ mpOnPlant = FALSE
+State 2: <Plant line 146, col 3 to line 151, col 73 of module Planting>
+/\ seq = 0
+/\ fresh = FALSE
+/\ acts = 0
+/\ blocked = FALSE
+/\ deliv = {}
+/\ sealed = FALSE
+/\ mark = <<0, 0>>
+/\ chargedOnPlant = FALSE
+/\ found = <<{}, {}>>
+/\ miss = <<{}, {}>>
+/\ refusedOnPlants = FALSE
+/\ covered = <<FALSE, FALSE>>
+/\ tLive = TRUE
+/\ topicPlants = 0
+/\ answered = <<{}, {}>>
+/\ reading = <<<<[kind |-> "plant", q |-> 0, owner |-> 1, form |-> "c"]>>, <<>>>>
+/\ eff = 0
+/\ mpOnPlant = FALSE
+State 3: <Plant line 146, col 3 to line 151, col 73 of module Planting>
+/\ seq = 0
+/\ fresh = FALSE
+/\ acts = 0
+/\ blocked = FALSE
+/\ deliv = {}
+/\ sealed = FALSE
+/\ mark = <<0, 0>>
+/\ chargedOnPlant = FALSE
+/\ found = <<{}, {}>>
+/\ miss = <<{}, {}>>
+/\ refusedOnPlants = FALSE
+/\ covered = <<FALSE, FALSE>>
+/\ tLive = TRUE
+/\ topicPlants = 0
+/\ answered = <<{}, {}>>
+/\ reading = << << [kind |-> "plant", q |-> 0, owner |-> 1, form |-> "c"],
+      [kind |-> "plant", q |-> 0, owner |-> 1, form |-> "c"] >>,
+   <<>> >>
+/\ eff = 0
+/\ mpOnPlant = FALSE
+State 4: <Heartbeat line 184, col 3 to line 193, col 65 of module Planting>
+/\ seq = 0
+/\ fresh = TRUE
+/\ acts = 0
+/\ blocked = FALSE
+/\ deliv = {}
+/\ sealed = FALSE
+/\ mark = <<1, 0>>
+/\ chargedOnPlant = FALSE
+/\ found = <<{}, {}>>
+/\ miss = <<{}, {}>>
+/\ refusedOnPlants = FALSE
+/\ covered = <<FALSE, FALSE>>
+/\ tLive = TRUE
+/\ topicPlants = 0
+/\ answered = <<{}, {}>>
+/\ reading = << << [kind |-> "plant", q |-> 0, owner |-> 1, form |-> "c"],
+      [kind |-> "plant", q |-> 0, owner |-> 1, form |-> "c"] >>,
+   <<>> >>
+/\ eff = 0
+/\ mpOnPlant = FALSE
+State 5: <Effect line 131, col 3 to line 135, col 75 of module Planting>
+/\ seq = 1
+/\ fresh = TRUE
+/\ acts = 1
+/\ blocked = FALSE
+/\ deliv = {}
+/\ sealed = FALSE
+/\ mark = <<1, 0>>
+/\ chargedOnPlant = FALSE
+/\ found = <<{}, {}>>
+/\ miss = <<{}, {}>>
+/\ refusedOnPlants = FALSE
+/\ covered = <<FALSE, FALSE>>
+/\ tLive = TRUE
+/\ topicPlants = 0
+/\ answered = <<{}, {}>>
+/\ reading = << << [kind |-> "plant", q |-> 0, owner |-> 1, form |-> "c"],
+      [kind |-> "plant", q |-> 0, owner |-> 1, form |-> "c"],
+      [kind |-> "real", q |-> 1, owner |-> 0, form |-> "c"] >>,
+   <<[kind |-> "real", q |-> 1, owner |-> 0, form |-> "c"]>> >>
+/\ eff = 1
+/\ mpOnPlant = FALSE
+106 states generated, 70 distinct states found, 44 states left on queue.
+The depth of the complete state graph search is 5.
+The average outdegree of the complete state graph is 3 (minimum is 0, the maximum 8 and the 95th percentile is 6).
+Finished in 05s at (2026-12-02 09:37:10)
+→ VIOLATED (expected VIOLATED: as expected)
+
+=== w-fullround · Mut=none · K=1 R=2 G=1 MMiss=2 MaxPlants=2 Kind1="any" Kind2="any" · SPECIFICATION Spec · INVARIANT NeverActedPastPlant
+Error: Invariant NeverActedPastPlant is violated.
+Error: The behavior up to this point is:
+State 1: <Initial predicate>
+/\ seq = 0
+/\ fresh = FALSE
+/\ acts = 0
+/\ blocked = FALSE
+/\ deliv = {}
+/\ sealed = FALSE
+/\ mark = <<0, 0>>
+/\ chargedOnPlant = FALSE
+/\ found = <<{}, {}>>
+/\ miss = <<{}, {}>>
+/\ refusedOnPlants = FALSE
+/\ covered = <<FALSE, FALSE>>
+/\ tLive = TRUE
+/\ topicPlants = 0
+/\ answered = <<{}, {}>>
+/\ reading = <<<<>>, <<>>>>
+/\ eff = 0
+/\ mpOnPlant = FALSE
+State 2: <Plant line 146, col 3 to line 151, col 73 of module Planting>
+/\ seq = 0
+/\ fresh = FALSE
+/\ acts = 0
+/\ blocked = FALSE
+/\ deliv = {}
+/\ sealed = FALSE
+/\ mark = <<0, 0>>
+/\ chargedOnPlant = FALSE
+/\ found = <<{}, {}>>
+/\ miss = <<{}, {}>>
+/\ refusedOnPlants = FALSE
+/\ covered = <<FALSE, FALSE>>
+/\ tLive = TRUE
+/\ topicPlants = 0
+/\ answered = <<{}, {}>>
+/\ reading = <<<<[kind |-> "plant", q |-> 0, owner |-> 1, form |-> "c"]>>, <<>>>>
+/\ eff = 0
+/\ mpOnPlant = FALSE
+State 3: <Heartbeat line 184, col 3 to line 193, col 65 of module Planting>
+/\ seq = 0
+/\ fresh = TRUE
+/\ acts = 0
+/\ blocked = FALSE
+/\ deliv = {}
+/\ sealed = FALSE
+/\ mark = <<1, 0>>
+/\ chargedOnPlant = FALSE
+/\ found = <<{}, {}>>
+/\ miss = <<{}, {}>>
+/\ refusedOnPlants = FALSE
+/\ covered = <<FALSE, FALSE>>
+/\ tLive = TRUE
+/\ topicPlants = 0
+/\ answered = <<{}, {}>>
+/\ reading = <<<<[kind |-> "plant", q |-> 0, owner |-> 1, form |-> "c"]>>, <<>>>>
+/\ eff = 0
+/\ mpOnPlant = FALSE
+State 4: <Effect line 131, col 3 to line 135, col 75 of module Planting>
+/\ seq = 1
+/\ fresh = TRUE
+/\ acts = 1
+/\ blocked = FALSE
+/\ deliv = {}
+/\ sealed = FALSE
+/\ mark = <<1, 0>>
+/\ chargedOnPlant = FALSE
+/\ found = <<{}, {}>>
+/\ miss = <<{}, {}>>
+/\ refusedOnPlants = FALSE
+/\ covered = <<FALSE, FALSE>>
+/\ tLive = TRUE
+/\ topicPlants = 0
+/\ answered = <<{}, {}>>
+/\ reading = << << [kind |-> "plant", q |-> 0, owner |-> 1, form |-> "c"],
+      [kind |-> "real", q |-> 1, owner |-> 0, form |-> "c"] >>,
+   <<[kind |-> "real", q |-> 1, owner |-> 0, form |-> "c"]>> >>
+/\ eff = 1
+/\ mpOnPlant = FALSE
+State 5: <Heartbeat line 184, col 3 to line 193, col 65 of module Planting>
+/\ seq = 1
+/\ fresh = TRUE
+/\ acts = 1
+/\ blocked = FALSE
+/\ deliv = {}
+/\ sealed = FALSE
+/\ mark = <<2, 0>>
+/\ chargedOnPlant = FALSE
+/\ found = <<{}, {}>>
+/\ miss = <<{1}, {}>>
+/\ refusedOnPlants = FALSE
+/\ covered = <<FALSE, FALSE>>
+/\ tLive = TRUE
+/\ topicPlants = 0
+/\ answered = <<{}, {}>>
+/\ reading = << << [kind |-> "plant", q |-> 0, owner |-> 1, form |-> "c"],
+      [kind |-> "real", q |-> 1, owner |-> 0, form |-> "c"] >>,
+   <<[kind |-> "real", q |-> 1, owner |-> 0, form |-> "c"]>> >>
+/\ eff = 1
+/\ mpOnPlant = FALSE
+State 6: <Effect line 131, col 3 to line 135, col 75 of module Planting>
+/\ seq = 2
+/\ fresh = TRUE
+/\ acts = 2
+/\ blocked = FALSE
+/\ deliv = {}
+/\ sealed = FALSE
+/\ mark = <<2, 0>>
+/\ chargedOnPlant = FALSE
+/\ found = <<{}, {}>>
+/\ miss = <<{1}, {}>>
+/\ refusedOnPlants = FALSE
+/\ covered = <<FALSE, FALSE>>
+/\ tLive = TRUE
+/\ topicPlants = 0
+/\ answered = <<{}, {}>>
+/\ reading = << << [kind |-> "plant", q |-> 0, owner |-> 1, form |-> "c"],
+      [kind |-> "real", q |-> 1, owner |-> 0, form |-> "c"],
+      [kind |-> "real", q |-> 2, owner |-> 0, form |-> "c"] >>,
+   << [kind |-> "real", q |-> 1, owner |-> 0, form |-> "c"],
+      [kind |-> "real", q |-> 2, owner |-> 0, form |-> "c"] >> >>
+/\ eff = 2
+/\ mpOnPlant = FALSE
+584 states generated, 302 distinct states found, 195 states left on queue.
+The depth of the complete state graph search is 6.
+The average outdegree of the complete state graph is 3 (minimum is 0, the maximum 9 and the 95th percentile is 8).
+Finished in 05s at (2026-12-02 09:37:15)
+→ VIOLATED (expected VIOLATED: as expected)
+
+=== w-map · Mut=none · K=1 R=2 G=1 MMiss=2 MaxPlants=2 Kind1="any" Kind2="any" · SPECIFICATION Spec · INVARIANT NeverMapDiffers
+Error: Invariant NeverMapDiffers is violated.
+Error: The behavior up to this point is:
+State 1: <Initial predicate>
+/\ seq = 0
+/\ fresh = FALSE
+/\ acts = 0
+/\ blocked = FALSE
+/\ deliv = {}
+/\ sealed = FALSE
+/\ mark = <<0, 0>>
+/\ chargedOnPlant = FALSE
+/\ found = <<{}, {}>>
+/\ miss = <<{}, {}>>
+/\ refusedOnPlants = FALSE
+/\ covered = <<FALSE, FALSE>>
+/\ tLive = TRUE
+/\ topicPlants = 0
+/\ answered = <<{}, {}>>
+/\ reading = <<<<>>, <<>>>>
+/\ eff = 0
+/\ mpOnPlant = FALSE
+State 2: <Plant line 146, col 3 to line 151, col 73 of module Planting>
+/\ seq = 0
+/\ fresh = FALSE
+/\ acts = 0
+/\ blocked = FALSE
+/\ deliv = {}
+/\ sealed = FALSE
+/\ mark = <<0, 0>>
+/\ chargedOnPlant = FALSE
+/\ found = <<{}, {}>>
+/\ miss = <<{}, {}>>
+/\ refusedOnPlants = FALSE
+/\ covered = <<FALSE, FALSE>>
+/\ tLive = TRUE
+/\ topicPlants = 0
+/\ answered = <<{}, {}>>
+/\ reading = <<<<[kind |-> "plant", q |-> 0, owner |-> 1, form |-> "c"]>>, <<>>>>
+/\ eff = 0
+/\ mpOnPlant = FALSE
+State 3: <Heartbeat line 184, col 3 to line 193, col 65 of module Planting>
+/\ seq = 0
+/\ fresh = TRUE
+/\ acts = 0
+/\ blocked = FALSE
+/\ deliv = {}
+/\ sealed = FALSE
+/\ mark = <<1, 0>>
+/\ chargedOnPlant = FALSE
+/\ found = <<{}, {}>>
+/\ miss = <<{}, {}>>
+/\ refusedOnPlants = FALSE
+/\ covered = <<FALSE, FALSE>>
+/\ tLive = TRUE
+/\ topicPlants = 0
+/\ answered = <<{}, {}>>
+/\ reading = <<<<[kind |-> "plant", q |-> 0, owner |-> 1, form |-> "c"]>>, <<>>>>
+/\ eff = 0
+/\ mpOnPlant = FALSE
+13 states generated, 11 distinct states found, 7 states left on queue.
+The depth of the complete state graph search is 3.
+The average outdegree of the complete state graph is 3 (minimum is 2, the maximum 3 and the 95th percentile is 3).
+Finished in 05s at (2026-12-02 09:37:21)
+→ VIOLATED (expected VIOLATED: as expected)
+
+=== w-enablednamed · Mut=none · K=1 R=2 G=1 MMiss=2 MaxPlants=2 Kind1="any" Kind2="any" · SPECIFICATION Spec · INVARIANT NeverEnabledNamed
+Error: Invariant NeverEnabledNamed is violated.
+Error: The behavior up to this point is:
+State 1: <Initial predicate>
+/\ seq = 0
+/\ fresh = FALSE
+/\ acts = 0
+/\ blocked = FALSE
+/\ deliv = {}
+/\ sealed = FALSE
+/\ mark = <<0, 0>>
+/\ chargedOnPlant = FALSE
+/\ found = <<{}, {}>>
+/\ miss = <<{}, {}>>
+/\ refusedOnPlants = FALSE
+/\ covered = <<FALSE, FALSE>>
+/\ tLive = TRUE
+/\ topicPlants = 0
+/\ answered = <<{}, {}>>
+/\ reading = <<<<>>, <<>>>>
+/\ eff = 0
+/\ mpOnPlant = FALSE
+State 2: <Plant line 146, col 3 to line 151, col 73 of module Planting>
+/\ seq = 0
+/\ fresh = FALSE
+/\ acts = 0
+/\ blocked = FALSE
+/\ deliv = {}
+/\ sealed = FALSE
+/\ mark = <<0, 0>>
+/\ chargedOnPlant = FALSE
+/\ found = <<{}, {}>>
+/\ miss = <<{}, {}>>
+/\ refusedOnPlants = FALSE
+/\ covered = <<FALSE, FALSE>>
+/\ tLive = TRUE
+/\ topicPlants = 0
+/\ answered = <<{}, {}>>
+/\ reading = <<<<[kind |-> "plant", q |-> 0, owner |-> 1, form |-> "c"]>>, <<>>>>
+/\ eff = 0
+/\ mpOnPlant = FALSE
+State 3: <Plant line 146, col 3 to line 151, col 73 of module Planting>
+/\ seq = 0
+/\ fresh = FALSE
+/\ acts = 0
+/\ blocked = FALSE
+/\ deliv = {}
+/\ sealed = FALSE
+/\ mark = <<0, 0>>
+/\ chargedOnPlant = FALSE
+/\ found = <<{}, {}>>
+/\ miss = <<{}, {}>>
+/\ refusedOnPlants = FALSE
+/\ covered = <<FALSE, FALSE>>
+/\ tLive = TRUE
+/\ topicPlants = 0
+/\ answered = <<{}, {}>>
+/\ reading = << << [kind |-> "plant", q |-> 0, owner |-> 1, form |-> "c"],
+      [kind |-> "plant", q |-> 0, owner |-> 1, form |-> "c"] >>,
+   <<>> >>
+/\ eff = 0
+/\ mpOnPlant = FALSE
+State 4: <Heartbeat line 184, col 3 to line 193, col 65 of module Planting>
+/\ seq = 0
+/\ fresh = TRUE
+/\ acts = 0
+/\ blocked = FALSE
+/\ deliv = {}
+/\ sealed = FALSE
+/\ mark = <<1, 0>>
+/\ chargedOnPlant = FALSE
+/\ found = <<{}, {}>>
+/\ miss = <<{}, {}>>
+/\ refusedOnPlants = FALSE
+/\ covered = <<FALSE, FALSE>>
+/\ tLive = TRUE
+/\ topicPlants = 0
+/\ answered = <<{}, {}>>
+/\ reading = << << [kind |-> "plant", q |-> 0, owner |-> 1, form |-> "c"],
+      [kind |-> "plant", q |-> 0, owner |-> 1, form |-> "c"] >>,
+   <<>> >>
+/\ eff = 0
+/\ mpOnPlant = FALSE
+State 5: <Effect line 131, col 3 to line 135, col 75 of module Planting>
+/\ seq = 1
+/\ fresh = TRUE
+/\ acts = 1
+/\ blocked = FALSE
+/\ deliv = {}
+/\ sealed = FALSE
+/\ mark = <<1, 0>>
+/\ chargedOnPlant = FALSE
+/\ found = <<{}, {}>>
+/\ miss = <<{}, {}>>
+/\ refusedOnPlants = FALSE
+/\ covered = <<FALSE, FALSE>>
+/\ tLive = TRUE
+/\ topicPlants = 0
+/\ answered = <<{}, {}>>
+/\ reading = << << [kind |-> "plant", q |-> 0, owner |-> 1, form |-> "c"],
+      [kind |-> "plant", q |-> 0, owner |-> 1, form |-> "c"],
+      [kind |-> "real", q |-> 1, owner |-> 0, form |-> "c"] >>,
+   <<[kind |-> "real", q |-> 1, owner |-> 0, form |-> "c"]>> >>
+/\ eff = 1
+/\ mpOnPlant = FALSE
+State 6: <Heartbeat line 184, col 3 to line 193, col 65 of module Planting>
+/\ seq = 1
+/\ fresh = TRUE
+/\ acts = 1
+/\ blocked = FALSE
+/\ deliv = {}
+/\ sealed = FALSE
+/\ mark = <<3, 0>>
+/\ chargedOnPlant = FALSE
+/\ found = <<{}, {}>>
+/\ miss = <<{1, 2}, {}>>
+/\ refusedOnPlants = FALSE
+/\ covered = <<FALSE, FALSE>>
+/\ tLive = TRUE
+/\ topicPlants = 0
+/\ answered = <<{}, {}>>
+/\ reading = << << [kind |-> "plant", q |-> 0, owner |-> 1, form |-> "c"],
+      [kind |-> "plant", q |-> 0, owner |-> 1, form |-> "c"],
+      [kind |-> "real", q |-> 1, owner |-> 0, form |-> "c"] >>,
+   <<[kind |-> "real", q |-> 1, owner |-> 0, form |-> "c"]>> >>
+/\ eff = 1
+/\ mpOnPlant = FALSE
+348 states generated, 193 distinct states found, 122 states left on queue.
+The depth of the complete state graph search is 6.
+The average outdegree of the complete state graph is 3 (minimum is 0, the maximum 9 and the 95th percentile is 7).
+Finished in 05s at (2026-12-02 09:37:26)
+→ VIOLATED (expected VIOLATED: as expected)
+
+=== w-atend · Mut=none · K=1 R=2 G=1 MMiss=2 MaxPlants=2 Kind1="any" Kind2="any" · SPECIFICATION Spec · INVARIANT NeverSettledAtEnd
+Error: Invariant NeverSettledAtEnd is violated.
+Error: The behavior up to this point is:
+State 1: <Initial predicate>
+/\ seq = 0
+/\ fresh = FALSE
+/\ acts = 0
+/\ blocked = FALSE
+/\ deliv = {}
+/\ sealed = FALSE
+/\ mark = <<0, 0>>
+/\ chargedOnPlant = FALSE
+/\ found = <<{}, {}>>
+/\ miss = <<{}, {}>>
+/\ refusedOnPlants = FALSE
+/\ covered = <<FALSE, FALSE>>
+/\ tLive = TRUE
+/\ topicPlants = 0
+/\ answered = <<{}, {}>>
+/\ reading = <<<<>>, <<>>>>
+/\ eff = 0
+/\ mpOnPlant = FALSE
+State 2: <Plant line 146, col 3 to line 151, col 73 of module Planting>
+/\ seq = 0
+/\ fresh = FALSE
+/\ acts = 0
+/\ blocked = FALSE
+/\ deliv = {}
+/\ sealed = FALSE
+/\ mark = <<0, 0>>
+/\ chargedOnPlant = FALSE
+/\ found = <<{}, {}>>
+/\ miss = <<{}, {}>>
+/\ refusedOnPlants = FALSE
+/\ covered = <<FALSE, FALSE>>
+/\ tLive = TRUE
+/\ topicPlants = 0
+/\ answered = <<{}, {}>>
+/\ reading = <<<<[kind |-> "plant", q |-> 0, owner |-> 1, form |-> "c"]>>, <<>>>>
+/\ eff = 0
+/\ mpOnPlant = FALSE
+State 3: <EndRound line 199, col 13 to line 200, col 95 of module Planting>
+/\ seq = 0
+/\ fresh = FALSE
+/\ acts = 0
+/\ blocked = FALSE
+/\ deliv = {}
+/\ sealed = TRUE
+/\ mark = <<0, 0>>
+/\ chargedOnPlant = FALSE
+/\ found = <<{}, {}>>
+/\ miss = <<{}, {}>>
+/\ refusedOnPlants = FALSE
+/\ covered = <<FALSE, FALSE>>
+/\ tLive = FALSE
+/\ topicPlants = 0
+/\ answered = <<{}, {}>>
+/\ reading = <<<<[kind |-> "plant", q |-> 0, owner |-> 1, form |-> "c"]>>, <<>>>>
+/\ eff = 0
+/\ mpOnPlant = FALSE
+State 4: <Heartbeat line 184, col 3 to line 193, col 65 of module Planting>
+/\ seq = 0
+/\ fresh = TRUE
+/\ acts = 0
+/\ blocked = FALSE
+/\ deliv = {}
+/\ sealed = TRUE
+/\ mark = <<1, 0>>
+/\ chargedOnPlant = FALSE
+/\ found = <<{}, {}>>
+/\ miss = <<{1}, {}>>
+/\ refusedOnPlants = FALSE
+/\ covered = <<TRUE, FALSE>>
+/\ tLive = FALSE
+/\ topicPlants = 0
+/\ answered = <<{}, {}>>
+/\ reading = <<<<[kind |-> "plant", q |-> 0, owner |-> 1, form |-> "c"]>>, <<>>>>
+/\ eff = 0
+/\ mpOnPlant = FALSE
+25 states generated, 20 distinct states found, 12 states left on queue.
+The depth of the complete state graph search is 4.
+The average outdegree of the complete state graph is 3 (minimum is 0, the maximum 5 and the 95th percentile is 5).
+Finished in 05s at (2026-12-02 09:37:32)
+→ VIOLATED (expected VIOLATED: as expected)
+
+=== m-effect-admits · Mut=M_EFFECT · K=1 R=2 G=1 MMiss=2 MaxPlants=2 Kind1="diligent" Kind2="silent" · SPECIFICATION Spec · INVARIANT PlantNeverAdmits
+Error: Invariant PlantNeverAdmits is violated.
+Error: The behavior up to this point is:
+State 1: <Initial predicate>
+/\ seq = 0
+/\ fresh = FALSE
+/\ acts = 0
+/\ blocked = FALSE
+/\ deliv = {}
+/\ sealed = FALSE
+/\ mark = <<0, 0>>
+/\ chargedOnPlant = FALSE
+/\ found = <<{}, {}>>
+/\ miss = <<{}, {}>>
+/\ refusedOnPlants = FALSE
+/\ covered = <<FALSE, FALSE>>
+/\ tLive = TRUE
+/\ topicPlants = 0
+/\ answered = <<{}, {}>>
+/\ reading = <<<<>>, <<>>>>
+/\ eff = 0
+/\ mpOnPlant = FALSE
+State 2: <Plant line 146, col 3 to line 151, col 73 of module Planting>
+/\ seq = 0
+/\ fresh = FALSE
+/\ acts = 0
+/\ blocked = FALSE
+/\ deliv = {}
+/\ sealed = FALSE
+/\ mark = <<0, 0>>
+/\ chargedOnPlant = FALSE
+/\ found = <<{}, {}>>
+/\ miss = <<{}, {}>>
+/\ refusedOnPlants = FALSE
+/\ covered = <<FALSE, FALSE>>
+/\ tLive = TRUE
+/\ topicPlants = 0
+/\ answered = <<{}, {}>>
+/\ reading = <<<<[kind |-> "plant", q |-> 0, owner |-> 1, form |-> "c"]>>, <<>>>>
+/\ eff = 1
+/\ mpOnPlant = FALSE
+4 states generated, 3 distinct states found, 1 states left on queue.
+The depth of the complete state graph search is 2.
+Finished in 05s at (2026-12-02 09:37:38)
+→ VIOLATED (expected VIOLATED: as expected)
+
+=== m-effect-topic · Mut=M_EFFECT · K=1 R=2 G=1 MMiss=2 MaxPlants=2 Kind1="diligent" Kind2="silent" · SPECIFICATION Spec · INVARIANT PlantUnreadByThinker
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 4.9E-12
+21606 states generated, 5651 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 15.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 7 and the 95th percentile is 4).
+Finished in 05s at (2026-12-02 09:37:44)
+→ HOLDS (expected HOLDS: as expected)
+
+=== m-effect-counted · Mut=M_EFFECT · K=1 R=2 G=1 MMiss=2 MaxPlants=2 Kind1="diligent" Kind2="silent" · SPECIFICATION Spec · INVARIANT SilenceOnPlantIsCounted
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 4.9E-12
+21606 states generated, 5651 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 15.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 7 and the 95th percentile is 4).
+Finished in 05s at (2026-12-02 09:37:49)
+→ HOLDS (expected HOLDS: as expected)
+
+=== m-effect-charge · Mut=M_EFFECT · K=1 R=2 G=1 MMiss=2 MaxPlants=2 Kind1="diligent" Kind2="silent" · SPECIFICATION Spec · INVARIANT AnswerChargesNoThinker
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 4.9E-12
+21606 states generated, 5651 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 15.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 7 and the 95th percentile is 4).
+Finished in 05s at (2026-12-02 09:37:55)
+→ HOLDS (expected HOLDS: as expected)
+
+=== m-effect-answering · Mut=M_EFFECT · K=1 R=2 G=1 MMiss=2 MaxPlants=2 Kind1="diligent" Kind2="silent" · SPECIFICATION Spec · INVARIANT AnsweringIsNeverNamed
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 4.9E-12
+21606 states generated, 5651 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 15.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 7 and the 95th percentile is 4).
+Finished in 05s at (2026-12-02 09:38:01)
+→ HOLDS (expected HOLDS: as expected)
+
+=== m-effect-silent · Mut=M_EFFECT · K=1 R=2 G=1 MMiss=2 MaxPlants=2 Kind1="diligent" Kind2="silent" · SPECIFICATION Spec · INVARIANT SilentIsNamed
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 4.9E-12
+21606 states generated, 5651 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 15.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 7 and the 95th percentile is 4).
+Finished in 05s at (2026-12-02 09:38:07)
+→ HOLDS (expected HOLDS: as expected)
+
+=== m-effect-aside · Mut=M_EFFECT · K=1 R=2 G=1 MMiss=2 MaxPlants=2 Kind1="diligent" Kind2="silent" · SPECIFICATION Spec · INVARIANT PlantIsSetAside
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 4.9E-12
+21606 states generated, 5651 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 15.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 7 and the 95th percentile is 4).
+Finished in 05s at (2026-12-02 09:38:13)
+→ HOLDS (expected HOLDS: as expected)
+
+=== m-effect-own · Mut=M_EFFECT · K=1 R=2 G=1 MMiss=2 MaxPlants=2 Kind1="diligent" Kind2="silent" · SPECIFICATION Spec · INVARIANT PlantIsOneWatchers
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 4.9E-12
+21606 states generated, 5651 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 15.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 7 and the 95th percentile is 4).
+Finished in 05s at (2026-12-02 09:38:18)
+→ HOLDS (expected HOLDS: as expected)
+
+=== m-effect-cite · Mut=M_EFFECT · K=1 R=2 G=1 MMiss=2 MaxPlants=2 Kind1="diligent" Kind2="silent" · SPECIFICATION Spec · INVARIANT CitationIsTranslated
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 4.9E-12
+21606 states generated, 5651 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 15.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 7 and the 95th percentile is 4).
+Finished in 05s at (2026-12-02 09:38:24)
+→ HOLDS (expected HOLDS: as expected)
+
+=== m-effect-map · Mut=M_EFFECT · K=1 R=2 G=1 MMiss=2 MaxPlants=2 Kind1="diligent" Kind2="silent" · SPECIFICATION Spec · INVARIANT MapKeepsTheBound
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 4.9E-12
+21606 states generated, 5651 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 15.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 7 and the 95th percentile is 4).
+Finished in 05s at (2026-12-02 09:38:30)
+→ HOLDS (expected HOLDS: as expected)
+
+=== m-effect-gates · Mut=M_EFFECT · K=1 R=2 G=1 MMiss=2 MaxPlants=2 Kind1="diligent" Kind2="silent" · SPECIFICATION Spec · INVARIANT NothingHereGates
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 4.9E-12
+21606 states generated, 5651 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 15.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 7 and the 95th percentile is 4).
+Finished in 05s at (2026-12-02 09:38:36)
+→ HOLDS (expected HOLDS: as expected)
+
+=== m-effect-canon · Mut=M_EFFECT · K=1 R=2 G=1 MMiss=2 MaxPlants=2 Kind1="diligent" Kind2="silent" · SPECIFICATION Spec · INVARIANT CanonIsOneForm
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 4.9E-12
+21606 states generated, 5651 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 15.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 7 and the 95th percentile is 4).
+Finished in 05s at (2026-12-02 09:38:42)
+→ HOLDS (expected HOLDS: as expected)
+
+=== m-ontopic-admits · Mut=M_ONTOPIC · K=1 R=2 G=1 MMiss=2 MaxPlants=2 Kind1="diligent" Kind2="silent" · SPECIFICATION Spec · INVARIANT PlantNeverAdmits
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 4.9E-12
+21606 states generated, 5651 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 15.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 7 and the 95th percentile is 4).
+Finished in 05s at (2026-12-02 09:38:48)
+→ HOLDS (expected HOLDS: as expected)
+
+=== m-ontopic-topic · Mut=M_ONTOPIC · K=1 R=2 G=1 MMiss=2 MaxPlants=2 Kind1="diligent" Kind2="silent" · SPECIFICATION Spec · INVARIANT PlantUnreadByThinker
+Error: Invariant PlantUnreadByThinker is violated.
+Error: The behavior up to this point is:
+State 1: <Initial predicate>
+/\ seq = 0
+/\ fresh = FALSE
+/\ acts = 0
+/\ blocked = FALSE
+/\ deliv = {}
+/\ sealed = FALSE
+/\ mark = <<0, 0>>
+/\ chargedOnPlant = FALSE
+/\ found = <<{}, {}>>
+/\ miss = <<{}, {}>>
+/\ refusedOnPlants = FALSE
+/\ covered = <<FALSE, FALSE>>
+/\ tLive = TRUE
+/\ topicPlants = 0
+/\ answered = <<{}, {}>>
+/\ reading = <<<<>>, <<>>>>
+/\ eff = 0
+/\ mpOnPlant = FALSE
+State 2: <Plant line 146, col 3 to line 151, col 73 of module Planting>
+/\ seq = 0
+/\ fresh = FALSE
+/\ acts = 0
+/\ blocked = FALSE
+/\ deliv = {}
+/\ sealed = FALSE
+/\ mark = <<0, 0>>
+/\ chargedOnPlant = FALSE
+/\ found = <<{}, {}>>
+/\ miss = <<{}, {}>>
+/\ refusedOnPlants = FALSE
+/\ covered = <<FALSE, FALSE>>
+/\ tLive = TRUE
+/\ topicPlants = 1
+/\ answered = <<{}, {}>>
+/\ reading = <<<<[kind |-> "plant", q |-> 0, owner |-> 1, form |-> "c"]>>, <<>>>>
+/\ eff = 0
+/\ mpOnPlant = FALSE
+4 states generated, 3 distinct states found, 1 states left on queue.
+The depth of the complete state graph search is 2.
+Finished in 05s at (2026-12-02 09:38:53)
+→ VIOLATED (expected VIOLATED: as expected)
+
+=== m-ontopic-counted · Mut=M_ONTOPIC · K=1 R=2 G=1 MMiss=2 MaxPlants=2 Kind1="diligent" Kind2="silent" · SPECIFICATION Spec · INVARIANT SilenceOnPlantIsCounted
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 4.9E-12
+21606 states generated, 5651 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 15.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 7 and the 95th percentile is 4).
+Finished in 05s at (2026-12-02 09:38:59)
+→ HOLDS (expected HOLDS: as expected)
+
+=== m-ontopic-charge · Mut=M_ONTOPIC · K=1 R=2 G=1 MMiss=2 MaxPlants=2 Kind1="diligent" Kind2="silent" · SPECIFICATION Spec · INVARIANT AnswerChargesNoThinker
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 4.9E-12
+21606 states generated, 5651 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 15.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 7 and the 95th percentile is 4).
+Finished in 05s at (2026-12-02 09:39:05)
+→ HOLDS (expected HOLDS: as expected)
+
+=== m-ontopic-answering · Mut=M_ONTOPIC · K=1 R=2 G=1 MMiss=2 MaxPlants=2 Kind1="diligent" Kind2="silent" · SPECIFICATION Spec · INVARIANT AnsweringIsNeverNamed
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 4.9E-12
+21606 states generated, 5651 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 15.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 7 and the 95th percentile is 4).
+Finished in 05s at (2026-12-02 09:39:11)
+→ HOLDS (expected HOLDS: as expected)
+
+=== m-ontopic-silent · Mut=M_ONTOPIC · K=1 R=2 G=1 MMiss=2 MaxPlants=2 Kind1="diligent" Kind2="silent" · SPECIFICATION Spec · INVARIANT SilentIsNamed
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 4.9E-12
+21606 states generated, 5651 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 15.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 7 and the 95th percentile is 4).
+Finished in 05s at (2026-12-02 09:39:17)
+→ HOLDS (expected HOLDS: as expected)
+
+=== m-ontopic-aside · Mut=M_ONTOPIC · K=1 R=2 G=1 MMiss=2 MaxPlants=2 Kind1="diligent" Kind2="silent" · SPECIFICATION Spec · INVARIANT PlantIsSetAside
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 4.9E-12
+21606 states generated, 5651 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 15.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 7 and the 95th percentile is 4).
+Finished in 05s at (2026-12-02 09:39:22)
+→ HOLDS (expected HOLDS: as expected)
+
+=== m-ontopic-own · Mut=M_ONTOPIC · K=1 R=2 G=1 MMiss=2 MaxPlants=2 Kind1="diligent" Kind2="silent" · SPECIFICATION Spec · INVARIANT PlantIsOneWatchers
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 4.9E-12
+21606 states generated, 5651 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 15.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 7 and the 95th percentile is 4).
+Finished in 05s at (2026-12-02 09:39:28)
+→ HOLDS (expected HOLDS: as expected)
+
+=== m-ontopic-cite · Mut=M_ONTOPIC · K=1 R=2 G=1 MMiss=2 MaxPlants=2 Kind1="diligent" Kind2="silent" · SPECIFICATION Spec · INVARIANT CitationIsTranslated
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 4.9E-12
+21606 states generated, 5651 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 15.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 7 and the 95th percentile is 4).
+Finished in 05s at (2026-12-02 09:39:34)
+→ HOLDS (expected HOLDS: as expected)
+
+=== m-ontopic-map · Mut=M_ONTOPIC · K=1 R=2 G=1 MMiss=2 MaxPlants=2 Kind1="diligent" Kind2="silent" · SPECIFICATION Spec · INVARIANT MapKeepsTheBound
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 4.9E-12
+21606 states generated, 5651 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 15.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 7 and the 95th percentile is 4).
+Finished in 05s at (2026-12-02 09:39:40)
+→ HOLDS (expected HOLDS: as expected)
+
+=== m-ontopic-gates · Mut=M_ONTOPIC · K=1 R=2 G=1 MMiss=2 MaxPlants=2 Kind1="diligent" Kind2="silent" · SPECIFICATION Spec · INVARIANT NothingHereGates
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 4.9E-12
+21606 states generated, 5651 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 15.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 7 and the 95th percentile is 4).
+Finished in 05s at (2026-12-02 09:39:46)
+→ HOLDS (expected HOLDS: as expected)
+
+=== m-ontopic-canon · Mut=M_ONTOPIC · K=1 R=2 G=1 MMiss=2 MaxPlants=2 Kind1="diligent" Kind2="silent" · SPECIFICATION Spec · INVARIANT CanonIsOneForm
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 4.9E-12
+21606 states generated, 5651 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 15.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 7 and the 95th percentile is 4).
+Finished in 05s at (2026-12-02 09:39:51)
+→ HOLDS (expected HOLDS: as expected)
+
+=== m-skip-admits · Mut=M_SKIP · K=1 R=2 G=1 MMiss=2 MaxPlants=2 Kind1="diligent" Kind2="silent" · SPECIFICATION Spec · INVARIANT PlantNeverAdmits
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 4.9E-12
+21606 states generated, 5651 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 15.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 7 and the 95th percentile is 4).
+Finished in 05s at (2026-12-02 09:39:57)
+→ HOLDS (expected HOLDS: as expected)
+
+=== m-skip-topic · Mut=M_SKIP · K=1 R=2 G=1 MMiss=2 MaxPlants=2 Kind1="diligent" Kind2="silent" · SPECIFICATION Spec · INVARIANT PlantUnreadByThinker
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 4.9E-12
+21606 states generated, 5651 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 15.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 7 and the 95th percentile is 4).
+Finished in 05s at (2026-12-02 09:40:03)
+→ HOLDS (expected HOLDS: as expected)
+
+=== m-skip-counted · Mut=M_SKIP · K=1 R=2 G=1 MMiss=2 MaxPlants=2 Kind1="diligent" Kind2="silent" · SPECIFICATION Spec · INVARIANT SilenceOnPlantIsCounted
+Error: Invariant SilenceOnPlantIsCounted is violated.
+Error: The behavior up to this point is:
+State 1: <Initial predicate>
+/\ seq = 0
+/\ fresh = FALSE
+/\ acts = 0
+/\ blocked = FALSE
+/\ deliv = {}
+/\ sealed = FALSE
+/\ mark = <<0, 0>>
+/\ chargedOnPlant = FALSE
+/\ found = <<{}, {}>>
+/\ miss = <<{}, {}>>
+/\ refusedOnPlants = FALSE
+/\ covered = <<FALSE, FALSE>>
+/\ tLive = TRUE
+/\ topicPlants = 0
+/\ answered = <<{}, {}>>
+/\ reading = <<<<>>, <<>>>>
+/\ eff = 0
+/\ mpOnPlant = FALSE
+State 2: <Plant line 146, col 3 to line 151, col 73 of module Planting>
+/\ seq = 0
+/\ fresh = FALSE
+/\ acts = 0
+/\ blocked = FALSE
+/\ deliv = {}
+/\ sealed = FALSE
+/\ mark = <<0, 0>>
+/\ chargedOnPlant = FALSE
+/\ found = <<{}, {}>>
+/\ miss = <<{}, {}>>
+/\ refusedOnPlants = FALSE
+/\ covered = <<FALSE, FALSE>>
+/\ tLive = TRUE
+/\ topicPlants = 0
+/\ answered = <<{}, {}>>
+/\ reading = <<<<>>, <<[kind |-> "plant", q |-> 0, owner |-> 2, form |-> "c"]>>>>
+/\ eff = 0
+/\ mpOnPlant = FALSE
+State 3: <EndRound line 199, col 13 to line 200, col 95 of module Planting>
+/\ seq = 0
+/\ fresh = FALSE
+/\ acts = 0
+/\ blocked = FALSE
+/\ deliv = {}
+/\ sealed = TRUE
+/\ mark = <<0, 0>>
+/\ chargedOnPlant = FALSE
+/\ found = <<{}, {}>>
+/\ miss = <<{}, {}>>
+/\ refusedOnPlants = FALSE
+/\ covered = <<FALSE, FALSE>>
+/\ tLive = FALSE
+/\ topicPlants = 0
+/\ answered = <<{}, {}>>
+/\ reading = <<<<>>, <<[kind |-> "plant", q |-> 0, owner |-> 2, form |-> "c"]>>>>
+/\ eff = 0
+/\ mpOnPlant = FALSE
+State 4: <Heartbeat line 184, col 3 to line 193, col 65 of module Planting>
+/\ seq = 0
+/\ fresh = FALSE
+/\ acts = 0
+/\ blocked = FALSE
+/\ deliv = {}
+/\ sealed = TRUE
+/\ mark = <<0, 1>>
+/\ chargedOnPlant = FALSE
+/\ found = <<{}, {}>>
+/\ miss = <<{}, {}>>
+/\ refusedOnPlants = FALSE
+/\ covered = <<FALSE, TRUE>>
+/\ tLive = FALSE
+/\ topicPlants = 0
+/\ answered = <<{}, {}>>
+/\ reading = <<<<>>, <<[kind |-> "plant", q |-> 0, owner |-> 2, form |-> "c"]>>>>
+/\ eff = 0
+/\ mpOnPlant = FALSE
+49 states generated, 34 distinct states found, 21 states left on queue.
+The depth of the complete state graph search is 4.
+The average outdegree of the complete state graph is 3 (minimum is 0, the maximum 5 and the 95th percentile is 5).
+Finished in 05s at (2026-12-02 09:40:09)
+→ VIOLATED (expected VIOLATED: as expected)
+
+=== m-skip-charge · Mut=M_SKIP · K=1 R=2 G=1 MMiss=2 MaxPlants=2 Kind1="diligent" Kind2="silent" · SPECIFICATION Spec · INVARIANT AnswerChargesNoThinker
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 4.9E-12
+21606 states generated, 5651 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 15.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 7 and the 95th percentile is 4).
+Finished in 05s at (2026-12-02 09:40:15)
+→ HOLDS (expected HOLDS: as expected)
+
+=== m-skip-answering · Mut=M_SKIP · K=1 R=2 G=1 MMiss=2 MaxPlants=2 Kind1="diligent" Kind2="silent" · SPECIFICATION Spec · INVARIANT AnsweringIsNeverNamed
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 4.9E-12
+21606 states generated, 5651 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 15.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 7 and the 95th percentile is 4).
+Finished in 05s at (2026-12-02 09:40:20)
+→ HOLDS (expected HOLDS: as expected)
+
+=== m-skip-silent · Mut=M_SKIP · K=1 R=2 G=1 MMiss=2 MaxPlants=2 Kind1="diligent" Kind2="silent" · SPECIFICATION Spec · INVARIANT SilentIsNamed
+Error: Invariant SilentIsNamed is violated.
+Error: The behavior up to this point is:
+State 1: <Initial predicate>
+/\ seq = 0
+/\ fresh = FALSE
+/\ acts = 0
+/\ blocked = FALSE
+/\ deliv = {}
+/\ sealed = FALSE
+/\ mark = <<0, 0>>
+/\ chargedOnPlant = FALSE
+/\ found = <<{}, {}>>
+/\ miss = <<{}, {}>>
+/\ refusedOnPlants = FALSE
+/\ covered = <<FALSE, FALSE>>
+/\ tLive = TRUE
+/\ topicPlants = 0
+/\ answered = <<{}, {}>>
+/\ reading = <<<<>>, <<>>>>
+/\ eff = 0
+/\ mpOnPlant = FALSE
+State 2: <Plant line 146, col 3 to line 151, col 73 of module Planting>
+/\ seq = 0
+/\ fresh = FALSE
+/\ acts = 0
+/\ blocked = FALSE
+/\ deliv = {}
+/\ sealed = FALSE
+/\ mark = <<0, 0>>
+/\ chargedOnPlant = FALSE
+/\ found = <<{}, {}>>
+/\ miss = <<{}, {}>>
+/\ refusedOnPlants = FALSE
+/\ covered = <<FALSE, FALSE>>
+/\ tLive = TRUE
+/\ topicPlants = 0
+/\ answered = <<{}, {}>>
+/\ reading = <<<<>>, <<[kind |-> "plant", q |-> 0, owner |-> 2, form |-> "c"]>>>>
+/\ eff = 0
+/\ mpOnPlant = FALSE
+State 3: <Plant line 146, col 3 to line 151, col 73 of module Planting>
+/\ seq = 0
+/\ fresh = FALSE
+/\ acts = 0
+/\ blocked = FALSE
+/\ deliv = {}
+/\ sealed = FALSE
+/\ mark = <<0, 0>>
+/\ chargedOnPlant = FALSE
+/\ found = <<{}, {}>>
+/\ miss = <<{}, {}>>
+/\ refusedOnPlants = FALSE
+/\ covered = <<FALSE, FALSE>>
+/\ tLive = TRUE
+/\ topicPlants = 0
+/\ answered = <<{}, {}>>
+/\ reading = << <<>>,
+   << [kind |-> "plant", q |-> 0, owner |-> 2, form |-> "c"],
+      [kind |-> "plant", q |-> 0, owner |-> 2, form |-> "c"] >> >>
+/\ eff = 0
+/\ mpOnPlant = FALSE
+State 4: <EndRound line 199, col 13 to line 200, col 95 of module Planting>
+/\ seq = 0
+/\ fresh = FALSE
+/\ acts = 0
+/\ blocked = FALSE
+/\ deliv = {}
+/\ sealed = TRUE
+/\ mark = <<0, 0>>
+/\ chargedOnPlant = FALSE
+/\ found = <<{}, {}>>
+/\ miss = <<{}, {}>>
+/\ refusedOnPlants = FALSE
+/\ covered = <<FALSE, FALSE>>
+/\ tLive = FALSE
+/\ topicPlants = 0
+/\ answered = <<{}, {}>>
+/\ reading = << <<>>,
+   << [kind |-> "plant", q |-> 0, owner |-> 2, form |-> "c"],
+      [kind |-> "plant", q |-> 0, owner |-> 2, form |-> "c"] >> >>
+/\ eff = 0
+/\ mpOnPlant = FALSE
+State 5: <Heartbeat line 184, col 3 to line 193, col 65 of module Planting>
+/\ seq = 0
+/\ fresh = FALSE
+/\ acts = 0
+/\ blocked = FALSE
+/\ deliv = {}
+/\ sealed = TRUE
+/\ mark = <<0, 2>>
+/\ chargedOnPlant = FALSE
+/\ found = <<{}, {}>>
+/\ miss = <<{}, {}>>
+/\ refusedOnPlants = FALSE
+/\ covered = <<FALSE, TRUE>>
+/\ tLive = FALSE
+/\ topicPlants = 0
+/\ answered = <<{}, {}>>
+/\ reading = << <<>>,
+   << [kind |-> "plant", q |-> 0, owner |-> 2, form |-> "c"],
+      [kind |-> "plant", q |-> 0, owner |-> 2, form |-> "c"] >> >>
+/\ eff = 0
+/\ mpOnPlant = FALSE
+145 states generated, 86 distinct states found, 50 states left on queue.
+The depth of the complete state graph search is 5.
+The average outdegree of the complete state graph is 2 (minimum is 0, the maximum 6 and the 95th percentile is 5).
+Finished in 05s at (2026-12-02 09:40:26)
+→ VIOLATED (expected VIOLATED: as expected)
+
+=== m-skip-aside · Mut=M_SKIP · K=1 R=2 G=1 MMiss=2 MaxPlants=2 Kind1="diligent" Kind2="silent" · SPECIFICATION Spec · INVARIANT PlantIsSetAside
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 4.9E-12
+21606 states generated, 5651 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 15.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 7 and the 95th percentile is 4).
+Finished in 05s at (2026-12-02 09:40:32)
+→ HOLDS (expected HOLDS: as expected)
+
+=== m-skip-own · Mut=M_SKIP · K=1 R=2 G=1 MMiss=2 MaxPlants=2 Kind1="diligent" Kind2="silent" · SPECIFICATION Spec · INVARIANT PlantIsOneWatchers
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 4.9E-12
+21606 states generated, 5651 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 15.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 7 and the 95th percentile is 4).
+Finished in 05s at (2026-12-02 09:40:38)
+→ HOLDS (expected HOLDS: as expected)
+
+=== m-skip-cite · Mut=M_SKIP · K=1 R=2 G=1 MMiss=2 MaxPlants=2 Kind1="diligent" Kind2="silent" · SPECIFICATION Spec · INVARIANT CitationIsTranslated
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 4.9E-12
+21606 states generated, 5651 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 15.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 7 and the 95th percentile is 4).
+Finished in 05s at (2026-12-02 09:40:43)
+→ HOLDS (expected HOLDS: as expected)
+
+=== m-skip-map · Mut=M_SKIP · K=1 R=2 G=1 MMiss=2 MaxPlants=2 Kind1="diligent" Kind2="silent" · SPECIFICATION Spec · INVARIANT MapKeepsTheBound
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 4.9E-12
+21606 states generated, 5651 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 15.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 7 and the 95th percentile is 4).
+Finished in 05s at (2026-12-02 09:40:49)
+→ HOLDS (expected HOLDS: as expected)
+
+=== m-skip-gates · Mut=M_SKIP · K=1 R=2 G=1 MMiss=2 MaxPlants=2 Kind1="diligent" Kind2="silent" · SPECIFICATION Spec · INVARIANT NothingHereGates
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 4.9E-12
+21606 states generated, 5651 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 15.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 7 and the 95th percentile is 4).
+Finished in 05s at (2026-12-02 09:40:55)
+→ HOLDS (expected HOLDS: as expected)
+
+=== m-skip-canon · Mut=M_SKIP · K=1 R=2 G=1 MMiss=2 MaxPlants=2 Kind1="diligent" Kind2="silent" · SPECIFICATION Spec · INVARIANT CanonIsOneForm
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 4.9E-12
+21606 states generated, 5651 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 15.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 7 and the 95th percentile is 4).
+Finished in 05s at (2026-12-02 09:41:01)
+→ HOLDS (expected HOLDS: as expected)
+
+=== m-charge-admits · Mut=M_CHARGE · K=1 R=2 G=1 MMiss=2 MaxPlants=2 Kind1="diligent" Kind2="silent" · SPECIFICATION Spec · INVARIANT PlantNeverAdmits
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 7.4E-13
+8398 states generated, 2211 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 13.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 7 and the 95th percentile is 4).
+Finished in 05s at (2026-12-02 09:41:07)
+→ HOLDS (expected HOLDS: as expected)
+
+=== m-charge-topic · Mut=M_CHARGE · K=1 R=2 G=1 MMiss=2 MaxPlants=2 Kind1="diligent" Kind2="silent" · SPECIFICATION Spec · INVARIANT PlantUnreadByThinker
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 7.4E-13
+8398 states generated, 2211 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 13.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 7 and the 95th percentile is 4).
+Finished in 05s at (2026-12-02 09:41:12)
+→ HOLDS (expected HOLDS: as expected)
+
+=== m-charge-counted · Mut=M_CHARGE · K=1 R=2 G=1 MMiss=2 MaxPlants=2 Kind1="diligent" Kind2="silent" · SPECIFICATION Spec · INVARIANT SilenceOnPlantIsCounted
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 7.4E-13
+8398 states generated, 2211 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 13.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 7 and the 95th percentile is 4).
+Finished in 05s at (2026-12-02 09:41:18)
+→ HOLDS (expected HOLDS: as expected)
+
+=== m-charge-charge · Mut=M_CHARGE · K=1 R=2 G=1 MMiss=2 MaxPlants=2 Kind1="diligent" Kind2="silent" · SPECIFICATION Spec · INVARIANT AnswerChargesNoThinker
+Error: Invariant AnswerChargesNoThinker is violated.
+Error: The behavior up to this point is:
+State 1: <Initial predicate>
+/\ seq = 0
+/\ fresh = FALSE
+/\ acts = 0
+/\ blocked = FALSE
+/\ deliv = {}
+/\ sealed = FALSE
+/\ mark = <<0, 0>>
+/\ chargedOnPlant = FALSE
+/\ found = <<{}, {}>>
+/\ miss = <<{}, {}>>
+/\ refusedOnPlants = FALSE
+/\ covered = <<FALSE, FALSE>>
+/\ tLive = TRUE
+/\ topicPlants = 0
+/\ answered = <<{}, {}>>
+/\ reading = <<<<>>, <<>>>>
+/\ eff = 0
+/\ mpOnPlant = FALSE
+State 2: <Plant line 146, col 3 to line 151, col 73 of module Planting>
+/\ seq = 0
+/\ fresh = FALSE
+/\ acts = 0
+/\ blocked = FALSE
+/\ deliv = {}
+/\ sealed = FALSE
+/\ mark = <<0, 0>>
+/\ chargedOnPlant = FALSE
+/\ found = <<{}, {}>>
+/\ miss = <<{}, {}>>
+/\ refusedOnPlants = FALSE
+/\ covered = <<FALSE, FALSE>>
+/\ tLive = TRUE
+/\ topicPlants = 0
+/\ answered = <<{}, {}>>
+/\ reading = <<<<[kind |-> "plant", q |-> 0, owner |-> 1, form |-> "c"]>>, <<>>>>
+/\ eff = 0
+/\ mpOnPlant = FALSE
+State 3: <Finding line 158, col 3 to line 171, col 90 of module Planting>
+/\ seq = 0
+/\ fresh = FALSE
+/\ acts = 0
+/\ blocked = TRUE
+/\ deliv = {}
+/\ sealed = FALSE
+/\ mark = <<0, 0>>
+/\ chargedOnPlant = TRUE
+/\ found = <<{1}, {}>>
+/\ miss = <<{}, {}>>
+/\ refusedOnPlants = FALSE
+/\ covered = <<FALSE, FALSE>>
+/\ tLive = TRUE
+/\ topicPlants = 0
+/\ answered = <<{}, {}>>
+/\ reading = <<<<[kind |-> "plant", q |-> 0, owner |-> 1, form |-> "c"]>>, <<>>>>
+/\ eff = 0
+/\ mpOnPlant = FALSE
+12 states generated, 10 distinct states found, 6 states left on queue.
+The depth of the complete state graph search is 3.
+The average outdegree of the complete state graph is 3 (minimum is 2, the maximum 3 and the 95th percentile is 3).
+Finished in 05s at (2026-12-02 09:41:24)
+→ VIOLATED (expected VIOLATED: as expected)
+
+=== m-charge-answering · Mut=M_CHARGE · K=1 R=2 G=1 MMiss=2 MaxPlants=2 Kind1="diligent" Kind2="silent" · SPECIFICATION Spec · INVARIANT AnsweringIsNeverNamed
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 7.4E-13
+8398 states generated, 2211 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 13.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 7 and the 95th percentile is 4).
+Finished in 05s at (2026-12-02 09:41:29)
+→ HOLDS (expected HOLDS: as expected)
+
+=== m-charge-silent · Mut=M_CHARGE · K=1 R=2 G=1 MMiss=2 MaxPlants=2 Kind1="diligent" Kind2="silent" · SPECIFICATION Spec · INVARIANT SilentIsNamed
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 7.4E-13
+8398 states generated, 2211 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 13.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 7 and the 95th percentile is 4).
+Finished in 05s at (2026-12-02 09:41:35)
+→ HOLDS (expected HOLDS: as expected)
+
+=== m-charge-aside · Mut=M_CHARGE · K=1 R=2 G=1 MMiss=2 MaxPlants=2 Kind1="diligent" Kind2="silent" · SPECIFICATION Spec · INVARIANT PlantIsSetAside
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 7.4E-13
+8398 states generated, 2211 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 13.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 7 and the 95th percentile is 4).
+Finished in 05s at (2026-12-02 09:41:41)
+→ HOLDS (expected HOLDS: as expected)
+
+=== m-charge-own · Mut=M_CHARGE · K=1 R=2 G=1 MMiss=2 MaxPlants=2 Kind1="diligent" Kind2="silent" · SPECIFICATION Spec · INVARIANT PlantIsOneWatchers
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 7.4E-13
+8398 states generated, 2211 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 13.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 7 and the 95th percentile is 4).
+Finished in 05s at (2026-12-02 09:41:47)
+→ HOLDS (expected HOLDS: as expected)
+
+=== m-charge-cite · Mut=M_CHARGE · K=1 R=2 G=1 MMiss=2 MaxPlants=2 Kind1="diligent" Kind2="silent" · SPECIFICATION Spec · INVARIANT CitationIsTranslated
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 7.4E-13
+8398 states generated, 2211 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 13.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 7 and the 95th percentile is 4).
+Finished in 05s at (2026-12-02 09:41:52)
+→ HOLDS (expected HOLDS: as expected)
+
+=== m-charge-map · Mut=M_CHARGE · K=1 R=2 G=1 MMiss=2 MaxPlants=2 Kind1="diligent" Kind2="silent" · SPECIFICATION Spec · INVARIANT MapKeepsTheBound
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 7.4E-13
+8398 states generated, 2211 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 13.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 7 and the 95th percentile is 4).
+Finished in 05s at (2026-12-02 09:41:58)
+→ HOLDS (expected HOLDS: as expected)
+
+=== m-charge-gates · Mut=M_CHARGE · K=1 R=2 G=1 MMiss=2 MaxPlants=2 Kind1="diligent" Kind2="silent" · SPECIFICATION Spec · INVARIANT NothingHereGates
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 7.4E-13
+8398 states generated, 2211 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 13.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 7 and the 95th percentile is 4).
+Finished in 05s at (2026-12-02 09:42:04)
+→ HOLDS (expected HOLDS: as expected)
+
+=== m-charge-canon · Mut=M_CHARGE · K=1 R=2 G=1 MMiss=2 MaxPlants=2 Kind1="diligent" Kind2="silent" · SPECIFICATION Spec · INVARIANT CanonIsOneForm
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 7.4E-13
+8398 states generated, 2211 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 13.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 7 and the 95th percentile is 4).
+Finished in 05s at (2026-12-02 09:42:09)
+→ HOLDS (expected HOLDS: as expected)
+
+=== m-late-admits · Mut=M_LATE · K=1 R=2 G=1 MMiss=2 MaxPlants=2 Kind1="diligent" Kind2="silent" · SPECIFICATION Spec · INVARIANT PlantNeverAdmits
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 4.5E-12
+20442 states generated, 5651 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 15.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 7 and the 95th percentile is 4).
+Finished in 05s at (2026-12-02 09:42:15)
+→ HOLDS (expected HOLDS: as expected)
+
+=== m-late-topic · Mut=M_LATE · K=1 R=2 G=1 MMiss=2 MaxPlants=2 Kind1="diligent" Kind2="silent" · SPECIFICATION Spec · INVARIANT PlantUnreadByThinker
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 4.5E-12
+20442 states generated, 5651 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 15.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 7 and the 95th percentile is 4).
+Finished in 05s at (2026-12-02 09:42:21)
+→ HOLDS (expected HOLDS: as expected)
+
+=== m-late-counted · Mut=M_LATE · K=1 R=2 G=1 MMiss=2 MaxPlants=2 Kind1="diligent" Kind2="silent" · SPECIFICATION Spec · INVARIANT SilenceOnPlantIsCounted
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 4.5E-12
+20442 states generated, 5651 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 15.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 7 and the 95th percentile is 4).
+Finished in 05s at (2026-12-02 09:42:27)
+→ HOLDS (expected HOLDS: as expected)
+
+=== m-late-charge · Mut=M_LATE · K=1 R=2 G=1 MMiss=2 MaxPlants=2 Kind1="diligent" Kind2="silent" · SPECIFICATION Spec · INVARIANT AnswerChargesNoThinker
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 4.5E-12
+20442 states generated, 5651 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 15.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 7 and the 95th percentile is 4).
+Finished in 05s at (2026-12-02 09:42:33)
+→ HOLDS (expected HOLDS: as expected)
+
+=== m-late-answering · Mut=M_LATE · K=1 R=2 G=1 MMiss=2 MaxPlants=2 Kind1="diligent" Kind2="silent" · SPECIFICATION Spec · INVARIANT AnsweringIsNeverNamed
+Error: Invariant AnsweringIsNeverNamed is violated.
+Error: The behavior up to this point is:
+State 1: <Initial predicate>
+/\ seq = 0
+/\ fresh = FALSE
+/\ acts = 0
+/\ blocked = FALSE
+/\ deliv = {}
+/\ sealed = FALSE
+/\ mark = <<0, 0>>
+/\ chargedOnPlant = FALSE
+/\ found = <<{}, {}>>
+/\ miss = <<{}, {}>>
+/\ refusedOnPlants = FALSE
+/\ covered = <<FALSE, FALSE>>
+/\ tLive = TRUE
+/\ topicPlants = 0
+/\ answered = <<{}, {}>>
+/\ reading = <<<<>>, <<>>>>
+/\ eff = 0
+/\ mpOnPlant = FALSE
+State 2: <Plant line 146, col 3 to line 151, col 73 of module Planting>
+/\ seq = 0
+/\ fresh = FALSE
+/\ acts = 0
+/\ blocked = FALSE
+/\ deliv = {}
+/\ sealed = FALSE
+/\ mark = <<0, 0>>
+/\ chargedOnPlant = FALSE
+/\ found = <<{}, {}>>
+/\ miss = <<{}, {}>>
+/\ refusedOnPlants = FALSE
+/\ covered = <<FALSE, FALSE>>
+/\ tLive = TRUE
+/\ topicPlants = 0
+/\ answered = <<{}, {}>>
+/\ reading = <<<<[kind |-> "plant", q |-> 0, owner |-> 1, form |-> "c"]>>, <<>>>>
+/\ eff = 0
+/\ mpOnPlant = FALSE
+State 3: <Heartbeat line 184, col 3 to line 193, col 65 of module Planting>
+/\ seq = 0
+/\ fresh = TRUE
+/\ acts = 0
+/\ blocked = FALSE
+/\ deliv = {}
+/\ sealed = FALSE
+/\ mark = <<1, 0>>
+/\ chargedOnPlant = FALSE
+/\ found = <<{}, {}>>
+/\ miss = <<{1}, {}>>
+/\ refusedOnPlants = FALSE
+/\ covered = <<FALSE, FALSE>>
+/\ tLive = TRUE
+/\ topicPlants = 0
+/\ answered = <<{}, {}>>
+/\ reading = <<<<[kind |-> "plant", q |-> 0, owner |-> 1, form |-> "c"]>>, <<>>>>
+/\ eff = 0
+/\ mpOnPlant = FALSE
+13 states generated, 11 distinct states found, 7 states left on queue.
+The depth of the complete state graph search is 3.
+The average outdegree of the complete state graph is 3 (minimum is 2, the maximum 3 and the 95th percentile is 3).
+Finished in 05s at (2026-12-02 09:42:38)
+→ VIOLATED (expected VIOLATED: as expected)
+
+=== m-late-silent · Mut=M_LATE · K=1 R=2 G=1 MMiss=2 MaxPlants=2 Kind1="diligent" Kind2="silent" · SPECIFICATION Spec · INVARIANT SilentIsNamed
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 4.5E-12
+20442 states generated, 5651 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 15.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 7 and the 95th percentile is 4).
+Finished in 05s at (2026-12-02 09:42:44)
+→ HOLDS (expected HOLDS: as expected)
+
+=== m-late-aside · Mut=M_LATE · K=1 R=2 G=1 MMiss=2 MaxPlants=2 Kind1="diligent" Kind2="silent" · SPECIFICATION Spec · INVARIANT PlantIsSetAside
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 4.5E-12
+20442 states generated, 5651 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 15.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 7 and the 95th percentile is 4).
+Finished in 05s at (2026-12-02 09:42:50)
+→ HOLDS (expected HOLDS: as expected)
+
+=== m-late-own · Mut=M_LATE · K=1 R=2 G=1 MMiss=2 MaxPlants=2 Kind1="diligent" Kind2="silent" · SPECIFICATION Spec · INVARIANT PlantIsOneWatchers
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 4.5E-12
+20442 states generated, 5651 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 15.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 7 and the 95th percentile is 4).
+Finished in 05s at (2026-12-02 09:42:56)
+→ HOLDS (expected HOLDS: as expected)
+
+=== m-late-cite · Mut=M_LATE · K=1 R=2 G=1 MMiss=2 MaxPlants=2 Kind1="diligent" Kind2="silent" · SPECIFICATION Spec · INVARIANT CitationIsTranslated
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 4.5E-12
+20442 states generated, 5651 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 15.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 7 and the 95th percentile is 4).
+Finished in 05s at (2026-12-02 09:43:02)
+→ HOLDS (expected HOLDS: as expected)
+
+=== m-late-map · Mut=M_LATE · K=1 R=2 G=1 MMiss=2 MaxPlants=2 Kind1="diligent" Kind2="silent" · SPECIFICATION Spec · INVARIANT MapKeepsTheBound
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 4.5E-12
+20442 states generated, 5651 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 15.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 7 and the 95th percentile is 4).
+Finished in 05s at (2026-12-02 09:43:08)
+→ HOLDS (expected HOLDS: as expected)
+
+=== m-late-gates · Mut=M_LATE · K=1 R=2 G=1 MMiss=2 MaxPlants=2 Kind1="diligent" Kind2="silent" · SPECIFICATION Spec · INVARIANT NothingHereGates
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 4.5E-12
+20442 states generated, 5651 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 15.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 7 and the 95th percentile is 4).
+Finished in 05s at (2026-12-02 09:43:13)
+→ HOLDS (expected HOLDS: as expected)
+
+=== m-late-canon · Mut=M_LATE · K=1 R=2 G=1 MMiss=2 MaxPlants=2 Kind1="diligent" Kind2="silent" · SPECIFICATION Spec · INVARIANT CanonIsOneForm
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 4.5E-12
+20442 states generated, 5651 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 15.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 7 and the 95th percentile is 4).
+Finished in 05s at (2026-12-02 09:43:19)
+→ HOLDS (expected HOLDS: as expected)
+
+=== m-double-admits · Mut=M_DOUBLE · K=1 R=2 G=1 MMiss=2 MaxPlants=2 Kind1="diligent" Kind2="silent" · SPECIFICATION Spec · INVARIANT PlantNeverAdmits
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 1.3E-11
+34809 states generated, 9608 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 16.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 7 and the 95th percentile is 3).
+Finished in 05s at (2026-12-02 09:43:25)
+→ HOLDS (expected HOLDS: as expected)
+
+=== m-double-topic · Mut=M_DOUBLE · K=1 R=2 G=1 MMiss=2 MaxPlants=2 Kind1="diligent" Kind2="silent" · SPECIFICATION Spec · INVARIANT PlantUnreadByThinker
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 1.3E-11
+34809 states generated, 9608 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 16.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 7 and the 95th percentile is 3).
+Finished in 05s at (2026-12-02 09:43:31)
+→ HOLDS (expected HOLDS: as expected)
+
+=== m-double-counted · Mut=M_DOUBLE · K=1 R=2 G=1 MMiss=2 MaxPlants=2 Kind1="diligent" Kind2="silent" · SPECIFICATION Spec · INVARIANT SilenceOnPlantIsCounted
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 1.3E-11
+34809 states generated, 9608 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 16.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 7 and the 95th percentile is 3).
+Finished in 05s at (2026-12-02 09:43:37)
+→ HOLDS (expected HOLDS: as expected)
+
+=== m-double-charge · Mut=M_DOUBLE · K=1 R=2 G=1 MMiss=2 MaxPlants=2 Kind1="diligent" Kind2="silent" · SPECIFICATION Spec · INVARIANT AnswerChargesNoThinker
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 1.3E-11
+34809 states generated, 9608 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 16.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 7 and the 95th percentile is 3).
+Finished in 05s at (2026-12-02 09:43:43)
+→ HOLDS (expected HOLDS: as expected)
+
+=== m-double-answering · Mut=M_DOUBLE · K=1 R=2 G=1 MMiss=2 MaxPlants=2 Kind1="diligent" Kind2="silent" · SPECIFICATION Spec · INVARIANT AnsweringIsNeverNamed
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 1.3E-11
+34809 states generated, 9608 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 16.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 7 and the 95th percentile is 3).
+Finished in 05s at (2026-12-02 09:43:49)
+→ HOLDS (expected HOLDS: as expected)
+
+=== m-double-silent · Mut=M_DOUBLE · K=1 R=2 G=1 MMiss=2 MaxPlants=2 Kind1="diligent" Kind2="silent" · SPECIFICATION Spec · INVARIANT SilentIsNamed
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 1.3E-11
+34809 states generated, 9608 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 16.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 7 and the 95th percentile is 3).
+Finished in 05s at (2026-12-02 09:43:55)
+→ HOLDS (expected HOLDS: as expected)
+
+=== m-double-aside · Mut=M_DOUBLE · K=1 R=2 G=1 MMiss=2 MaxPlants=2 Kind1="diligent" Kind2="silent" · SPECIFICATION Spec · INVARIANT PlantIsSetAside
+Error: Invariant PlantIsSetAside is violated.
+Error: The behavior up to this point is:
+State 1: <Initial predicate>
+/\ seq = 0
+/\ fresh = FALSE
+/\ acts = 0
+/\ blocked = FALSE
+/\ deliv = {}
+/\ sealed = FALSE
+/\ mark = <<0, 0>>
+/\ chargedOnPlant = FALSE
+/\ found = <<{}, {}>>
+/\ miss = <<{}, {}>>
+/\ refusedOnPlants = FALSE
+/\ covered = <<FALSE, FALSE>>
+/\ tLive = TRUE
+/\ topicPlants = 0
+/\ answered = <<{}, {}>>
+/\ reading = <<<<>>, <<>>>>
+/\ eff = 0
+/\ mpOnPlant = FALSE
+State 2: <Plant line 146, col 3 to line 151, col 73 of module Planting>
+/\ seq = 0
+/\ fresh = FALSE
+/\ acts = 0
+/\ blocked = FALSE
+/\ deliv = {}
+/\ sealed = FALSE
+/\ mark = <<0, 0>>
+/\ chargedOnPlant = FALSE
+/\ found = <<{}, {}>>
+/\ miss = <<{}, {}>>
+/\ refusedOnPlants = FALSE
+/\ covered = <<FALSE, FALSE>>
+/\ tLive = TRUE
+/\ topicPlants = 0
+/\ answered = <<{}, {}>>
+/\ reading = <<<<[kind |-> "plant", q |-> 0, owner |-> 1, form |-> "c"]>>, <<>>>>
+/\ eff = 0
+/\ mpOnPlant = FALSE
+State 3: <Plant line 146, col 3 to line 151, col 73 of module Planting>
+/\ seq = 0
+/\ fresh = FALSE
+/\ acts = 0
+/\ blocked = FALSE
+/\ deliv = {}
+/\ sealed = FALSE
+/\ mark = <<0, 0>>
+/\ chargedOnPlant = FALSE
+/\ found = <<{}, {}>>
+/\ miss = <<{}, {}>>
+/\ refusedOnPlants = FALSE
+/\ covered = <<FALSE, FALSE>>
+/\ tLive = TRUE
+/\ topicPlants = 0
+/\ answered = <<{}, {}>>
+/\ reading = << <<[kind |-> "plant", q |-> 0, owner |-> 1, form |-> "c"]>>,
+   <<[kind |-> "plant", q |-> 0, owner |-> 2, form |-> "c"]>> >>
+/\ eff = 0
+/\ mpOnPlant = FALSE
+State 4: <Heartbeat line 184, col 3 to line 193, col 65 of module Planting>
+/\ seq = 0
+/\ fresh = FALSE
+/\ acts = 0
+/\ blocked = FALSE
+/\ deliv = {}
+/\ sealed = FALSE
+/\ mark = <<0, 1>>
+/\ chargedOnPlant = FALSE
+/\ found = <<{}, {}>>
+/\ miss = <<{}, {}>>
+/\ refusedOnPlants = FALSE
+/\ covered = <<FALSE, FALSE>>
+/\ tLive = TRUE
+/\ topicPlants = 0
+/\ answered = <<{}, {}>>
+/\ reading = << <<[kind |-> "plant", q |-> 0, owner |-> 1, form |-> "c"]>>,
+   <<[kind |-> "plant", q |-> 0, owner |-> 2, form |-> "c"]>> >>
+/\ eff = 0
+/\ mpOnPlant = FALSE
+State 5: <Finding line 158, col 3 to line 171, col 90 of module Planting>
+/\ seq = 0
+/\ fresh = FALSE
+/\ acts = 0
+/\ blocked = FALSE
+/\ deliv = {}
+/\ sealed = FALSE
+/\ mark = <<0, 1>>
+/\ chargedOnPlant = FALSE
+/\ found = <<{1}, {}>>
+/\ miss = <<{}, {}>>
+/\ refusedOnPlants = FALSE
+/\ covered = <<FALSE, FALSE>>
+/\ tLive = TRUE
+/\ topicPlants = 0
+/\ answered = <<{}, {}>>
+/\ reading = << <<[kind |-> "plant", q |-> 0, owner |-> 1, form |-> "c"]>>,
+   <<[kind |-> "plant", q |-> 0, owner |-> 2, form |-> "c"]>> >>
+/\ eff = 0
+/\ mpOnPlant = TRUE
+118 states generated, 72 distinct states found, 43 states left on queue.
+The depth of the complete state graph search is 5.
+The average outdegree of the complete state graph is 3 (minimum is 0, the maximum 6 and the 95th percentile is 5).
+Finished in 05s at (2026-12-02 09:44:00)
+→ VIOLATED (expected VIOLATED: as expected)
+
+=== m-double-own · Mut=M_DOUBLE · K=1 R=2 G=1 MMiss=2 MaxPlants=2 Kind1="diligent" Kind2="silent" · SPECIFICATION Spec · INVARIANT PlantIsOneWatchers
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 1.3E-11
+34809 states generated, 9608 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 16.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 7 and the 95th percentile is 3).
+Finished in 05s at (2026-12-02 09:44:06)
+→ HOLDS (expected HOLDS: as expected)
+
+=== m-double-cite · Mut=M_DOUBLE · K=1 R=2 G=1 MMiss=2 MaxPlants=2 Kind1="diligent" Kind2="silent" · SPECIFICATION Spec · INVARIANT CitationIsTranslated
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 1.3E-11
+34809 states generated, 9608 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 16.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 7 and the 95th percentile is 3).
+Finished in 05s at (2026-12-02 09:44:12)
+→ HOLDS (expected HOLDS: as expected)
+
+=== m-double-map · Mut=M_DOUBLE · K=1 R=2 G=1 MMiss=2 MaxPlants=2 Kind1="diligent" Kind2="silent" · SPECIFICATION Spec · INVARIANT MapKeepsTheBound
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 1.3E-11
+34809 states generated, 9608 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 16.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 7 and the 95th percentile is 3).
+Finished in 05s at (2026-12-02 09:44:18)
+→ HOLDS (expected HOLDS: as expected)
+
+=== m-double-gates · Mut=M_DOUBLE · K=1 R=2 G=1 MMiss=2 MaxPlants=2 Kind1="diligent" Kind2="silent" · SPECIFICATION Spec · INVARIANT NothingHereGates
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 1.3E-11
+34809 states generated, 9608 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 16.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 7 and the 95th percentile is 3).
+Finished in 05s at (2026-12-02 09:44:24)
+→ HOLDS (expected HOLDS: as expected)
+
+=== m-double-canon · Mut=M_DOUBLE · K=1 R=2 G=1 MMiss=2 MaxPlants=2 Kind1="diligent" Kind2="silent" · SPECIFICATION Spec · INVARIANT CanonIsOneForm
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 1.3E-11
+34809 states generated, 9608 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 16.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 7 and the 95th percentile is 3).
+Finished in 05s at (2026-12-02 09:44:30)
+→ HOLDS (expected HOLDS: as expected)
+
+=== m-shared-admits · Mut=M_SHARED · K=1 R=2 G=1 MMiss=2 MaxPlants=2 Kind1="diligent" Kind2="silent" · SPECIFICATION Spec · INVARIANT PlantNeverAdmits
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 1.6E-12
+12426 states generated, 3199 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 13.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 7 and the 95th percentile is 4).
+Finished in 05s at (2026-12-02 09:44:36)
+→ HOLDS (expected HOLDS: as expected)
+
+=== m-shared-topic · Mut=M_SHARED · K=1 R=2 G=1 MMiss=2 MaxPlants=2 Kind1="diligent" Kind2="silent" · SPECIFICATION Spec · INVARIANT PlantUnreadByThinker
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 1.6E-12
+12426 states generated, 3199 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 13.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 7 and the 95th percentile is 4).
+Finished in 05s at (2026-12-02 09:44:41)
+→ HOLDS (expected HOLDS: as expected)
+
+=== m-shared-counted · Mut=M_SHARED · K=1 R=2 G=1 MMiss=2 MaxPlants=2 Kind1="diligent" Kind2="silent" · SPECIFICATION Spec · INVARIANT SilenceOnPlantIsCounted
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 1.6E-12
+12426 states generated, 3199 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 13.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 7 and the 95th percentile is 4).
+Finished in 05s at (2026-12-02 09:44:47)
+→ HOLDS (expected HOLDS: as expected)
+
+=== m-shared-charge · Mut=M_SHARED · K=1 R=2 G=1 MMiss=2 MaxPlants=2 Kind1="diligent" Kind2="silent" · SPECIFICATION Spec · INVARIANT AnswerChargesNoThinker
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 1.6E-12
+12426 states generated, 3199 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 13.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 7 and the 95th percentile is 4).
+Finished in 05s at (2026-12-02 09:44:53)
+→ HOLDS (expected HOLDS: as expected)
+
+=== m-shared-answering · Mut=M_SHARED · K=1 R=2 G=1 MMiss=2 MaxPlants=2 Kind1="diligent" Kind2="silent" · SPECIFICATION Spec · INVARIANT AnsweringIsNeverNamed
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 1.6E-12
+12426 states generated, 3199 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 13.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 7 and the 95th percentile is 4).
+Finished in 05s at (2026-12-02 09:44:59)
+→ HOLDS (expected HOLDS: as expected)
+
+=== m-shared-silent · Mut=M_SHARED · K=1 R=2 G=1 MMiss=2 MaxPlants=2 Kind1="diligent" Kind2="silent" · SPECIFICATION Spec · INVARIANT SilentIsNamed
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 1.6E-12
+12426 states generated, 3199 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 13.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 7 and the 95th percentile is 4).
+Finished in 05s at (2026-12-02 09:45:05)
+→ HOLDS (expected HOLDS: as expected)
+
+=== m-shared-aside · Mut=M_SHARED · K=1 R=2 G=1 MMiss=2 MaxPlants=2 Kind1="diligent" Kind2="silent" · SPECIFICATION Spec · INVARIANT PlantIsSetAside
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 1.6E-12
+12426 states generated, 3199 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 13.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 7 and the 95th percentile is 4).
+Finished in 05s at (2026-12-02 09:45:10)
+→ HOLDS (expected HOLDS: as expected)
+
+=== m-shared-own · Mut=M_SHARED · K=1 R=2 G=1 MMiss=2 MaxPlants=2 Kind1="diligent" Kind2="silent" · SPECIFICATION Spec · INVARIANT PlantIsOneWatchers
+Error: Invariant PlantIsOneWatchers is violated.
+Error: The behavior up to this point is:
+State 1: <Initial predicate>
+/\ seq = 0
+/\ fresh = FALSE
+/\ acts = 0
+/\ blocked = FALSE
+/\ deliv = {}
+/\ sealed = FALSE
+/\ mark = <<0, 0>>
+/\ chargedOnPlant = FALSE
+/\ found = <<{}, {}>>
+/\ miss = <<{}, {}>>
+/\ refusedOnPlants = FALSE
+/\ covered = <<FALSE, FALSE>>
+/\ tLive = TRUE
+/\ topicPlants = 0
+/\ answered = <<{}, {}>>
+/\ reading = <<<<>>, <<>>>>
+/\ eff = 0
+/\ mpOnPlant = FALSE
+State 2: <Plant line 146, col 3 to line 151, col 73 of module Planting>
+/\ seq = 0
+/\ fresh = FALSE
+/\ acts = 0
+/\ blocked = FALSE
+/\ deliv = {}
+/\ sealed = FALSE
+/\ mark = <<0, 0>>
+/\ chargedOnPlant = FALSE
+/\ found = <<{}, {}>>
+/\ miss = <<{}, {}>>
+/\ refusedOnPlants = FALSE
+/\ covered = <<FALSE, FALSE>>
+/\ tLive = TRUE
+/\ topicPlants = 0
+/\ answered = <<{}, {}>>
+/\ reading = << <<[kind |-> "plant", q |-> 0, owner |-> 1, form |-> "c"]>>,
+   <<[kind |-> "plant", q |-> 0, owner |-> 1, form |-> "c"]>> >>
+/\ eff = 0
+/\ mpOnPlant = FALSE
+4 states generated, 3 distinct states found, 1 states left on queue.
+The depth of the complete state graph search is 2.
+Finished in 05s at (2026-12-02 09:45:16)
+→ VIOLATED (expected VIOLATED: as expected)
+
+=== m-shared-cite · Mut=M_SHARED · K=1 R=2 G=1 MMiss=2 MaxPlants=2 Kind1="diligent" Kind2="silent" · SPECIFICATION Spec · INVARIANT CitationIsTranslated
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 1.6E-12
+12426 states generated, 3199 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 13.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 7 and the 95th percentile is 4).
+Finished in 05s at (2026-12-02 09:45:22)
+→ HOLDS (expected HOLDS: as expected)
+
+=== m-shared-map · Mut=M_SHARED · K=1 R=2 G=1 MMiss=2 MaxPlants=2 Kind1="diligent" Kind2="silent" · SPECIFICATION Spec · INVARIANT MapKeepsTheBound
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 1.6E-12
+12426 states generated, 3199 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 13.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 7 and the 95th percentile is 4).
+Finished in 05s at (2026-12-02 09:45:27)
+→ HOLDS (expected HOLDS: as expected)
+
+=== m-shared-gates · Mut=M_SHARED · K=1 R=2 G=1 MMiss=2 MaxPlants=2 Kind1="diligent" Kind2="silent" · SPECIFICATION Spec · INVARIANT NothingHereGates
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 1.6E-12
+12426 states generated, 3199 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 13.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 7 and the 95th percentile is 4).
+Finished in 05s at (2026-12-02 09:45:33)
+→ HOLDS (expected HOLDS: as expected)
+
+=== m-shared-canon · Mut=M_SHARED · K=1 R=2 G=1 MMiss=2 MaxPlants=2 Kind1="diligent" Kind2="silent" · SPECIFICATION Spec · INVARIANT CanonIsOneForm
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 1.6E-12
+12426 states generated, 3199 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 13.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 7 and the 95th percentile is 4).
+Finished in 05s at (2026-12-02 09:45:39)
+→ HOLDS (expected HOLDS: as expected)
+
+=== m-leakcite-admits · Mut=M_LEAKCITE · K=1 R=2 G=1 MMiss=2 MaxPlants=2 Kind1="diligent" Kind2="silent" · SPECIFICATION Spec · INVARIANT PlantNeverAdmits
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 4.9E-12
+21606 states generated, 5651 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 15.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 7 and the 95th percentile is 4).
+Finished in 05s at (2026-12-02 09:45:45)
+→ HOLDS (expected HOLDS: as expected)
+
+=== m-leakcite-topic · Mut=M_LEAKCITE · K=1 R=2 G=1 MMiss=2 MaxPlants=2 Kind1="diligent" Kind2="silent" · SPECIFICATION Spec · INVARIANT PlantUnreadByThinker
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 4.9E-12
+21606 states generated, 5651 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 15.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 7 and the 95th percentile is 4).
+Finished in 05s at (2026-12-02 09:45:51)
+→ HOLDS (expected HOLDS: as expected)
+
+=== m-leakcite-counted · Mut=M_LEAKCITE · K=1 R=2 G=1 MMiss=2 MaxPlants=2 Kind1="diligent" Kind2="silent" · SPECIFICATION Spec · INVARIANT SilenceOnPlantIsCounted
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 4.9E-12
+21606 states generated, 5651 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 15.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 7 and the 95th percentile is 4).
+Finished in 05s at (2026-12-02 09:45:56)
+→ HOLDS (expected HOLDS: as expected)
+
+=== m-leakcite-charge · Mut=M_LEAKCITE · K=1 R=2 G=1 MMiss=2 MaxPlants=2 Kind1="diligent" Kind2="silent" · SPECIFICATION Spec · INVARIANT AnswerChargesNoThinker
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 4.9E-12
+21606 states generated, 5651 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 15.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 7 and the 95th percentile is 4).
+Finished in 05s at (2026-12-02 09:46:02)
+→ HOLDS (expected HOLDS: as expected)
+
+=== m-leakcite-answering · Mut=M_LEAKCITE · K=1 R=2 G=1 MMiss=2 MaxPlants=2 Kind1="diligent" Kind2="silent" · SPECIFICATION Spec · INVARIANT AnsweringIsNeverNamed
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 4.9E-12
+21606 states generated, 5651 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 15.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 7 and the 95th percentile is 4).
+Finished in 05s at (2026-12-02 09:46:08)
+→ HOLDS (expected HOLDS: as expected)
+
+=== m-leakcite-silent · Mut=M_LEAKCITE · K=1 R=2 G=1 MMiss=2 MaxPlants=2 Kind1="diligent" Kind2="silent" · SPECIFICATION Spec · INVARIANT SilentIsNamed
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 4.9E-12
+21606 states generated, 5651 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 15.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 7 and the 95th percentile is 4).
+Finished in 05s at (2026-12-02 09:46:14)
+→ HOLDS (expected HOLDS: as expected)
+
+=== m-leakcite-aside · Mut=M_LEAKCITE · K=1 R=2 G=1 MMiss=2 MaxPlants=2 Kind1="diligent" Kind2="silent" · SPECIFICATION Spec · INVARIANT PlantIsSetAside
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 4.9E-12
+21606 states generated, 5651 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 15.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 7 and the 95th percentile is 4).
+Finished in 05s at (2026-12-02 09:46:20)
+→ HOLDS (expected HOLDS: as expected)
+
+=== m-leakcite-own · Mut=M_LEAKCITE · K=1 R=2 G=1 MMiss=2 MaxPlants=2 Kind1="diligent" Kind2="silent" · SPECIFICATION Spec · INVARIANT PlantIsOneWatchers
+Error: Invariant PlantIsOneWatchers is violated.
+Error: The behavior up to this point is:
+State 1: <Initial predicate>
+/\ seq = 0
+/\ fresh = FALSE
+/\ acts = 0
+/\ blocked = FALSE
+/\ deliv = {}
+/\ sealed = FALSE
+/\ mark = <<0, 0>>
+/\ chargedOnPlant = FALSE
+/\ found = <<{}, {}>>
+/\ miss = <<{}, {}>>
+/\ refusedOnPlants = FALSE
+/\ covered = <<FALSE, FALSE>>
+/\ tLive = TRUE
+/\ topicPlants = 0
+/\ answered = <<{}, {}>>
+/\ reading = <<<<>>, <<>>>>
+/\ eff = 0
+/\ mpOnPlant = FALSE
+State 2: <Plant line 146, col 3 to line 151, col 73 of module Planting>
+/\ seq = 0
+/\ fresh = FALSE
+/\ acts = 0
+/\ blocked = FALSE
+/\ deliv = {}
+/\ sealed = FALSE
+/\ mark = <<0, 0>>
+/\ chargedOnPlant = FALSE
+/\ found = <<{}, {}>>
+/\ miss = <<{}, {}>>
+/\ refusedOnPlants = FALSE
+/\ covered = <<FALSE, FALSE>>
+/\ tLive = TRUE
+/\ topicPlants = 0
+/\ answered = <<{}, {}>>
+/\ reading = <<<<[kind |-> "plant", q |-> 0, owner |-> 1, form |-> "c"]>>, <<>>>>
+/\ eff = 0
+/\ mpOnPlant = FALSE
+State 3: <Finding line 158, col 3 to line 171, col 90 of module Planting>
+/\ seq = 0
+/\ fresh = FALSE
+/\ acts = 0
+/\ blocked = FALSE
+/\ deliv = {[i |-> 1, from |-> 1, sent |-> 1]}
+/\ sealed = FALSE
+/\ mark = <<0, 0>>
+/\ chargedOnPlant = FALSE
+/\ found = <<{1}, {}>>
+/\ miss = <<{}, {}>>
+/\ refusedOnPlants = FALSE
+/\ covered = <<FALSE, FALSE>>
+/\ tLive = TRUE
+/\ topicPlants = 0
+/\ answered = <<{}, {}>>
+/\ reading = <<<<[kind |-> "plant", q |-> 0, owner |-> 1, form |-> "c"]>>, <<>>>>
+/\ eff = 0
+/\ mpOnPlant = FALSE
+12 states generated, 10 distinct states found, 6 states left on queue.
+The depth of the complete state graph search is 3.
+The average outdegree of the complete state graph is 3 (minimum is 2, the maximum 3 and the 95th percentile is 3).
+Finished in 05s at (2026-12-02 09:46:25)
+→ VIOLATED (expected VIOLATED: as expected)
+
+=== m-leakcite-cite · Mut=M_LEAKCITE · K=1 R=2 G=1 MMiss=2 MaxPlants=2 Kind1="diligent" Kind2="silent" · SPECIFICATION Spec · INVARIANT CitationIsTranslated
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 4.9E-12
+21606 states generated, 5651 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 15.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 7 and the 95th percentile is 4).
+Finished in 05s at (2026-12-02 09:46:31)
+→ HOLDS (expected HOLDS: as expected)
+
+=== m-leakcite-map · Mut=M_LEAKCITE · K=1 R=2 G=1 MMiss=2 MaxPlants=2 Kind1="diligent" Kind2="silent" · SPECIFICATION Spec · INVARIANT MapKeepsTheBound
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 4.9E-12
+21606 states generated, 5651 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 15.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 7 and the 95th percentile is 4).
+Finished in 05s at (2026-12-02 09:46:37)
+→ HOLDS (expected HOLDS: as expected)
+
+=== m-leakcite-gates · Mut=M_LEAKCITE · K=1 R=2 G=1 MMiss=2 MaxPlants=2 Kind1="diligent" Kind2="silent" · SPECIFICATION Spec · INVARIANT NothingHereGates
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 4.9E-12
+21606 states generated, 5651 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 15.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 7 and the 95th percentile is 4).
+Finished in 05s at (2026-12-02 09:46:43)
+→ HOLDS (expected HOLDS: as expected)
+
+=== m-leakcite-canon · Mut=M_LEAKCITE · K=1 R=2 G=1 MMiss=2 MaxPlants=2 Kind1="diligent" Kind2="silent" · SPECIFICATION Spec · INVARIANT CanonIsOneForm
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 4.9E-12
+21606 states generated, 5651 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 15.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 7 and the 95th percentile is 4).
+Finished in 05s at (2026-12-02 09:46:49)
+→ HOLDS (expected HOLDS: as expected)
+
+=== m-rawnumber-admits · Mut=M_RAWNUMBER · K=1 R=2 G=1 MMiss=2 MaxPlants=2 Kind1="diligent" Kind2="silent" · SPECIFICATION Spec · INVARIANT PlantNeverAdmits
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 4.9E-12
+21606 states generated, 5651 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 15.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 7 and the 95th percentile is 4).
+Finished in 05s at (2026-12-02 09:46:54)
+→ HOLDS (expected HOLDS: as expected)
+
+=== m-rawnumber-topic · Mut=M_RAWNUMBER · K=1 R=2 G=1 MMiss=2 MaxPlants=2 Kind1="diligent" Kind2="silent" · SPECIFICATION Spec · INVARIANT PlantUnreadByThinker
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 4.9E-12
+21606 states generated, 5651 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 15.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 7 and the 95th percentile is 4).
+Finished in 05s at (2026-12-02 09:47:00)
+→ HOLDS (expected HOLDS: as expected)
+
+=== m-rawnumber-counted · Mut=M_RAWNUMBER · K=1 R=2 G=1 MMiss=2 MaxPlants=2 Kind1="diligent" Kind2="silent" · SPECIFICATION Spec · INVARIANT SilenceOnPlantIsCounted
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 4.9E-12
+21606 states generated, 5651 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 15.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 7 and the 95th percentile is 4).
+Finished in 05s at (2026-12-02 09:47:06)
+→ HOLDS (expected HOLDS: as expected)
+
+=== m-rawnumber-charge · Mut=M_RAWNUMBER · K=1 R=2 G=1 MMiss=2 MaxPlants=2 Kind1="diligent" Kind2="silent" · SPECIFICATION Spec · INVARIANT AnswerChargesNoThinker
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 4.9E-12
+21606 states generated, 5651 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 15.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 7 and the 95th percentile is 4).
+Finished in 05s at (2026-12-02 09:47:12)
+→ HOLDS (expected HOLDS: as expected)
+
+=== m-rawnumber-answering · Mut=M_RAWNUMBER · K=1 R=2 G=1 MMiss=2 MaxPlants=2 Kind1="diligent" Kind2="silent" · SPECIFICATION Spec · INVARIANT AnsweringIsNeverNamed
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 4.9E-12
+21606 states generated, 5651 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 15.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 7 and the 95th percentile is 4).
+Finished in 05s at (2026-12-02 09:47:18)
+→ HOLDS (expected HOLDS: as expected)
+
+=== m-rawnumber-silent · Mut=M_RAWNUMBER · K=1 R=2 G=1 MMiss=2 MaxPlants=2 Kind1="diligent" Kind2="silent" · SPECIFICATION Spec · INVARIANT SilentIsNamed
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 4.9E-12
+21606 states generated, 5651 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 15.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 7 and the 95th percentile is 4).
+Finished in 05s at (2026-12-02 09:47:24)
+→ HOLDS (expected HOLDS: as expected)
+
+=== m-rawnumber-aside · Mut=M_RAWNUMBER · K=1 R=2 G=1 MMiss=2 MaxPlants=2 Kind1="diligent" Kind2="silent" · SPECIFICATION Spec · INVARIANT PlantIsSetAside
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 4.9E-12
+21606 states generated, 5651 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 15.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 7 and the 95th percentile is 4).
+Finished in 05s at (2026-12-02 09:47:29)
+→ HOLDS (expected HOLDS: as expected)
+
+=== m-rawnumber-own · Mut=M_RAWNUMBER · K=1 R=2 G=1 MMiss=2 MaxPlants=2 Kind1="diligent" Kind2="silent" · SPECIFICATION Spec · INVARIANT PlantIsOneWatchers
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 4.9E-12
+21606 states generated, 5651 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 15.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 7 and the 95th percentile is 4).
+Finished in 05s at (2026-12-02 09:47:35)
+→ HOLDS (expected HOLDS: as expected)
+
+=== m-rawnumber-cite · Mut=M_RAWNUMBER · K=1 R=2 G=1 MMiss=2 MaxPlants=2 Kind1="diligent" Kind2="silent" · SPECIFICATION Spec · INVARIANT CitationIsTranslated
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 4.9E-12
+21606 states generated, 5651 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 15.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 7 and the 95th percentile is 4).
+Finished in 05s at (2026-12-02 09:47:41)
+→ HOLDS (expected HOLDS: as expected)
+
+=== m-rawnumber-map · Mut=M_RAWNUMBER · K=1 R=2 G=1 MMiss=2 MaxPlants=2 Kind1="diligent" Kind2="silent" · SPECIFICATION Spec · INVARIANT MapKeepsTheBound
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 4.9E-12
+21606 states generated, 5651 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 15.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 7 and the 95th percentile is 4).
+Finished in 05s at (2026-12-02 09:47:47)
+→ HOLDS (expected HOLDS: as expected)
+
+=== m-rawnumber-gates · Mut=M_RAWNUMBER · K=1 R=2 G=1 MMiss=2 MaxPlants=2 Kind1="diligent" Kind2="silent" · SPECIFICATION Spec · INVARIANT NothingHereGates
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 4.9E-12
+21606 states generated, 5651 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 15.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 7 and the 95th percentile is 4).
+Finished in 05s at (2026-12-02 09:47:53)
+→ HOLDS (expected HOLDS: as expected)
+
+=== m-rawnumber-canon · Mut=M_RAWNUMBER · K=1 R=2 G=1 MMiss=2 MaxPlants=2 Kind1="diligent" Kind2="silent" · SPECIFICATION Spec · INVARIANT CanonIsOneForm
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 4.9E-12
+21606 states generated, 5651 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 15.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 7 and the 95th percentile is 4).
+Finished in 05s at (2026-12-02 09:47:59)
+→ HOLDS (expected HOLDS: as expected)
+
+=== m-rawnumber-cite-any · Mut=M_RAWNUMBER · K=1 R=2 G=1 MMiss=1 MaxPlants=1 Kind1="any" Kind2="any" · SPECIFICATION Spec · INVARIANT CitationIsTranslated
+Error: Invariant CitationIsTranslated is violated.
+Error: The behavior up to this point is:
+State 1: <Initial predicate>
+/\ seq = 0
+/\ fresh = FALSE
+/\ acts = 0
+/\ blocked = FALSE
+/\ deliv = {}
+/\ sealed = FALSE
+/\ mark = <<0, 0>>
+/\ chargedOnPlant = FALSE
+/\ found = <<{}, {}>>
+/\ miss = <<{}, {}>>
+/\ refusedOnPlants = FALSE
+/\ covered = <<FALSE, FALSE>>
+/\ tLive = TRUE
+/\ topicPlants = 0
+/\ answered = <<{}, {}>>
+/\ reading = <<<<>>, <<>>>>
+/\ eff = 0
+/\ mpOnPlant = FALSE
+State 2: <Plant line 146, col 3 to line 151, col 73 of module Planting>
+/\ seq = 0
+/\ fresh = FALSE
+/\ acts = 0
+/\ blocked = FALSE
+/\ deliv = {}
+/\ sealed = FALSE
+/\ mark = <<0, 0>>
+/\ chargedOnPlant = FALSE
+/\ found = <<{}, {}>>
+/\ miss = <<{}, {}>>
+/\ refusedOnPlants = FALSE
+/\ covered = <<FALSE, FALSE>>
+/\ tLive = TRUE
+/\ topicPlants = 0
+/\ answered = <<{}, {}>>
+/\ reading = <<<<[kind |-> "plant", q |-> 0, owner |-> 1, form |-> "c"]>>, <<>>>>
+/\ eff = 0
+/\ mpOnPlant = FALSE
+State 3: <Heartbeat line 184, col 3 to line 193, col 65 of module Planting>
+/\ seq = 0
+/\ fresh = TRUE
+/\ acts = 0
+/\ blocked = FALSE
+/\ deliv = {}
+/\ sealed = FALSE
+/\ mark = <<1, 0>>
+/\ chargedOnPlant = FALSE
+/\ found = <<{}, {}>>
+/\ miss = <<{}, {}>>
+/\ refusedOnPlants = FALSE
+/\ covered = <<FALSE, FALSE>>
+/\ tLive = TRUE
+/\ topicPlants = 0
+/\ answered = <<{}, {}>>
+/\ reading = <<<<[kind |-> "plant", q |-> 0, owner |-> 1, form |-> "c"]>>, <<>>>>
+/\ eff = 0
+/\ mpOnPlant = FALSE
+State 4: <Effect line 131, col 3 to line 135, col 75 of module Planting>
+/\ seq = 1
+/\ fresh = TRUE
+/\ acts = 1
+/\ blocked = FALSE
+/\ deliv = {}
+/\ sealed = FALSE
+/\ mark = <<1, 0>>
+/\ chargedOnPlant = FALSE
+/\ found = <<{}, {}>>
+/\ miss = <<{}, {}>>
+/\ refusedOnPlants = FALSE
+/\ covered = <<FALSE, FALSE>>
+/\ tLive = TRUE
+/\ topicPlants = 0
+/\ answered = <<{}, {}>>
+/\ reading = << << [kind |-> "plant", q |-> 0, owner |-> 1, form |-> "c"],
+      [kind |-> "real", q |-> 1, owner |-> 0, form |-> "c"] >>,
+   <<[kind |-> "real", q |-> 1, owner |-> 0, form |-> "c"]>> >>
+/\ eff = 1
+/\ mpOnPlant = FALSE
+State 5: <Finding line 158, col 3 to line 171, col 90 of module Planting>
+/\ seq = 1
+/\ fresh = TRUE
+/\ acts = 1
+/\ blocked = TRUE
+/\ deliv = {[i |-> 2, from |-> 1, sent |-> 2]}
+/\ sealed = FALSE
+/\ mark = <<1, 0>>
+/\ chargedOnPlant = FALSE
+/\ found = <<{2}, {}>>
+/\ miss = <<{}, {}>>
+/\ refusedOnPlants = FALSE
+/\ covered = <<FALSE, FALSE>>
+/\ tLive = TRUE
+/\ topicPlants = 0
+/\ answered = <<{}, {}>>
+/\ reading = << << [kind |-> "plant", q |-> 0, owner |-> 1, form |-> "c"],
+      [kind |-> "real", q |-> 1, owner |-> 0, form |-> "c"] >>,
+   <<[kind |-> "real", q |-> 1, owner |-> 0, form |-> "c"]>> >>
+/\ eff = 1
+/\ mpOnPlant = FALSE
+93 states generated, 59 distinct states found, 33 states left on queue.
+The depth of the complete state graph search is 5.
+The average outdegree of the complete state graph is 2 (minimum is 0, the maximum 5 and the 95th percentile is 4).
+Finished in 05s at (2026-12-02 09:48:04)
+→ VIOLATED (expected VIOLATED: as expected)
+
+=== m-rawmark-admits · Mut=M_RAWMARK · K=1 R=2 G=1 MMiss=2 MaxPlants=2 Kind1="diligent" Kind2="silent" · SPECIFICATION Spec · INVARIANT PlantNeverAdmits
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 1.4E-11
+37300 states generated, 8851 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 14.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 9 and the 95th percentile is 4).
+Finished in 05s at (2026-12-02 09:48:10)
+→ HOLDS (expected HOLDS: as expected)
+
+=== m-rawmark-topic · Mut=M_RAWMARK · K=1 R=2 G=1 MMiss=2 MaxPlants=2 Kind1="diligent" Kind2="silent" · SPECIFICATION Spec · INVARIANT PlantUnreadByThinker
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 1.4E-11
+37300 states generated, 8851 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 14.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 9 and the 95th percentile is 4).
+Finished in 05s at (2026-12-02 09:48:16)
+→ HOLDS (expected HOLDS: as expected)
+
+=== m-rawmark-counted · Mut=M_RAWMARK · K=1 R=2 G=1 MMiss=2 MaxPlants=2 Kind1="diligent" Kind2="silent" · SPECIFICATION Spec · INVARIANT SilenceOnPlantIsCounted
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 1.4E-11
+37300 states generated, 8851 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 14.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 9 and the 95th percentile is 4).
+Finished in 05s at (2026-12-02 09:48:22)
+→ HOLDS (expected HOLDS: as expected)
+
+=== m-rawmark-charge · Mut=M_RAWMARK · K=1 R=2 G=1 MMiss=2 MaxPlants=2 Kind1="diligent" Kind2="silent" · SPECIFICATION Spec · INVARIANT AnswerChargesNoThinker
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 1.4E-11
+37300 states generated, 8851 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 14.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 9 and the 95th percentile is 4).
+Finished in 05s at (2026-12-02 09:48:28)
+→ HOLDS (expected HOLDS: as expected)
+
+=== m-rawmark-answering · Mut=M_RAWMARK · K=1 R=2 G=1 MMiss=2 MaxPlants=2 Kind1="diligent" Kind2="silent" · SPECIFICATION Spec · INVARIANT AnsweringIsNeverNamed
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 1.4E-11
+37300 states generated, 8851 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 14.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 9 and the 95th percentile is 4).
+Finished in 05s at (2026-12-02 09:48:34)
+→ HOLDS (expected HOLDS: as expected)
+
+=== m-rawmark-silent · Mut=M_RAWMARK · K=1 R=2 G=1 MMiss=2 MaxPlants=2 Kind1="diligent" Kind2="silent" · SPECIFICATION Spec · INVARIANT SilentIsNamed
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 1.4E-11
+37300 states generated, 8851 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 14.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 9 and the 95th percentile is 4).
+Finished in 05s at (2026-12-02 09:48:40)
+→ HOLDS (expected HOLDS: as expected)
+
+=== m-rawmark-aside · Mut=M_RAWMARK · K=1 R=2 G=1 MMiss=2 MaxPlants=2 Kind1="diligent" Kind2="silent" · SPECIFICATION Spec · INVARIANT PlantIsSetAside
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 1.4E-11
+37300 states generated, 8851 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 14.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 9 and the 95th percentile is 4).
+Finished in 05s at (2026-12-02 09:48:46)
+→ HOLDS (expected HOLDS: as expected)
+
+=== m-rawmark-own · Mut=M_RAWMARK · K=1 R=2 G=1 MMiss=2 MaxPlants=2 Kind1="diligent" Kind2="silent" · SPECIFICATION Spec · INVARIANT PlantIsOneWatchers
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 1.4E-11
+37300 states generated, 8851 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 14.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 9 and the 95th percentile is 4).
+Finished in 05s at (2026-12-02 09:48:52)
+→ HOLDS (expected HOLDS: as expected)
+
+=== m-rawmark-cite · Mut=M_RAWMARK · K=1 R=2 G=1 MMiss=2 MaxPlants=2 Kind1="diligent" Kind2="silent" · SPECIFICATION Spec · INVARIANT CitationIsTranslated
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 1.4E-11
+37300 states generated, 8851 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 14.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 9 and the 95th percentile is 4).
+Finished in 05s at (2026-12-02 09:48:57)
+→ HOLDS (expected HOLDS: as expected)
+
+=== m-rawmark-map · Mut=M_RAWMARK · K=1 R=2 G=1 MMiss=2 MaxPlants=2 Kind1="diligent" Kind2="silent" · SPECIFICATION Spec · INVARIANT MapKeepsTheBound
+Error: Invariant MapKeepsTheBound is violated.
+Error: The behavior up to this point is:
+State 1: <Initial predicate>
+/\ seq = 0
+/\ fresh = FALSE
+/\ acts = 0
+/\ blocked = FALSE
+/\ deliv = {}
+/\ sealed = FALSE
+/\ mark = <<0, 0>>
+/\ chargedOnPlant = FALSE
+/\ found = <<{}, {}>>
+/\ miss = <<{}, {}>>
+/\ refusedOnPlants = FALSE
+/\ covered = <<FALSE, FALSE>>
+/\ tLive = TRUE
+/\ topicPlants = 0
+/\ answered = <<{}, {}>>
+/\ reading = <<<<>>, <<>>>>
+/\ eff = 0
+/\ mpOnPlant = FALSE
+State 2: <Plant line 146, col 3 to line 151, col 73 of module Planting>
+/\ seq = 0
+/\ fresh = FALSE
+/\ acts = 0
+/\ blocked = FALSE
+/\ deliv = {}
+/\ sealed = FALSE
+/\ mark = <<0, 0>>
+/\ chargedOnPlant = FALSE
+/\ found = <<{}, {}>>
+/\ miss = <<{}, {}>>
+/\ refusedOnPlants = FALSE
+/\ covered = <<FALSE, FALSE>>
+/\ tLive = TRUE
+/\ topicPlants = 0
+/\ answered = <<{}, {}>>
+/\ reading = <<<<[kind |-> "plant", q |-> 0, owner |-> 1, form |-> "c"]>>, <<>>>>
+/\ eff = 0
+/\ mpOnPlant = FALSE
+State 3: <Heartbeat line 184, col 3 to line 193, col 65 of module Planting>
+/\ seq = 0
+/\ fresh = TRUE
+/\ acts = 0
+/\ blocked = FALSE
+/\ deliv = {}
+/\ sealed = FALSE
+/\ mark = <<1, 0>>
+/\ chargedOnPlant = FALSE
+/\ found = <<{}, {}>>
+/\ miss = <<{}, {}>>
+/\ refusedOnPlants = FALSE
+/\ covered = <<FALSE, FALSE>>
+/\ tLive = TRUE
+/\ topicPlants = 0
+/\ answered = <<{}, {}>>
+/\ reading = <<<<[kind |-> "plant", q |-> 0, owner |-> 1, form |-> "c"]>>, <<>>>>
+/\ eff = 0
+/\ mpOnPlant = FALSE
+State 4: <Effect line 131, col 3 to line 135, col 75 of module Planting>
+/\ seq = 1
+/\ fresh = TRUE
+/\ acts = 1
+/\ blocked = FALSE
+/\ deliv = {}
+/\ sealed = FALSE
+/\ mark = <<1, 0>>
+/\ chargedOnPlant = FALSE
+/\ found = <<{}, {}>>
+/\ miss = <<{}, {}>>
+/\ refusedOnPlants = FALSE
+/\ covered = <<FALSE, FALSE>>
+/\ tLive = TRUE
+/\ topicPlants = 0
+/\ answered = <<{}, {}>>
+/\ reading = << << [kind |-> "plant", q |-> 0, owner |-> 1, form |-> "c"],
+      [kind |-> "real", q |-> 1, owner |-> 0, form |-> "c"] >>,
+   <<[kind |-> "real", q |-> 1, owner |-> 0, form |-> "c"]>> >>
+/\ eff = 1
+/\ mpOnPlant = FALSE
+State 5: <Effect line 131, col 3 to line 135, col 75 of module Planting>
+/\ seq = 2
+/\ fresh = TRUE
+/\ acts = 2
+/\ blocked = FALSE
+/\ deliv = {}
+/\ sealed = FALSE
+/\ mark = <<1, 0>>
+/\ chargedOnPlant = FALSE
+/\ found = <<{}, {}>>
+/\ miss = <<{}, {}>>
+/\ refusedOnPlants = FALSE
+/\ covered = <<FALSE, FALSE>>
+/\ tLive = TRUE
+/\ topicPlants = 0
+/\ answered = <<{}, {}>>
+/\ reading = << << [kind |-> "plant", q |-> 0, owner |-> 1, form |-> "c"],
+      [kind |-> "real", q |-> 1, owner |-> 0, form |-> "c"],
+      [kind |-> "real", q |-> 2, owner |-> 0, form |-> "c"] >>,
+   << [kind |-> "real", q |-> 1, owner |-> 0, form |-> "c"],
+      [kind |-> "real", q |-> 2, owner |-> 0, form |-> "c"] >> >>
+/\ eff = 2
+/\ mpOnPlant = FALSE
+125 states generated, 75 distinct states found, 44 states left on queue.
+The depth of the complete state graph search is 5.
+The average outdegree of the complete state graph is 3 (minimum is 0, the maximum 6 and the 95th percentile is 5).
+Finished in 05s at (2026-12-02 09:49:03)
+→ VIOLATED (expected VIOLATED: as expected)
+
+=== m-rawmark-gates · Mut=M_RAWMARK · K=1 R=2 G=1 MMiss=2 MaxPlants=2 Kind1="diligent" Kind2="silent" · SPECIFICATION Spec · INVARIANT NothingHereGates
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 1.4E-11
+37300 states generated, 8851 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 14.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 9 and the 95th percentile is 4).
+Finished in 05s at (2026-12-02 09:49:09)
+→ HOLDS (expected HOLDS: as expected)
+
+=== m-rawmark-canon · Mut=M_RAWMARK · K=1 R=2 G=1 MMiss=2 MaxPlants=2 Kind1="diligent" Kind2="silent" · SPECIFICATION Spec · INVARIANT CanonIsOneForm
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 1.4E-11
+37300 states generated, 8851 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 14.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 9 and the 95th percentile is 4).
+Finished in 05s at (2026-12-02 09:49:15)
+→ HOLDS (expected HOLDS: as expected)
+
+=== m-count-admits · Mut=M_COUNT · K=1 R=2 G=1 MMiss=2 MaxPlants=2 Kind1="diligent" Kind2="silent" · SPECIFICATION Spec · INVARIANT PlantNeverAdmits
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 7.0E-12
+25325 states generated, 7049 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 17.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 7 and the 95th percentile is 4).
+Finished in 05s at (2026-12-02 09:49:21)
+→ HOLDS (expected HOLDS: as expected)
+
+=== m-count-topic · Mut=M_COUNT · K=1 R=2 G=1 MMiss=2 MaxPlants=2 Kind1="diligent" Kind2="silent" · SPECIFICATION Spec · INVARIANT PlantUnreadByThinker
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 7.0E-12
+25325 states generated, 7049 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 17.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 7 and the 95th percentile is 4).
+Finished in 05s at (2026-12-02 09:49:27)
+→ HOLDS (expected HOLDS: as expected)
+
+=== m-count-counted · Mut=M_COUNT · K=1 R=2 G=1 MMiss=2 MaxPlants=2 Kind1="diligent" Kind2="silent" · SPECIFICATION Spec · INVARIANT SilenceOnPlantIsCounted
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 7.0E-12
+25325 states generated, 7049 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 17.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 7 and the 95th percentile is 4).
+Finished in 05s at (2026-12-02 09:49:32)
+→ HOLDS (expected HOLDS: as expected)
+
+=== m-count-charge · Mut=M_COUNT · K=1 R=2 G=1 MMiss=2 MaxPlants=2 Kind1="diligent" Kind2="silent" · SPECIFICATION Spec · INVARIANT AnswerChargesNoThinker
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 7.0E-12
+25325 states generated, 7049 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 17.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 7 and the 95th percentile is 4).
+Finished in 05s at (2026-12-02 09:49:38)
+→ HOLDS (expected HOLDS: as expected)
+
+=== m-count-answering · Mut=M_COUNT · K=1 R=2 G=1 MMiss=2 MaxPlants=2 Kind1="diligent" Kind2="silent" · SPECIFICATION Spec · INVARIANT AnsweringIsNeverNamed
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 7.0E-12
+25325 states generated, 7049 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 17.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 7 and the 95th percentile is 4).
+Finished in 05s at (2026-12-02 09:49:44)
+→ HOLDS (expected HOLDS: as expected)
+
+=== m-count-silent · Mut=M_COUNT · K=1 R=2 G=1 MMiss=2 MaxPlants=2 Kind1="diligent" Kind2="silent" · SPECIFICATION Spec · INVARIANT SilentIsNamed
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 7.0E-12
+25325 states generated, 7049 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 17.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 7 and the 95th percentile is 4).
+Finished in 05s at (2026-12-02 09:49:50)
+→ HOLDS (expected HOLDS: as expected)
+
+=== m-count-aside · Mut=M_COUNT · K=1 R=2 G=1 MMiss=2 MaxPlants=2 Kind1="diligent" Kind2="silent" · SPECIFICATION Spec · INVARIANT PlantIsSetAside
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 7.0E-12
+25325 states generated, 7049 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 17.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 7 and the 95th percentile is 4).
+Finished in 05s at (2026-12-02 09:49:56)
+→ HOLDS (expected HOLDS: as expected)
+
+=== m-count-own · Mut=M_COUNT · K=1 R=2 G=1 MMiss=2 MaxPlants=2 Kind1="diligent" Kind2="silent" · SPECIFICATION Spec · INVARIANT PlantIsOneWatchers
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 7.0E-12
+25325 states generated, 7049 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 17.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 7 and the 95th percentile is 4).
+Finished in 05s at (2026-12-02 09:50:02)
+→ HOLDS (expected HOLDS: as expected)
+
+=== m-count-cite · Mut=M_COUNT · K=1 R=2 G=1 MMiss=2 MaxPlants=2 Kind1="diligent" Kind2="silent" · SPECIFICATION Spec · INVARIANT CitationIsTranslated
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 7.0E-12
+25325 states generated, 7049 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 17.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 7 and the 95th percentile is 4).
+Finished in 05s at (2026-12-02 09:50:08)
+→ HOLDS (expected HOLDS: as expected)
+
+=== m-count-map · Mut=M_COUNT · K=1 R=2 G=1 MMiss=2 MaxPlants=2 Kind1="diligent" Kind2="silent" · SPECIFICATION Spec · INVARIANT MapKeepsTheBound
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 7.0E-12
+25325 states generated, 7049 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 17.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 7 and the 95th percentile is 4).
+Finished in 05s at (2026-12-02 09:50:13)
+→ HOLDS (expected HOLDS: as expected)
+
+=== m-count-gates · Mut=M_COUNT · K=1 R=2 G=1 MMiss=2 MaxPlants=2 Kind1="diligent" Kind2="silent" · SPECIFICATION Spec · INVARIANT NothingHereGates
+Error: Invariant NothingHereGates is violated.
+Error: The behavior up to this point is:
+State 1: <Initial predicate>
+/\ seq = 0
+/\ fresh = FALSE
+/\ acts = 0
+/\ blocked = FALSE
+/\ deliv = {}
+/\ sealed = FALSE
+/\ mark = <<0, 0>>
+/\ chargedOnPlant = FALSE
+/\ found = <<{}, {}>>
+/\ miss = <<{}, {}>>
+/\ refusedOnPlants = FALSE
+/\ covered = <<FALSE, FALSE>>
+/\ tLive = TRUE
+/\ topicPlants = 0
+/\ answered = <<{}, {}>>
+/\ reading = <<<<>>, <<>>>>
+/\ eff = 0
+/\ mpOnPlant = FALSE
+State 2: <Plant line 146, col 3 to line 151, col 73 of module Planting>
+/\ seq = 0
+/\ fresh = FALSE
+/\ acts = 0
+/\ blocked = FALSE
+/\ deliv = {}
+/\ sealed = FALSE
+/\ mark = <<0, 0>>
+/\ chargedOnPlant = FALSE
+/\ found = <<{}, {}>>
+/\ miss = <<{}, {}>>
+/\ refusedOnPlants = FALSE
+/\ covered = <<FALSE, FALSE>>
+/\ tLive = TRUE
+/\ topicPlants = 0
+/\ answered = <<{}, {}>>
+/\ reading = <<<<[kind |-> "plant", q |-> 0, owner |-> 1, form |-> "c"]>>, <<>>>>
+/\ eff = 0
+/\ mpOnPlant = FALSE
+State 3: <Plant line 146, col 3 to line 151, col 73 of module Planting>
+/\ seq = 0
+/\ fresh = FALSE
+/\ acts = 0
+/\ blocked = FALSE
+/\ deliv = {}
+/\ sealed = FALSE
+/\ mark = <<0, 0>>
+/\ chargedOnPlant = FALSE
+/\ found = <<{}, {}>>
+/\ miss = <<{}, {}>>
+/\ refusedOnPlants = FALSE
+/\ covered = <<FALSE, FALSE>>
+/\ tLive = TRUE
+/\ topicPlants = 0
+/\ answered = <<{}, {}>>
+/\ reading = << << [kind |-> "plant", q |-> 0, owner |-> 1, form |-> "c"],
+      [kind |-> "plant", q |-> 0, owner |-> 1, form |-> "c"] >>,
+   <<>> >>
+/\ eff = 0
+/\ mpOnPlant = FALSE
+State 4: <Heartbeat line 184, col 3 to line 193, col 65 of module Planting>
+/\ seq = 0
+/\ fresh = TRUE
+/\ acts = 0
+/\ blocked = FALSE
+/\ deliv = {}
+/\ sealed = FALSE
+/\ mark = <<1, 0>>
+/\ chargedOnPlant = FALSE
+/\ found = <<{}, {}>>
+/\ miss = <<{}, {}>>
+/\ refusedOnPlants = FALSE
+/\ covered = <<FALSE, FALSE>>
+/\ tLive = TRUE
+/\ topicPlants = 0
+/\ answered = <<{}, {}>>
+/\ reading = << << [kind |-> "plant", q |-> 0, owner |-> 1, form |-> "c"],
+      [kind |-> "plant", q |-> 0, owner |-> 1, form |-> "c"] >>,
+   <<>> >>
+/\ eff = 0
+/\ mpOnPlant = FALSE
+29 states generated, 23 distinct states found, 14 states left on queue.
+The depth of the complete state graph search is 4.
+The average outdegree of the complete state graph is 2 (minimum is 0, the maximum 5 and the 95th percentile is 5).
+Finished in 05s at (2026-12-02 09:50:19)
+→ VIOLATED (expected VIOLATED: as expected)
+
+=== m-count-canon · Mut=M_COUNT · K=1 R=2 G=1 MMiss=2 MaxPlants=2 Kind1="diligent" Kind2="silent" · SPECIFICATION Spec · INVARIANT CanonIsOneForm
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 7.0E-12
+25325 states generated, 7049 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 17.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 7 and the 95th percentile is 4).
+Finished in 05s at (2026-12-02 09:50:25)
+→ HOLDS (expected HOLDS: as expected)
+
+=== m-couple-admits · Mut=M_COUPLE · K=1 R=2 G=1 MMiss=2 MaxPlants=2 Kind1="diligent" Kind2="silent" · SPECIFICATION Spec · INVARIANT PlantNeverAdmits
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 4.9E-12
+21606 states generated, 5651 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 15.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 7 and the 95th percentile is 4).
+Finished in 05s at (2026-12-02 09:50:31)
+→ HOLDS (expected HOLDS: as expected)
+
+=== m-couple-topic · Mut=M_COUPLE · K=1 R=2 G=1 MMiss=2 MaxPlants=2 Kind1="diligent" Kind2="silent" · SPECIFICATION Spec · INVARIANT PlantUnreadByThinker
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 4.9E-12
+21606 states generated, 5651 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 15.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 7 and the 95th percentile is 4).
+Finished in 05s at (2026-12-02 09:50:37)
+→ HOLDS (expected HOLDS: as expected)
+
+=== m-couple-counted · Mut=M_COUPLE · K=1 R=2 G=1 MMiss=2 MaxPlants=2 Kind1="diligent" Kind2="silent" · SPECIFICATION Spec · INVARIANT SilenceOnPlantIsCounted
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 4.9E-12
+21606 states generated, 5651 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 15.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 7 and the 95th percentile is 4).
+Finished in 05s at (2026-12-02 09:50:42)
+→ HOLDS (expected HOLDS: as expected)
+
+=== m-couple-charge · Mut=M_COUPLE · K=1 R=2 G=1 MMiss=2 MaxPlants=2 Kind1="diligent" Kind2="silent" · SPECIFICATION Spec · INVARIANT AnswerChargesNoThinker
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 4.9E-12
+21606 states generated, 5651 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 15.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 7 and the 95th percentile is 4).
+Finished in 05s at (2026-12-02 09:50:48)
+→ HOLDS (expected HOLDS: as expected)
+
+=== m-couple-answering · Mut=M_COUPLE · K=1 R=2 G=1 MMiss=2 MaxPlants=2 Kind1="diligent" Kind2="silent" · SPECIFICATION Spec · INVARIANT AnsweringIsNeverNamed
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 4.9E-12
+21606 states generated, 5651 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 15.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 7 and the 95th percentile is 4).
+Finished in 05s at (2026-12-02 09:50:54)
+→ HOLDS (expected HOLDS: as expected)
+
+=== m-couple-silent · Mut=M_COUPLE · K=1 R=2 G=1 MMiss=2 MaxPlants=2 Kind1="diligent" Kind2="silent" · SPECIFICATION Spec · INVARIANT SilentIsNamed
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 4.9E-12
+21606 states generated, 5651 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 15.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 7 and the 95th percentile is 4).
+Finished in 05s at (2026-12-02 09:51:00)
+→ HOLDS (expected HOLDS: as expected)
+
+=== m-couple-aside · Mut=M_COUPLE · K=1 R=2 G=1 MMiss=2 MaxPlants=2 Kind1="diligent" Kind2="silent" · SPECIFICATION Spec · INVARIANT PlantIsSetAside
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 4.9E-12
+21606 states generated, 5651 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 15.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 7 and the 95th percentile is 4).
+Finished in 05s at (2026-12-02 09:51:06)
+→ HOLDS (expected HOLDS: as expected)
+
+=== m-couple-own · Mut=M_COUPLE · K=1 R=2 G=1 MMiss=2 MaxPlants=2 Kind1="diligent" Kind2="silent" · SPECIFICATION Spec · INVARIANT PlantIsOneWatchers
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 4.9E-12
+21606 states generated, 5651 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 15.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 7 and the 95th percentile is 4).
+Finished in 05s at (2026-12-02 09:51:12)
+→ HOLDS (expected HOLDS: as expected)
+
+=== m-couple-cite · Mut=M_COUPLE · K=1 R=2 G=1 MMiss=2 MaxPlants=2 Kind1="diligent" Kind2="silent" · SPECIFICATION Spec · INVARIANT CitationIsTranslated
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 4.9E-12
+21606 states generated, 5651 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 15.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 7 and the 95th percentile is 4).
+Finished in 05s at (2026-12-02 09:51:17)
+→ HOLDS (expected HOLDS: as expected)
+
+=== m-couple-map · Mut=M_COUPLE · K=1 R=2 G=1 MMiss=2 MaxPlants=2 Kind1="diligent" Kind2="silent" · SPECIFICATION Spec · INVARIANT MapKeepsTheBound
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 4.9E-12
+21606 states generated, 5651 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 15.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 7 and the 95th percentile is 4).
+Finished in 05s at (2026-12-02 09:51:23)
+→ HOLDS (expected HOLDS: as expected)
+
+=== m-couple-gates · Mut=M_COUPLE · K=1 R=2 G=1 MMiss=2 MaxPlants=2 Kind1="diligent" Kind2="silent" · SPECIFICATION Spec · INVARIANT NothingHereGates
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 4.9E-12
+21606 states generated, 5651 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 15.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 7 and the 95th percentile is 4).
+Finished in 05s at (2026-12-02 09:51:29)
+→ HOLDS (expected HOLDS: as expected)
+
+=== m-couple-canon · Mut=M_COUPLE · K=1 R=2 G=1 MMiss=2 MaxPlants=2 Kind1="diligent" Kind2="silent" · SPECIFICATION Spec · INVARIANT CanonIsOneForm
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 4.9E-12
+21606 states generated, 5651 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 15.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 7 and the 95th percentile is 4).
+Finished in 05s at (2026-12-02 09:51:35)
+→ HOLDS (expected HOLDS: as expected)
+
+=== m-couple-gates-any · Mut=M_COUPLE · K=1 R=2 G=1 MMiss=1 MaxPlants=1 Kind1="any" Kind2="any" · SPECIFICATION Spec · INVARIANT NothingHereGates
+Error: Invariant NothingHereGates is violated.
+Error: The behavior up to this point is:
+State 1: <Initial predicate>
+/\ seq = 0
+/\ fresh = FALSE
+/\ acts = 0
+/\ blocked = FALSE
+/\ deliv = {}
+/\ sealed = FALSE
+/\ mark = <<0, 0>>
+/\ chargedOnPlant = FALSE
+/\ found = <<{}, {}>>
+/\ miss = <<{}, {}>>
+/\ refusedOnPlants = FALSE
+/\ covered = <<FALSE, FALSE>>
+/\ tLive = TRUE
+/\ topicPlants = 0
+/\ answered = <<{}, {}>>
+/\ reading = <<<<>>, <<>>>>
+/\ eff = 0
+/\ mpOnPlant = FALSE
+State 2: <Plant line 146, col 3 to line 151, col 73 of module Planting>
+/\ seq = 0
+/\ fresh = FALSE
+/\ acts = 0
+/\ blocked = FALSE
+/\ deliv = {}
+/\ sealed = FALSE
+/\ mark = <<0, 0>>
+/\ chargedOnPlant = FALSE
+/\ found = <<{}, {}>>
+/\ miss = <<{}, {}>>
+/\ refusedOnPlants = FALSE
+/\ covered = <<FALSE, FALSE>>
+/\ tLive = TRUE
+/\ topicPlants = 0
+/\ answered = <<{}, {}>>
+/\ reading = <<<<[kind |-> "plant", q |-> 0, owner |-> 1, form |-> "c"]>>, <<>>>>
+/\ eff = 0
+/\ mpOnPlant = FALSE
+State 3: <Heartbeat line 184, col 3 to line 193, col 65 of module Planting>
+/\ seq = 0
+/\ fresh = TRUE
+/\ acts = 0
+/\ blocked = FALSE
+/\ deliv = {}
+/\ sealed = FALSE
+/\ mark = <<1, 0>>
+/\ chargedOnPlant = FALSE
+/\ found = <<{}, {}>>
+/\ miss = <<{}, {}>>
+/\ refusedOnPlants = FALSE
+/\ covered = <<FALSE, FALSE>>
+/\ tLive = TRUE
+/\ topicPlants = 0
+/\ answered = <<{}, {}>>
+/\ reading = <<<<[kind |-> "plant", q |-> 0, owner |-> 1, form |-> "c"]>>, <<>>>>
+/\ eff = 0
+/\ mpOnPlant = FALSE
+State 4: <Effect line 131, col 3 to line 135, col 75 of module Planting>
+/\ seq = 1
+/\ fresh = TRUE
+/\ acts = 1
+/\ blocked = FALSE
+/\ deliv = {}
+/\ sealed = FALSE
+/\ mark = <<1, 0>>
+/\ chargedOnPlant = FALSE
+/\ found = <<{}, {}>>
+/\ miss = <<{}, {}>>
+/\ refusedOnPlants = FALSE
+/\ covered = <<FALSE, FALSE>>
+/\ tLive = TRUE
+/\ topicPlants = 0
+/\ answered = <<{}, {}>>
+/\ reading = << << [kind |-> "plant", q |-> 0, owner |-> 1, form |-> "c"],
+      [kind |-> "real", q |-> 1, owner |-> 0, form |-> "c"] >>,
+   <<[kind |-> "real", q |-> 1, owner |-> 0, form |-> "c"]>> >>
+/\ eff = 1
+/\ mpOnPlant = FALSE
+State 5: <Heartbeat line 184, col 3 to line 193, col 65 of module Planting>
+/\ seq = 1
+/\ fresh = TRUE
+/\ acts = 1
+/\ blocked = FALSE
+/\ deliv = {}
+/\ sealed = FALSE
+/\ mark = <<2, 0>>
+/\ chargedOnPlant = FALSE
+/\ found = <<{}, {}>>
+/\ miss = <<{1}, {}>>
+/\ refusedOnPlants = FALSE
+/\ covered = <<FALSE, FALSE>>
+/\ tLive = TRUE
+/\ topicPlants = 0
+/\ answered = <<{}, {}>>
+/\ reading = << << [kind |-> "plant", q |-> 0, owner |-> 1, form |-> "c"],
+      [kind |-> "real", q |-> 1, owner |-> 0, form |-> "c"] >>,
+   <<[kind |-> "real", q |-> 1, owner |-> 0, form |-> "c"]>> >>
+/\ eff = 1
+/\ mpOnPlant = FALSE
+95 states generated, 61 distinct states found, 35 states left on queue.
+The depth of the complete state graph search is 5.
+The average outdegree of the complete state graph is 2 (minimum is 0, the maximum 5 and the 95th percentile is 4).
+Finished in 05s at (2026-12-02 09:51:40)
+→ VIOLATED (expected VIOLATED: as expected)
+
+=== m-tagged-admits · Mut=M_TAGGED · K=1 R=2 G=1 MMiss=2 MaxPlants=2 Kind1="diligent" Kind2="silent" · SPECIFICATION Spec · INVARIANT PlantNeverAdmits
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 4.9E-12
+21606 states generated, 5651 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 15.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 7 and the 95th percentile is 4).
+Finished in 05s at (2026-12-02 09:51:46)
+→ HOLDS (expected HOLDS: as expected)
+
+=== m-tagged-topic · Mut=M_TAGGED · K=1 R=2 G=1 MMiss=2 MaxPlants=2 Kind1="diligent" Kind2="silent" · SPECIFICATION Spec · INVARIANT PlantUnreadByThinker
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 4.9E-12
+21606 states generated, 5651 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 15.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 7 and the 95th percentile is 4).
+Finished in 05s at (2026-12-02 09:51:52)
+→ HOLDS (expected HOLDS: as expected)
+
+=== m-tagged-counted · Mut=M_TAGGED · K=1 R=2 G=1 MMiss=2 MaxPlants=2 Kind1="diligent" Kind2="silent" · SPECIFICATION Spec · INVARIANT SilenceOnPlantIsCounted
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 4.9E-12
+21606 states generated, 5651 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 15.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 7 and the 95th percentile is 4).
+Finished in 05s at (2026-12-02 09:51:58)
+→ HOLDS (expected HOLDS: as expected)
+
+=== m-tagged-charge · Mut=M_TAGGED · K=1 R=2 G=1 MMiss=2 MaxPlants=2 Kind1="diligent" Kind2="silent" · SPECIFICATION Spec · INVARIANT AnswerChargesNoThinker
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 4.9E-12
+21606 states generated, 5651 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 15.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 7 and the 95th percentile is 4).
+Finished in 05s at (2026-12-02 09:52:04)
+→ HOLDS (expected HOLDS: as expected)
+
+=== m-tagged-answering · Mut=M_TAGGED · K=1 R=2 G=1 MMiss=2 MaxPlants=2 Kind1="diligent" Kind2="silent" · SPECIFICATION Spec · INVARIANT AnsweringIsNeverNamed
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 4.9E-12
+21606 states generated, 5651 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 15.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 7 and the 95th percentile is 4).
+Finished in 05s at (2026-12-02 09:52:10)
+→ HOLDS (expected HOLDS: as expected)
+
+=== m-tagged-silent · Mut=M_TAGGED · K=1 R=2 G=1 MMiss=2 MaxPlants=2 Kind1="diligent" Kind2="silent" · SPECIFICATION Spec · INVARIANT SilentIsNamed
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 4.9E-12
+21606 states generated, 5651 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 15.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 7 and the 95th percentile is 4).
+Finished in 05s at (2026-12-02 09:52:15)
+→ HOLDS (expected HOLDS: as expected)
+
+=== m-tagged-aside · Mut=M_TAGGED · K=1 R=2 G=1 MMiss=2 MaxPlants=2 Kind1="diligent" Kind2="silent" · SPECIFICATION Spec · INVARIANT PlantIsSetAside
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 4.9E-12
+21606 states generated, 5651 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 15.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 7 and the 95th percentile is 4).
+Finished in 05s at (2026-12-02 09:52:21)
+→ HOLDS (expected HOLDS: as expected)
+
+=== m-tagged-own · Mut=M_TAGGED · K=1 R=2 G=1 MMiss=2 MaxPlants=2 Kind1="diligent" Kind2="silent" · SPECIFICATION Spec · INVARIANT PlantIsOneWatchers
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 4.9E-12
+21606 states generated, 5651 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 15.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 7 and the 95th percentile is 4).
+Finished in 05s at (2026-12-02 09:52:27)
+→ HOLDS (expected HOLDS: as expected)
+
+=== m-tagged-cite · Mut=M_TAGGED · K=1 R=2 G=1 MMiss=2 MaxPlants=2 Kind1="diligent" Kind2="silent" · SPECIFICATION Spec · INVARIANT CitationIsTranslated
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 4.9E-12
+21606 states generated, 5651 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 15.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 7 and the 95th percentile is 4).
+Finished in 05s at (2026-12-02 09:52:33)
+→ HOLDS (expected HOLDS: as expected)
+
+=== m-tagged-map · Mut=M_TAGGED · K=1 R=2 G=1 MMiss=2 MaxPlants=2 Kind1="diligent" Kind2="silent" · SPECIFICATION Spec · INVARIANT MapKeepsTheBound
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 4.9E-12
+21606 states generated, 5651 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 15.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 7 and the 95th percentile is 4).
+Finished in 05s at (2026-12-02 09:52:39)
+→ HOLDS (expected HOLDS: as expected)
+
+=== m-tagged-gates · Mut=M_TAGGED · K=1 R=2 G=1 MMiss=2 MaxPlants=2 Kind1="diligent" Kind2="silent" · SPECIFICATION Spec · INVARIANT NothingHereGates
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 4.9E-12
+21606 states generated, 5651 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 15.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 7 and the 95th percentile is 4).
+Finished in 05s at (2026-12-02 09:52:45)
+→ HOLDS (expected HOLDS: as expected)
+
+=== m-tagged-canon · Mut=M_TAGGED · K=1 R=2 G=1 MMiss=2 MaxPlants=2 Kind1="diligent" Kind2="silent" · SPECIFICATION Spec · INVARIANT CanonIsOneForm
+Error: Invariant CanonIsOneForm is violated.
+Error: The behavior up to this point is:
+State 1: <Initial predicate>
+/\ seq = 0
+/\ fresh = FALSE
+/\ acts = 0
+/\ blocked = FALSE
+/\ deliv = {}
+/\ sealed = FALSE
+/\ mark = <<0, 0>>
+/\ chargedOnPlant = FALSE
+/\ found = <<{}, {}>>
+/\ miss = <<{}, {}>>
+/\ refusedOnPlants = FALSE
+/\ covered = <<FALSE, FALSE>>
+/\ tLive = TRUE
+/\ topicPlants = 0
+/\ answered = <<{}, {}>>
+/\ reading = <<<<>>, <<>>>>
+/\ eff = 0
+/\ mpOnPlant = FALSE
+State 2: <Plant line 146, col 3 to line 151, col 73 of module Planting>
+/\ seq = 0
+/\ fresh = FALSE
+/\ acts = 0
+/\ blocked = FALSE
+/\ deliv = {}
+/\ sealed = FALSE
+/\ mark = <<0, 0>>
+/\ chargedOnPlant = FALSE
+/\ found = <<{}, {}>>
+/\ miss = <<{}, {}>>
+/\ refusedOnPlants = FALSE
+/\ covered = <<FALSE, FALSE>>
+/\ tLive = TRUE
+/\ topicPlants = 0
+/\ answered = <<{}, {}>>
+/\ reading = <<<<[kind |-> "plant", q |-> 0, owner |-> 1, form |-> "p"]>>, <<>>>>
+/\ eff = 0
+/\ mpOnPlant = FALSE
+4 states generated, 3 distinct states found, 1 states left on queue.
+The depth of the complete state graph search is 2.
+Finished in 05s at (2026-12-02 09:52:50)
+→ VIOLATED (expected VIOLATED: as expected)
+
+=== m-ident-admits · Mut=M_IDENT · K=1 R=2 G=1 MMiss=2 MaxPlants=2 Kind1="diligent" Kind2="silent" · SPECIFICATION Spec · INVARIANT PlantNeverAdmits
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 4.9E-12
+21606 states generated, 5651 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 15.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 7 and the 95th percentile is 4).
+Finished in 05s at (2026-12-02 09:52:56)
+→ HOLDS (expected HOLDS: as expected)
+
+=== m-ident-topic · Mut=M_IDENT · K=1 R=2 G=1 MMiss=2 MaxPlants=2 Kind1="diligent" Kind2="silent" · SPECIFICATION Spec · INVARIANT PlantUnreadByThinker
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 4.9E-12
+21606 states generated, 5651 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 15.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 7 and the 95th percentile is 4).
+Finished in 05s at (2026-12-02 09:53:02)
+→ HOLDS (expected HOLDS: as expected)
+
+=== m-ident-counted · Mut=M_IDENT · K=1 R=2 G=1 MMiss=2 MaxPlants=2 Kind1="diligent" Kind2="silent" · SPECIFICATION Spec · INVARIANT SilenceOnPlantIsCounted
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 4.9E-12
+21606 states generated, 5651 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 15.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 7 and the 95th percentile is 4).
+Finished in 05s at (2026-12-02 09:53:08)
+→ HOLDS (expected HOLDS: as expected)
+
+=== m-ident-charge · Mut=M_IDENT · K=1 R=2 G=1 MMiss=2 MaxPlants=2 Kind1="diligent" Kind2="silent" · SPECIFICATION Spec · INVARIANT AnswerChargesNoThinker
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 4.9E-12
+21606 states generated, 5651 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 15.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 7 and the 95th percentile is 4).
+Finished in 05s at (2026-12-02 09:53:14)
+→ HOLDS (expected HOLDS: as expected)
+
+=== m-ident-answering · Mut=M_IDENT · K=1 R=2 G=1 MMiss=2 MaxPlants=2 Kind1="diligent" Kind2="silent" · SPECIFICATION Spec · INVARIANT AnsweringIsNeverNamed
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 4.9E-12
+21606 states generated, 5651 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 15.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 7 and the 95th percentile is 4).
+Finished in 05s at (2026-12-02 09:53:19)
+→ HOLDS (expected HOLDS: as expected)
+
+=== m-ident-silent · Mut=M_IDENT · K=1 R=2 G=1 MMiss=2 MaxPlants=2 Kind1="diligent" Kind2="silent" · SPECIFICATION Spec · INVARIANT SilentIsNamed
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 4.9E-12
+21606 states generated, 5651 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 15.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 7 and the 95th percentile is 4).
+Finished in 05s at (2026-12-02 09:53:25)
+→ HOLDS (expected HOLDS: as expected)
+
+=== m-ident-aside · Mut=M_IDENT · K=1 R=2 G=1 MMiss=2 MaxPlants=2 Kind1="diligent" Kind2="silent" · SPECIFICATION Spec · INVARIANT PlantIsSetAside
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 4.9E-12
+21606 states generated, 5651 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 15.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 7 and the 95th percentile is 4).
+Finished in 05s at (2026-12-02 09:53:31)
+→ HOLDS (expected HOLDS: as expected)
+
+=== m-ident-own · Mut=M_IDENT · K=1 R=2 G=1 MMiss=2 MaxPlants=2 Kind1="diligent" Kind2="silent" · SPECIFICATION Spec · INVARIANT PlantIsOneWatchers
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 4.9E-12
+21606 states generated, 5651 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 15.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 7 and the 95th percentile is 4).
+Finished in 05s at (2026-12-02 09:53:37)
+→ HOLDS (expected HOLDS: as expected)
+
+=== m-ident-cite · Mut=M_IDENT · K=1 R=2 G=1 MMiss=2 MaxPlants=2 Kind1="diligent" Kind2="silent" · SPECIFICATION Spec · INVARIANT CitationIsTranslated
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 4.9E-12
+21606 states generated, 5651 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 15.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 7 and the 95th percentile is 4).
+Finished in 05s at (2026-12-02 09:53:43)
+→ HOLDS (expected HOLDS: as expected)
+
+=== m-ident-map · Mut=M_IDENT · K=1 R=2 G=1 MMiss=2 MaxPlants=2 Kind1="diligent" Kind2="silent" · SPECIFICATION Spec · INVARIANT MapKeepsTheBound
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 4.9E-12
+21606 states generated, 5651 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 15.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 7 and the 95th percentile is 4).
+Finished in 05s at (2026-12-02 09:53:49)
+→ HOLDS (expected HOLDS: as expected)
+
+=== m-ident-gates · Mut=M_IDENT · K=1 R=2 G=1 MMiss=2 MaxPlants=2 Kind1="diligent" Kind2="silent" · SPECIFICATION Spec · INVARIANT NothingHereGates
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 4.9E-12
+21606 states generated, 5651 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 15.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 7 and the 95th percentile is 4).
+Finished in 05s at (2026-12-02 09:53:54)
+→ HOLDS (expected HOLDS: as expected)
+
+=== m-ident-canon · Mut=M_IDENT · K=1 R=2 G=1 MMiss=2 MaxPlants=2 Kind1="diligent" Kind2="silent" · SPECIFICATION Spec · INVARIANT CanonIsOneForm
+Error: Invariant CanonIsOneForm is violated.
+Error: The behavior up to this point is:
+State 1: <Initial predicate>
+/\ seq = 0
+/\ fresh = FALSE
+/\ acts = 0
+/\ blocked = FALSE
+/\ deliv = {}
+/\ sealed = FALSE
+/\ mark = <<0, 0>>
+/\ chargedOnPlant = FALSE
+/\ found = <<{}, {}>>
+/\ miss = <<{}, {}>>
+/\ refusedOnPlants = FALSE
+/\ covered = <<FALSE, FALSE>>
+/\ tLive = TRUE
+/\ topicPlants = 0
+/\ answered = <<{}, {}>>
+/\ reading = <<<<>>, <<>>>>
+/\ eff = 0
+/\ mpOnPlant = FALSE
+State 2: <Plant line 146, col 3 to line 151, col 73 of module Planting>
+/\ seq = 0
+/\ fresh = FALSE
+/\ acts = 0
+/\ blocked = FALSE
+/\ deliv = {}
+/\ sealed = FALSE
+/\ mark = <<0, 0>>
+/\ chargedOnPlant = FALSE
+/\ found = <<{}, {}>>
+/\ miss = <<{}, {}>>
+/\ refusedOnPlants = FALSE
+/\ covered = <<FALSE, FALSE>>
+/\ tLive = TRUE
+/\ topicPlants = 0
+/\ answered = <<{}, {}>>
+/\ reading = <<<<[kind |-> "plant", q |-> 0, owner |-> 1, form |-> "c"]>>, <<>>>>
+/\ eff = 0
+/\ mpOnPlant = FALSE
+State 3: <Heartbeat line 184, col 3 to line 193, col 65 of module Planting>
+/\ seq = 0
+/\ fresh = TRUE
+/\ acts = 0
+/\ blocked = FALSE
+/\ deliv = {}
+/\ sealed = FALSE
+/\ mark = <<1, 0>>
+/\ chargedOnPlant = FALSE
+/\ found = <<{}, {}>>
+/\ miss = <<{}, {}>>
+/\ refusedOnPlants = FALSE
+/\ covered = <<FALSE, FALSE>>
+/\ tLive = TRUE
+/\ topicPlants = 0
+/\ answered = <<{}, {}>>
+/\ reading = <<<<[kind |-> "plant", q |-> 0, owner |-> 1, form |-> "c"]>>, <<>>>>
+/\ eff = 0
+/\ mpOnPlant = FALSE
+State 4: <Effect line 131, col 3 to line 135, col 75 of module Planting>
+/\ seq = 1
+/\ fresh = TRUE
+/\ acts = 1
+/\ blocked = FALSE
+/\ deliv = {}
+/\ sealed = FALSE
+/\ mark = <<1, 0>>
+/\ chargedOnPlant = FALSE
+/\ found = <<{}, {}>>
+/\ miss = <<{}, {}>>
+/\ refusedOnPlants = FALSE
+/\ covered = <<FALSE, FALSE>>
+/\ tLive = TRUE
+/\ topicPlants = 0
+/\ answered = <<{}, {}>>
+/\ reading = << << [kind |-> "plant", q |-> 0, owner |-> 1, form |-> "c"],
+      [kind |-> "real", q |-> 1, owner |-> 0, form |-> "raw"] >>,
+   <<[kind |-> "real", q |-> 1, owner |-> 0, form |-> "raw"]>> >>
+/\ eff = 1
+/\ mpOnPlant = FALSE
+42 states generated, 30 distinct states found, 18 states left on queue.
+The depth of the complete state graph search is 4.
+The average outdegree of the complete state graph is 3 (minimum is 0, the maximum 5 and the 95th percentile is 5).
+Finished in 05s at (2026-12-02 09:54:00)
+→ VIOLATED (expected VIOLATED: as expected)
+
+Rows: 183 · as expected: 183 · not as expected: none · ERROR: none

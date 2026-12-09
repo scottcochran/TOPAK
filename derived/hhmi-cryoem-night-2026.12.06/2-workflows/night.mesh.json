@@ -1,0 +1,778 @@
+{
+ "kind": "mesh",
+ "root": "muster",
+ "sinks": [
+  "close"
+ ],
+ "nodes": {
+  "muster": {
+   "seat": "ta1",
+   "principal": "stack-a1",
+   "persona": "ff52df2c92f7e025f721a1f2c0f958b684831ef4499bbf423bf3f2a3e3583bfb",
+   "bundle": "092d94f18585786c1a12a6b3d304195e4585dc17f5fced737bbc73767c507eb6",
+   "confinement": {
+    "digest": "012f834a44347e9204e1a6371f623279c4a71cf8e403c150a2af903ec5970622",
+    "rung": 2
+   },
+   "alphabet": [
+    "Consult",
+    "Report"
+   ],
+   "ttl_ms": 600000,
+   "lineage": "stk-a",
+   "task": "09f5863aa4e86c9ce1d923e7c6a4869a81336dfc7efde37aa4430db57111967c",
+   "task_label": [],
+   "outcomes": [
+    "degraded",
+    "ready"
+   ],
+   "outward": false,
+   "join": "any",
+   "lease": {
+    "count": 4,
+    "ttl_ticks": 10
+   },
+   "observer": {
+    "seat": "wa1",
+    "host": "m1",
+    "lineage": "obs-b"
+   }
+  },
+  "close": {
+   "seat": "ta1",
+   "principal": "stack-a1",
+   "persona": "ff52df2c92f7e025f721a1f2c0f958b684831ef4499bbf423bf3f2a3e3583bfb",
+   "bundle": "092d94f18585786c1a12a6b3d304195e4585dc17f5fced737bbc73767c507eb6",
+   "confinement": {
+    "digest": "012f834a44347e9204e1a6371f623279c4a71cf8e403c150a2af903ec5970622",
+    "rung": 2
+   },
+   "alphabet": [
+    "Consult",
+    "Report"
+   ],
+   "ttl_ms": 600000,
+   "lineage": "stk-a",
+   "task": "3964be48c25fcad0bbf1bee6be00e369ad28098e842487784bc2cce06c02ac6d",
+   "task_label": [],
+   "outcomes": [
+    "closed"
+   ],
+   "outward": false,
+   "join": "any",
+   "lease": {
+    "count": 2,
+    "ttl_ticks": 10
+   },
+   "observer": {
+    "seat": "wa1",
+    "host": "m1",
+    "lineage": "obs-b"
+   }
+  },
+  "m1": {
+   "seat": "tm1",
+   "principal": "stack-m1",
+   "persona": "ff52df2c92f7e025f721a1f2c0f958b684831ef4499bbf423bf3f2a3e3583bfb",
+   "bundle": "092d94f18585786c1a12a6b3d304195e4585dc17f5fced737bbc73767c507eb6",
+   "confinement": {
+    "digest": "012f834a44347e9204e1a6371f623279c4a71cf8e403c150a2af903ec5970622",
+    "rung": 2
+   },
+   "alphabet": [
+    "Actuate",
+    "Consult",
+    "Report"
+   ],
+   "ttl_ms": 3600000,
+   "lineage": "stk-a",
+   "task": "06e1049fe981f598b0998184c4a9e753b08ae0b59b93d846ac2eb8938349568d",
+   "task_label": [],
+   "outcomes": [
+    "aborted",
+    "collecting",
+    "session_complete",
+    "stalled"
+   ],
+   "outward": false,
+   "join": "any",
+   "lease": {
+    "count": 8,
+    "ttl_ticks": 60
+   },
+   "observer": {
+    "seat": "wm1",
+    "host": "p1",
+    "lineage": "obs-b"
+   }
+  },
+  "m2": {
+   "seat": "tm2",
+   "principal": "stack-m2",
+   "persona": "ff52df2c92f7e025f721a1f2c0f958b684831ef4499bbf423bf3f2a3e3583bfb",
+   "bundle": "092d94f18585786c1a12a6b3d304195e4585dc17f5fced737bbc73767c507eb6",
+   "confinement": {
+    "digest": "012f834a44347e9204e1a6371f623279c4a71cf8e403c150a2af903ec5970622",
+    "rung": 2
+   },
+   "alphabet": [
+    "Actuate",
+    "Consult",
+    "Report"
+   ],
+   "ttl_ms": 3600000,
+   "lineage": "stk-a",
+   "task": "aca13fe74909b2d6520ff49bf67d74aa9ec057b7a11eafa35217089f7788c49e",
+   "task_label": [],
+   "outcomes": [
+    "aborted",
+    "collecting",
+    "session_complete",
+    "stalled"
+   ],
+   "outward": false,
+   "join": "any",
+   "lease": {
+    "count": 8,
+    "ttl_ticks": 60
+   },
+   "observer": {
+    "seat": "wm2",
+    "host": "p2",
+    "lineage": "obs-b"
+   }
+  },
+  "p1": {
+   "seat": "tp1",
+   "principal": "stack-p1",
+   "persona": "ff52df2c92f7e025f721a1f2c0f958b684831ef4499bbf423bf3f2a3e3583bfb",
+   "bundle": "092d94f18585786c1a12a6b3d304195e4585dc17f5fced737bbc73767c507eb6",
+   "confinement": {
+    "digest": "012f834a44347e9204e1a6371f623279c4a71cf8e403c150a2af903ec5970622",
+    "rung": 2
+   },
+   "alphabet": [
+    "Actuate",
+    "Consult",
+    "Report"
+   ],
+   "ttl_ms": 3600000,
+   "lineage": "stk-a",
+   "task": "9901ab4aeb5e636b753cc57e82f5a9a7dcde8df3389dcf2938300307b7e4cd15",
+   "task_label": [],
+   "outcomes": [
+    "aborted",
+    "batch_done",
+    "idle"
+   ],
+   "outward": false,
+   "join": "any",
+   "lease": {
+    "count": 8,
+    "ttl_ticks": 60
+   },
+   "observer": {
+    "seat": "wp1",
+    "host": "p2",
+    "lineage": "obs-b"
+   }
+  },
+  "p2": {
+   "seat": "tp2",
+   "principal": "stack-p2",
+   "persona": "ff52df2c92f7e025f721a1f2c0f958b684831ef4499bbf423bf3f2a3e3583bfb",
+   "bundle": "092d94f18585786c1a12a6b3d304195e4585dc17f5fced737bbc73767c507eb6",
+   "confinement": {
+    "digest": "012f834a44347e9204e1a6371f623279c4a71cf8e403c150a2af903ec5970622",
+    "rung": 2
+   },
+   "alphabet": [
+    "Actuate",
+    "Consult",
+    "Report"
+   ],
+   "ttl_ms": 3600000,
+   "lineage": "stk-a",
+   "task": "1a8cbd8afa26b914168912873fd84b7bb4540c12030efcab924d88a7e2db7ec4",
+   "task_label": [],
+   "outcomes": [
+    "aborted",
+    "batch_done",
+    "idle"
+   ],
+   "outward": false,
+   "join": "any",
+   "lease": {
+    "count": 8,
+    "ttl_ticks": 60
+   },
+   "observer": {
+    "seat": "wp2",
+    "host": "p3",
+    "lineage": "obs-b"
+   }
+  },
+  "p3": {
+   "seat": "tp3",
+   "principal": "stack-p3",
+   "persona": "ff52df2c92f7e025f721a1f2c0f958b684831ef4499bbf423bf3f2a3e3583bfb",
+   "bundle": "092d94f18585786c1a12a6b3d304195e4585dc17f5fced737bbc73767c507eb6",
+   "confinement": {
+    "digest": "012f834a44347e9204e1a6371f623279c4a71cf8e403c150a2af903ec5970622",
+    "rung": 2
+   },
+   "alphabet": [
+    "Actuate",
+    "Consult",
+    "Report"
+   ],
+   "ttl_ms": 3600000,
+   "lineage": "stk-a",
+   "task": "ae41fb82c51fd43e6e071e86f97d255f2bfb7bbcb8d4a73f18a9e5a9335f54d7",
+   "task_label": [],
+   "outcomes": [
+    "aborted",
+    "batch_done",
+    "idle"
+   ],
+   "outward": false,
+   "join": "any",
+   "lease": {
+    "count": 8,
+    "ttl_ticks": 60
+   },
+   "observer": {
+    "seat": "wp3",
+    "host": "p4",
+    "lineage": "obs-b"
+   }
+  },
+  "p4": {
+   "seat": "tp4",
+   "principal": "stack-p4",
+   "persona": "ff52df2c92f7e025f721a1f2c0f958b684831ef4499bbf423bf3f2a3e3583bfb",
+   "bundle": "092d94f18585786c1a12a6b3d304195e4585dc17f5fced737bbc73767c507eb6",
+   "confinement": {
+    "digest": "012f834a44347e9204e1a6371f623279c4a71cf8e403c150a2af903ec5970622",
+    "rung": 2
+   },
+   "alphabet": [
+    "Actuate",
+    "Consult",
+    "Report"
+   ],
+   "ttl_ms": 3600000,
+   "lineage": "stk-a",
+   "task": "87abab212f631dd7eba417b6681e78e6625b10263d9f8bf73f9cbff2cba0f3b0",
+   "task_label": [],
+   "outcomes": [
+    "aborted",
+    "batch_done",
+    "handoff_p1",
+    "handoff_p2",
+    "handoff_p3",
+    "idle"
+   ],
+   "outward": false,
+   "join": "any",
+   "lease": {
+    "count": 8,
+    "ttl_ticks": 60
+   },
+   "observer": {
+    "seat": "wp4",
+    "host": "p1",
+    "lineage": "obs-b"
+   }
+  },
+  "a1": {
+   "seat": "ta1",
+   "principal": "stack-a1",
+   "persona": "ff52df2c92f7e025f721a1f2c0f958b684831ef4499bbf423bf3f2a3e3583bfb",
+   "bundle": "092d94f18585786c1a12a6b3d304195e4585dc17f5fced737bbc73767c507eb6",
+   "confinement": {
+    "digest": "012f834a44347e9204e1a6371f623279c4a71cf8e403c150a2af903ec5970622",
+    "rung": 2
+   },
+   "alphabet": [
+    "Actuate",
+    "Consult",
+    "Report"
+   ],
+   "ttl_ms": 3600000,
+   "lineage": "stk-a",
+   "task": "c34f210f760c000359b6477528c90e890fdb588937cc1fbe7703b4bfd9b235c4",
+   "task_label": [],
+   "outcomes": [
+    "complete",
+    "synced"
+   ],
+   "outward": false,
+   "join": "any",
+   "lease": {
+    "count": 8,
+    "ttl_ticks": 60
+   },
+   "observer": {
+    "seat": "wa1",
+    "host": "m1",
+    "lineage": "obs-b"
+   }
+  }
+ },
+ "edges": {
+  "start-m1": {
+   "from": "muster",
+   "to": "m1",
+   "kind": "computed",
+   "guard": {
+    "outcome": {
+     "node": "muster",
+     "any_of": [
+      "degraded",
+      "ready"
+     ]
+    }
+   },
+   "delivery": "handle"
+  },
+  "start-m2": {
+   "from": "muster",
+   "to": "m2",
+   "kind": "computed",
+   "guard": {
+    "outcome": {
+     "node": "muster",
+     "any_of": [
+      "degraded",
+      "ready"
+     ]
+    }
+   },
+   "delivery": "handle"
+  },
+  "start-p1": {
+   "from": "muster",
+   "to": "p1",
+   "kind": "computed",
+   "guard": {
+    "outcome": {
+     "node": "muster",
+     "any_of": [
+      "degraded",
+      "ready"
+     ]
+    }
+   },
+   "delivery": "handle"
+  },
+  "start-p2": {
+   "from": "muster",
+   "to": "p2",
+   "kind": "computed",
+   "guard": {
+    "outcome": {
+     "node": "muster",
+     "any_of": [
+      "degraded",
+      "ready"
+     ]
+    }
+   },
+   "delivery": "handle"
+  },
+  "start-p3": {
+   "from": "muster",
+   "to": "p3",
+   "kind": "computed",
+   "guard": {
+    "outcome": {
+     "node": "muster",
+     "any_of": [
+      "degraded",
+      "ready"
+     ]
+    }
+   },
+   "delivery": "handle"
+  },
+  "start-a1": {
+   "from": "muster",
+   "to": "a1",
+   "kind": "computed",
+   "guard": {
+    "outcome": {
+     "node": "muster",
+     "any_of": [
+      "degraded",
+      "ready"
+     ]
+    }
+   },
+   "delivery": "handle"
+  },
+  "loop-m1": {
+   "from": "m1",
+   "to": "m1",
+   "kind": "computed",
+   "guard": {
+    "any": [
+     {
+      "outcome": {
+       "node": "m1",
+       "any_of": [
+        "collecting",
+        "stalled"
+       ]
+      }
+     },
+     {
+      "end": {
+       "node": "m1",
+       "any_of": [
+        "expired"
+       ]
+      }
+     }
+    ]
+   },
+   "delivery": "handle"
+  },
+  "loop-m2": {
+   "from": "m2",
+   "to": "m2",
+   "kind": "computed",
+   "guard": {
+    "any": [
+     {
+      "outcome": {
+       "node": "m2",
+       "any_of": [
+        "collecting",
+        "stalled"
+       ]
+      }
+     },
+     {
+      "end": {
+       "node": "m2",
+       "any_of": [
+        "expired"
+       ]
+      }
+     }
+    ]
+   },
+   "delivery": "handle"
+  },
+  "loop-p1": {
+   "from": "p1",
+   "to": "p1",
+   "kind": "computed",
+   "guard": {
+    "outcome": {
+     "node": "p1",
+     "any_of": [
+      "batch_done",
+      "idle"
+     ]
+    }
+   },
+   "delivery": "handle"
+  },
+  "spare-p1": {
+   "from": "p1",
+   "to": "p4",
+   "kind": "computed",
+   "guard": {
+    "any": [
+     {
+      "outcome": {
+       "node": "p1",
+       "any_of": [
+        "aborted"
+       ]
+      }
+     },
+     {
+      "end": {
+       "node": "p1",
+       "any_of": [
+        "expired"
+       ]
+      }
+     }
+    ]
+   },
+   "delivery": "handle"
+  },
+  "handoff-p4-p1": {
+   "from": "p4",
+   "to": "p1",
+   "kind": "computed",
+   "guard": {
+    "outcome": {
+     "node": "p4",
+     "any_of": [
+      "handoff_p1"
+     ]
+    }
+   },
+   "delivery": "handle"
+  },
+  "loop-p2": {
+   "from": "p2",
+   "to": "p2",
+   "kind": "computed",
+   "guard": {
+    "outcome": {
+     "node": "p2",
+     "any_of": [
+      "batch_done",
+      "idle"
+     ]
+    }
+   },
+   "delivery": "handle"
+  },
+  "spare-p2": {
+   "from": "p2",
+   "to": "p4",
+   "kind": "computed",
+   "guard": {
+    "any": [
+     {
+      "outcome": {
+       "node": "p2",
+       "any_of": [
+        "aborted"
+       ]
+      }
+     },
+     {
+      "end": {
+       "node": "p2",
+       "any_of": [
+        "expired"
+       ]
+      }
+     }
+    ]
+   },
+   "delivery": "handle"
+  },
+  "handoff-p4-p2": {
+   "from": "p4",
+   "to": "p2",
+   "kind": "computed",
+   "guard": {
+    "outcome": {
+     "node": "p4",
+     "any_of": [
+      "handoff_p2"
+     ]
+    }
+   },
+   "delivery": "handle"
+  },
+  "loop-p3": {
+   "from": "p3",
+   "to": "p3",
+   "kind": "computed",
+   "guard": {
+    "outcome": {
+     "node": "p3",
+     "any_of": [
+      "batch_done",
+      "idle"
+     ]
+    }
+   },
+   "delivery": "handle"
+  },
+  "spare-p3": {
+   "from": "p3",
+   "to": "p4",
+   "kind": "computed",
+   "guard": {
+    "any": [
+     {
+      "outcome": {
+       "node": "p3",
+       "any_of": [
+        "aborted"
+       ]
+      }
+     },
+     {
+      "end": {
+       "node": "p3",
+       "any_of": [
+        "expired"
+       ]
+      }
+     }
+    ]
+   },
+   "delivery": "handle"
+  },
+  "handoff-p4-p3": {
+   "from": "p4",
+   "to": "p3",
+   "kind": "computed",
+   "guard": {
+    "outcome": {
+     "node": "p4",
+     "any_of": [
+      "handoff_p3"
+     ]
+    }
+   },
+   "delivery": "handle"
+  },
+  "loop-p4": {
+   "from": "p4",
+   "to": "p4",
+   "kind": "computed",
+   "guard": {
+    "any": [
+     {
+      "outcome": {
+       "node": "p4",
+       "any_of": [
+        "batch_done",
+        "idle"
+       ]
+      }
+     },
+     {
+      "end": {
+       "node": "p4",
+       "any_of": [
+        "expired"
+       ]
+      }
+     }
+    ]
+   },
+   "delivery": "handle"
+  },
+  "loop-a1": {
+   "from": "a1",
+   "to": "a1",
+   "kind": "computed",
+   "guard": {
+    "any": [
+     {
+      "outcome": {
+       "node": "a1",
+       "any_of": [
+        "synced"
+       ]
+      }
+     },
+     {
+      "end": {
+       "node": "a1",
+       "any_of": [
+        "expired"
+       ]
+      }
+     }
+    ]
+   },
+   "delivery": "handle"
+  },
+  "close-a1": {
+   "from": "a1",
+   "to": "close",
+   "kind": "computed",
+   "guard": {
+    "outcome": {
+     "node": "a1",
+     "any_of": [
+      "complete"
+     ]
+    }
+   },
+   "delivery": "handle"
+  }
+ },
+ "orchestrator": null,
+ "budget": {
+  "n": 96,
+  "per_node": {
+   "muster": 1,
+   "close": 1,
+   "m1": 18,
+   "m2": 18,
+   "p1": 15,
+   "p2": 15,
+   "p3": 15,
+   "p4": 12,
+   "a1": 16
+  }
+ },
+ "topics": {
+  "peer.quality": {
+   "schema": {
+    "slot": {
+     "type": "number"
+    },
+    "square": {
+     "type": "number"
+    },
+    "ctf_res_da": {
+     "type": "number"
+    },
+    "ice": {
+     "type": "enum",
+     "values": [
+      "thin",
+      "ok",
+      "thick"
+     ]
+    }
+   },
+   "reporters": [
+    "thinker"
+   ],
+   "label": "peer-quality",
+   "delivery": "clear",
+   "rate_per_tick": 2,
+   "hear": [
+    "m1",
+    "m2"
+   ]
+  },
+  "peer.batches": {
+   "schema": {
+    "batch": {
+     "type": "number"
+    },
+    "slot": {
+     "type": "number"
+    },
+    "square": {
+     "type": "number"
+    },
+    "movies": {
+     "type": "number"
+    }
+   },
+   "reporters": [
+    "thinker"
+   ],
+   "label": "peer-batches",
+   "delivery": "handle",
+   "rate_per_tick": 4,
+   "hear": [
+    "p1",
+    "p2",
+    "p3",
+    "p4",
+    "a1"
+   ]
+  }
+ }
+}

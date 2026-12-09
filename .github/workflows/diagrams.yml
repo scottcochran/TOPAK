@@ -2,8 +2,9 @@
 # from gov-tla's diagrams.yml (at gov-tla commit ba9a1c2), itself adapted from riemann-diagrams' posters.yml.
 #
 # The generators run under the family's pinned interpreter, Python 3.9 (diagrams/README.md: sum() over floats changed
-# in 3.12, and with it the coordinates). Many diagrams read results files, records and specs at build time; B11 and
-# H9 read theirs with git at PIN_G12 (diagrams/topak/src/lib.py), and every link opens a source at a pinned commit
+# in 3.12, and with it the coordinates). Many diagrams read results files, records and specs at build time; H9
+# reads its files with git at PIN_G12 (diagrams/topak/src/lib.py), as B11 did until 2026.12.02, and every link opens a
+# source at a pinned commit
 # read with git, so the checkout has the full history and the tags. A diagram prints WARNING for an overlap or a link
 # that lands nowhere, ERROR for a module that does not load or an SVG that does not parse, and a NOTE, with exit 1,
 # when a diagram's anchors moved and the committed manifest was stale; a read that fails raises. Any of these fails

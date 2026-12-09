@@ -1,0 +1,21 @@
+# Driver qualification for campaign S-1206: which driver, at which firmware, was tested on each body, and by whom.
+# ILLUSTRATIVE · 2026.12.06. Digests are SHA-256 of a label. No driver exists.
+#
+# The tally pins this file. The instrument bundle carries the same table (I10), and a governor refuses every
+# entry on a body whose driver or firmware is not the row here. The governor lifts both from its own host.
+# A change to a row is a new instrument bundle, a new tally and a new seating.
+
+campaign: S-1206
+standard: "a standard instrument driver, as the Model Hardware Standard's announcement describes one"
+bodies:
+  m1: { device: cryo-tem-300kv, driver: d7492cb21887c47badad36e57ef5035ba9c7275a708b8493bea82942cdd0cee5, firmware: "4.2.1", qualified_by: "instrument vendor's field engineer, witnessed by the facility manager", protocol: "IQ-OQ-cryo-tem-300kv-r3", on: 2026.11.20 }
+  m2: { device: cryo-tem-300kv, driver: d7492cb21887c47badad36e57ef5035ba9c7275a708b8493bea82942cdd0cee5, firmware: "4.2.1", qualified_by: "instrument vendor's field engineer, witnessed by the facility manager", protocol: "IQ-OQ-cryo-tem-300kv-r3", on: 2026.11.20 }
+  p1: { device: gpu-node, driver: 31799762ff9bb9aaea65ee4f29ce8503affea72491b889d2e26656b3f4b13ac1, firmware: "image-2026.11", qualified_by: "facility engineering", protocol: "IQ-OQ-gpu-node-r3", on: 2026.11.20 }
+  p2: { device: gpu-node, driver: 31799762ff9bb9aaea65ee4f29ce8503affea72491b889d2e26656b3f4b13ac1, firmware: "image-2026.11", qualified_by: "facility engineering", protocol: "IQ-OQ-gpu-node-r3", on: 2026.11.20 }
+  p3: { device: gpu-node, driver: 31799762ff9bb9aaea65ee4f29ce8503affea72491b889d2e26656b3f4b13ac1, firmware: "image-2026.11", qualified_by: "facility engineering", protocol: "IQ-OQ-gpu-node-r3", on: 2026.11.20 }
+  p4: { device: gpu-node, driver: 31799762ff9bb9aaea65ee4f29ce8503affea72491b889d2e26656b3f4b13ac1, firmware: "image-2026.11", qualified_by: "facility engineering", protocol: "IQ-OQ-gpu-node-r3", on: 2026.11.20 }
+  a1: { device: archive-head, driver: 37be623f97fe94561bd052a891e9704273240cc63603385f21f1b83982724705, firmware: "7.3.0", qualified_by: "facility engineering", protocol: "IQ-OQ-archive-head-r3", on: 2026.11.20 }
+interlocks:                       # What each driver enforces by itself, below the governor. Declared by the driver, not voted limits
+  cryo-tem-300kv: [emergency_stop, grid_detected_in_gripper, column_valves_state]
+  gpu-node: []
+  archive-head: [destination_reachable]

@@ -1,0 +1,61 @@
+# Charter of plane ap1, the autonomous plane: seven governors, no person, one intent.
+# Voted at ib1 in the campaign tally (tally.s-1206.yaml), and it IS the first intent: "an intent is a
+# charter for one round" (ADR-0060 §2). The schema is closed.
+#
+# The 12 hours are the expiry below. T_tick is 60 s, so 720 periods is 12 hours. The field says tick 719
+# because PlaneClock's NoGrantPastExpiry bounds a grant before (expiry + 1) · T_tick, so 719 keeps every
+# grant inside 12 hours. The count starts when the charter is applied ⟨Q13⟩, and not at the vote.
+plane: ap1
+replicas:
+  protocol: pbft-signed         # Signed messages, so that a governor can check a certificate (ADR-0061 §2)
+  n: 7
+  f: 2
+  certificate: 5
+  members:
+    - { id: m1, key: "ed25519:2d8ab85b973a342606a9f16681fc62fc69a2ed1a220d54b07283f922905980c9" }
+    - { id: m2, key: "ed25519:93024515c4457742cd3929419e3ca82740503a6435f077665905ffe3e4b5e904" }
+    - { id: p1, key: "ed25519:6c9a26772119ccaffa2da355db662471450cbc44d13b7c01c7da6160c1a4bb7a" }
+    - { id: p2, key: "ed25519:0aa8285a1dde9d6cbafcc05c5920605ee6eec46c275298cd5e19511394bf1558" }
+    - { id: p3, key: "ed25519:dcc66512884b43e161419cf940192af3d072ec6b3947eceae70ce5f30c17034b" }
+    - { id: p4, key: "ed25519:0ba0bfe0f0222e61921ff04855786bdc336e09192ba45833e4873c16829a7c0e" }
+    - { id: a1, key: "ed25519:9f675b88c551e7d6d74c8e2ac46fc8f31e64d68b69227d16dbc22d335acca3c6" }
+kind: autonomous
+parent: ib1
+fences:
+  root: { epoch: 1, index: 2388 }
+  ib1: { epoch: 1, index: 641 }
+floor: 01152494b35ab49188d116c24b328dd8e51ed77fade4f3f20ed1c7925b7225bb          # Placeholder, and the same digest at every plane ⟨Q8⟩
+bundles:
+  - { name: standing, revision: 31610608cbd184d4e7592f0f5b99d4b5949d55fb4ac74af28ac89fd76b930d53 }
+  - { name: command, revision: a54d7e8a9984ed57018778ce460153595df1afd1c7877908716da12a6678ec8e }
+  - { name: instrument, revision: 55fff65c3d2d008a66f22e46814413a8bda13f394de4238bde80cd0abcdb5b2c }
+  - { name: campaign, revision: 145820b99a0adc08597b34b48654f7d2f7aa7d6d3e816a16ccbc4e6301640f31 }
+alphabet:
+  actions: [Consult, Actuate, Report]
+  entries:
+    - scope.acquire@abb52670030eef4e1f0f7363a70029a0c93837951386b832f7ca1ed77a1e834a
+    - scope.load_grid@239c17b4ed80fcd2238caba33563adcd0448124fce530801814b3a4b63997ca3
+    - proc.run@1aff9bab379aef3e0b75134f4173a1dfc49d9e25a3d2284f1dcb0dd81162ce13
+    - store.write@99e440764691736f81299e03d69cf8ea556280ecb005ee3bff8ce6de94164fb4
+    - store.replicate@4b19a8de77e3680376b43830680b1906d6d8fef622bc782b8df7f4279de8f2f9
+    - telemetry.push@06f051de488ed20b6284d61ee1b23b3d0d353a983933e604602979896c970683
+    - gov.heartbeat@a07c6c228e3df255a495023df34f6ee321d21886c2fb137c8fec0bb5330f5ab0
+  release_entries:              # Carried out here on a person's act relayed from ib1. Never originated here (FD6, FD7)
+    - scope.discard_grid@c245afc4fd1883f1aa7f5f35f8d5e796f45662c69ab896a9e929414e565caefa
+    - store.delete_raw@0a7064ecc73bc34f18dde835b8d848e8b930d56b8a4a9f89011364051b91a3c4
+    - data.release_external@44f404b5a64cdf04f1873e504376182e375714d8bc7b67083d7df604b62c27d7
+labels: [untrusted, restricted, peer-quality, peer-batches]
+ttlMax: { unit: ticks, reversible: 60, irreversible: 0 }     # 60 ticks is one hour, T_persona's bound. No lease here carries an irreversible entry
+countMax: { reversible: 8, irreversible: 0 }                 # K, the policy floor's value (ADR-0062 §8)
+budget: 96
+kUp: 160
+expiry: { unit: ticks, from_tick: 0, ticks: 719 }
+membership:
+  schedule: [7, 6, 5, 4]
+  capture_floor: 1
+  drop_silent_after_ticks: 20    # 20 minutes unheard before a replica may propose a drop
+  budgets: { 7: 96, 6: 84, 5: 72, 4: 60 }   # ⟨Q17⟩ A smaller plane holds less. A cap on the total issued
+tick: { period_ms: 60000 }
+release: false
+round: 1
+task: 51ede73a81e4aaf499c31bcb24aacd4c76a5508a5df25c81118d05d0dd94e552     # sha256 of 4-mission/plan.rego

@@ -1,0 +1,21 @@
+# presentation: f01c4f221b977edcf716bc4e191a502d0042aacae4fece8bf3671187e2c458a0
+# channel: custodian
+# Fill `channel` (how and by whom this sheet was filled), then decision, ref and note on each line
+# to decide. decision is applied, declined or carried; empty decides nothing;
+# `-` is a same_as row.
+line	id	group	decision	ref	note
+1	group:1	1			
+2	FL-0362	1	applied	commit ba7fefdbee	
+3	FL-0400	1	applied	commit 0a1bc8d3e7	
+4	FL-0575	1	applied	commit 0a1bc8d3e7	
+5	FL-0616	1	applied	commit ba7fefdbee	
+6	FL-0645	1	applied	commit ba7fefdbee	
+7	FL-0757	1	applied	commit 0a1bc8d3e7	
+8	FL-0777	1	applied	commit ba7fefdbee	
+9	group:2	2			
+10	FL-0715	2	applied	commit 0a1bc8d3e7	
+11	FL-0778	2	applied	commit 0a1bc8d3e7	
+12	group:3	3			
+13	FL-0049	3	applied	commit ba7fefdbee	
+14	FL-0195	3	applied	commit ba7fefdbee	
+15	FL-0792	3	applied	commit ba7fefdbee	

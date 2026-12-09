@@ -1,7 +1,88 @@
-"""C1 — Principal, seat, cell: the containment hierarchy from deployment down to the lease."""
-from lib import AMENDED_G11, Canvas
+"""C1 — Principal, seat, cell: the containment hierarchy from deployment down to the lease.
+
+Amended 2026.10.09 against G11 (the `orchestrator` kind, Proposed with ADR-0054; ADR-0053 R4's Lean model).
+Amended 2026.12.02: ADR-0081 (Proposed) would seat two cell Observers in a cell, of three lineages, and ADR-0080
+(Proposed) would have an Observer read a reading of the round topic. Their entries on the accepted records this
+diagram draws are pending and not applied, so the accepted text stays drawn as it is and each entry is marked in
+amber where it would land: ADR-0017 A1, ADR-0016 A3, ADR-0037 A6, ADR-0038 A1 and A2, ADR-0003 A4. PENDING, PROPOSED
+and QUOTED below are compared with the records at build time.
+Brought to pin 532ea06 the same day: the note under the degeneracy table said ADR-0037 A6 was "a note below this
+table and no more", and ADR-0037 R6, a revision to pending A6, gave it a second note, under §5: three pairs of seats
+where that section has one. The sentence is restated from the record; LAST_R and three quotes are added to catch the
+like.
+"""
+import re
+
+import lib
+import modules as M
+from lib import Canvas
 
 ID, SLUG = "C1", "principal-seat-cell"
+
+# What this diagram expects of the entries it draws as pending. Each record's Pending line and its inline
+# `*Pending ⟨An⟩, not applied.` notes must name exactly these tags (in the Pending line's order): when one is
+# applied, withdrawn or added the build stops, until the diagram is read against the record again.
+PENDING = {
+    "ADR-0017": ("A1",),         # three lineages where the decision says two (with ADR-0081)
+    "ADR-0016": ("A3",),         # §5: seat distinctness over every pair of seats in a cell (with ADR-0081)
+    # A6: a pointer below §8's table to D-0081-1, and since R6 three pairs where §5 has one; A5: `orchestrator`
+    "ADR-0037": ("A6", "A5"),
+    "ADR-0038": ("A1", "A2"),    # A1: `W(p)` over a read on the reading (ADR-0080); A2: two cell Observers (ADR-0081)
+    "ADR-0003": ("A4",),         # no `observer` seat reads a round topic itself (with ADR-0080)
+}
+# The words this diagram takes from those notes: each must be in its record as written.
+QUOTED = {
+    "ADR-0017": ('"requires three lineages"', "(ADR-0081 §2, Proposed)"),
+    "ADR-0016": ("Within a cell, the Personas of every two seats must differ by lineage",
+                 "the Observers' from each other", "(ADR-0081 §2, Proposed)"),
+    "ADR-0037": ('D-0037-1\'s parameter, "1 or more → 0", stands',
+                 "a cell with one cell Observer is declared as ADR-0081's D-0081-1", "No row here changes",
+                 # the note History row R6 added under §5, and the row
+                 "*Pending ⟨A6⟩, not applied. **Three pairs where this section has one** (ADR-0081 §2, Proposed; "
+                 "ADR-0016 A3). With two cell Observers a cell has three pairs of seats to cover",
+                 'This section\'s heading and its "exactly one pair to cover in each cell" would read three',
+                 "| R6 | Revision (to pending A6) | **A6 reaches §5.**"),
+    "ADR-0038": ("Two cell Observers per cell is the archetype value (ADR-0081's D-0081-1 counts down from it, and "
+                 "ADR-0037's D-0037-1 from one)", "(ADR-0081 §1, Proposed)",
+                 "read authorization on the reading of `p`'s current round topic (ADR-0080 §5)"),
+    "ADR-0003": ("its lease carries no read authorization on the topic", "(ADR-0080 §5, Proposed)"),
+    "ADR-0081": ('As the records stand, "a second Observer of the first\'s lineage satisfies every rule"',
+                 "Cell Observers in a cell: two → one. **The archetype as accepted today, and the reference**"),
+}
+# The Proposed records those entries depend on, named here as Proposed (None: at whatever revision).
+PROPOSED = {"ADR-0080": None, "ADR-0081": None}
+LAST_R = {"ADR-0037": "R6"}     # an accepted record's last R row: R6 revises pending A6 (under §8's table)
+PEND = "[[amber|pending, not applied]]"
+
+
+def _expect():
+    """Compare PENDING, PROPOSED and QUOTED with the records as they are at the pin (and in the tree)."""
+    for rec in sorted(set(PENDING) | set(PROPOSED) | set(QUOTED)):
+        rel = f"decisions/{rec}.md"
+        t = M.text(rel)
+        if rec in PENDING:
+            m = re.search(r"^\*\*Pending:\*\* (.+?)(?=\n\*\*[A-Z]|\n\n|\n---)", t, re.M | re.S)
+            line = tuple(re.findall(r"\*\*([AE]\d+)\*\*, drafted", m.group(1))) if m else None
+            notes = sorted(set(re.findall(r"^\*Pending ⟨([AE]\d+)⟩, not applied\.", t, re.M)))
+            if line != PENDING[rec] or notes != sorted(PENDING[rec]):
+                raise M.CorpusError(f"{rel}: {ID} expects {PENDING[rec]} pending; the Pending line names {line} and "
+                                    f"the inline notes {notes}: read the record again and amend {ID}")
+        if rec in PROPOSED:
+            st = re.search(r"^\*\*Status:\*\* (\w+)", t, re.M)
+            revs = re.findall(r"^\| (R\d+) \|", t[t.index("\n## History"):], re.M)
+            if not st or st.group(1) != "Proposed" or (PROPOSED[rec] and revs[-1:] != [PROPOSED[rec]]):
+                raise M.CorpusError(f"{rel}: {ID} expects it Proposed, at {PROPOSED[rec] or 'any revision'}; its "
+                                    f"Status line says {st and st.group(1)} and its last revision is {revs[-1:]}: "
+                                    f"read the record again and amend {ID}")
+        if rec in LAST_R:
+            revs = re.findall(r"^\| (R\d+) \|", t[t.index("\n## History"):], re.M)
+            if revs[-1:] != [LAST_R[rec]]:
+                raise M.CorpusError(f"{rel}: {ID} expects its last R row to be {LAST_R[rec]}, and it is "
+                                    f"{revs[-1:]}: read the new row and what it changed, and amend {ID}")
+        flat = " ".join(t.split())
+        for q in QUOTED.get(rec, ()):
+            if q not in flat:
+                raise M.CorpusError(f"{rel}: {ID} takes {q!r} from it, and the record no longer says it")
 
 
 def build():
@@ -12,7 +93,11 @@ def build():
                "evictability by an authority other than itself (ADR-0002 A2). Since Batch 34 there are **five seat kinds**: "
                "`operator` and `emergency` are held only by people, and both rest on records ratified **provisional** "
                "(ADR-0037 A3, A4; ADR-0050; ADR-0052). A sixth, `orchestrator`, is **Proposed** with ADR-0054 (ADR-0037 A5, "
-               "pending): the one cell that chooses among a workflow's enabled edges (C9).",
+               "pending): the one cell that chooses among a workflow's enabled edges (C9). **Since G12, pending and "
+               "not applied**: ADR-0081 (Proposed, 2026.12.02) would seat two cell Observers in every cell, of three "
+               "lineages independent pair by pair, and ADR-0080 (Proposed) would have an Observer read a reading of "
+               "the round topic. What is drawn is the accepted text; each pending entry is marked in amber where it "
+               "would land, and E6 draws ADR-0081's design.",
                3000, "ToO rev 15 §1, §2.4, §2.5, §2.8, §2.9, §2.10, §2.11, §3.3, §5.1, §7.5, §7.10; ADR-0054 §3, §6 "
                "(Proposed); ADR-0037 A5, ADR-0039 A3 (pending); ADR-0053 R4; ADR-0002 A2; ADR-0037 §1–§8 "
                "(R1–R5, A1, A2, A3, A4, B12, B20, B22, B34); ADR-0038 §1–§7; ADR-0043 §1, §2, §5, A1; ADR-0031 §1, §2, §5, "
@@ -20,9 +105,14 @@ def build():
                "ADR-0045 T-0045-26, T-0045-32, A1; ADR-0048 §2; ADR-0050 §1–§3, §6, §9; ADR-0051 (Proposed); ADR-0052 §1–§4; "
                "spec/Seats.tla and spec/Seats-results-2026.09.29.txt; spec/Seats_proof.tla, "
                "Seats-proof-results-2026.10.02.txt and Seats-proof-cert-results-2026.10.04.txt; ADR-0037 B25; ADR-0046 A1; "
-               "ADR-0033 A7 (B29), A11, A12; mechanism topak-core rules.rs (`SeatDecl`), types.rs (`SeatKind`), "
+               "ADR-0033 A7 (B29), A11, A12; pending, with ADR-0081 §1, §2, §8 "
+               "(Proposed): ADR-0017 A1, ADR-0016 A3, ADR-0037 A6 (and History R6, a revision to it), ADR-0038 A2, "
+               "each with its Pending line; pending, "
+               "with ADR-0080 §5 (Proposed): ADR-0038 A1, ADR-0003 A4; "
+               "mechanism topak-core rules.rs (`SeatDecl`), types.rs (`SeatKind`), "
                "control.rs (`Seating`); G10 §1.2, §3, §7 items 40, 43, 64, 85; G11 §1.1, §2.3, §7 items 41, 97, 101, 106")
-    c.note = AMENDED_G11
+    c.note = lib.AMENDED_1202
+    _expect()
     X0, X1 = c.x0, c.x1
     y = c.y
 
@@ -180,7 +270,13 @@ def build():
               "(ADR-0038 §2).",
               "Consumes the Reader's facts; any finding is its own, under its lease, **deny-only**.",
               "Never on a device with the Thinker it watches (ADR-0038 §4).",
-              "In Run its lease must outlast the Thinker's to reach the seal (ADR-0043 §5)."]
+              "In Run its lease must outlast the Thinker's to reach the seal (ADR-0043 §5).",
+              "[[amber|Pending, not applied: two per cell, of three lineages.]] ADR-0081 (Proposed) would seat a "
+              "second cell Observer here, each of the three Personas differing from the other two by lineage "
+              "(ADR-0016 A3; ADR-0017 A1; ADR-0038 A2). One per cell is the accepted text. E6 draws the design.",
+              "[[amber|Pending, not applied: a read on the reading.]] Its lease would hold a read authorization on "
+              "the reading of the round topic, which a reading stage delivers, and none on the topic (ADR-0038 A1; "
+              "ADR-0003 A4; with ADR-0080, Proposed)."]
     hl = c.card(0, 0, wl, "Listener · stage", body_l, size=13.5, draw=False)
     ht = c.card(0, 0, wt, "Thinker · seat `thinker`", body_t, size=13.5, draw=False)
     hr = c.card(0, 0, wr, "Reader · stage", body_r, size=13.5, draw=False)
@@ -315,6 +411,12 @@ def build():
             "Correlation across cells from shared Personas is the correlator's concern (ADR-0023 §5).",
             "**Across cells, Proposed**: along a workflow's clear edges the two Thinkers must be independent, checked "
             "at the tally; every deployment declares it instead today (ADR-0054 §6; ADR-0035 R8; D-0054-1).",
+            "[[amber|ADR-0017 A1]], " + PEND + " (with ADR-0081 §2, Proposed): \"requires two lineages\" would read "
+            "\"requires three lineages\", for a Thinker and its two cell Observers, pair by pair.",
+            "[[amber|ADR-0016 A3]], " + PEND + " (with ADR-0081 §2, Proposed): §5's predicate would be over every "
+            "pair of seats in a cell, the Thinker's Persona from each Observer's and the Observers' from each other. "
+            "As the records stand, a second Observer of the first's lineage satisfies every rule (ADR-0081 §2). "
+            "The whole design is E6's.",
         ]),
         ("Checked (ADR-0037 R5, 2026.09.29), proved (B25), certified", "blue", [
             "`spec/Seats.tla`: `OnlyThinkersAuthor` and `OneSeatPerPrincipal` hold (6,656 states); `M_KIND` breaks "
@@ -409,9 +511,23 @@ def build():
          "**No safety theorem.** Property lost: decoder faithfulness is auditable after the fact; the record keeps "
          "the typed action and not what the model emitted", "No participant changes type"],
     ], size=14, accent="red")
-    y += max(t1, t2) + 30
+    y += max(t1, t2) + 14
+    # the pending notes, each under the table it would be read beside (drawn 2026.12.02)
+    n1 = c.para(X0, y, half,
+                "[[amber|ADR-0038 A2]], " + PEND + " (with ADR-0081 §1, Proposed): **two** cell Observers per cell "
+                "would be the archetype value in ADR-0038 §5, where this table draws the accepted one `observer` "
+                "seat per cell. E6 draws the design.", 14, "ink")
+    n2 = c.para(X0 + half + 40, y, half,
+                "[[amber|ADR-0037 A6]], " + PEND + " (with ADR-0081 §1 and §8, Proposed): a note below this table. "
+                "No row here changes, and D-0037-1's parameter, \"1 or more → 0\", stands; a cell "
+                "with one cell Observer would be declared as ADR-0081's D-0081-1, which is the archetype as accepted "
+                "today. Since R6 (2026.12.02, a revision to the pending entry, with ADR-0081 §2) A6 has a second "
+                "note, under §5: with two cell Observers a cell has three pairs of seats to cover, and §5's "
+                "\"exactly one pair to cover in each cell\" would read three.", 14, "ink")
+    y += max(n1, n2) + 24
     c.para(X0, y, X1 - X0,
-           "Every row writes \"none\" under \"theorems voided\" and states the real loss in prose: ADR-0023 §6's schema "
-           "has no \"properties lost\" field (ADR-0037 finding 6; G10 item 40, as at G9). The Reader's admitting use is owed to "
-           "ADR-0045 T-0045-26, a trust root at rung 3 only, which no theorem cites yet.", 14, "muted")
+           "Every row writes \"none\" under \"theorems voided\" and states the real loss in prose: ADR-0023 §6's "
+           "schema has no \"properties lost\" field (ADR-0037 finding 6; G10 item 40, as at G9). The Reader's "
+           "admitting use is owed to ADR-0045 T-0045-26, a trust root at rung 3 only, which no theorem cites yet.",
+           14, "muted")
     return c

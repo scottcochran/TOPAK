@@ -1,0 +1,66 @@
+editor results · 2026.12.04 · for ADR-0082 §10 (Proposed)
+commit                      fdb366dfc2cace0089d70b8f3d35c471dc7aa91e
+editor/ differs from it     no
+mechanism/ differs from it  yes
+rustc                       rustc 1.97.0 (2d8144b78 2026-07-07)
+node                        v22.23.5
+playwright                  1.63.0
+
+digests, first 16 hex of SHA-256
+  5cf0d0181c8a70c7  editor/package-lock.json
+  20b0d3ce4ba7197e  editor/wasm/Cargo.lock
+  7df960ad305fff0e  editor/wasm/src/lib.rs
+  271cbbbf2913f37c  editor/fixtures/expected.json
+  4870d53887156a7d  editor/src/generated/topak_editor_check.wasm
+  c76a4501d632897d  mechanism/Cargo.lock
+  6f3ec5a3401e92e9  mechanism/crates/topak-core/src/workflow.rs
+  9052f7a910657449  mechanism/crates/topak-core/src/types.rs
+
+== 1. cd wasm && cargo test --locked
+   the fixtures are what the reference's test support and the native checks produce
+test the_two_reference_workflows_load_and_each_defect_is_reported ... ok
+test the_canonical_bytes_are_a_fixed_point_with_the_digest_shown ... ok
+test the_fixtures_are_the_references_and_the_reports_are_as_written ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+
+== 2. npm test
+   the WebAssembly module gives the native report on every fixture; edits give files the reference judges
+ok 1 - every fixture has an expected report, and the other way round
+ok 2 - dag: the page's module reports what the native build reported
+ok 3 - defect-chosen-edge-no-orchestrator: the page's module reports what the native build reported
+ok 4 - defect-clear-edge-one-lineage: the page's module reports what the native build reported
+ok 5 - defect-cycle-in-dag: the page's module reports what the native build reported
+ok 6 - defect-mesh-without-budget: the page's module reports what the native build reported
+ok 7 - defect-not-json: the page's module reports what the native build reported
+ok 8 - defect-overlay-field: the page's module reports what the native build reported
+ok 9 - defect-seat-not-declared: the page's module reports what the native build reported
+ok 10 - mesh: the page's module reports what the native build reported
+ok 11 - with no rules no load check is run, and the report says so
+ok 12 - the module survives many calls and a large input
+ok 13 - opening and writing a file back changes nothing the reference reads
+ok 14 - a rename reaches the root, the sinks, the edges, the guards and the budget
+ok 15 - removing a node removes its edges and its place in the sinks and the budget
+ok 16 - drawing a cycle in a dag does not make it a mesh: the reference refuses it
+ok 17 - changing the kind is explicit, and carries the budget with it
+ok 18 - a new edge is computed, always enabled, and by handle
+ok 19 - a new node parses, and its empty digests are malformed, not unresolved
+ok 20 - a digest is resolved only by an entry of its own kind
+ok 21 - a guard reads as words
+ok 22 - a file with a field the reference does not know can be drawn and is not accepted
+# tests 22
+# pass 22
+# fail 0
+
+== 3. npm run smoke, on the built page
+   in a browser
+ok  the page starts, with a draft banner and no control named run, deploy, load, grant, vote or approve
+ok  the reference's dag opens: 4 nodes, 4 edges, 2 chosen, the load check reports nothing, the digest is the native one
+ok  what it saves is accepted by Definition::parse and check, and has the digest it displayed
+ok  a saved file, opened and saved again, is the same bytes
+ok  drawing a cycle in a dag leaves it a dag, and the reference's refusal is shown
+ok  changing the kind is an explicit act that carries a budget, and the cycle is then allowed
+ok  the reference's mesh opens and saves, with the native digest
+ok  an edit made from the outline and the forms alone reaches the file, and the reference judges the result
+ok  a mesh with the overlay's lease field is drawn, shown as refused at parse, not checked, and not savable as a workflow
+ok  no console error, and no request to any origin but the page's own
+10 steps passed.

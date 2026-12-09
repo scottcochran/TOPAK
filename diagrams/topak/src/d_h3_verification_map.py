@@ -7,6 +7,8 @@ from d_h7_lean_route import ENC, PKGS, read_pin, read_results
 from d_h8_overlay_verification import MODS, SPEC, digest, read_cert, read_proof, read_record, read_rows, read_tlc
 
 ID, SLUG = "H3", "verification-map"
+# The module a name written here is of, where another module defines the same name: `NeverNamed` is also a witness of `Planting.tla` since 2026.12.02.
+NAME_FILES = ("spec/Correlator.tla",)
 
 CERT = "[[teal|certified]]"
 NOCERT = "[[red|not certified]]"

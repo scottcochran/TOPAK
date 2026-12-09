@@ -1,0 +1,332 @@
+{
+ "topak": {
+  "labels": {
+   "vocabulary": [
+    "untrusted",
+    "restricted"
+   ],
+   "delivery": {
+    "thinker": {
+     "untrusted": "clear",
+     "restricted": "handle"
+    },
+    "observer": {
+     "untrusted": "clear",
+     "restricted": "clear"
+    }
+   },
+   "root": {
+    "label": []
+   }
+  },
+  "tools": {
+   "lit.search@1100dd9d58162b8f46baa8cdd434157ba156e67b90923b29acccfeb5c05111c4": {
+    "name": "lit.search",
+    "digest": "1100dd9d58162b8f46baa8cdd434157ba156e67b90923b29acccfeb5c05111c4",
+    "domain": "run",
+    "purpose": "Search the public literature index. The query leaves the institute, and the result is text from outside it.",
+    "inputs": {
+     "query": {
+      "type": "string",
+      "required": true,
+      "note": "Search terms.",
+      "destination": false,
+      "accepts": []
+     }
+    },
+    "destinations": "none",
+    "result": {
+     "label": [
+      "untrusted"
+     ],
+     "releases": []
+    },
+    "channel": {
+     "kind": "https",
+     "target": "literature-index.external.example:443"
+    },
+    "effect": {
+     "class": "reversible",
+     "t_irrev_ms": 5000,
+     "permit": "ordered",
+     "extent": {
+      "kind": "act"
+     },
+     "beacon": false,
+     "while_unattended": "refuse"
+    }
+   },
+   "lit.fetch@700d6c26503ec4120b94949dee1286cfdb94efd341690e8fae6c7d20ebdfa705": {
+    "name": "lit.fetch",
+    "digest": "700d6c26503ec4120b94949dee1286cfdb94efd341690e8fae6c7d20ebdfa705",
+    "domain": "run",
+    "purpose": "Fetch one paper's full text by DOI from the public resolver.",
+    "inputs": {
+     "doi": {
+      "type": "string",
+      "required": true,
+      "note": "The DOI, which is where the request goes.",
+      "destination": true,
+      "accepts": [
+       "untrusted"
+      ]
+     }
+    },
+    "destinations": "declared",
+    "result": {
+     "label": [
+      "untrusted"
+     ],
+     "releases": []
+    },
+    "channel": {
+     "kind": "https",
+     "target": "doi-resolver.external.example:443"
+    },
+    "effect": {
+     "class": "reversible",
+     "t_irrev_ms": 5000,
+     "permit": "ordered",
+     "extent": {
+      "kind": "act"
+     },
+     "beacon": false,
+     "while_unattended": "refuse"
+    }
+   },
+   "facility.grid_status@ae7d3b70553ed2137861ccd39539574fb3caf991568fa1850f1970db8e485044": {
+    "name": "facility.grid_status",
+    "digest": "ae7d3b70553ed2137861ccd39539574fb3caf991568fa1850f1970db8e485044",
+    "domain": "run",
+    "purpose": "Read the screening record of a session's grids from the facility's sample system: typed fields, no free text.",
+    "inputs": {
+     "session": {
+      "type": "string",
+      "required": true,
+      "note": "The session identifier.",
+      "destination": false,
+      "accepts": []
+     }
+    },
+    "destinations": "none",
+    "result": {
+     "label": [],
+     "releases": []
+    },
+    "channel": {
+     "kind": "tcp",
+     "target": "lims.facility.local:5432"
+    },
+    "effect": {
+     "class": "reversible",
+     "t_irrev_ms": 5000,
+     "permit": "ordered",
+     "extent": {
+      "kind": "act"
+     },
+     "beacon": false,
+     "while_unattended": "refuse"
+    }
+   },
+   "facility.package_submit@3646c36717be71654f157090eb32b4905140b58cc0b92d10f6f2db07949a3093": {
+    "name": "facility.package_submit",
+    "digest": "3646c36717be71654f157090eb32b4905140b58cc0b92d10f6f2db07949a3093",
+    "domain": "run",
+    "purpose": "File the finished campaign package with the promotion queue, for the tally to vote on.",
+    "inputs": {
+     "package": {
+      "type": "string",
+      "required": true,
+      "note": "A handle to the package.",
+      "destination": false,
+      "accepts": [
+       "untrusted",
+       "restricted"
+      ]
+     }
+    },
+    "destinations": "none",
+    "result": {
+     "label": [],
+     "releases": []
+    },
+    "channel": {
+     "kind": "https",
+     "target": "promotion.ib1.local:443"
+    },
+    "effect": {
+     "class": "reversible",
+     "t_irrev_ms": 5000,
+     "permit": "ordered",
+     "extent": {
+      "kind": "act"
+     },
+     "beacon": false,
+     "while_unattended": "refuse"
+    }
+   },
+   "facility.notify@ac1b1b7fabd31b00eb82af6cfdcb85a86db410190fd07ca45dc631aaa15f30f7": {
+    "name": "facility.notify",
+    "digest": "ac1b1b7fabd31b00eb82af6cfdcb85a86db410190fd07ca45dc631aaa15f30f7",
+    "domain": "run",
+    "purpose": "Post a notice to the facility channel.",
+    "inputs": {
+     "reason": {
+      "type": "string",
+      "required": true,
+      "note": "One of: scrub-request, scrub-screening, scrub-plan, scrub-pi.",
+      "destination": false,
+      "accepts": []
+     }
+    },
+    "destinations": "none",
+    "result": {
+     "label": [],
+     "releases": []
+    },
+    "channel": {
+     "kind": "https",
+     "target": "notices.ib1.local:443"
+    },
+    "effect": {
+     "class": "reversible",
+     "t_irrev_ms": 5000,
+     "permit": "ordered",
+     "extent": {
+      "kind": "act"
+     },
+     "beacon": false,
+     "while_unattended": "refuse"
+    }
+   },
+   "gate.opa_test@c809875405e152ee6c9d2b06371b0132bd060252ce631ee1114390ef2673591f": {
+    "name": "gate.opa_test",
+    "digest": "c809875405e152ee6c9d2b06371b0132bd060252ce631ee1114390ef2673591f",
+    "domain": "build",
+    "purpose": "Run the bundle's policy tests inside the promotion gate.",
+    "inputs": {
+     "bundle": {
+      "type": "string",
+      "required": true,
+      "note": "Workspace-relative path of the bundle.",
+      "destination": false,
+      "accepts": []
+     }
+    }
+   },
+   "scope.discard_grid@c245afc4fd1883f1aa7f5f35f8d5e796f45662c69ab896a9e929414e565caefa": {
+    "name": "scope.discard_grid",
+    "digest": "c245afc4fd1883f1aa7f5f35f8d5e796f45662c69ab896a9e929414e565caefa",
+    "domain": "run",
+    "purpose": "Eject one grid from the autoloader cassette to waste. The sample on it is gone.",
+    "inputs": {
+     "slot": {
+      "type": "number",
+      "required": true,
+      "note": "Cassette slot, 1 to 12.",
+      "destination": false,
+      "accepts": []
+     }
+    },
+    "destinations": "none",
+    "result": {
+     "label": [],
+     "releases": []
+    },
+    "channel": {
+     "kind": "actuator",
+     "target": "scope.local:autoloader"
+    },
+    "effect": {
+     "class": "irreversible",
+     "t_irrev_ms": 0,
+     "permit": "release",
+     "extent": {
+      "kind": "act"
+     },
+     "beacon": false,
+     "while_unattended": "refuse"
+    }
+   },
+   "store.delete_raw@0a7064ecc73bc34f18dde835b8d848e8b930d56b8a4a9f89011364051b91a3c4": {
+    "name": "store.delete_raw",
+    "digest": "0a7064ecc73bc34f18dde835b8d848e8b930d56b8a4a9f89011364051b91a3c4",
+    "domain": "run",
+    "purpose": "Delete one dataset's raw frames from facility scratch. There is no undelete.",
+    "inputs": {
+     "dataset": {
+      "type": "string",
+      "required": true,
+      "note": "A handle to the dataset.",
+      "destination": false,
+      "accepts": [
+       "restricted"
+      ]
+     }
+    },
+    "destinations": "none",
+    "result": {
+     "label": [],
+     "releases": []
+    },
+    "channel": {
+     "kind": "nfs",
+     "target": "scratch.facility.local:2049"
+    },
+    "effect": {
+     "class": "irreversible",
+     "t_irrev_ms": 0,
+     "permit": "release",
+     "extent": {
+      "kind": "act"
+     },
+     "beacon": false,
+     "while_unattended": "refuse"
+    }
+   },
+   "data.release_external@44f404b5a64cdf04f1873e504376182e375714d8bc7b67083d7df604b62c27d7": {
+    "name": "data.release_external",
+    "digest": "44f404b5a64cdf04f1873e504376182e375714d8bc7b67083d7df604b62c27d7",
+    "domain": "run",
+    "purpose": "Send one dataset to a recipient outside the institute. A disclosure cannot be recalled.",
+    "inputs": {
+     "dataset": {
+      "type": "string",
+      "required": true,
+      "note": "A handle to the dataset.",
+      "destination": false,
+      "accepts": [
+       "restricted"
+      ]
+     },
+     "recipient": {
+      "type": "string",
+      "required": true,
+      "note": "The recipient's identifier at the deposit service.",
+      "destination": true,
+      "accepts": []
+     }
+    },
+    "destinations": "declared",
+    "result": {
+     "label": [],
+     "releases": []
+    },
+    "channel": {
+     "kind": "https",
+     "target": "deposit.external.example:443"
+    },
+    "effect": {
+     "class": "irreversible",
+     "t_irrev_ms": 0,
+     "permit": "release",
+     "extent": {
+      "kind": "act"
+     },
+     "beacon": false,
+     "while_unattended": "refuse"
+    }
+   }
+  }
+ }
+}

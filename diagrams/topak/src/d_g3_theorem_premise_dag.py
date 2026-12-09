@@ -21,6 +21,8 @@ import lib
 from lib import AMENDED_G12, strip_external, Canvas, render_line, parse, wrap, text_width, fill, sonly, fs
 
 ID, SLUG = "G3", "theorem-premise-dag"
+# The module a name written here is of, where another module defines the same name: `CorrelatorNeverGates` is also a property of `DualCoupling.tla` since 2026.12.02.
+NAME_FILES = ("spec/Coupling.tla",)
 
 ROOT = pathlib.Path(__file__).resolve().parents[3]
 SRC = ROOT / "spec" / "theorem-premise-binding.md"

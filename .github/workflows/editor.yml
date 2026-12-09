@@ -1,0 +1,76 @@
+# Builds and tests the prototype workflow editor (editor/; ADR-0082, Proposed) when a change touches it or the
+# crate its checks are compiled from. Each step is a command editor/README.md gives, and runs the same by hand.
+#   fixtures   cargo test in editor/wasm: the files in editor/fixtures/ are what the reference's test support and
+#              the native checks produce at this commit.
+#   module     editor/scripts/build-wasm.sh: the reference's workflow checks compiled for the page. It fails if
+#              editor/wasm/Cargo.lock names a crate at a version mechanism/Cargo.lock does not have.
+#   node       npm test: the module gives the native report on every fixture, and edits made through the model
+#              give files the reference judges as expected.
+#   page       npm run build, then npm run smoke: the built page in Chromium. Both of the reference's test
+#              workflows open and save with the native digest, and no request leaves the page's origin.
+# No results file is written or compared here. editor/scripts/results.sh writes one by hand, as a new dated file.
+# This is not gate evidence for anything: the editor is a drafting tool outside the trusted base (ADR-0082 §9).
+# The toolchain is the one results.yml pins for the reference. Node is pinned to the line the tests need, since
+# they import TypeScript sources directly. Playwright is pinned by editor/package-lock.json, and its Chromium is
+# the build that version names.
+name: editor
+on:
+  push:
+    branches: [main]
+    paths: ["editor/**", "mechanism/crates/topak-core/**", "mechanism/Cargo.lock", "mechanism/Cargo.toml", ".github/workflows/editor.yml"]
+  pull_request:
+    paths: ["editor/**", "mechanism/crates/topak-core/**", "mechanism/Cargo.lock", "mechanism/Cargo.toml", ".github/workflows/editor.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  editor:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0 # build-wasm.sh names the commit that last changed the reference's workflow.rs
+      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            editor/wasm/target
+          key: editor-cargo-${{ runner.os }}-rust-1.98.1-${{ hashFiles('editor/wasm/Cargo.lock') }}
+          restore-keys: editor-cargo-${{ runner.os }}-rust-1.98.1-
+      - name: Rust toolchain (pinned, with the browser target)
+        run: |
+          rustup toolchain install 1.98.1 --profile minimal --target wasm32-unknown-unknown
+          rustup default 1.98.1 && cargo --version
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: "22.x"
+      - name: The fixtures are the reference's (cargo test)
+        working-directory: editor/wasm
+        run: cargo test --locked
+      - name: The reference's checks, compiled for the page
+        working-directory: editor
+        run: scripts/build-wasm.sh && cat src/generated/reference.json
+      - name: Packages, as the lockfile names them
+        working-directory: editor
+        run: npm ci
+      - name: The module gives the native reports (npm test)
+        working-directory: editor
+        run: npm test
+      - name: The page builds
+        working-directory: editor
+        run: npm run build
+      - name: Chromium, the build the pinned Playwright names
+        working-directory: editor
+        run: npx playwright install --with-deps chromium
+      - name: The page, in a browser (npm run smoke)
+        working-directory: editor
+        run: npm run smoke
+      - name: Keep the screenshots
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: editor-screenshots
+          path: editor/tests/out/
+          if-no-files-found: ignore

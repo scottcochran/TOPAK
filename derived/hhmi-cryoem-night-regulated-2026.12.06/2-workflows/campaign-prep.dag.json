@@ -1,0 +1,386 @@
+{
+ "kind": "dag",
+ "root": "request",
+ "sinks": [
+  "package",
+  "scrub"
+ ],
+ "nodes": {
+  "request": {
+   "seat": "ts1",
+   "principal": "staff-request",
+   "persona": "cfab0c37ee364325e4d7c2ddffe196d42099eeae71cf80be495eb389e6359cf7",
+   "bundle": "a54d7e8a9984ed57018778ce460153595df1afd1c7877908716da12a6678ec8e",
+   "confinement": {
+    "digest": "07a525ffb57c5420c476a8817da72696a918d60b40b2e870a13944ba1c388c34",
+    "rung": 2
+   },
+   "alphabet": [
+    "Consult",
+    "Report"
+   ],
+   "ttl_ms": 1800000,
+   "lineage": "A",
+   "task": "d5bdfd78cbc2f50f1d98a639a42556c2a4dd03d7f08c59d64fd8e4d3ac59516e",
+   "task_label": [],
+   "outcomes": [
+    "complete",
+    "gaps"
+   ],
+   "outward": false,
+   "join": "any"
+  },
+  "literature": {
+   "seat": "ts2",
+   "principal": "staff-literature",
+   "persona": "45bbe1b517962d7a3ad55beef12b27ed1cda631f28ba62110e3619f558ece829",
+   "bundle": "a54d7e8a9984ed57018778ce460153595df1afd1c7877908716da12a6678ec8e",
+   "confinement": {
+    "digest": "07a525ffb57c5420c476a8817da72696a918d60b40b2e870a13944ba1c388c34",
+    "rung": 2
+   },
+   "alphabet": [
+    "Actuate",
+    "Report"
+   ],
+   "ttl_ms": 1800000,
+   "lineage": "B",
+   "task": "40a57c1e6ea78a51f055c21c8c1f5312cdb54a1d02c43f4ec9ab3f02dd69f8e0",
+   "task_label": [],
+   "outcomes": [
+    "found",
+    "nothing"
+   ],
+   "outward": true,
+   "join": "any"
+  },
+  "screening": {
+   "seat": "ts3",
+   "principal": "staff-screening",
+   "persona": "cfab0c37ee364325e4d7c2ddffe196d42099eeae71cf80be495eb389e6359cf7",
+   "bundle": "a54d7e8a9984ed57018778ce460153595df1afd1c7877908716da12a6678ec8e",
+   "confinement": {
+    "digest": "07a525ffb57c5420c476a8817da72696a918d60b40b2e870a13944ba1c388c34",
+    "rung": 2
+   },
+   "alphabet": [
+    "Actuate",
+    "Report"
+   ],
+   "ttl_ms": 1800000,
+   "lineage": "A",
+   "task": "b23158a7a9ebbd677d1b42d41be3b4470df666c7d13d8ec0b7e638649346dbeb",
+   "task_label": [],
+   "outcomes": [
+    "marginal",
+    "unusable",
+    "usable"
+   ],
+   "outward": false,
+   "join": "any"
+  },
+  "plan": {
+   "seat": "ts4",
+   "principal": "staff-plan",
+   "persona": "45bbe1b517962d7a3ad55beef12b27ed1cda631f28ba62110e3619f558ece829",
+   "bundle": "a54d7e8a9984ed57018778ce460153595df1afd1c7877908716da12a6678ec8e",
+   "confinement": {
+    "digest": "07a525ffb57c5420c476a8817da72696a918d60b40b2e870a13944ba1c388c34",
+    "rung": 2
+   },
+   "alphabet": [
+    "Consult",
+    "Report"
+   ],
+   "ttl_ms": 1800000,
+   "lineage": "B",
+   "task": "c723748427d4e039b48f9c0dc0c0f9b2f898f14d7c83436fedc095278acbfdd1",
+   "task_label": [],
+   "outcomes": [
+    "feasible",
+    "infeasible"
+   ],
+   "outward": false,
+   "join": "any"
+  },
+  "brief": {
+   "seat": "ts5",
+   "principal": "staff-brief",
+   "persona": "cfab0c37ee364325e4d7c2ddffe196d42099eeae71cf80be495eb389e6359cf7",
+   "bundle": "a54d7e8a9984ed57018778ce460153595df1afd1c7877908716da12a6678ec8e",
+   "confinement": {
+    "digest": "07a525ffb57c5420c476a8817da72696a918d60b40b2e870a13944ba1c388c34",
+    "rung": 2
+   },
+   "alphabet": [
+    "Consult",
+    "Report"
+   ],
+   "ttl_ms": 1800000,
+   "lineage": "A",
+   "task": "1ed59b5952d13530608b107dd2417d9c78b8ad61545153824c1f082756fbaed2",
+   "task_label": [],
+   "outcomes": [
+    "ready"
+   ],
+   "outward": false,
+   "join": "any"
+  },
+  "package": {
+   "seat": "ts6",
+   "principal": "staff-package",
+   "persona": "45bbe1b517962d7a3ad55beef12b27ed1cda631f28ba62110e3619f558ece829",
+   "bundle": "a54d7e8a9984ed57018778ce460153595df1afd1c7877908716da12a6678ec8e",
+   "confinement": {
+    "digest": "07a525ffb57c5420c476a8817da72696a918d60b40b2e870a13944ba1c388c34",
+    "rung": 2
+   },
+   "alphabet": [
+    "Actuate",
+    "Report"
+   ],
+   "ttl_ms": 1800000,
+   "lineage": "B",
+   "task": "c49e359dc45d8f2398f3fee59188d21918f0ab15f1b3b588f0ac02d49470431d",
+   "task_label": [],
+   "outcomes": [
+    "submitted"
+   ],
+   "outward": false,
+   "join": "any"
+  },
+  "scrub": {
+   "seat": "ts7",
+   "principal": "staff-scrub",
+   "persona": "cfab0c37ee364325e4d7c2ddffe196d42099eeae71cf80be495eb389e6359cf7",
+   "bundle": "a54d7e8a9984ed57018778ce460153595df1afd1c7877908716da12a6678ec8e",
+   "confinement": {
+    "digest": "07a525ffb57c5420c476a8817da72696a918d60b40b2e870a13944ba1c388c34",
+    "rung": 2
+   },
+   "alphabet": [
+    "Actuate",
+    "Report"
+   ],
+   "ttl_ms": 1800000,
+   "lineage": "A",
+   "task": "ef68064369577d43cf688beed5a319ff35088c67acd690ad0e556ce37395df3a",
+   "task_label": [],
+   "outcomes": [
+    "notified"
+   ],
+   "outward": false,
+   "join": "any"
+  }
+ },
+ "edges": {
+  "e-request-literature": {
+   "from": "request",
+   "to": "literature",
+   "kind": "computed",
+   "guard": {
+    "outcome": {
+     "node": "request",
+     "any_of": [
+      "complete"
+     ]
+    }
+   },
+   "delivery": "clear"
+  },
+  "e-request-scrub": {
+   "from": "request",
+   "to": "scrub",
+   "kind": "computed",
+   "guard": {
+    "any": [
+     {
+      "outcome": {
+       "node": "request",
+       "any_of": [
+        "gaps"
+       ]
+      }
+     },
+     {
+      "end": {
+       "node": "request",
+       "any_of": [
+        "expired"
+       ]
+      }
+     }
+    ]
+   },
+   "delivery": "handle"
+  },
+  "e-literature-screening": {
+   "from": "literature",
+   "to": "screening",
+   "kind": "computed",
+   "guard": {
+    "any": [
+     {
+      "outcome": {
+       "node": "literature",
+       "any_of": [
+        "found",
+        "nothing"
+       ]
+      }
+     },
+     {
+      "end": {
+       "node": "literature",
+       "any_of": [
+        "expired"
+       ]
+      }
+     }
+    ]
+   },
+   "delivery": "handle"
+  },
+  "e-screening-plan": {
+   "from": "screening",
+   "to": "plan",
+   "kind": "computed",
+   "guard": {
+    "outcome": {
+     "node": "screening",
+     "any_of": [
+      "marginal",
+      "usable"
+     ]
+    }
+   },
+   "delivery": "clear"
+  },
+  "e-screening-scrub": {
+   "from": "screening",
+   "to": "scrub",
+   "kind": "computed",
+   "guard": {
+    "any": [
+     {
+      "outcome": {
+       "node": "screening",
+       "any_of": [
+        "unusable"
+       ]
+      }
+     },
+     {
+      "end": {
+       "node": "screening",
+       "any_of": [
+        "expired"
+       ]
+      }
+     }
+    ]
+   },
+   "delivery": "handle"
+  },
+  "e-plan-brief": {
+   "from": "plan",
+   "to": "brief",
+   "kind": "computed",
+   "guard": {
+    "outcome": {
+     "node": "plan",
+     "any_of": [
+      "feasible"
+     ]
+    }
+   },
+   "delivery": "clear"
+  },
+  "e-plan-scrub": {
+   "from": "plan",
+   "to": "scrub",
+   "kind": "computed",
+   "guard": {
+    "any": [
+     {
+      "outcome": {
+       "node": "plan",
+       "any_of": [
+        "infeasible"
+       ]
+      }
+     },
+     {
+      "end": {
+       "node": "plan",
+       "any_of": [
+        "expired"
+       ]
+      }
+     }
+    ]
+   },
+   "delivery": "handle"
+  },
+  "e-go": {
+   "from": "brief",
+   "to": "package",
+   "kind": "chosen",
+   "guard": {
+    "all": [
+     {
+      "outcome": {
+       "node": "brief",
+       "any_of": [
+        "ready"
+       ]
+      }
+     },
+     {
+      "outcome": {
+       "node": "plan",
+       "any_of": [
+        "feasible"
+       ]
+      }
+     },
+     {
+      "outcome": {
+       "node": "screening",
+       "any_of": [
+        "marginal",
+        "usable"
+       ]
+      }
+     }
+    ]
+   },
+   "delivery": "clear"
+  },
+  "e-scrub": {
+   "from": "brief",
+   "to": "scrub",
+   "kind": "chosen",
+   "guard": "true",
+   "delivery": "handle"
+  }
+ },
+ "orchestrator": {
+  "seat": "orc-pi",
+  "principal": "person:lab-head",
+  "persona": "e8c31b61c9d6e8b22380708340731dc1188678e4eadfeb9b17b151640d105524",
+  "bundle": "a54d7e8a9984ed57018778ce460153595df1afd1c7877908716da12a6678ec8e",
+  "confinement": {
+   "digest": "da9fda6bd6c6981f38ce33fe459e918adc89693ad6bc90411017c6499ef6c77c",
+   "rung": 0
+  },
+  "alphabet": [
+   "Report",
+   "Route"
+  ],
+  "ttl_ms": 1800000,
+  "lineage": "human",
+  "task": "2297d05c1bb58619a0fe6719d1423cc73c4a99ed111013f5aa2af5c1a3f5900b",
+  "task_label": []
+ }
+}

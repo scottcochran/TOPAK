@@ -39,6 +39,26 @@ STATE_CC = ("State of record: Genesis Checkpoint G11 (2026.10.09), with Batches 
 AMENDED_G12 = "amended 2026.11.17 against Genesis Checkpoint G12 (2026.11.16), Batch 40 and Theory of Operation rev 16"
 STATE_G12 = ("State of record: Genesis Checkpoint G12 (2026.11.16), with Batch 40 (2026.11.17) · narrative: Theory of "
              "Operation rev 16 · drawn 2026.11.17")
+# After G12 and before G13: the diagrams drawn or amended on 2026.12.02 with pull request #144. No checkpoint was cut;
+# what moved is on main or in that pull request, and every record named as new is Proposed.
+AMENDED_1202 = ("amended 2026.12.02, after Genesis Checkpoint G12 (2026.11.16) and Theory of Operation rev 16 and "
+                "before the next cut: ADR-0078 to ADR-0081 are Proposed, and their dependent entries are pending")
+# The diagrams amended on 2026.12.04 with pull request #146 (B11, H1, H2): two more records, both Proposed, and no
+# dependent entry of theirs on any other record.
+AMENDED_1204 = ("amended 2026.12.04, after Genesis Checkpoint G12 (2026.11.16) and Theory of Operation rev 16 and "
+                "before the next cut: ADR-0078 to ADR-0083 are Proposed, and the dependent entries of ADR-0078 to "
+                "ADR-0081 are pending")
+# The diagrams amended on 2026.12.06: H1, H12, H13 for one ledger row, FL-0984, found in session (pull request #150);
+# H2 for ADR-0082 R4 (pull request #148).
+AMENDED_1206 = ("amended 2026.12.06, after Genesis Checkpoint G12 (2026.11.16) and Theory of Operation rev 16 and "
+                "before the next cut: ADR-0078 to ADR-0083 are Proposed, and the dependent entries of ADR-0078 to "
+                "ADR-0081 are pending")
+# H1 amended on 2026.12.07: the root `README.md` has a row for `findings/` in its layout table, which H1 said it had not.
+AMENDED_1207 = ("amended 2026.12.07, after Genesis Checkpoint G12 (2026.11.16) and Theory of Operation rev 16 and "
+                "before the next cut: ADR-0078 to ADR-0083 are Proposed, and the dependent entries of ADR-0078 to "
+                "ADR-0081 are pending")
+STATE_1202 = ("State of record: Genesis Checkpoint G12 (2026.11.16), with Batch 40 (2026.11.17) · narrative: Theory of "
+              "Operation rev 16 · drawn 2026.12.02, after G12: ADR-0078 to ADR-0081 are Proposed")
 
 # A diagram that reads corpus files at build time reads them with git at the commit it was drawn at, once those files
 # have moved on: it then regenerates as drawn, and a later change to the files is not a change to the diagram
@@ -75,8 +95,16 @@ def list_at(root, commit, rel_dir):
 # that diagram, its proof module the diagram's theorems, except on the module's own diagram. Any other file or directory
 # in code font opens itself, a TLA+ name that
 # one module defines its definition, a commit or merged pull request its page. Every link out is at a commit, never a
-# branch: PIN_LINKS, or the diagram's own when it reads its files at a pin (PIN_LINKS = PIN_G12 in B11 and H9).
-PIN_LINKS = "ffd02f1363a10bd0db03533f38c6a20fa0f18cab"      # main at 2026.11.20, after PR #99: the records as linked
+# branch: PIN_LINKS, or the diagram's own when it reads its files at a pin (PIN_LINKS = PIN_G12 in H9).
+PIN_LINKS = "fb94ba26125fe59fd440eedac752c78fb771e0b5"      # 2026.12.07, a second move: the root `README.md` with
+# its commands checked, the newer tools' commands and a row for `findings/` in its layout table (H1 reads that file,
+# and said it had no such row). The first commit of its pull request, on main once that merges by a merge commit. It
+# holds what b354320 held (`editor/README.md` with the canvas's own window, pull request #153) and pull request #154
+# after it; ADR-0082 at R4 and ADR-0083 at R2 (Proposed); FL-0984 with its findings/README.md paragraph (pull request
+# #150); `editor/`, tools/OPA-PIN, the bundle step of `checks`, and the reference's WorkflowRun read (pull request
+# #146). Before it, b354320, d66eda9 (#148), 2b4530a (#150) and PIN_1202 below.
+# The family's pin on 2026.12.02, kept for what H2 states as of that day: its counts are read here.
+PIN_1202 = "030638797ae4e8cd6ba6a4e7836bc61e2f9daf9e"
 # The Theory of Operation is one file, rewritten at each revision; a revision is read at its tag.
 PIN_TOO_REV14 = "bd26b97375ebf1fce8821ac883a48cfe7743dc2d"  # tag ToO-rev14
 PIN_TOO_REV15 = "a77d226932854312594b92b8480d43846b50dd58"  # tag ToO-rev15
@@ -104,9 +132,10 @@ LOCAL_FAMILIES = ("I",)
 
 class _Context:
     """The diagram being built: its id, the records it draws (RECORDS), the commit its links open (PIN_LINKS), on a
-    module's diagram the files whose names its code runs open (MODULE_FILES), and its canvas, whose footer names the
-    Theory of Operation revision an unversioned "ToO §x" means."""
-    ident, records, pin, canvas, module_files = None, (), PIN_LINKS, None, ()
+    module's diagram the files whose names its code runs open (MODULE_FILES), the modules a name it writes belongs to
+    when more than one module defines the name (NAME_FILES), and its canvas, whose footer names the Theory of
+    Operation revision an unversioned "ToO §x" means."""
+    ident, records, pin, canvas, module_files, name_files = None, (), PIN_LINKS, None, (), ()
 
     def too_rev(self):
         c = self.canvas
@@ -123,6 +152,7 @@ def begin(module):
     CTX.records = tuple(getattr(module, "RECORDS", ()))
     CTX.pin = getattr(module, "PIN_LINKS", PIN_LINKS)
     CTX.module_files = tuple(getattr(module, "MODULE_FILES", ()))
+    CTX.name_files = tuple(getattr(module, "NAME_FILES", ()))
     _spans_cached.cache_clear()
 
 
@@ -630,6 +660,7 @@ class Canvas:
         self.pin = CTX.pin if CTX.ident == ident else PIN_LINKS
         self.records = CTX.records if CTX.ident == ident else ()
         self.module_files = CTX.module_files if CTX.ident == ident else ()
+        self.name_files = CTX.name_files if CTX.ident == ident else ()
         self.anchors = []  # ids of anchored groups, in the order drawn: the manifest lists them
         self.links = self.links_out = self.links_ext = 0   # made by link(): on this diagram, to another, out
         self.y = self._header()
@@ -1095,6 +1126,13 @@ class Canvas:
         d = pin.definitions().get(key) if key == raw.strip() else None
         if d:
             return pin.url(d[0], d[1]), "ext"
+        # A name more than one module defines opens nothing, unless the diagram says which modules its names are
+        # of (NAME_FILES) and exactly one of those defines it. The rule above is not loosened: with no NAME_FILES,
+        # or with two of them defining the name, it is still left as text.
+        if key == raw.strip() and self.name_files:
+            hits = [(rel, pin.defined_in(rel)[key]) for rel in self.name_files if key in pin.defined_in(rel)]
+            if len(hits) == 1:
+                return pin.url(hits[0][0], hits[0][1]), "ext"
         return None, None
 
     @staticmethod

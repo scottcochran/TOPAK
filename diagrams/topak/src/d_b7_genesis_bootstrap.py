@@ -1,5 +1,18 @@
-"""B7 — From genesis to bootstrap: the state of record at G12 with Batch 40 (ADR-0029 with A1 to A4)."""
-from lib import AMENDED_G12, Canvas, text_width
+"""B7 — From genesis to bootstrap: the state of record at G12 with Batch 40 (ADR-0029 with A1 to A4).
+
+Amended 2026.11.17 against G12 and Batch 40 (the footer then; lib.AMENDED_G12).
+
+Amended 2026.12.02, after G12 and before the next cut, because ADR-0029 gained a pending amendment the diagram did
+not show: A5, dependent on ADR-0078 (Proposed), which would add a line for the findings ledger to §7's genesis debt
+ledger. One card is added under the debt ledger, where the diagram draws what §7 asks of a checkpoint, saying that A5
+is pending and not applied. ADR-0029's Pending line names nothing else the diagram lacks. Nothing else is changed,
+but that the two bare "ToO §9" are written "ToO rev 16 §9", which is what they opened under the footer of
+2026.11.17. What the card says is compared with ADR-0029 at the pin when the diagram is built (`_check`)."""
+import re
+
+import lib
+import modules as M
+from lib import Canvas, text_width
 
 ID, SLUG = "B7", "genesis-to-bootstrap"
 RECORDS = ('ADR-0029',)   # the records this diagram draws in full: a name of one opens it
@@ -99,8 +112,60 @@ CONF = [
      "ADR-0033 addendum cites it as a stage. **New at G11**; A1 is pending, with ADR-0057 (Proposed)"),
 ]
 
+# ------------------------------------------------------------------------------------------------------------------
+# The 2026.12.02 amendment: what the diagram expects ADR-0029 to say of A5, compared both ways in _check().
+PENDING_0029 = (("A5", "2026.11.28", "ADR-0078"),)         # the Pending line's pending amendments, all of them
+RATIFIED_0029 = ("A1", "A2", "A3", "A4")                    # the amendments the diagram draws as in force
+A5_PENDING_LINE = "§7's debt ledger gains a line for the findings ledger"
+QUOTES_0029 = (                                             # drawn in quotation marks; ADR-0029 §7, its note, row A5
+    "The debt is visible, not bounded.",
+    "the digest of the findings ledger at the cut (ADR-0078 §1), the number of its rows that are carried, and the "
+    "number that have no disposition",
+    "No other line of §7 changes, and no words of A2 change.",
+    "Takes force only with ADR-0078's ratification",
+    "carried as named debt into the genesis debt ledger",
+    "which is the custodian's to read at ratification",
+)
+LEDGER_LINES_0029 = ("the confirmation-required count;", "the records in that set;",
+                     "whether the bootstrap specification exists.")   # §7's list as in force
+
+
+def _need(cond, what):
+    if not cond:
+        raise M.CorpusError(f"{ID}: {what}")
+
+
+def _check():
+    """ADR-0029 at the pin: its Pending line, §7 as in force, the note under it and the History row for A5."""
+    rel = "decisions/ADR-0029.md"
+    t = M.text(rel)
+    pend = re.search(r"^\*\*Pending:\*\* (.*)$", t, re.M)
+    _need(pend, f"{rel}: no Pending line")
+    got = tuple(re.findall(r"\*\*(A\d+)\*\*, drafted (\d{4}\.\d\d\.\d\d), dependent on (ADR-\d{4}) \(Proposed\)",
+                           pend.group(1)))
+    _need(got == PENDING_0029, f"{rel}: the Pending line's pending amendments are {got}; re-read it")
+    _need(f"(Proposed): {A5_PENDING_LINE}, marked inline and not applied." in pend.group(1),
+          f"{rel}: the Pending line no longer says what A5 would change in the recorded words")
+    rows = dict(re.findall(r"^\| (A\d+) \| Amendment[^|]*\| .*? \| ([^|]*) \|$", t, re.M))
+    _need(tuple(sorted(rows)) == tuple(sorted(RATIFIED_0029 + ("A5",))),
+          f"{rel}: History has amendments {sorted(rows)}")
+    _need(rows["A5"].startswith("**Pending** — drafted 2026.11.28"), f"{rel}: History row A5 is not Pending")
+    for a in RATIFIED_0029:
+        _need(not rows[a].startswith("**Pending**"), f"{rel}: History row {a} is Pending")
+    sec = re.search(r"^### 7\. No forcing function\n(.*?)^### ", t, re.S | re.M)
+    _need(sec, f"{rel}: §7 not found")
+    force, note = sec.group(1).split("*Pending ⟨A5⟩, not applied.")
+    _need(tuple(ln.strip()[2:] for ln in force.split("\n") if ln.startswith("  - ")) == LEDGER_LINES_0029,
+          f"{rel}: §7's ledger lines as in force are not the three recorded")
+    flat = re.sub(r"\s+", " ", t.replace("**", ""))
+    for q in QUOTES_0029:
+        _need(q in flat, f"{rel} no longer says {q!r}")
+    _need(re.search(r"^\*\*Status:\*\* Proposed · 2026\.11\.28$", M.text("decisions/ADR-0078.md"), re.M),
+          "ADR-0078: its Status line is not Proposed · 2026.11.28")
+
 
 def build():
+    _check()
     c = Canvas(ID, "From genesis to bootstrap: where the corpus stands at G12, with Batch 40",
                "The design process is genesis, not a degeneracy (ADR-0029): one custodian ratifies, the risky part is "
                "tracked as debt, and the anchor may bootstrap once a drafted TLA+ specification exists and the whole "
@@ -120,8 +185,10 @@ def build():
                "glossary (Bootstrap reviewer, Headcount); spec/README.md; "
                "spec/bootstrap-results-2026.09.23.txt; spec/Anchor-proof-results-2026.10.02.txt, "
                "spec/BreakGlass-proof-results-2026.10.02.txt, spec/Anchor- and BreakGlass-proof-cert-results-"
-               "2026.10.04.txt, spec/BreakGlass_A1-results-2026.10.05.txt; spec/RulesFloorBase.tla")
-    c.note = AMENDED_G12
+               "2026.10.04.txt, spec/BreakGlass_A1-results-2026.10.05.txt; spec/RulesFloorBase.tla. Amended "
+               "2026.12.02 from: ADR-0029 Pending line, §7, the pending note under §7 and History row A5; ADR-0078 "
+               "(Proposed) Status line")
+    c.note = lib.AMENDED_1202
     X0, X1 = c.x0, c.x1
     W = X1 - X0
     y = c.y + 20
@@ -313,6 +380,25 @@ def build():
            14, "muted")
     y += lt + 100
 
+    # ------------------------------------------------------------------ row 3a: ADR-0029 A5, pending (2026.12.02)
+    y += c.card(X0, y, W, "Pending, not applied: ADR-0029 A5 would add a line to what §7 asks of every checkpoint's "
+                "debt ledger", [
+        "**In force** (§7): every checkpoint during genesis carries a genesis debt ledger of three lines, the "
+        "confirmation-required count, the records in that set, and whether the bootstrap specification exists. \"The "
+        "debt is visible, not bounded.\" That is the ledger drawn above, and it is unchanged.",
+        "**A5**, drafted 2026.11.28 and dependent on ADR-0078 ([[amber|Proposed]]), would add a fourth line: \"the "
+        "digest of the findings ledger at the cut (ADR-0078 §1), the number of its rows that are carried, and the "
+        "number that have no disposition\". \"No other line of §7 changes, and no words of A2 change.\" It is "
+        "marked inline under §7's list and **not applied**: it \"Takes force only with ADR-0078's ratification\" "
+        "(History, A5).",
+        "On the drafter's reading no criterion attaches. If A2.1's \"carried as named debt into the genesis debt "
+        "ledger\" is read as naming each debt in the checkpoint itself, A5 narrows A2.1 and C3 would attach, \"which "
+        "is the custodian's to read at ratification\".",
+        "ADR-0029's Pending line names no other pending amendment: A1 to A4 are ratified, as drawn here. No "
+        "checkpoint has been cut since A5 was drafted, so no checkpoint's ledger carries the line. The findings "
+        "ledger itself is drawn on H12 and H13.",
+    ], accent="amber", size=14, dash="6 4", status="proposed", status_extra="ADR-0078, on which A5 depends") + 60
+
     # ------------------------------------------------------------------ row 3b: the A2.5 line
     c.heading(X0, y, "The ADR-0029 A2.5 line, carried since G10 (G12 §4; checkpoints/README.md; the 10.02 review's "
               "CR-28 (ii))", "ink", 21)
@@ -374,7 +460,7 @@ def build():
            "ink")
     bx = X0 + mw + 40
     bw = 900
-    bh = c.card(bx, y, bw, "The genesis bundle (§5 with A2.2, A3, A4; ToO §9)", [
+    bh = c.card(bx, y, bw, "The genesis bundle (§5 with A2.2, A3, A4; ToO rev 16 §9)", [
         "The **corpus manifest** at bootstrap, including the confirmation-required set",
         "The **TLA+ specification digest**, marked checked or drafted-only",
         "The **review attestation** (A2.2): reviewers, manifest digest reviewed, scope, findings disposition; "
@@ -389,7 +475,7 @@ def build():
     HB = max(bh, mh + 120)
     c.rect(hx, y, hw, HB, "brown", tint=True, rx=8, sw=1.6)
     c.text(hx + 18, y + 32, "Headcount: five humans, or six", 16, "brown", bold=True)
-    c.text(hx + 18, y + 56, "ADR-0029 Consequences; ADR-0026 §6 finding 5; ToO §9", 13, "muted")
+    c.text(hx + 18, y + 56, "ADR-0029 Consequences; ADR-0026 §6 finding 5; ToO rev 16 §9", 13, "muted")
     bxw = (hw - 36 - 2 * 50) / 3
     by = y + 80
     boxes = [("3", "anchor key-holders", "A-0025, n ≥ 3"), ("2", "counted grant seats", "R2 `minGrant ≥ 2`"),

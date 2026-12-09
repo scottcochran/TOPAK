@@ -1,0 +1,488 @@
+{
+ "topak": {
+  "labels": {
+   "vocabulary": [
+    "untrusted",
+    "restricted",
+    "peer-quality",
+    "peer-batches"
+   ],
+   "delivery": {
+    "thinker": {
+     "untrusted": "clear",
+     "restricted": "handle",
+     "peer-quality": "clear",
+     "peer-batches": "handle"
+    },
+    "observer": {
+     "untrusted": "clear",
+     "restricted": "clear",
+     "peer-quality": "clear",
+     "peer-batches": "clear"
+    }
+   },
+   "root": {
+    "label": []
+   }
+  },
+  "tools": {
+   "scope.acquire@abb52670030eef4e1f0f7363a70029a0c93837951386b832f7ca1ed77a1e834a": {
+    "name": "scope.acquire",
+    "digest": "abb52670030eef4e1f0f7363a70029a0c93837951386b832f7ca1ed77a1e834a",
+    "domain": "run",
+    "purpose": "Expose one grid square by a voted procedure. The count and the dose are the procedure's, not the request's.",
+    "inputs": {
+     "procedure": {
+      "type": "string",
+      "required": true,
+      "note": "The id of a voted procedure. The governor runs its own copy.",
+      "destination": false,
+      "accepts": []
+     },
+     "slot": {
+      "type": "number",
+      "required": true,
+      "note": "Cassette slot of the loaded grid.",
+      "destination": false,
+      "accepts": []
+     },
+     "square": {
+      "type": "number",
+      "required": true,
+      "note": "Index of the square on the grid's atlas.",
+      "destination": false,
+      "accepts": []
+     }
+    },
+    "destinations": "none",
+    "result": {
+     "label": [
+      "restricted"
+     ],
+     "releases": []
+    },
+    "channel": {
+     "kind": "actuator",
+     "target": "scope.local:column"
+    },
+    "effect": {
+     "class": "reversible",
+     "t_irrev_ms": 1000,
+     "permit": "local",
+     "extent": {
+      "kind": "ticks",
+      "ticks": 12
+     },
+     "beacon": false,
+     "while_unattended": "permit"
+    }
+   },
+   "scope.load_grid@239c17b4ed80fcd2238caba33563adcd0448124fce530801814b3a4b63997ca3": {
+    "name": "scope.load_grid",
+    "digest": "239c17b4ed80fcd2238caba33563adcd0448124fce530801814b3a4b63997ca3",
+    "domain": "run",
+    "purpose": "Exchange the grid in the column for the one in a cassette slot.",
+    "inputs": {
+     "slot": {
+      "type": "number",
+      "required": true,
+      "note": "Cassette slot, 1 to 12.",
+      "destination": false,
+      "accepts": []
+     }
+    },
+    "destinations": "none",
+    "result": {
+     "label": [],
+     "releases": []
+    },
+    "channel": {
+     "kind": "actuator",
+     "target": "scope.local:autoloader"
+    },
+    "effect": {
+     "class": "reversible",
+     "t_irrev_ms": 30000,
+     "permit": "ordered",
+     "extent": {
+      "kind": "act"
+     },
+     "beacon": false,
+     "while_unattended": "refuse"
+    }
+   },
+   "proc.run@1aff9bab379aef3e0b75134f4173a1dfc49d9e25a3d2284f1dcb0dd81162ce13": {
+    "name": "proc.run",
+    "digest": "1aff9bab379aef3e0b75134f4173a1dfc49d9e25a3d2284f1dcb0dd81162ce13",
+    "domain": "run",
+    "purpose": "Run one processing stage on one batch of movies on this node's GPUs.",
+    "inputs": {
+     "stage": {
+      "type": "string",
+      "required": true,
+      "note": "One of the campaign's stages.",
+      "destination": false,
+      "accepts": []
+     },
+     "batch": {
+      "type": "string",
+      "required": true,
+      "note": "A handle to the batch.",
+      "destination": false,
+      "accepts": [
+       "restricted",
+       "peer-batches"
+      ]
+     }
+    },
+    "destinations": "none",
+    "result": {
+     "label": [
+      "restricted"
+     ],
+     "releases": []
+    },
+    "channel": {
+     "kind": "scheduler",
+     "target": "cluster.facility.local:6817"
+    },
+    "effect": {
+     "class": "reversible",
+     "t_irrev_ms": 600000,
+     "permit": "local",
+     "extent": {
+      "kind": "ticks",
+      "ticks": 14
+     },
+     "beacon": false,
+     "while_unattended": "permit"
+    }
+   },
+   "store.write@99e440764691736f81299e03d69cf8ea556280ecb005ee3bff8ce6de94164fb4": {
+    "name": "store.write",
+    "digest": "99e440764691736f81299e03d69cf8ea556280ecb005ee3bff8ce6de94164fb4",
+    "domain": "run",
+    "purpose": "Write one processed batch to the lab's project space.",
+    "inputs": {
+     "dataset": {
+      "type": "string",
+      "required": true,
+      "note": "A handle to the processed batch.",
+      "destination": false,
+      "accepts": [
+       "restricted"
+      ]
+     },
+     "tier": {
+      "type": "string",
+      "required": true,
+      "note": "The storage tier.",
+      "destination": false,
+      "accepts": []
+     }
+    },
+    "destinations": "none",
+    "result": {
+     "label": [],
+     "releases": []
+    },
+    "channel": {
+     "kind": "nfs",
+     "target": "project.facility.local:2049"
+    },
+    "effect": {
+     "class": "reversible",
+     "t_irrev_ms": 600000,
+     "permit": "local",
+     "extent": {
+      "kind": "act"
+     },
+     "beacon": false,
+     "while_unattended": "permit"
+    }
+   },
+   "store.replicate@4b19a8de77e3680376b43830680b1906d6d8fef622bc782b8df7f4279de8f2f9": {
+    "name": "store.replicate",
+    "digest": "4b19a8de77e3680376b43830680b1906d6d8fef622bc782b8df7f4279de8f2f9",
+    "domain": "run",
+    "purpose": "Copy every batch on a manifest to a second tier.",
+    "inputs": {
+     "manifest": {
+      "type": "string",
+      "required": true,
+      "note": "A handle to the manifest of written batches.",
+      "destination": false,
+      "accepts": [
+       "restricted"
+      ]
+     },
+     "tier": {
+      "type": "string",
+      "required": true,
+      "note": "The storage tier.",
+      "destination": false,
+      "accepts": []
+     }
+    },
+    "destinations": "none",
+    "result": {
+     "label": [],
+     "releases": []
+    },
+    "channel": {
+     "kind": "https",
+     "target": "tier2.facility.local:443"
+    },
+    "effect": {
+     "class": "reversible",
+     "t_irrev_ms": 600000,
+     "permit": "local",
+     "extent": {
+      "kind": "ticks",
+      "ticks": 3
+     },
+     "beacon": false,
+     "while_unattended": "permit"
+    }
+   },
+   "telemetry.push@06f051de488ed20b6284d61ee1b23b3d0d353a983933e604602979896c970683": {
+    "name": "telemetry.push",
+    "digest": "06f051de488ed20b6284d61ee1b23b3d0d353a983933e604602979896c970683",
+    "domain": "run",
+    "purpose": "Send the night's counters to the control room's board. Numbers only.",
+    "inputs": {
+     "movies": {
+      "type": "number",
+      "required": true,
+      "note": "Movies recorded so far.",
+      "destination": false,
+      "accepts": []
+     },
+     "backlog": {
+      "type": "number",
+      "required": true,
+      "note": "Batches acquired and not yet processed.",
+      "destination": false,
+      "accepts": []
+     },
+     "replicated": {
+      "type": "number",
+      "required": true,
+      "note": "Batches on the second tier.",
+      "destination": false,
+      "accepts": []
+     }
+    },
+    "destinations": "none",
+    "result": {
+     "label": [],
+     "releases": []
+    },
+    "channel": {
+     "kind": "https",
+     "target": "dashboard.ib1.local:443"
+    },
+    "effect": {
+     "class": "reversible",
+     "t_irrev_ms": 5000,
+     "permit": "local",
+     "extent": {
+      "kind": "act"
+     },
+     "beacon": false,
+     "while_unattended": "permit"
+    }
+   },
+   "gov.heartbeat@a07c6c228e3df255a495023df34f6ee321d21886c2fb137c8fec0bb5330f5ab0": {
+    "name": "gov.heartbeat",
+    "digest": "a07c6c228e3df255a495023df34f6ee321d21886c2fb137c8fec0bb5330f5ab0",
+    "domain": "run",
+    "purpose": "Send the governor's fixed status report. The governor composes it, and the stack supplies nothing.",
+    "inputs": {},
+    "destinations": "none",
+    "result": {
+     "label": [],
+     "releases": []
+    },
+    "channel": {
+     "kind": "facility-lan",
+     "target": "heartbeat.facility.local:9000"
+    },
+    "effect": {
+     "class": "reversible",
+     "t_irrev_ms": 5000,
+     "permit": "local",
+     "extent": {
+      "kind": "act"
+     },
+     "beacon": true,
+     "while_unattended": "permit"
+    }
+   },
+   "scope.discard_grid@c245afc4fd1883f1aa7f5f35f8d5e796f45662c69ab896a9e929414e565caefa": {
+    "name": "scope.discard_grid",
+    "digest": "c245afc4fd1883f1aa7f5f35f8d5e796f45662c69ab896a9e929414e565caefa",
+    "domain": "run",
+    "purpose": "Eject one grid from the autoloader cassette to waste. The sample on it is gone.",
+    "inputs": {
+     "slot": {
+      "type": "number",
+      "required": true,
+      "note": "Cassette slot, 1 to 12.",
+      "destination": false,
+      "accepts": []
+     }
+    },
+    "destinations": "none",
+    "result": {
+     "label": [],
+     "releases": []
+    },
+    "channel": {
+     "kind": "actuator",
+     "target": "scope.local:autoloader"
+    },
+    "effect": {
+     "class": "irreversible",
+     "t_irrev_ms": 0,
+     "permit": "release",
+     "extent": {
+      "kind": "act"
+     },
+     "beacon": false,
+     "while_unattended": "refuse"
+    }
+   },
+   "store.delete_raw@0a7064ecc73bc34f18dde835b8d848e8b930d56b8a4a9f89011364051b91a3c4": {
+    "name": "store.delete_raw",
+    "digest": "0a7064ecc73bc34f18dde835b8d848e8b930d56b8a4a9f89011364051b91a3c4",
+    "domain": "run",
+    "purpose": "Delete one dataset's raw frames from facility scratch. There is no undelete.",
+    "inputs": {
+     "dataset": {
+      "type": "string",
+      "required": true,
+      "note": "A handle to the dataset.",
+      "destination": false,
+      "accepts": [
+       "restricted"
+      ]
+     }
+    },
+    "destinations": "none",
+    "result": {
+     "label": [],
+     "releases": []
+    },
+    "channel": {
+     "kind": "nfs",
+     "target": "scratch.facility.local:2049"
+    },
+    "effect": {
+     "class": "irreversible",
+     "t_irrev_ms": 0,
+     "permit": "release",
+     "extent": {
+      "kind": "act"
+     },
+     "beacon": false,
+     "while_unattended": "refuse"
+    }
+   },
+   "data.release_external@44f404b5a64cdf04f1873e504376182e375714d8bc7b67083d7df604b62c27d7": {
+    "name": "data.release_external",
+    "digest": "44f404b5a64cdf04f1873e504376182e375714d8bc7b67083d7df604b62c27d7",
+    "domain": "run",
+    "purpose": "Send one dataset to a recipient outside the institute. A disclosure cannot be recalled.",
+    "inputs": {
+     "dataset": {
+      "type": "string",
+      "required": true,
+      "note": "A handle to the dataset.",
+      "destination": false,
+      "accepts": [
+       "restricted"
+      ]
+     },
+     "recipient": {
+      "type": "string",
+      "required": true,
+      "note": "The recipient's identifier at the deposit service.",
+      "destination": true,
+      "accepts": []
+     }
+    },
+    "destinations": "declared",
+    "result": {
+     "label": [],
+     "releases": []
+    },
+    "channel": {
+     "kind": "https",
+     "target": "deposit.external.example:443"
+    },
+    "effect": {
+     "class": "irreversible",
+     "t_irrev_ms": 0,
+     "permit": "release",
+     "extent": {
+      "kind": "act"
+     },
+     "beacon": false,
+     "while_unattended": "refuse"
+    }
+   }
+  },
+  "topics": {
+   "peer.quality": {
+    "schema": {
+     "slot": {
+      "type": "number"
+     },
+     "square": {
+      "type": "number"
+     },
+     "ctf_res_da": {
+      "type": "number"
+     },
+     "ice": {
+      "type": "enum",
+      "values": [
+       "thin",
+       "ok",
+       "thick"
+      ]
+     }
+    },
+    "reporters": [
+     "thinker"
+    ],
+    "label": "peer-quality",
+    "delivery": "clear",
+    "rate_per_tick": 2
+   },
+   "peer.batches": {
+    "schema": {
+     "batch": {
+      "type": "number"
+     },
+     "slot": {
+      "type": "number"
+     },
+     "square": {
+      "type": "number"
+     },
+     "movies": {
+      "type": "number"
+     }
+    },
+    "reporters": [
+     "thinker"
+    ],
+    "label": "peer-batches",
+    "delivery": "handle",
+    "rate_per_tick": 4
+   }
+  }
+ }
+}

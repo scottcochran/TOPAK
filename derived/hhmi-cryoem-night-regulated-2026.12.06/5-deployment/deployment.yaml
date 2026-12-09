@@ -1,0 +1,137 @@
+# Deployment cryoem-night-regulated: where each application and each part of the mechanism runs.
+# PSEUDO-CONFIGURATION · 2026.12.06 · no tool reads this file. The institute, its hosts and its systems
+# are invented for the illustration. None of it describes a real facility.
+#
+# `status` says what exists today:
+#   reference    built, in mechanism/
+#   third-party  an off-the-shelf component
+#   unbuilt      required by ADR-0059 to ADR-0068, and nothing implements it
+
+deployment: cryoem-night-regulated
+variant_of: ../../hhmi-cryoem-night-2026.12.06     # The same facility, run as a regulated laboratory would have to run it
+campaign: S-1206
+facility: { microscopes: 2, processing_nodes: 4, archive_nodes: 1, night_hours: 12 }
+
+planes:
+  root: { config: ../3-planes/root.plane.yaml, site: [it-core, it-dr] }
+  ib1: { config: ../3-planes/ib1.plane.yaml, charter: ../3-planes/ib1.charter.yaml, site: [facility-control] }
+  ap1: { config: ../3-planes/ap1.plane.yaml, charter: ../3-planes/ap1.charter.yaml, site: [instrument-floor] }
+
+sites:
+  it-core: { role: "root plane, primary", hosts: [root-r1, root-r2, root-r3, root-kafka-1, root-archive] }
+  it-dr: { role: "root plane, second site", hosts: [root-r4, root-r5] }
+  facility-control:
+    role: "intent boundary: the facility's control cluster, in a locked room, declared unexposed"
+    hosts: [ib1-r1, ib1-r2, ib1-r3, ib1-kafka-1, ib1-archive, ib1-agents, ib1-gate, console-1]
+  instrument-floor: { role: "autonomous plane: one governor on each instrument, node and the archive head", hosts: [m1, m2, p1, p2, p3, p4, a1] }
+
+links:
+  - { between: [it-core, it-dr], kind: campus-fibre, carries: "root consensus" }
+  - { between: [it-core, facility-control], kind: campus-network, carries: "charters, fences, ib1 record up", loss_means: "ib1 keeps its charter and cannot be re-seated" }
+  - { between: [facility-control, instrument-floor], kind: firewalled-uplink, carries: "ap1 record up, watermarks, intents, revocations and release acts down, telemetry up",
+      loss_means: "ap1 is unattended after 30 ticks and stops granting before K_up. No release act and no revocation arrives" }
+  - { between: [instrument-floor, instrument-floor], kind: instrument-vlan, carries: "PBFT, ticks, peer topics, round payloads to Observers", loss_means: "the body is alone and its lease ends" }
+
+# ---- mechanism -----------------------------------------------------------------------------------
+
+mechanism:
+  root:
+    replica:          { app: topak-node, status: reference, on: [root-r1, root-r2, root-r3, root-r4, root-r5], consensus: paxos }
+    floor:            { app: topak-floor, status: unbuilt, note: "Cedar, linked in. The federation stage (FD1 to FD15) is unwritten" }
+    bundle_engine:    { app: opa-sidecar, status: third-party, chain: [standing], fallback: "in-process Wasm" }
+    log_transport:    { app: kafka, status: third-party, on: [root-kafka-1] }
+    release_roster:   { app: anchor-ceremony, status: unbuilt, note: "Three people, anchor-issued. Two activate rel1 for one named person and one round (ADR-0066 §2)" }
+  ib1:
+    replica:          { app: topak-node, status: reference, on: [ib1-r1, ib1-r2, ib1-r3], consensus: paxos, note: "Charters, intents and a child plane are unbuilt" }
+    floor:            { app: topak-floor, status: unbuilt }
+    bundle_engine:    { app: opa-sidecar, status: third-party, chain: [standing, command], fallback: "in-process Wasm" }
+    workflow:         { app: topak-node, status: reference, runs: campaign-prep.dag, note: "A person in the orchestrator seat is unbuilt ⟨Q10⟩" }
+    log_transport:    { app: kafka, status: third-party, on: [ib1-kafka-1] }
+    archive:          { app: archive-store, status: third-party, on: [ib1-archive] }
+    watermark:        { app: topak-watermark, status: unbuilt, note: "Reads ap1's record, checks it, orders the watermark. No person signs ⟨Q12⟩" }
+    release_seat:     { app: release-console, status: unbuilt, on: [console-1], note: "The act names entry, inputs, body and tick, and is ordered only while ap1 is in contact (ADR-0066 §4)" }
+  ap1:
+    host: "the governor partition of every body"
+    replica:          { app: topak-governor, status: unbuilt, consensus: pbft-signed, note: "One binary: replica, chain verifier, permit path, lease and count, record, release interlock" }
+    floor:            { app: cedar, status: third-party, note: "Linked into the governor" }
+    bundle_engine:    { app: opa-wasm, status: third-party, chain: [standing, command, instrument, campaign], fallback: none, note: "ap1 has no sidecar (ADR-0067 §2)" }
+    workflow:         { app: topak-governor, status: unbuilt, runs: night.mesh }
+    log_transport:    { app: vlan-daemon, status: unbuilt, note: "No Kafka below the intent boundary (ADR-0060 §3)" }
+
+# ---- applications --------------------------------------------------------------------------------
+
+applications:
+  staff_agents:
+    on: ib1-agents
+    status: third-party
+    thinkers: { lineage_A: [ts1, ts3, ts5, ts7], lineage_B: [ts2, ts4, ts6] }
+    observers: [os1, os2, os3, os4, os5, os6, os7, oo1]
+    tools: [lit.search, lit.fetch, facility.grid_status, facility.package_submit, facility.notify]
+    note: "A and B are two model lineages, declared and not enforced (D-0054-1). ts2, the literature cell, is the only seat with an outward tool"
+  literature_proxy:
+    on: ib1-gate
+    status: third-party
+    serves: { "literature.ib1.local:443": "a search index and a DOI resolver outside the institute" }
+    note: "The one path from an agent to the outside. Its results are labelled untrusted"
+  staff_console:
+    on: console-1
+    status: unbuilt
+    seats: [orc-pi, op1, op2, op3, rel1, qa1]
+    shows: "the staff DAG's track, the go/no-go, the night's telemetry, revoke, the release form, and the record's review"
+  promotion_gate:
+    on: ib1-gate
+    status: reference
+    tools: [gate.opa_test]
+    serves: { "promotion.ib1.local:443": package-queue }
+  identity_providers:
+    status: third-party
+    providers: [idp-a, idp-b]
+    note: "`actor: person` on a seat is what a provider asserts. The mechanism does not check it (ADR-0066 §5)"
+
+# ---- one body --------------------------------------------------------------------------------------
+
+body:
+  separation: "the governor on its own controller, between the stack and every actuator"
+  assumption: A-0068-1                # The governor is the only path to the column, the scheduler, the store and the network
+  partitions:
+    governor:
+      trusted: true
+      apps:
+        - { app: topak-governor, status: unbuilt }
+        - { app: cedar, status: third-party }
+        - { app: opa-wasm, status: third-party }
+        - { app: recovery-function, status: unbuilt, note: "Carries out hold and the terminal behaviour. The stack cannot reach it" }
+        - { app: instrument-gateway, status: unbuilt, note: "Drift, nitrogen level, the loaded slot, scratch free space: the facts the governor lifts. A trust root (ADR-0068)" }
+        - { app: tool-host, status: reference, note: "One Wasm component per entry, each with one channel" }
+        - { app: driver-host, status: unbuilt, note: "The qualified instrument driver, reachable from the governor only. Its interlocks sit below the governor's permit. No such driver exists" }
+        - { app: procedure-store, status: unbuilt, note: "The governor's own copies of the voted procedures. It lifts each copy's digest (CR-12)" }
+      key_store: "hardware security module on the controller"
+    stack:
+      trusted: false                  # The Thinker. Byzantine by assumption
+      apps:
+        - { app: acquisition-planner, on: [m1, m2], lineage: stk-a, status: third-party }
+        - { app: on-the-fly-pipeline, on: [p1, p2, p3, p4], lineage: stk-a, status: third-party }
+        - { app: archive-agent, on: [a1], lineage: stk-a, status: third-party }
+    observer:
+      trusted: false
+      apps:
+        - { app: body-observer, lineage: obs-b, status: third-party, note: "Watches another body's stack ⟨Q9⟩. m1 on p1, m2 on p2, p1 on p2, p2 on p3, p3 on p4, p4 on p1, a1 on m1" }
+  resident_at_load:                   # Everything a governor needs with no link
+    - "the anchor's public key, and the release roster"
+    - "ib1's and ap1's charters, each with its commit certificate"
+    - "the floor and its values"
+    - "the four bundle revisions, compiled to Wasm"
+    - "the mesh, and the seating with each class's hold and terminal behaviour"
+    - "the voted procedures, and the qualification record"
+
+# ---- bring-up, in order --------------------------------------------------------------------------
+
+bring_up:
+  - { step: 1, at: root, act: "anchor issues genesis rules and the release roster; the floor and the standing bundle are promoted" }
+  - { step: 2, at: root, act: "grant seats vote ib1's charter, with the command bundle and `release: true`" }
+  - { step: 3, at: ib1, act: "ib1 applies its charter and seats its people and staff cells" }
+  - { step: 4, at: ib1, act: "campaign-prep runs. The lab head routes e-go or e-scrub at the go/no-go" }
+  - { step: 5, at: ib1, act: "on a package, the grant seats vote the campaign tally: instrument and campaign bundles, mesh, ap1's charter and seating, the procedure and the qualification record" }
+  - { step: 6, at: instrument-floor, act: "governors are loaded with the resident set" }
+  - { step: 7, at: ap1, act: "the charter is applied. This is tick zero, and the 12 hours start here ⟨Q13⟩" }
+  - { step: 8, at: ap1, act: "muster runs on a1, then the mesh fans out to the two microscopes, three nodes and the archive" }
