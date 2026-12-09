@@ -106,9 +106,11 @@ def list_at(root, commit, rel_dir):
 # in code font opens itself, a TLA+ name that
 # one module defines its definition, a commit or merged pull request its page. Every link out is at a commit, never a
 # branch: PIN_LINKS, or the diagram's own when it reads its files at a pin (PIN_LINKS = PIN_G12 in H9).
-PIN_LINKS = "f775c945bb9f9595115f31e829ed1c41fbee9590"      # 2026.12.09: the Reader rehearsal (branch
+PIN_LINKS = "854616d0060abdd97693a23b963e7b68f443e824"      # 2026.12.09: the Reader rehearsal (branch
 # reader-facts). GAPS-AND-ASSUMPTIONS's new I51 and its ADR-0019 record row; mechanism/README.md's test count; ADR-0019
-# pinned in corpus-pins.sha256; slm/occupant/'s Reader and the rehearsal's results. On main once the plan's branch
+# pinned in corpus-pins.sha256; slm/occupant/'s Reader and the rehearsal's results; ADR-0033 A22 pending with
+# REF-2026.12.09, ADR-0037 A7 pending, both re-pinned; FL-0993 to FL-0998 and their findings/README.md paragraph, the
+# commit pinned. On main once the plan's branch
 # and this one merge by merge commits. Before it, 31a657c (the scripted cell Observer, 2026.12.08: GAPS I8, I27,
 # I49, I50, G12; ADR-0033 A21 pending with REF-2026.12.08; FL-0985 to FL-0992), fb94ba2 (the root `README.md`,
 # pull request #155), b354320, d66eda9 (#148), 2b4530a (#150) and PIN_1202 below.
