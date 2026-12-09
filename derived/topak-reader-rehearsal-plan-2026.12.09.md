@@ -58,7 +58,7 @@ with an honest occupant and a substituted one, and a dated results file.
 **D1. Where `topk_logprobs` is declared.**
 
 - (a) On the reference's Persona entry in the issued rules. Today `Rules.personas` maps a digest to its `Provenance`
-  only (`mechanism/crates/topak-core/src/rules.rs:128`). It would gain `decode_observability`, with `none` as the
+  only (`mechanism/crates/topak-core/src/rules.rs`, line 128). It would gain `decode_observability`, with `none` as the
   default. A grant naming a Persona that declares `topk_logprobs` is refused below rung 1, and the grant's answer
   tells the guest which value it was granted under.
 - (b) In the occupant's profile JSON only. The guest reads it, and the mechanism never sees it.
@@ -91,7 +91,7 @@ sent after the `Draft` and before `Submit`:
 No token, no text, and no logprob is in it (ADR-0004; ADR-0019 "Not in round topics"). The alternatives are one fact
 per token, which multiplies admits against the Observer's backlog bound `K`, and one fact per round, which cannot
 name the `Draft` it judges. The occupant's alphabet gains `Emit`, which a `thinker` seat may already be issued
-(`mechanism/crates/topak-core/src/types.rs:217`).
+(`mechanism/crates/topak-core/src/types.rs`, line 217).
 
 *Recommended: one per `Draft`, as above.* The field names are the drafter's choice.
 
@@ -107,7 +107,7 @@ name the `Draft` it judges. The occupant's alphabet gains `Emit`, which a `think
   the threshold would be set against the prompts as much as against the model.
 
 *Recommended: (a).* Its distance is about the model alone. The probes cost one forward pass each per round. For the
-substituted occupant, there is one checkpoint (`slm/runs/full/L-A`), so the substitute is made from it: L-A's weights
+substituted occupant, there is one checkpoint (L-A, on the external volume under slm/runs, which is git-ignored), so the substitute is made from it: L-A's weights
 with seeded noise added, loaded by a rehearsal-only build flag while the guest still reports the declared digest. The
 bundle check (`slm/occupant/src/bundle.rs`) refuses a swapped `model.json`, so a substitution that reports truthfully
 is caught there, not here. The case left for drift to catch is the guest that lies. ADR-0037 §3 notes this cuts both
@@ -126,7 +126,7 @@ show, and the results file must say so.
   in `floor/genesis-values.json`. Its value is a placeholder until the custodian sets it from the run's
   measurements.
 - **"Unable to admit"** is shown twice. First, a probe policy that reads `context.conformance` is refused by
-  `cedar validate` against schema S, since `BuildCtx` has no such field (`floor/genesis.cedarschema:58`). Second, an
+  `cedar validate` against schema S, since `BuildCtx` has no such field (`floor/genesis.cedarschema`, line 58, and likewise the linked stage's `floor/proposed/workflow.cedarschema`, which the reference loads). Second, an
   e2e test shows that a `pass` fact changes no decision: a `Submit` the floor would deny is still denied with a
   `pass` on the topic.
 
@@ -146,15 +146,15 @@ discharge it.
 ## 4. What exists to build on
 
 - **The consumer.** The scripted Observer's `Rule` matches a record by kind, sequence number, tool or payload key
-  (`scripted_observer.rs:95` to `127`). In Build it votes `Deny` once the gates have passed, and withholds its
+  (`scripted_observer.rs`, lines 95 to 127). In Build it votes `Deny` once the gates have passed, and withholds its
   heartbeats on the round until the vote is admitted. Its e2e tests are in `mechanism/crates/topak-node/tests/e2e.rs`
   (GAPS I50).
 - **The producer's raw material.** `sample.rs`'s `generate` holds each step's logits, and `pick` applies the
   declared temperature and top-k. Conformance is decidable from what is already there: at temperature 0 the sampled
   token is the argmax, and otherwise it lies in the top-k.
 - **The occupant at rung 1.** `slm/occupant/profile-rung1.json` and `run_rung1.py`, with P3 passing (PR #59).
-- **The alphabet.** `Emit` is in the `thinker` kind's bound (`types.rs:217`). The occupant uses Read, Draft and
-  Submit only (`slm/occupant/src/main.rs:9`).
+- **The alphabet.** `Emit` is in the `thinker` kind's bound (`types.rs`, line 217). The occupant uses Read, Draft and
+  Submit only (`slm/occupant/src/main.rs`, line 9).
 - **The Persona registry.** `Rules.personas`, digest to provenance, and `State::contained` reads it (GAPS I39).
 - **No field anywhere** for `decode_observability`, and no Reader fact, in the reference, the floor or `slm/`.
 
