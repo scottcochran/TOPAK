@@ -31,7 +31,12 @@ drafting of §4, decided and not built. Its header now depends on ADR-0016 and r
 Amended 2026.12.08, with the family's pin, for ADR-0033 A21: an addendum for the read path and the scripted cell
 Observer, drafted that day and pending. It stands alone, dependent on no Proposed record, so the count of pending
 amendments, which counts those dependent on one, is unchanged; ADR-0033's tile marks it pending (`ALONE_1208`). No
-other record changed."""
+other record changed.
+
+Amended 2026.12.09, with the family's pin, for ADR-0033 A22 (the Reader's facts, standing alone) and ADR-0037 A7 (§9's
+Reader-facts step met, dependent on A22), both drafted that day and pending. Neither depends on a Proposed record, so
+the count of pending amendments is unchanged; the two tiles mark them pending. `ALONE_1208` became a list, so that a
+record may have more than one, and its check reads an `Amendment (dependent)` row as well. No other record changed."""
 import math
 import re
 
@@ -106,7 +111,7 @@ R = {
          "0010, 0015, 0022, 0024, 0026, 0029, 0032", "A1–A20; A7–A15 in B29, B31–B35; A19, A20 (B40, 2026.11.17): the "
          "reference measured at G12 and after `Paxos.tla`; §7 finding 9 closed; [[amber|A16, A17, A18 pending]] (0054, "
          "0055, 0057); [[amber|A21 pending]], standing alone (2026.12.08): the read path and the scripted cell "
-         "Observer"),
+         "Observer; [[amber|A22 pending]], standing alone (2026.12.09): the Reader's facts"),
     34: ("Confinement is attested at lease grant; the archetype rung is a confidential VM", "accepted", "C2, C4",
          "0016, 0017, 0022, 0023, 0024, 0031, 0032, 0033, 0035", "Discharges 0022 §6 for Build; A2, the Run profile "
          "(B30); A3 (B29)"),
@@ -116,7 +121,8 @@ R = {
          "0017, 0022, 0031, 0033, 0034", "§6's launcher built; 0033 A7 ratified ahead of it (B29)"),
     37: ("The LTRO decomposes into principals: Thinker and Observer are seats", "accepted", "C3, C4",
          "0002, 0007, 0016, 0018, 0019, 0022, 0024, 0031", "A2–A4 (B34): labels; kinds `emergency`, `operator`; "
-         "[[amber|A5 pending]]: `orchestrator`; [[amber|A6 pending]] (0081)"),
+         "[[amber|A5 pending]]: `orchestrator`; [[amber|A6 pending]] (0081); [[amber|A7 pending]] (0033 A22): §9's "
+         "Reader-facts step met"),
     38: ("Observers are per cell; the shared group becomes the correlator", "accepted", "C3, C4",
          "0003, 0004, 0007, 0023, 0031, 0037", "Supersedes 0008; [[amber|A1, A2 pending]] (0080, 0081): `W(p)`'s "
          "read; two Observers a cell"),
@@ -356,8 +362,11 @@ INPLACE_1202 = {
 }
 # amendments pending on accepted records that stand alone, dependent on no Proposed record (the record's Pending line
 # and its History row): record, amendment, how the Pending line names it
-ALONE_1208 = {33: ("A21", "**A21**, drafted 2026.12.08 (the read path and the scripted cell Observer, with the "
-                          "Observer's measurements; `c60e431`), standing alone.")}
+ALONE_1208 = [(33, "A21", "**A21**, drafted 2026.12.08 (the read path and the scripted cell Observer, with the "
+                           "Observer's measurements; `c60e431`), standing alone."),
+              (33, "A22", "**A22**, drafted 2026.12.09 (the Reader's facts, with the rung-1 run against them; "
+                          "`1f32ea6`), standing alone."),
+              (37, "A7", "**A7**, drafted 2026.12.09, dependent on ADR-0033 A22 (pending): §9's Reader-facts step met")]
 # History rows of kind "Revision (to pending An)" on accepted records, where An is one of PENDING_1202's: a revision
 # of an amendment already pending, not a new amendment, so it adds nothing to the count of pending. (record, row, An)
 REVPENDING_1202 = {
@@ -586,15 +595,15 @@ def _check():
         _need("Batch 41" not in pin.text(rel) and "⟨B41⟩" not in pin.text(rel),
               f"{rel} names a Batch 41, and the diagram says no batch is made since Batch 40")
     accepted_moved = {n for n in moved if R[n][1] != "proposed"}
-    for n, (a, said) in ALONE_1208.items():
+    for n, a, said in ALONE_1208:
         rel = f"decisions/ADR-{n:04d}.md"
         t = pin.text(rel)
         m = re.search(r"^\*\*Pending:\*\* (.*?)(?=\n\*\*[A-Z]|\n\n)", t, re.S | re.M)
         _need(m and _flat(said) in _flat(m.group(1)), f"{rel}: its Pending line no longer names {a} as H2 quotes it")
-        _need(re.search(rf"^\| {a} \| Amendment \| ", t, re.M), f"{rel}: no History row for the pending {a}")
+        _need(re.search(rf"^\| {a} \| Amendment( \(dependent\))? \| ", t, re.M), f"{rel}: no History row for the pending {a}")
         _need(re.search(rf"\[\[amber\|{a} pending\]\]", R[n][4]), f"ADR-{n:04d}'s tile does not mark {a} pending")
         _need(n in accepted_moved, f"{rel} has not moved since lib.PIN_G12, and H2 draws {a} pending on it")
-    _need(accepted_moved == {int(r[4:]) for v in PENDING_1202.values() for r, _ in v} | set(ALONE_1208),
+    _need(accepted_moved == {int(r[4:]) for v in PENDING_1202.values() for r, _ in v} | {n for n, _, _ in ALONE_1208},
           f"accepted records moved since lib.PIN_G12 other than by a pending amendment drawn here: {accepted_moved}")
     return what
 
@@ -689,8 +698,9 @@ def build():
                "Status note, Pending, Deployment position, Depends on, Companions, Relates to and Carries a debt "
                "against lines and the History rows of ADR-0082 and ADR-0083; the Status and Pending lines and the "
                f"History rows of every record at {lib.PIN_LINKS[:7]}. Amended 2026.12.08 from: ADR-0033's Pending line "
-               "and its History row A21")
-    c.note = lib.AMENDED_1208
+               "and its History row A21. Amended 2026.12.09 from: ADR-0033's Pending line and its History row A22; "
+               "ADR-0037's Pending line and its History row A7")
+    c.note = lib.AMENDED_1209
     X0 = c.x0
     tw, ig, rp = 330, 20, 22       # tile width, inner gap, region padding
     rgap, band_gap = 60, 110

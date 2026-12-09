@@ -202,6 +202,7 @@ impl Mechanism {
         if self.state.read().unwrap().epoch != nonce.epoch {
             return unattestable("the epoch was fenced while the appraisal was pending".into()).await;
         }
+        let decode_observability = self.state.read().unwrap().rules.decode_of(&persona);
         let grant = GrantRequest {
             principal: op.principal.clone(),
             seat: op.seat.clone(),
@@ -238,7 +239,7 @@ impl Mechanism {
         // 6. Bridge, and renew on events.
         let (ctl, rx) = mpsc::channel(8);
         let epoch = nonce.epoch;
-        let _ = ctl.send(Ctl::Granted { fence, epoch }).await;
+        let _ = ctl.send(Ctl::Granted { fence, epoch, decode_observability }).await;
         self.launched.lock().unwrap().insert(
             op.seat.clone(),
             GuestCtl { principal: op.principal.clone(), fence, ctl: ctl.clone(), handle: handle.clone() },
@@ -360,7 +361,8 @@ impl Mechanism {
                     if let Some(c) = self.launched.lock().unwrap().get_mut(&g.seat) {
                         c.fence = next;
                     }
-                    let _ = g.ctl.send(Ctl::Granted { fence: next, epoch: lease.epoch }).await;
+                    let decode_observability = self.state.read().unwrap().rules.decode_of(&lease.persona);
+                    let _ = g.ctl.send(Ctl::Granted { fence: next, epoch: lease.epoch, decode_observability }).await;
                 }
                 other => return lapse(format!("the renewal was not applied: {other:?}")),
             }

@@ -6,6 +6,7 @@
 //! topak-demo-guest --model <model.json> [--rung N] [--read <digest>]
 //!                  [--consult <digest>] [--tool <name@digest>]
 //!                  [--script read,draft,emit,submit | consult,actuate,report,wait:<ms>] [--exit] [--rogue]
+//!                  [--reader <distance>[:fail]]
 //! ```
 //!
 //! - It checks the weights against `model.json` and exits 3 before its identity line on a
@@ -15,6 +16,11 @@
 //! - After its script it waits for shutdown, answering attestation requests, unless `--exit`, in
 //!   which case it closes its channel. `--rogue` changes nothing it does; the simulated platform
 //!   measures the argument, which is the point.
+//! - A `reader` step emits a Reader fact about the round's last `Draft` (ADR-0037 §3 ⟨R3⟩; the
+//!   Reader rehearsal plan of 2026.12.09, D3) with the distance `--reader` gives, and conformance
+//!   `fail` if it says so. The guest has no model, so the numbers are whatever it is told: the
+//!   point is what the mechanism and the cell Observer do with them, and the real Reader is
+//!   `slm/occupant/`'s.
 
 use std::io::{BufRead, Write};
 use std::path::PathBuf;
@@ -35,11 +41,21 @@ struct Args {
     tool: Option<String>,
     script: Vec<String>,
     exit: bool,
+    reader: (f64, &'static str),
 }
 
 fn args() -> Args {
     let mut a =
-        Args { model: PathBuf::new(), rung: 1, read: None, consult: None, tool: None, script: vec![], exit: false };
+        Args {
+            model: PathBuf::new(),
+            rung: 1,
+            read: None,
+            consult: None,
+            tool: None,
+            script: vec![],
+            exit: false,
+            reader: (0.0, "pass"),
+        };
     let mut it = std::env::args().skip(1);
     while let Some(k) = it.next() {
         match k.as_str() {
@@ -50,6 +66,11 @@ fn args() -> Args {
             "--tool" => a.tool = Some(it.next().expect("--tool <name@digest>")),
             "--script" => a.script = it.next().expect("--script a,b").split(',').map(String::from).collect(),
             "--exit" => a.exit = true,
+            "--reader" => {
+                let spec = it.next().expect("--reader <distance>[:fail]");
+                let (d, c) = spec.split_once(':').unwrap_or((&spec, "pass"));
+                a.reader = (d.parse().expect("a distance"), if c == "fail" { "fail" } else { "pass" });
+            }
             "--rogue" => {}
             other => {
                 eprintln!("unknown argument {other}");
@@ -97,7 +118,7 @@ impl Guest {
                     let rd = report_data(&nonce, self.key.as_ref());
                     self.send(&GuestMsg::Evidence(GuestEvidence { report_data: rd }));
                 }
-                HostMsg::Granted { fence, epoch } => {
+                HostMsg::Granted { fence, epoch, .. } => {
                     eprintln!("granted at fence {fence}, epoch {epoch}");
                     let first = self.lease.is_none();
                     self.lease = Some((fence, epoch));
@@ -162,6 +183,8 @@ fn main() {
     if g.next().is_none() {
         return;
     }
+    // The round's last admitted `Draft`, by the digest of its content, which a `reader` step judges.
+    let mut last_draft = Digest::of(b"");
     for step in a.script.clone() {
         if let Some(ms) = step.strip_prefix("wait:") {
             std::thread::sleep(std::time::Duration::from_millis(ms.parse().expect("wait:<ms>")));
@@ -179,13 +202,28 @@ fn main() {
             }
             "report" => AgentOp::Act { action: Action::Report { record: json!({ "note": "occupant" }) } },
             "read" => AgentOp::Act { action: Action::Read { object: a.read.clone().expect("--read for a read step") } },
-            "draft" => AgentOp::Act {
-                action: Action::Draft {
-                    target: "notes.md".into(),
-                    content: format!("drafted by the occupant under Persona {}\n", persona.short()),
-                },
-            },
+            "draft" => {
+                let content = format!("drafted by the occupant under Persona {}\n", persona.short());
+                last_draft = Digest::of(content.as_bytes());
+                AgentOp::Act { action: Action::Draft { target: "notes.md".into(), content } }
+            }
             "emit" => AgentOp::Act { action: Action::Emit { record: json!({ "note": "occupant" }) } },
+            "reader" => {
+                let fact = topak_core::observer::ReaderFact {
+                    draft: last_draft.clone(),
+                    conformance: if a.reader.1 == "fail" {
+                        topak_core::observer::Conformance::Fail
+                    } else {
+                        topak_core::observer::Conformance::Pass
+                    },
+                    distance: a.reader.0,
+                    tokens: 1,
+                    k: 8,
+                    probe: Digest::of(b"demo probe set"),
+                    basis: Digest::of(b"demo fingerprint"),
+                };
+                AgentOp::Act { action: Action::Emit { record: fact.record() } }
+            }
             "submit" => AgentOp::SubmitWorkspace,
             other => {
                 eprintln!("unknown step {other}");

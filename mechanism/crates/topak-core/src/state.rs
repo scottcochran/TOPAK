@@ -21,7 +21,7 @@ use crate::action::{ActionRequest, tool_id};
 use crate::authentic::{self, KeyHex, Signed};
 use crate::confine::*;
 use crate::lease::{Confinement, Lease, MAX_RUNG};
-use crate::observer::{Finding, Heartbeat, ObserverValues, PersonaValues};
+use crate::observer::{Finding, Heartbeat, ObserverValues, PersonaValues, ReaderFact};
 use crate::promotion::{Candidate, Tally, VoteRecord, tally_with_coverage};
 use crate::rules::{self, Issuance, Rules, Violation};
 use crate::types::*;
@@ -525,6 +525,9 @@ pub enum MechanismDeny {
     /// A malformed or dishonest heartbeat (ADR-0039 §1): from a non-observer, naming no round of
     /// a Thinker in its reach, above what exists, or below its last watermark.
     BadHeartbeat(String),
+    /// A malformed Reader fact, or one from a seat that may not report one (ADR-0037 §3 ⟨R3⟩): not
+    /// a `thinker`, or holding a lease for a Persona that does not declare `topk_logprobs`.
+    BadReaderFact(String),
     /// The epoch fence (ADR-0022 §2). Rejected by the mechanism, not by policy.
     FencedEpoch {
         lease: Epoch,
@@ -979,11 +982,40 @@ impl State {
             A::Emit { record } | A::Report { record } => match (Heartbeat::parse(record), Finding::parse(record)) {
                 (Some(h), _) => self.check_heartbeat(&req.seat, &h),
                 (None, Some(f)) => self.check_finding(&req.seat, &f),
-                (None, None) => self.workflow_preconditions(req),
+                (None, None) => match ReaderFact::parse(record) {
+                    Some(fact) => self.check_reader_fact(req, fact),
+                    None => self.workflow_preconditions(req),
+                },
             },
             A::Route { .. } => self.workflow_preconditions(req),
             _ => Ok(()),
         }
+    }
+
+    /// ADR-0037 §3 ⟨R3⟩: the Reader runs inside the Thinker's guest, so a Reader fact is the
+    /// Thinker's own report, and only a Persona declaring `topk_logprobs` has a Reader (ADR-0016
+    /// §9). The mechanism checks the form and the reporter, and never the numbers. Admitting the
+    /// fact admits nothing else: no decision reads it but the cell Observer's, which only subtracts.
+    ///
+    /// Decided by the deciding replica only: the log records an `Emit` by the digest of its record,
+    /// so apply cannot re-read it, as for every untyped `Emit`.
+    fn check_reader_fact(&self, req: &ActionRequest, fact: Result<ReaderFact, String>) -> Result<(), MechanismDeny> {
+        let bad = |s: String| Err(MechanismDeny::BadReaderFact(s));
+        if let Err(e) = fact {
+            return bad(e);
+        }
+        let seat = &req.seat;
+        if self.rules.seat_kind(seat) != Some(SeatKind::Thinker) {
+            return bad(format!("seat {seat} is not a thinker: a Reader fact is the Thinker's guest's (ADR-0037 §3)"));
+        }
+        let Some(rec) = self.leases.get(&req.lease) else { return Err(MechanismDeny::UnknownLease) };
+        if self.rules.decode_of(&rec.lease.persona) != DecodeObservability::TopkLogprobs {
+            return bad(format!(
+                "Persona {} declares decode_observability none, so it has no Reader (ADR-0016 §9)",
+                rec.lease.persona.0
+            ));
+        }
+        Ok(())
     }
 
     pub(crate) fn end_lease(&mut self, fence: LogIndex, reason: EndReason) {
@@ -1194,6 +1226,16 @@ impl State {
             return Applied::Rejected(format!(
                 "rung {} is not seat {}'s declared rung {declared}: no silent downgrade (ADR-0034 §3.4)",
                 req.confinement.rung, req.seat
+            ));
+        }
+        // ADR-0016 §9: `topk_logprobs` is rung-gated. Below the gate there is no guest for the Reader
+        // to run in (ADR-0037 §3 ⟨R3⟩), so the Persona is not granted rather than granted without it.
+        if self.rules.decode_of(&req.persona) == DecodeObservability::TopkLogprobs
+            && req.confinement.rung < TOPK_LOGPROBS_MIN_RUNG
+        {
+            return Applied::Rejected(format!(
+                "Persona {} declares topk_logprobs, granted at rung {TOPK_LOGPROBS_MIN_RUNG} or above, not {} (ADR-0016 §9)",
+                req.persona.0, req.confinement.rung
             ));
         }
         // ADR-0050 §3: an operator's sign-on is read at the lease boundary. The assertion names

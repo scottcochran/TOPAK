@@ -14,8 +14,11 @@
 //! due. When its bound is reached it stops and says so; its next round is an operator's to grant.
 //!
 //! **Findings by script** (plan step 5, D4). A [`Rule`] matches a record by its kind, its sequence
-//! number, the tool an `Actuate` record names, or a key in its payload: deterministic, and no
-//! judgment. When one matches, the Observer acts by its domain's means and only subtracts. In
+//! number, the tool an `Actuate` record names, a key in its payload, or a value in its payload
+//! compared with one the script holds: deterministic, and no judgment. The comparison is the third
+//! rule of the scripted Observer plan's D4, for the Reader's facts (ADR-0037 §3 ⟨R3⟩; the Reader
+//! rehearsal plan of 2026.12.09, D5): `{"key": "reader", "path": "/reader/distance", "above": θ}`
+//! finds against a round whose guest reports drift past the threshold this Observer holds. When one matches, the Observer acts by its domain's means and only subtracts. In
 //! **Build** it votes `Deny` on the artifact the round submitted, once the gates have passed: it is
 //! on the veto roster (ADR-0038 §6), and a veto seat's deny is a denial (ADR-0024 §2). In **Run** it
 //! reports `{"finding": {"topic": …}}`, whose form is PROVISIONAL (finding-record); a workflow reads
@@ -90,7 +93,7 @@ impl Default for Config {
 }
 
 /// One scripted rule: every condition it names must hold of a record, and it names at least one.
-#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Rule {
     pub name: String,
@@ -106,13 +109,38 @@ pub struct Rule {
     /// A key at the top of its payload.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub key: Option<String>,
+    /// A JSON pointer (RFC 6901) into its payload, read by exactly one of `above` and `equals`. A
+    /// record with nothing at the pointer does not match.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub path: Option<String>,
+    /// The number at `path` is greater than this. The threshold is the Observer's own (ADR-0037
+    /// §3: "the threshold it holds"), set in its script and nowhere in the floor's values.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub above: Option<f64>,
+    /// The value at `path` is this one.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub equals: Option<Value>,
 }
 
 impl Rule {
     /// A rule that names no condition would find against every round: refused.
     pub fn check(&self) -> Result<(), String> {
-        if self.kind.is_none() && self.seq.is_none() && self.tool.is_none() && self.key.is_none() {
+        if self.kind.is_none() && self.seq.is_none() && self.tool.is_none() && self.key.is_none() && self.path.is_none()
+        {
             return Err(format!("rule {:?} names no condition", self.name));
+        }
+        match (&self.path, self.above, &self.equals) {
+            (None, None, None) => {}
+            (None, _, _) => return Err(format!("rule {:?} compares with no path to compare at", self.name)),
+            (Some(_), None, None) => return Err(format!("rule {:?} names a path and no comparison", self.name)),
+            (Some(_), Some(_), Some(_)) => return Err(format!("rule {:?} names two comparisons", self.name)),
+            (Some(p), _, _) if !p.starts_with('/') => {
+                return Err(format!("rule {:?}: path {p:?} is not a JSON pointer", self.name));
+            }
+            (Some(_), Some(a), None) if !a.is_finite() => {
+                return Err(format!("rule {:?}: threshold {a} is not a finite number", self.name));
+            }
+            _ => {}
         }
         Ok(())
     }
@@ -123,6 +151,14 @@ impl Rule {
             && self.seq.is_none_or(|n| rec["seq"].as_u64() == Some(n))
             && self.tool.as_ref().is_none_or(|t| tool == Some(t) || tool.and_then(|x| x.split('@').next()) == Some(t))
             && self.key.as_ref().is_none_or(|k| rec["payload"].get(k).is_some())
+            && self.path.as_ref().is_none_or(|p| {
+                let at = rec["payload"].pointer(p);
+                match (self.above, &self.equals) {
+                    (Some(a), _) => at.and_then(Value::as_f64).is_some_and(|x| x > a),
+                    (None, Some(e)) => at == Some(e),
+                    (None, None) => false,
+                }
+            })
     }
 }
 
@@ -566,6 +602,7 @@ mod tests {
             seq: n,
             tool: t.map(String::from),
             key: key.map(String::from),
+            ..Default::default()
         };
         assert!(r(Some("actuate"), None, None, None).matches(&rec));
         assert!(r(None, None, Some("sleep"), None).matches(&rec), "by name");
@@ -576,6 +613,58 @@ mod tests {
         assert!(!r(Some("emit"), None, None, None).matches(&rec));
         assert!(r(None, None, None, None).check().is_err(), "a rule with no condition finds against everything");
         assert!(serde_json::from_value::<Rule>(json!({ "name": "x", "kinds": "emit" })).is_err(), "a misspelt field");
+    }
+
+    #[test]
+    fn a_comparison_reads_a_value_in_the_payload_against_the_observers_threshold() {
+        let fact = |distance: f64, conformance: &str| {
+            json!({ "kind": "emit", "seq": 3, "payload": { "reader": {
+                "draft": "d", "conformance": conformance, "distance": distance, "tokens": 48, "k": 8,
+                "probe": "p", "basis": "b" } } })
+        };
+        let drift = Rule {
+            name: "drift".into(),
+            key: Some("reader".into()),
+            path: Some("/reader/distance".into()),
+            above: Some(0.05),
+            ..Default::default()
+        };
+        let nonconforming = Rule {
+            name: "nonconforming".into(),
+            path: Some("/reader/conformance".into()),
+            equals: Some(json!("fail")),
+            ..Default::default()
+        };
+        assert!(drift.check().is_ok() && nonconforming.check().is_ok());
+        assert!(drift.matches(&fact(0.2, "pass")), "past the threshold");
+        assert!(!drift.matches(&fact(0.05, "pass")), "at it is not past it");
+        assert!(!drift.matches(&fact(0.0, "pass")));
+        assert!(nonconforming.matches(&fact(0.0, "fail")) && !nonconforming.matches(&fact(0.0, "pass")));
+        let other = json!({ "kind": "emit", "seq": 4, "payload": { "note": "x" } });
+        assert!(!drift.matches(&other) && !nonconforming.matches(&other), "nothing at the pointer, no match");
+        let text = json!({ "kind": "emit", "seq": 5, "payload": { "reader": { "distance": "0.9" } } });
+        assert!(!drift.matches(&text), "a string is not a number");
+
+        let r = |path: Option<&str>, above: Option<f64>, equals: Option<Value>| Rule {
+            name: "r".into(),
+            path: path.map(String::from),
+            above,
+            equals,
+            ..Default::default()
+        };
+        for (bad, why) in [
+            (r(Some("/a"), None, None), "no comparison"),
+            (Rule { key: Some("a".into()), above: Some(1.0), ..Default::default() }, "no path"),
+            (r(Some("/a"), Some(1.0), Some(json!(1))), "two comparisons"),
+            (r(Some("a"), Some(1.0), None), "not a JSON pointer"),
+            (r(Some("/a"), Some(f64::INFINITY), None), "not a finite number"),
+        ] {
+            let e = bad.check().unwrap_err();
+            assert!(e.contains(why), "{bad:?}: {e}");
+        }
+        let parsed: Rule =
+            serde_json::from_value(json!({ "name": "drift", "path": "/reader/distance", "above": 0.05 })).unwrap();
+        assert_eq!(parsed.above, Some(0.05));
     }
 
     #[test]

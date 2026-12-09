@@ -62,6 +62,11 @@ AMENDED_1207 = ("amended 2026.12.07, after Genesis Checkpoint G12 (2026.11.16) a
 AMENDED_1208 = ("amended 2026.12.08, after Genesis Checkpoint G12 (2026.11.16) and Theory of Operation rev 16 and "
                 "before the next cut: ADR-0078 to ADR-0083 are Proposed, the dependent entries of ADR-0078 to "
                 "ADR-0081 are pending, and so is ADR-0033 A21")
+# The diagram amended on 2026.12.09 for the Reader rehearsal (GAPS I51). The record state is 2026.12.08's: ADR-0033
+# A21 is still the one pending addendum, since the rehearsal's own addendum waits for the custodian.
+AMENDED_1209 = ("amended 2026.12.09, after Genesis Checkpoint G12 (2026.11.16) and Theory of Operation rev 16 and "
+                "before the next cut: ADR-0078 to ADR-0083 are Proposed, the dependent entries of ADR-0078 to "
+                "ADR-0081 are pending, and so is ADR-0033 A21")
 STATE_1202 = ("State of record: Genesis Checkpoint G12 (2026.11.16), with Batch 40 (2026.11.17) · narrative: Theory of "
               "Operation rev 16 · drawn 2026.12.02, after G12: ADR-0078 to ADR-0081 are Proposed")
 
@@ -101,12 +106,14 @@ def list_at(root, commit, rel_dir):
 # in code font opens itself, a TLA+ name that
 # one module defines its definition, a commit or merged pull request its page. Every link out is at a commit, never a
 # branch: PIN_LINKS, or the diagram's own when it reads its files at a pin (PIN_LINKS = PIN_G12 in H9).
-PIN_LINKS = "31a657c6b5d0e88bc45b9417d5dc1509fbdba4b5"      # 2026.12.08: the scripted cell Observer (branch
-# observer-read-path). GAPS-AND-ASSUMPTIONS I8, I27, I49 and the new I50, G12 narrowed; mechanism/README.md's Cell
-# Observers section; ADR-0033 A21 (pending) with REF-2026.12.08 (at c60e431) and the pin file it moved; FL-0985 to
-# FL-0992 with their findings/README.md paragraph, the commit pinned. On main once the plan's branch and this one
-# merge by merge commits. Before it, fb94ba2 (the root `README.md`, pull request #155), b354320, d66eda9 (#148),
-# 2b4530a (#150) and PIN_1202 below.
+PIN_LINKS = "854616d0060abdd97693a23b963e7b68f443e824"      # 2026.12.09: the Reader rehearsal (branch
+# reader-facts). GAPS-AND-ASSUMPTIONS's new I51 and its ADR-0019 record row; mechanism/README.md's test count; ADR-0019
+# pinned in corpus-pins.sha256; slm/occupant/'s Reader and the rehearsal's results; ADR-0033 A22 pending with
+# REF-2026.12.09, ADR-0037 A7 pending, both re-pinned; FL-0993 to FL-0998 and their findings/README.md paragraph, the
+# commit pinned. On main once the plan's branch
+# and this one merge by merge commits. Before it, 31a657c (the scripted cell Observer, 2026.12.08: GAPS I8, I27,
+# I49, I50, G12; ADR-0033 A21 pending with REF-2026.12.08; FL-0985 to FL-0992), fb94ba2 (the root `README.md`,
+# pull request #155), b354320, d66eda9 (#148), 2b4530a (#150) and PIN_1202 below.
 # The family's pin on 2026.12.02, kept for what H2 states as of that day: its counts are read here.
 PIN_1202 = "030638797ae4e8cd6ba6a4e7836bc61e2f9daf9e"
 # The Theory of Operation is one file, rewritten at each revision; a revision is read at its tag.

@@ -11,7 +11,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::fmt;
 
 use crate::authentic::{self, KeyHex, Signed};
-use crate::confine::{Criterion, Provenance};
+use crate::confine::{Criterion, DecodeObservability, Provenance};
 use crate::lease::MAX_RUNG;
 use crate::types::*;
 
@@ -126,6 +126,11 @@ pub struct Rules {
     /// ADR-0017's provenance axis, per Persona digest. A Persona not named is not in house.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub personas: BTreeMap<Digest, Provenance>,
+    /// ADR-0016 §9, ADR-0019: a Persona's `decode_observability`, per digest, for the Personas
+    /// that declare other than `none`. A Persona not named declares `none`. An entry names a
+    /// Persona in `personas`: the declaration is on the Persona's entry, not beside it.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub decode_observability: BTreeMap<Digest, DecodeObservability>,
     /// ADR-0035's criterion, in force exactly when set (ADR-0034 §4). Unset in every rules file
     /// the reference ships: ADR-0035 is Proposed and its θ values are unset.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -135,6 +140,11 @@ pub struct Rules {
 impl Rules {
     pub fn seat_domain(&self, seat: &str) -> Option<Domain> {
         self.seats.get(seat).map(|s| s.domain)
+    }
+
+    /// What a Persona declares of its decoding (ADR-0016 §9): `none` unless the rules say otherwise.
+    pub fn decode_of(&self, persona: &Digest) -> DecodeObservability {
+        self.decode_observability.get(persona).copied().unwrap_or_default()
     }
 
     pub fn seat_kind(&self, seat: &str) -> Option<SeatKind> {
@@ -306,6 +316,13 @@ pub fn check_well_formed(r: &Rules) -> Vec<Violation> {
         }
         if d.rung == 3 && r.verifier_keys.is_empty() {
             out.push(v("WF", format!("seat {id} declares rung 3 and no verifier key is issued")));
+        }
+    }
+    // ADR-0016 §9: `decode_observability` is a field of a Persona's entry, so it names a Persona the
+    // rules issue a provenance for.
+    for p in r.decode_observability.keys() {
+        if !r.personas.contains_key(p) {
+            out.push(v("WF", format!("decode_observability names Persona {} with no entry in personas", p.0)));
         }
     }
     // ADR-0025 §1 (f): a vouching key is a 32-byte Ed25519 public key, like every other key issued.

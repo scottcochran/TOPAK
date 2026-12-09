@@ -60,6 +60,7 @@ fn rules(build_operators: &[&str]) -> Rules {
         inside_targets: BTreeSet::new(),
         releasers: BTreeSet::new(),
         personas: BTreeMap::new(),
+        decode_observability: BTreeMap::new(),
         criterion: None,
     }
 }
