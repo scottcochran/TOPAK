@@ -1,14 +1,45 @@
-# Where the linking-posters skill of riemann-diagrams' proof-posters plugin finds this diagram family's parts, for
-# its check-links.py:
-#   uv run --no-project --python 3.12 python <riemann-diagrams>/plugins/proof-posters/skills/linking-posters/scripts/check-links.py \
+# Where the skills of riemann-diagrams' proof-posters plugin find this diagram family's parts. Every script takes
+# this file with --config, from the top of the tree:
+#   uv run --no-project --python 3.12 python <proof-posters>/skills/linking-posters/scripts/check-links.py \
 #     --config diagrams/proof-posters.toml
-# Paths are relative to this file's directory (diagrams/). Only the tables check-links.py reads are here. Adapted from
-# gov-tla's diagrams/proof-posters.toml.
+# and so moving-pins' determinism.py, cutting-releases' release-facts.py and verify-release.py (proof-posters 0.5.1
+# or later: before it, those two read the paths below from the top of the tree), and recording-expectations'
+# check-expectations.py. Paths are relative to this file's directory (diagrams/), and a command in [build] runs
+# there. It is here and not at the top of the tree because H1 draws the tree's top level and checks it. Adapted
+# from gov-tla's diagrams/proof-posters.toml.
+
+[project]
+name = "TOPAK diagram family"
+custodian = "scottcochran"            # the only account whose release tags release.yml accepts
+default_branch = "main"
+plan = "README.md"                    # this directory's README: the CI and release rules, and a dated note per move
+docs = ["README.md"]                  # the README counts the diagrams and the links, and names each move's pins
 
 [build]
+# The family is built under Python 3.9, as diagrams.yml builds it. A run exits 1 with a NOTE line when anchors
+# moved: run it again. A failed check raises CorpusError, with a traceback.
+regenerate = ["uv run --no-project --python 3.9 python gen-topak-family.py"]
+failure_markers = ["WARNING", "ERROR", "Traceback"]
+rerun_marker = "NOTE "       # the generator exits 1 with a line starting so when anchors moved: run it again
+# One table per round of moving-pins' determinism.py: the rounds must give the same bytes.
+vary_env = [{ PYTHONHASHSEED = "0" }, { PYTHONHASHSEED = "1" }]
 outputs = ["topak/*.svg"]
 manifests = ["topak/manifest.json"]
-rerun_marker = "NOTE "       # the generator exits 1 with a line starting so when anchors moved: run it again
+# The manifest is a JSON object keyed by diagram id. cutting-releases reports each diagram whose values of these
+# fields differ between a tag and HEAD.
+manifest_counts = ["anchors", "links"]
+modules = "topak/src/d_*.py"          # one per diagram; each records what it expects the corpus to say
+ci = "../.github/workflows/diagrams.yml"
+# The diagrams record what they expect under names of their own, ROWS, PENDING and GAPS among them: 572 distinct
+# upper-case names at module level across the 85 modules (2026.12.09), with layout constants such as W and S among
+# them. No name is common to them as EXPECTED is in riemann-diagrams. So
+# release-facts.py reports no expectation, and a release's class is read from the pins and the manifest, and from
+# the diff of the modules by hand. Every expectation is still compared with the corpus at each build. For the same
+# reason recording-expectations' check-expectations.py reports every module ("records none of
+# [build].expected_names") and is not run for this family; a list would need each module's names sorted into
+# expectations and layout by reading them.
+expected_names = []
+minor_names = []
 
 [pins]
 file = "topak/src/lib.py"
@@ -21,6 +52,11 @@ repo = "scottcochran/TOPAK"
 [[pins.commit]]
 name = "PIN_G12"
 what = "the commit B11 and H9 read their files at (the merge of PR #86); their links open them there"
+repo = "scottcochran/TOPAK"
+
+[[pins.commit]]
+name = "PIN_1202"
+what = "the family's pin on 2026.12.02, which H2 reads its counts of that day at; no link opens it"
 repo = "scottcochran/TOPAK"
 
 [[pins.commit]]
@@ -46,3 +82,17 @@ require_targets = true
 frame_classes = ["rd-target", "rd-row"]   # a halo behind a card or list; a row recolours its own background
 unrendered = ["[[@", "ref:"]   # lib's link markup, and a name left unresolved: never left in an output
 allow = ["https://github.com/scottcochran/TOPAK/commit/", "https://github.com/scottcochran/TOPAK/pull/"]
+
+[release]
+classification = "none of TOPAK's own: the plugin's default (cutting-releases/references/classification.md)"
+tag = "diagrams-vMAJOR.MINOR.PATCH, annotated and signed (git tag -s), on main, pushed by the custodian"
+tag_match = "diagrams-v*"                          # the corpus's own tags (G<n>, REF-, ToO-rev, glossary-) are apart
+workflow = "../.github/workflows/release.yml"
+pages_workflow = "../.github/workflows/pages.yml"
+pages_url = "https://scottcochran.github.io/TOPAK/"
+assets = ["topak/*.svg"]                           # each is in the release's checksum file under its file name
+generated_assets = ["pins.json"]                   # written by the workflow, not in the tree
+checksums = "SHA256SUMS"                           # the release asset with the SHA-256 of every other asset
+metadata = "pins.json"                             # the workflow's record of the release; the site serves it too
+metadata_tag = "tag"                               # the key in metadata that names the release's tag
+done_note = "a paragraph after the move's dated note in README.md: tag, commit, run id, asset count, checksums"
