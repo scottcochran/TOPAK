@@ -1,0 +1,37 @@
+Lints over the reference · 2026.12.11 · the tree at cf6df7e
+toolchain 1.98.1, the one .github/workflows/results.yml installs: cargo 1.98.1 (797e8a9bc 2026-08-05); clippy 0.1.98 (48a229ceae 2026-09-01); rustfmt 1.9.0-stable (48a229ceae 2026-09-01)
+run from mechanism/; no feature enabled, so the code under feature `sim` was not linted
+
+$ cargo +1.98.1 clippy --locked --workspace --all-targets --message-format short   (warnings and the last line)
+
+crates/topak-core/src/state.rs:367:1: warning: large size difference between variants: the entire enum is at least 1112 bytes
+warning: `topak-core` (lib) generated 1 warning
+crates/topak-bundle/src/allowlist.rs:229:5: warning: field assignment outside of initializer for an instance created with Default::default()
+warning: `topak-bundle` (lib) generated 1 warning
+crates/topak-node/tests/e2e.rs:1959:16: warning: very complex type used. Consider factoring parts into `type` definitions
+warning: `topak-node` (test "e2e") generated 1 warning
+warning: `topak-bundle` (lib test) generated 1 warning (1 duplicate)
+warning: `topak-core` (lib test) generated 1 warning (1 duplicate)
+    Finished `dev` profile [unoptimized + debuginfo] target(s)
+
+$ cargo +1.98.1 fmt --check   (differences by file; exit status 1)
+
+     27 mechanism/crates/topak-node/tests/e2e.rs
+     15 mechanism/crates/topak-node/src/mechanism.rs
+     10 mechanism/crates/topak-core/tests/operators.rs
+      6 mechanism/crates/topak-core/src/state.rs
+      4 mechanism/crates/topak-core/tests/emergency.rs
+      3 mechanism/crates/topak-bundle/src/allowlist.rs
+      3 mechanism/crates/topak-bundle/tests/allowlist.rs
+      3 mechanism/crates/topak-core/src/lift.rs
+      3 mechanism/crates/topak-core/src/trace.rs
+      3 mechanism/crates/topak-node/tests/contain.rs
+      2 mechanism/crates/topak-bundle/src/lib.rs
+      2 mechanism/crates/topak-core/src/control.rs
+      2 mechanism/crates/topak-core/tests/confinement.rs
+      1 mechanism/crates/topak-contain/src/bin/topak-demo-guest.rs
+      1 mechanism/crates/topak-core/src/admit.rs
+      1 mechanism/crates/topak-core/tests/mutations.rs
+      1 mechanism/crates/topak-floor/src/lib.rs
+
+87 differences in 17 files
