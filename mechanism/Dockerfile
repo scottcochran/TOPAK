@@ -1,6 +1,6 @@
 # The reference as a container image, for the compose cluster (compose.cluster.yml).
-# Build context is the repository root, so the image carries policies/ and spec/*.tla, which
-# scripts/dev-init.sh reads:
+# Build context is the repository root, so the image carries policies/, spec/*.tla and tools/OPA-PIN,
+# which scripts/dev-init.sh and scripts/build-bundle.sh read:
 #
 #   docker build -f mechanism/Dockerfile -t topak-node .
 #
@@ -28,5 +28,7 @@ COPY mechanism/scripts/ scripts/
 COPY mechanism/bundles/ bundles/
 COPY policies/ /topak/policies/
 COPY spec/*.tla /topak/spec/
+# build-bundle.sh reads the compiler's image from the pin before it reuses the tracked tarball.
+COPY tools/OPA-PIN /topak/tools/OPA-PIN
 ENV TOPAK_BIN_DIR=/usr/local/bin TOPAK_DEV=/topak/mechanism/dev
 CMD ["topak", "--help"]

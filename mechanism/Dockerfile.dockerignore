@@ -10,3 +10,4 @@ mechanism/.env
 !floor/proposed/workflow-floor.cedar
 !floor/proposed/workflow.cedarschema
 !floor/genesis-values.json
+!tools/OPA-PIN
