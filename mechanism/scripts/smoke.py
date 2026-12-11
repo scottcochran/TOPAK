@@ -4,12 +4,18 @@ speaking JSON-RPC to `topak mcp` on stdio — the path a real agent takes. Then 
 `dev-init.sh` declared, each a `topak-demo-observer` process on the agent socket, and ADR-0039 §8's
 four refusals, each caused by what a running Observer does.
 
-Run `scripts/dev-init.sh [--kafka] [--opa]` first."""
+Run `scripts/dev-init.sh [--kafka] [--opa]` first.
+
+In the compose cluster (compose.cluster.yml) the replicas are services, so the script does not start them:
+`docker compose -f compose.cluster.yml run --rm client` sets TOPAK_NODES_EXTERNAL=1, and TOPAK_DEV and
+TOPAK_BIN_DIR to the image's paths."""
 import contextlib, json, os, subprocess, sys, time, pathlib
 
 HERE = pathlib.Path(__file__).resolve().parent.parent
-DEV, BIN = HERE / "dev", HERE / "target" / "debug" / "topak"
-OBS = HERE / "target" / "debug" / "topak-demo-observer"
+DEV = pathlib.Path(os.environ.get("TOPAK_DEV") or HERE / "dev")
+BIN_DIR = pathlib.Path(os.environ.get("TOPAK_BIN_DIR") or HERE / "target" / "debug")
+BIN, OBS = BIN_DIR / "topak", BIN_DIR / "topak-demo-observer"
+EXTERNAL = os.environ.get("TOPAK_NODES_EXTERNAL") == "1"
 RUN = ["Consult", "Actuate", "Report"]
 
 def op(node, req, quiet=False):
@@ -123,12 +129,15 @@ def show(label, ok_detail):
 
 @contextlib.contextmanager
 def replicas():
-    """The three replicas `dev-init.sh` configured, up with a leader for the body, then stopped."""
-    for n in (1, 2, 3):
-        (DEV / f"run/n{n}").mkdir(parents=True, exist_ok=True)
-    logs = [open(DEV / f"run/n{n}.log", "w") for n in (1, 2, 3)]
-    nodes = [subprocess.Popen([BIN, "node", "--config", DEV / f"n{n}.json"], stdout=logs[n - 1], stderr=logs[n - 1])
-             for n in (1, 2, 3)]
+    """The three replicas `dev-init.sh` configured, up with a leader for the body, then stopped. In the
+    compose cluster they are services: wait for a leader and leave them running."""
+    nodes = []
+    if not EXTERNAL:
+        for n in (1, 2, 3):
+            (DEV / f"run/n{n}").mkdir(parents=True, exist_ok=True)
+        logs = [open(DEV / f"run/n{n}.log", "w") for n in (1, 2, 3)]
+        nodes = [subprocess.Popen([BIN, "node", "--config", DEV / f"n{n}.json"], stdout=logs[n - 1],
+                                  stderr=logs[n - 1]) for n in (1, 2, 3)]
     try:
         # Wait until every replica answers and one leads. A socket file left by an earlier run is not a
         # listening replica, so ask each one and do not look for the file.
@@ -138,7 +147,8 @@ def replicas():
                 break
             time.sleep(0.1)
         else:
-            sys.exit(f"the replicas did not come up with a leader in 15 s: see {DEV}/run/n*.log")
+            where = "docker compose -f compose.cluster.yml logs" if EXTERNAL else f"{DEV}/run/n*.log"
+            sys.exit(f"the replicas did not come up with a leader in 15 s: see {where}")
         yield
     finally:
         for p in nodes:
@@ -149,7 +159,8 @@ def replicas():
 def main():
     with replicas():
         params = json.loads((DEV / "params.json").read_text())
-        bundle = open(HERE / ".env").read().strip().split("=", 1)[1]
+        env = DEV / ".env" if (DEV / ".env").exists() else HERE / ".env"
+        bundle = env.read_text().strip().split("=", 1)[1]
         obj = params["corpus"][0]
         tool, digest = params["build_tools"][0].split("@")
 

@@ -24,7 +24,11 @@ entry, and the new last line of the running totals.
 
 Brought on 2026.12.11 to the pin `a784a81`, where the ledger holds four more rows, FL-0999 to FL-1002, PT-1 to PT-4 of
 `derived/topak-power-of-ten-reading-2026.12.11.md`, entered after the last pass (`BATCH_1211`): a sixth entry, and
-the new last line of the running totals."""
+the new last line of the running totals.
+
+Brought the same day to the pin `2ee6e65`, where the ledger holds six more rows, FL-1003 to FL-1008, L-1 to L-6 of
+`derived/topak-poc-containers-before-kubernetes-2026.11.26.md`, entered after the last pass (`BATCH_1211B`): a seventh
+entry, and the new last line of the running totals."""
 import re
 
 import findings as F
@@ -43,10 +47,10 @@ CUT = ("SHA256SUMS-G12", "2026.11.16", "0a1bc8d")
 SEEDED = ("ee92b93", "2026.11.29", 938, "30ba0f44906dc756")
 SEED_ROWS, LATER_ROWS = 829, 109
 SEED_STATES = {"open": 805, "partly addressed": 58, "appears addressed": 51, "superseded": 7, "cannot tell": 17}
-PIN_ROWS, PIN_DIGEST = 1002, "be09e57ee7bad45b"
-PIN_STATES = {"open": 834, "partly addressed": 56, "appears addressed": 88, "superseded": 7, "cannot tell": 17}
-PIN_DISP = {"applied": 87, "declined": 25, "carried": 162, F.NONE: 728}
-PIN_COUNTED = {"applied": 87, "declined": 25, "carried": 168, F.NONE: 722}
+PIN_ROWS, PIN_DIGEST = 1008, "09ac64d70d74d5ed"
+PIN_STATES = {"open": 840, "partly addressed": 56, "appears addressed": 88, "superseded": 7, "cannot tell": 17}
+PIN_DISP = {"applied": 87, "declined": 25, "carried": 162, F.NONE: 734}
+PIN_COUNTED = {"applied": 87, "declined": 25, "carried": 168, F.NONE: 728}
 STALE = 869
 SERIOUS_OWED = 23
 # dispositions written before the presenter existed (ADR-0079 Context and §7 BF-1): the `disposed` cell, kind, rows
@@ -75,11 +79,12 @@ ENTRIES = [(939, 942, "2026.12.01", "by hand"),
            (984, 984, "2026.12.06", "in session, with no document"),
            (985, 992, "2026.12.08", "in session, with no document"),
            (993, 998, "2026.12.09", "in session, with no document"),
-           (999, 1002, "2026.12.11", "from one derived document")]
+           (999, 1002, "2026.12.11", "from one derived document"),
+           (1003, 1008, "2026.12.11", "from one derived document")]
 ENTERED = ENTRIES[0]
-ENTERED_ALL = 64
+ENTERED_ALL = 70
 # the entries no pass has presented a ledger holding: they close the running totals, after the last pass
-AFTER_LAST_PASS = [ENTRIES[1], ENTRIES[2], ENTRIES[3], ENTRIES[4], ENTRIES[5]]
+AFTER_LAST_PASS = [ENTRIES[1], ENTRIES[2], ENTRIES[3], ENTRIES[4], ENTRIES[5], ENTRIES[6]]
 # the row found in session on 2026.12.06: its source and source_id, the commit it is graded at, how it stands (kind,
 # severity, state, carrier, disposition, disposed, ref, same_as), and the README's lead for it
 IN_SESSION = ("session 2026.12.06", "line 1", "28a6b03")
@@ -117,6 +122,16 @@ BATCH_1211_README = ("**FL-0999 to FL-1002**, entered 2026.12.11, are PT-1 to PT
                      "inside `apply` and the trace writer. `tools/findings-rows.py --rows` built them from the "
                      "document, and each is graded as its source states it, at the commit that added the document, "
                      "and by no second reader.")
+# six more rows of 2026.12.11, from a third such document: its source, its first and last identifier, the commit they
+# are graded at, which is the last that changed the document; every one of them stands as BATCH_CELLS says
+BATCH_1211B = ("derived/topak-poc-containers-before-kubernetes-2026.11.26.md", "L-1", "L-6", "57278a3")
+BATCH_1211B_README = ("**FL-1003 to FL-1008**, entered 2026.12.11, are L-1 to L-6 of "
+                      "`derived/topak-poc-containers-before-kubernetes-2026.11.26.md`: what building and running the "
+                      "compose cluster on 2026.11.26 left as leads, on the register's evidence row, the images the "
+                      "host-mode files name, what the node log and `status` say after a crash and during a "
+                      "partition, and the one code change a Kubernetes stage would need. `tools/findings-rows.py "
+                      "--rows` built them from the document, and each is graded as its source states it, at the last "
+                      "commit that changed the document, and by no second reader.")
 # the item of the 2026.12.02 document that states the damaged pass, and how its row's statement begins
 DAMAGE_STATED = ("DF-40", "Pass `2026.11.30-3` is damaged as committed. `findings/passes/2026.11.30-3/sheet.tsv` has "
                           "the channel line `# channel: heckpoint G12\")`, and several `ref` cells are cut short or "
@@ -279,6 +294,17 @@ def read_all():
             "how the rows entered on 2026.12.11 stand")
     F.need(_fold(BATCH_1211_README) in _fold(F.read(F.README)), F.README,
            "its paragraph on the rows entered on 2026.12.11 is not the one H13 quotes: re-read it, and amend H13")
+    b11b = d["batch_1211b"] = F.span(rows, *ENTRIES[6][:2])
+    _expect({r["source"] for r in b11b}, {BATCH_1211B[0]}, "the source of the second entry of 2026.12.11")
+    _expect([r["source_id"] for r in b11b], [f"L-{i}" for i in range(1, len(b11b) + 1)],
+            "the identifiers of the second entry of 2026.12.11")
+    _expect((b11b[0]["source_id"], b11b[-1]["source_id"]), BATCH_1211B[1:3], "the first and last of them")
+    _expect({r["checked_at"][:7] for r in b11b}, {BATCH_1211B[3]}, "the commit they are graded at")
+    _expect({tuple(r[k] for k in ("kind", "severity", "state", "carrier", "proposed", "disposition", "disposed",
+                                  "ref", "same_as")) for r in b11b}, {BATCH_CELLS},
+            "how the rows of the second entry of 2026.12.11 stand")
+    F.need(_fold(BATCH_1211B_README) in _fold(F.read(F.README)), F.README,
+           "its paragraph on FL-1003 to FL-1008 is not the one H13 quotes: re-read it, and amend H13")
     stated = [r for r in batch if r["source_id"] == DAMAGE_STATED[0]]
     F.need(len(stated) == 1 and stated[0]["statement"].startswith(DAMAGE_STATED[1]), F.LEDGER,
            f"the row for {DAMAGE_STATED[0]} of {BATCH[0]} no longer states the damaged pass as H13 quotes it: "
@@ -345,6 +371,7 @@ def build():
     by_pass = sum(x[5] + x[6] + x[7] for x in PASSES)
     in_session = sum(k for _, _, k in SESSION)
     nreg = sum(REGRADES.values())
+    after_dates = list(dict.fromkeys(date for _, _, date, _ in AFTER_LAST_PASS))   # two entries share 2026.12.11
     c = Canvas(ID, f"What moved in the findings ledger since it was seeded: two instructions in session and "
                f"{len(PASSES)} passes wrote {decided} dispositions, {ENTERED_ALL} rows were entered "
                f"and {nreg} regraded, between {SEEDED[1]} and the pin. No checkpoint has measured the ledger yet",
@@ -439,8 +466,8 @@ def build():
             "applied at a pass. A regrade changes a state and is no disposition.",
             f"**{ENTERED_ALL} rows were entered**: " + "; ".join(
                 f"{b_ - a_ + 1} on {date}, {how}" for a_, b_, date, how in ENTRIES) + ". The "
-            f"{sum(b_ - a_ + 1 for a_, b_, _, _ in AFTER_LAST_PASS)} of " + ", ".join(
-                date for _, _, date, _ in AFTER_LAST_PASS[:-1]) + " and " + AFTER_LAST_PASS[-1][2] + " came after the last pass, and no pass has presented "
+            f"{sum(b_ - a_ + 1 for a_, b_, _, _ in AFTER_LAST_PASS)} of " + ", ".join(after_dates[:-1])
+            + " and " + after_dates[-1] + " came after the last pass, and no pass has presented "
             "them.",
         ]),
         ("The pin · 2026.12.11", "teal", {}, [
@@ -716,6 +743,12 @@ def build():
                   "reference against the ten rules of Holzmann's \"Power of Ten\" found in its lints, a discarded "
                   "proposal, the panics inside `apply` and the trace writer\"",
                   f"every one {BATCH_CELLS[2]} at `{BATCH_1211[3]}`", "none"])
+    b11b = D["batch_1211b"]
+    erows.append({"group": f"{F.fl(ENTRIES[6][0])} to {F.fl(ENTRIES[6][1])} · {len(b11b)} rows · entered "
+                           f"{ENTRIES[6][2]} · {ENTRIES[6][3]}", "accent": "teal"})
+    erows.append([f"{len(b11b)} rows", f"{BATCH_1211B[1]} to {BATCH_1211B[2]} of `{BATCH_1211B[0]}`: \"what "
+                  "building and running the compose cluster on 2026.11.26 left as leads\"",
+                  f"every one {BATCH_CELLS[2]} at `{BATCH_1211B[3]}`", "none"])
     t3 = c.table(x3, y + 32, [("Row", 100, {"bold": True}), ("Statement, in the source's words", w3 - 480),
                               ("State", 220), ("Disposition", 160)], erows, size=S, accent="grey")
     b3 = y + 32 + t3 + 14
@@ -740,6 +773,11 @@ def build():
         f"{BATCH_1211[1]} to {BATCH_1211[2]}, built the same way and graded at `{BATCH_1211[3]}`, the commit that "
         f"added it: every one `{BATCH_CELLS[2]}`, with no proposal and no disposition. Also **entered, and no "
         "pass**.",
+        f"**{F.fl(ENTRIES[6][0])} to {F.fl(ENTRIES[6][1])}** are one row for each item of a third, "
+        f"{BATCH_1211B[1]} to {BATCH_1211B[2]} of a document of 2026.11.26, built the same way and graded at "
+        f"`{BATCH_1211B[3]}`, the last commit that changed it: every one `{BATCH_CELLS[2]}`, with no proposal and "
+        "no disposition. They \"were entered then, at the custodian's instruction\", when the check refused the "
+        "document's pull request. Also **entered, and no pass**.",
         f"**{F.fl(SEED_ROWS + 1)} to {F.fl(SEEDED[2])}**, the {LATER_ROWS} rows from the derived documents dated "
         f"after 2026.11.11, were entered on {SEEDED[1]}, the day of the seed, and were already in the ledger at "
         f"`{SEEDED[0]}` (" + linked(poster_link("H12", "by-source"), "H12, by source") + ").",

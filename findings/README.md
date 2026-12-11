@@ -212,7 +212,18 @@ document, and each is graded as its source states it, at the commit that added t
 The `evidence` of each names the lines the assistant opened, and the document says that none of the four was
 provoked. The assistant entered them with the document, unasked; the custodian kept them the same day.
 
-**FL-1003 to FL-1007**, entered 2026.12.09, are five of the eight leads of two derived documents of 2026.11.27:
+**FL-1003 to FL-1008**, entered 2026.12.11, are L-1 to L-6 of
+`derived/topak-poc-containers-before-kubernetes-2026.11.26.md`: what building and running the compose cluster on
+2026.11.26 left as leads, on the register's evidence row, the images the host-mode files name, what the node log and
+`status` say after a crash and during a partition, and the one code change a Kubernetes stage would need.
+`tools/findings-rows.py --rows` built them from the document, and each is graded as its source states it, at the last
+commit that changed the document, and by no second reader. The document was written before
+`tools/findings-rows.py --check` existed, and its pull request (#105) was still open when that check refused it for
+six items with no row; the rows were entered then, at the custodian's instruction. The `note` of three says what the
+assistant saw at entry: FL-1003 is on the same row of the register as FL-0935, FL-1004 answers FL-0937 and states no
+defect, and FL-1005 is partly overtaken by `tools/OPA-PIN`. None is regraded.
+
+**FL-1009 to FL-1013**, entered 2026.12.09, are five of the eight leads of two derived documents of 2026.11.27:
 L-1 to L-3 of `derived/topak-technology-readiness-reading-2026.11.27.md`, and L-3 and L-4 of
 `derived/topak-togaf-mapping-2026.11.27.md`.
 

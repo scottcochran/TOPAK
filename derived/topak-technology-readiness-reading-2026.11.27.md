@@ -146,7 +146,7 @@ other fifteen derived documents were not read, and one of them may bear on this 
 
 One commit on `8b3b95b`. Under the reference's directory it adds `Dockerfile`, `compose.cluster.yml` and
 `scripts/faults.sh`, and it adds a derived document, `topak-poc-containers-before-kubernetes-2026.11.26.md`. None
-of the four is in this tree, so they are named here and not cited by path.
+of the four was in the tree at this document's basis, so they are named here and not cited by path.
 
 - Three replicas run in three containers with real TCP between them, Kafka and an OPA sidecar, every image pinned
   by digest.
