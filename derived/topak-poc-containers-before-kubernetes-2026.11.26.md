@@ -9,7 +9,8 @@ build.)
 **2026.11.26** · derived · a reading, not a record · prepared by Claude at the custodian's request · basis: the tree
 at `f3c0bfb` (`main` after pull request #103), with
 [`topak-shortest-path-to-poc-2026.11.26.md`](topak-shortest-path-to-poc-2026.11.26.md) (cited below as *the POC
-doc*), `mechanism/crates/topak-node/src/{config,net,api}.rs`, `mechanism/crates/topak-contain/src/docker.rs` and
+doc*), `mechanism/crates/topak-node/src/config.rs`, `mechanism/crates/topak-node/src/net.rs`,
+`mechanism/crates/topak-node/src/api.rs`, `mechanism/crates/topak-contain/src/docker.rs` and
 `mechanism/docker-compose.yml` · every command in §3 was run in the session, on macOS arm64 with Docker 29.9.3 · the
 same commit adds `mechanism/Dockerfile`, `mechanism/compose.cluster.yml` and `mechanism/scripts/faults.sh`, and
 changes the three scripts under `mechanism/scripts/` that the POC doc's commit changed
