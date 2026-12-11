@@ -461,7 +461,7 @@ The release is the tag `diagrams-v0.11.0` on `99c1c14`, the merge of pull reques
 the tree at the tag, `pins.json` names the tag and `PIN_LINKS` `31a657c`, and the Pages site names the tag, serves
 the same `pins.json` and lists 85 diagrams.
 
-**Pin moved and six diagrams amended, 2026.12.09.** The Reader rehearsal
+**Pin moved and six diagrams amended, 2026.12.09; released as `diagrams-v0.12.0`.** The Reader rehearsal
 (`derived/topak-reader-rehearsal-plan-2026.12.09.md`, steps 2 to 9) changed `mechanism/GAPS-AND-ASSUMPTIONS.md`
 (a new I51, and a row for ADR-0019 in the table of records), `mechanism/README.md` (185 tests),
 `mechanism/corpus-pins.sha256` (ADR-0019 pinned; ADR-0033 and ADR-0037 re-pinned), ADR-0033 (A22, pending, with
@@ -483,9 +483,9 @@ changed in their links alone. H9, which reads at `PIN_G12`, did not change. B7's
 and Batch 40's, and is left as it was for A21. The family is still 85 diagrams. Checked: 85 diagrams build with no
 error or warning, and runs under `PYTHONHASHSEED=0` and `1` give the same bytes; with every link stripped, only those
 seven differ from main; `check-links.py` (`55124504f6288a66`) accepts 29,100 links. `check-heading-anchors.py` was not
-run. No release has been cut for this move.
+run. This move was released with the next one, as `diagrams-v0.12.0`.
 
-**Pin moved and three diagrams amended, 2026.12.11.** The Power of Ten reading
+**Pin moved and three diagrams amended, 2026.12.11; released as `diagrams-v0.12.0`.** The Power of Ten reading
 (`derived/topak-power-of-ten-reading-2026.12.11.md`, with its annex) added four rows to `findings/ledger.tsv`
 (FL-0999 to FL-1002, PT-1 to PT-4 of the document, with a paragraph of `findings/README.md`) and changed nothing else
 a diagram reads. `PIN_LINKS` moved from `854616d` to `a784a81`, the commit that adds that paragraph. **Amended:** H12,
@@ -500,7 +500,13 @@ lower at the new pin. H9, which reads at `PIN_G12`, did not change. The family i
 diagrams build with no error or warning under Python 3.9.25, and runs with `PYTHONHASHSEED` unset, `0` and `1` give
 the same bytes; with the pin's hash set aside, only B11, H1, H12 and H13 differ from the commit before beyond that
 one line anchor. `check-links.py` and `check-heading-anchors.py` were not run in the session; the first runs in
-`diagrams.yml`. No release has been cut for this move.
+`diagrams.yml`. This move was released with the one before it, as `diagrams-v0.12.0`.
+
+The release is the tag `diagrams-v0.12.0` on `3e20c98`, the merge of pull request #163, from run 48811756547:
+85 SVGs with `pins.json` and `SHA256SUMS`. It holds both moves above, from `31a657c` to `a784a81`. Checked after the
+release, on 2026.12.11: every SVG's checksum matches the tree at the tag, `pins.json` names the tag and `PIN_LINKS`
+`a784a81`, and the Pages site names the tag, serves the same `pins.json` and lists 85 diagrams. `check-links.py`
+(`55124504f6288a66`), run at `3e20c98` before the tag, accepts 29,112 links.
 
 | Id | Diagram | What it shows |
 |---|---|---|
