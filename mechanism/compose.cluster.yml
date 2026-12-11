@@ -57,8 +57,12 @@ services:
       start_period: 10s
 
   opa:
-    # Native arm64 and amd64. The tracked tarball is Wasm, so the platform does not change the bundle.
-    image: openpolicyagent/opa:1.22.4@sha256:ff50f50332ff9e722ffafe2658c195ced1f9b6d4f3064000c2ecfa8cdf7acccf
+    # The image tools/OPA-PIN names, as docker-compose.yml runs. tools/check-pins.sh does not read this file, so
+    # move this line with the pin. No platform is forced: the pin's manifest list has arm64 and amd64, and Docker
+    # takes the host's. Where only the amd64 build is local, as after the host-mode path, which forces it, Docker
+    # runs that one under emulation; `docker pull --platform linux/arm64` of this image first gives a native
+    # sidecar. The tracked tarball is Wasm, so the platform does not change the bundle.
+    image: openpolicyagent/opa:1.11.1@sha256:41d50d7ce620d75506d671d859e5d1f53694427919c5ef28f72df9941eeecc4d
     command: ["run", "--server", "--addr=0.0.0.0:8181", "--bundle", "/data/opa/bundle.tar.gz"]
     volumes: ["dev:/data:ro"]
     depends_on:
