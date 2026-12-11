@@ -83,7 +83,7 @@ own key takes that key as its id: a record (`H2-adr-map-2026.10.05.svg#ADR-0057`
 the sources' own names, so a link stays good when a layout changes.
 
 **The pins.** Every link out opens `github.com/scottcochran/TOPAK/blob/<commit>/…` at a commit, never a branch:
-`PIN_LINKS` in [`topak/src/lib.py`](topak/src/lib.py) (`a784a81`, 2026.12.11, the commit that adds the paragraph of `findings/README.md` for FL-0999 to FL-1002, on main once pull request #163 merges by a merge commit), or
+`PIN_LINKS` in [`topak/src/lib.py`](topak/src/lib.py) (`2ee6e65`, 2026.12.11, the commit that adds the paragraph of `findings/README.md` for FL-1003 to FL-1008, on main once pull request #105 merges by a merge commit), or
 `PIN_G12` for H9, which reads its files there; the Theory of Operation at its revision's tag (`PIN_TOO_REV14`
 to `16`). Lines are found in the file at that commit with git ([`topak/src/sources.py`](topak/src/sources.py)), not in
 the tree, so a link lands on the line it was made for after the file moves on. A heading of a Markdown file is opened
@@ -507,6 +507,25 @@ The release is the tag `diagrams-v0.12.0` on `3e20c98`, the merge of pull reques
 release, on 2026.12.11: every SVG's checksum matches the tree at the tag, `pins.json` names the tag and `PIN_LINKS`
 `a784a81`, and the Pages site names the tag, serves the same `pins.json` and lists 85 diagrams. `check-links.py`
 (`55124504f6288a66`), run at `3e20c98` before the tag, accepts 29,112 links.
+
+**Pin moved and three diagrams amended again, 2026.12.11.** Two things made the move. Pull request #76, merged to
+`main` that day, changed row I44 of `mechanism/GAPS-AND-ASSUMPTIONS.md`, which the generator reads at the pin, and
+the pin did not move with it, so the generator stopped on `main` at `cd63ce4`. And pull request #105, the compose
+cluster, entered six rows in `findings/ledger.tsv` (FL-1003 to FL-1008, L-1 to L-6 of
+`derived/topak-poc-containers-before-kubernetes-2026.11.26.md`, with a paragraph of `findings/README.md`) and added
+four command lines to `mechanism/README.md`. `PIN_LINKS` moved from `a784a81` to `2ee6e65`, the commit of #105 that
+adds that paragraph; it also holds `derived/topak-pbft-sketch-2026.11.07.md` (#111). **Amended:** H12, with its counts
+moved by the six rows, a third group "From one more later document" in the table by source, and the six rows named
+in its notes on the sources, on severity and on the record's third condition; these rows are graded at the last
+commit that changed their document (`57278a3`), not the one that added it (`56fe5fb`), and H12 checks both. H13, with
+a seventh entry after the last pass and the new last line of the running totals. H1, whose ledger card counts 160 rows
+from nine later derived documents. The three keep the footer `AMENDED_1211`: the day is the same and no record moved.
+**Not changed:** every other diagram's drawing and text; none quotes what #76 changed in I44. B11 and H2 differ
+beyond their links only where they print the pin's hash; 79 diagrams changed in their links alone. H9, which reads at
+`PIN_G12`, did not change. The family is still 85 diagrams. Checked: 85 diagrams build with no error or warning under
+Python 3.9.24, and runs with `PYTHONHASHSEED` unset, `0` and `1` give the same bytes; with every link set aside, only
+H1, H12 and H13 differ from the commit before beyond the pin's hash. `check-links.py` (`55124504f6288a66`) accepts
+29,111 links. `check-heading-anchors.py` was not run. No release has been cut for this move.
 
 | Id | Diagram | What it shows |
 |---|---|---|
