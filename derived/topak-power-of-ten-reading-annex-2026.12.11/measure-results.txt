@@ -1,0 +1,165 @@
+measure.py over the reference's production sources · 2026.12.11 · the tree at cf6df7e
+run from the repository root; python3 3.13.18
+
+$ derived/topak-power-of-ten-reading-annex-2026.12.11/measure.py mechanism/crates/topak-core/src mechanism/crates/topak-paxos/src mechanism/crates/topak-floor/src mechanism/crates/topak-bundle/src mechanism/crates/topak-transport/src mechanism/crates/topak-mcp/src mechanism/crates/topak-contain/src mechanism/crates/topak-node/src
+
+== totals (production code: #[cfg(test)] items blanked)
+     51  files
+  11496  lines (non-blank, non-comment, non-test)
+      0  assert!
+      0  debug_assert!
+     80  unwrap()
+     53  expect(
+      0  panic!
+      4  unreachable!
+      0  todo!/unimplemented!
+     31  let _ =
+      0  .ok();
+      0  unsafe
+      1  macro_rules!
+      5  #[cfg(
+      1  cfg!(
+     21  dyn 
+      0  fn-pointer type
+      5  impl Fn/FnMut/FnOnce
+     15  loop {
+     13  while
+    103  for .. in
+      0  static mut
+      1  static
+      0  unbounded_channel
+    204  Err(
+    310  ?
+      2  #[allow(
+      0  #[must_use
+      2  Box::new
+     75  Vec/vec!
+    481  .clone()
+      1  goto-ish labeled break/continue
+
+== functions: 479; over 60 lines: 32 (6.7%); median 7
+   assertions inside fn bodies: 0; per fn 0.000; fns with >=1: 0
+     216  mechanism/crates/topak-core/src/lift.rs:102  lift
+     169  mechanism/crates/topak-bundle/src/allowlist.rs:303  check_entry
+     165  mechanism/crates/topak-node/src/mechanism/launch.rs:101  launch
+     154  mechanism/crates/topak-node/src/mechanism.rs:931  effect
+     142  mechanism/crates/topak-core/src/state.rs:1738  apply_admit
+     133  mechanism/crates/topak-core/src/state.rs:1185  apply_grant
+     127  mechanism/crates/topak-node/src/mechanism.rs:1114  operate
+     123  mechanism/crates/topak-node/src/mechanism.rs:1253  control
+     119  mechanism/crates/topak-core/src/workflow.rs:1252  workflow_advance
+     108  mechanism/crates/topak-paxos/src/replica.rs:423  on_msg
+     108  mechanism/crates/topak-node/src/mechanism.rs:775  admit
+     104  mechanism/crates/topak-core/src/state.rs:1072  apply_entry
+      93  mechanism/crates/topak-core/src/workflow.rs:491  check
+      91  mechanism/crates/topak-core/src/workflow.rs:993  apply_workflow_grant
+      90  mechanism/crates/topak-contain/src/bin/topak-demo-guest.rs:150  main
+      89  mechanism/crates/topak-contain/src/wasmtool.rs:166  call_blocking
+      85  mechanism/crates/topak-core/src/state.rs:1375  apply_activate
+      83  mechanism/crates/topak-core/src/trace.rs:408  project_entry
+      80  mechanism/crates/topak-core/src/state.rs:1561  apply_control
+      78  mechanism/crates/topak-node/src/main.rs:86  main
+      78  mechanism/crates/topak-core/src/state.rs:1474  control_facts
+      74  mechanism/crates/topak-node/src/mechanism/launch.rs:297  renew_loop
+      73  mechanism/crates/topak-core/src/rules.rs:253  check_well_formed
+      72  mechanism/crates/topak-node/src/lib.rs:53  start_node
+      72  mechanism/crates/topak-core/src/trace.rs:307  project_state
+
+== self-recursion candidates (name-based)
+   mechanism/crates/topak-core/src/types.rs:50  sorted
+   mechanism/crates/topak-node/src/mechanism.rs:1643  walk
+
+== loop/while sites
+   mechanism/crates/topak-contain/src/backend.rs:112  while let Ok(Some(l)) = lines.next_line().await {
+   mechanism/crates/topak-contain/src/bin/topak-demo-guest.rs:60  while let Some(k) = it.next() {
+   mechanism/crates/topak-contain/src/bin/topak-demo-guest.rs:104  loop {
+   mechanism/crates/topak-contain/src/bin/topak-demo-guest.rs:241  while g.next().is_some() {}
+   mechanism/crates/topak-contain/src/bin/topak-demo-observer.rs:69  while let Some(k) = it.next() {
+   mechanism/crates/topak-contain/src/bin/topak-demo-observer.rs:115  loop {
+   mechanism/crates/topak-contain/src/bin/topak-demo-observer.rs:182  loop {
+   mechanism/crates/topak-contain/src/bin/topak-demo-observer.rs:219  while g.next().is_some() {}
+   mechanism/crates/topak-contain/src/bridge.rs:58  loop {
+   mechanism/crates/topak-contain/src/guest.rs:89  while let Ok(Some(line)) = r.next_line().await {
+   mechanism/crates/topak-contain/src/scripted_observer.rs:237  while self.seen.contains(&(self.read_to + 1)) {
+   mechanism/crates/topak-core/src/workflow.rs:443  while let Some(n) = queue.pop() {
+   mechanism/crates/topak-core/src/workflow.rs:466  loop {
+   mechanism/crates/topak-core/src/workflow.rs:763  loop {
+   mechanism/crates/topak-core/src/workflow.rs:1336  loop {
+   mechanism/crates/topak-node/src/api.rs:28  loop {
+   mechanism/crates/topak-node/src/api.rs:50  loop {
+   mechanism/crates/topak-node/src/driver.rs:28  loop {
+   mechanism/crates/topak-node/src/lib.rs:137  loop {
+   mechanism/crates/topak-node/src/mechanism.rs:284  loop {
+   mechanism/crates/topak-node/src/mechanism/launch.rs:299  loop {
+   mechanism/crates/topak-node/src/net.rs:43  loop {
+   mechanism/crates/topak-node/src/net.rs:47  loop {
+   mechanism/crates/topak-node/src/net.rs:75  while let Some(msg) = rx.recv().await {
+   mechanism/crates/topak-paxos/src/replica.rs:262  while let Some((from, msg)) = self.local.pop_front() {
+   mechanism/crates/topak-paxos/src/replica.rs:331  while let Some(v) = self.queue.pop_front() {
+   mechanism/crates/topak-paxos/src/replica.rs:335  while let Some(v) = self.queue.pop_front() {
+   mechanism/crates/topak-paxos/src/replica.rs:413  while let Some(c) = self.chosen.get(&self.next_deliver) {
+
+$ derived/topak-power-of-ten-reading-annex-2026.12.11/measure.py mechanism/crates/topak-core/src   (totals and functions only)
+
+== totals (production code: #[cfg(test)] items blanked)
+     17  files
+   5075  lines (non-blank, non-comment, non-test)
+      0  assert!
+      0  debug_assert!
+      5  unwrap()
+     23  expect(
+      0  panic!
+      3  unreachable!
+      0  todo!/unimplemented!
+      3  let _ =
+      0  .ok();
+      0  unsafe
+      0  macro_rules!
+      0  #[cfg(
+      0  cfg!(
+      4  dyn 
+      0  fn-pointer type
+      4  impl Fn/FnMut/FnOnce
+      3  loop {
+      1  while
+     42  for .. in
+      0  static mut
+      1  static
+      0  unbounded_channel
+     87  Err(
+     73  ?
+      0  #[allow(
+      0  #[must_use
+      0  Box::new
+     45  Vec/vec!
+    214  .clone()
+      1  goto-ish labeled break/continue
+
+== functions: 202; over 60 lines: 17 (8.4%); median 7
+   assertions inside fn bodies: 0; per fn 0.000; fns with >=1: 0
+     216  mechanism/crates/topak-core/src/lift.rs:102  lift
+     142  mechanism/crates/topak-core/src/state.rs:1738  apply_admit
+     133  mechanism/crates/topak-core/src/state.rs:1185  apply_grant
+     119  mechanism/crates/topak-core/src/workflow.rs:1252  workflow_advance
+     104  mechanism/crates/topak-core/src/state.rs:1072  apply_entry
+      93  mechanism/crates/topak-core/src/workflow.rs:491  check
+      91  mechanism/crates/topak-core/src/workflow.rs:993  apply_workflow_grant
+      85  mechanism/crates/topak-core/src/state.rs:1375  apply_activate
+      83  mechanism/crates/topak-core/src/trace.rs:408  project_entry
+      80  mechanism/crates/topak-core/src/state.rs:1561  apply_control
+      78  mechanism/crates/topak-core/src/state.rs:1474  control_facts
+      73  mechanism/crates/topak-core/src/rules.rs:253  check_well_formed
+      72  mechanism/crates/topak-core/src/trace.rs:307  project_state
+      70  mechanism/crates/topak-core/src/trace.rs:60  oracle
+      66  mechanism/crates/topak-core/src/state.rs:1901  check_appraisal
+      64  mechanism/crates/topak-core/src/state.rs:1669  apply_renew
+      64  mechanism/crates/topak-core/src/lift.rs:358  lift_control
+      53  mechanism/crates/topak-core/src/workflow.rs:812  settle
+      46  mechanism/crates/topak-core/src/control.rs:153  permitted
+      44  mechanism/crates/topak-core/src/workflow.rs:759  settle_joins
+      41  mechanism/crates/topak-core/src/state.rs:851  watched_rounds
+      40  mechanism/crates/topak-core/src/workflow.rs:694  enter
+      38  mechanism/crates/topak-core/src/promotion.rs:57  tally_with_coverage
+      36  mechanism/crates/topak-core/src/state.rs:744  genesis
+      35  mechanism/crates/topak-core/src/state.rs:2056  contained
+
