@@ -111,10 +111,13 @@ def list_at(root, commit, rel_dir):
 # in code font opens itself, a TLA+ name that
 # one module defines its definition, a commit or merged pull request its page. Every link out is at a commit, never a
 # branch: PIN_LINKS, or the diagram's own when it reads its files at a pin (PIN_LINKS = PIN_G12 in H9).
-PIN_LINKS = "a784a8109d4e11c997bc5cc5779fe0577f54444d"      # 2026.12.11: the Power of Ten reading (branch
-# claude/practical-albattani-gciltd, pull request #163). derived/topak-power-of-ten-reading-2026.12.11.md and its
-# annex; FL-0999 to FL-1002 and their findings/README.md paragraph, the commit pinned. On main once that pull request
-# merges by a merge commit. Before it, 854616d (the Reader rehearsal, 2026.12.09, branch
+PIN_LINKS = "2ee6e6547770dae91215991173eed8b932548711"      # 2026.12.11: the compose cluster (branch
+# compose-stage-a, pull request #105). derived/topak-poc-containers-before-kubernetes-2026.11.26.md; FL-1003 to FL-1008
+# and their findings/README.md paragraph, the commit pinned; mechanism/README.md's four cluster commands; and, from
+# main, GAPS-AND-ASSUMPTIONS's I44 as pull request #76 left it and derived/topak-pbft-sketch-2026.11.07.md (#111). On
+# main once pull request #105 merges by a merge commit. Before it, a784a81 (the Power of Ten reading, 2026.12.11,
+# pull request #163): derived/topak-power-of-ten-reading-2026.12.11.md and its annex; FL-0999 to FL-1002 and their
+# findings/README.md paragraph. Before it, 854616d (the Reader rehearsal, 2026.12.09, branch
 # reader-facts): GAPS-AND-ASSUMPTIONS's new I51 and its ADR-0019 record row; mechanism/README.md's test count; ADR-0019
 # pinned in corpus-pins.sha256; slm/occupant/'s Reader and the rehearsal's results; ADR-0033 A22 pending with
 # REF-2026.12.09, ADR-0037 A7 pending, both re-pinned; FL-0993 to FL-0998 and their findings/README.md paragraph.
