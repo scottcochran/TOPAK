@@ -67,6 +67,11 @@ AMENDED_1208 = ("amended 2026.12.08, after Genesis Checkpoint G12 (2026.11.16) a
 AMENDED_1209 = ("amended 2026.12.09, after Genesis Checkpoint G12 (2026.11.16) and Theory of Operation rev 16 and "
                 "before the next cut: ADR-0078 to ADR-0083 are Proposed, the dependent entries of ADR-0078 to "
                 "ADR-0081 are pending, and so is ADR-0033 A21")
+# H1, H12 and H13 amended on 2026.12.11 for four ledger rows, FL-0999 to FL-1002, from one derived document. No record
+# moved. The record state named is the pin's: ADR-0033 A22 and ADR-0037 A7 have been pending since 2026.12.09.
+AMENDED_1211 = ("amended 2026.12.11, after Genesis Checkpoint G12 (2026.11.16) and Theory of Operation rev 16 and "
+                "before the next cut: ADR-0078 to ADR-0083 are Proposed, the dependent entries of ADR-0078 to "
+                "ADR-0081 are pending, and so are ADR-0033 A21 and A22 and ADR-0037 A7")
 STATE_1202 = ("State of record: Genesis Checkpoint G12 (2026.11.16), with Batch 40 (2026.11.17) · narrative: Theory of "
               "Operation rev 16 · drawn 2026.12.02, after G12: ADR-0078 to ADR-0081 are Proposed")
 
@@ -106,12 +111,14 @@ def list_at(root, commit, rel_dir):
 # in code font opens itself, a TLA+ name that
 # one module defines its definition, a commit or merged pull request its page. Every link out is at a commit, never a
 # branch: PIN_LINKS, or the diagram's own when it reads its files at a pin (PIN_LINKS = PIN_G12 in H9).
-PIN_LINKS = "854616d0060abdd97693a23b963e7b68f443e824"      # 2026.12.09: the Reader rehearsal (branch
-# reader-facts). GAPS-AND-ASSUMPTIONS's new I51 and its ADR-0019 record row; mechanism/README.md's test count; ADR-0019
+PIN_LINKS = "a784a8109d4e11c997bc5cc5779fe0577f54444d"      # 2026.12.11: the Power of Ten reading (branch
+# claude/practical-albattani-gciltd, pull request #163). derived/topak-power-of-ten-reading-2026.12.11.md and its
+# annex; FL-0999 to FL-1002 and their findings/README.md paragraph, the commit pinned. On main once that pull request
+# merges by a merge commit. Before it, 854616d (the Reader rehearsal, 2026.12.09, branch
+# reader-facts): GAPS-AND-ASSUMPTIONS's new I51 and its ADR-0019 record row; mechanism/README.md's test count; ADR-0019
 # pinned in corpus-pins.sha256; slm/occupant/'s Reader and the rehearsal's results; ADR-0033 A22 pending with
-# REF-2026.12.09, ADR-0037 A7 pending, both re-pinned; FL-0993 to FL-0998 and their findings/README.md paragraph, the
-# commit pinned. On main once the plan's branch
-# and this one merge by merge commits. Before it, 31a657c (the scripted cell Observer, 2026.12.08: GAPS I8, I27,
+# REF-2026.12.09, ADR-0037 A7 pending, both re-pinned; FL-0993 to FL-0998 and their findings/README.md paragraph.
+# Before it, 31a657c (the scripted cell Observer, 2026.12.08: GAPS I8, I27,
 # I49, I50, G12; ADR-0033 A21 pending with REF-2026.12.08; FL-0985 to FL-0992), fb94ba2 (the root `README.md`,
 # pull request #155), b354320, d66eda9 (#148), 2b4530a (#150) and PIN_1202 below.
 # The family's pin on 2026.12.02, kept for what H2 states as of that day: its counts are read here.
