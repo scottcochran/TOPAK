@@ -508,7 +508,8 @@ release, on 2026.12.11: every SVG's checksum matches the tree at the tag, `pins.
 `a784a81`, and the Pages site names the tag, serves the same `pins.json` and lists 85 diagrams. `check-links.py`
 (`55124504f6288a66`), run at `3e20c98` before the tag, accepts 29,112 links.
 
-**Pin moved and three diagrams amended again, 2026.12.11.** Two things made the move. Pull request #76, merged to
+**Pin moved and three diagrams amended again, 2026.12.11; released as `diagrams-v0.13.0`.** Two things made the
+move. Pull request #76, merged to
 `main` that day, changed row I44 of `mechanism/GAPS-AND-ASSUMPTIONS.md`, which the generator reads at the pin, and
 the pin did not move with it, so the generator stopped on `main` at `cd63ce4`. And pull request #105, the compose
 cluster, entered six rows in `findings/ledger.tsv` (FL-1003 to FL-1008, L-1 to L-6 of
@@ -525,7 +526,14 @@ beyond their links only where they print the pin's hash; 79 diagrams changed in 
 `PIN_G12`, did not change. The family is still 85 diagrams. Checked: 85 diagrams build with no error or warning under
 Python 3.9.24, and runs with `PYTHONHASHSEED` unset, `0` and `1` give the same bytes; with every link set aside, only
 H1, H12 and H13 differ from the commit before beyond the pin's hash. `check-links.py` (`55124504f6288a66`) accepts
-29,111 links. `check-heading-anchors.py` was not run. No release has been cut for this move.
+29,111 links. `check-heading-anchors.py` was not run. This move was released as `diagrams-v0.13.0`.
+
+The release is the tag `diagrams-v0.13.0` on `4685348`, the merge of pull request #105, from run 48832170595:
+85 SVGs with `pins.json` and `SHA256SUMS`. It holds the one move above, from `a784a81` to `2ee6e65`. Checked after the
+release, on 2026.12.11: all 86 lines of `SHA256SUMS` verify, every SVG is byte for byte the tree's at the tag,
+`pins.json` names the tag and `PIN_LINKS` `2ee6e65`, and the Pages site names the tag, serves the same `pins.json` and
+lists 85 diagrams; H1, H9, H12 and H13 as the site serves them are the release's. The tree at `4685348` is the tree
+of `6d98e9a`, at which `check-links.py` was run before the tag.
 
 | Id | Diagram | What it shows |
 |---|---|---|
