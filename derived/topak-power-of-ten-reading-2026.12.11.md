@@ -220,7 +220,7 @@ The ten longest, in lines of body:
 |---|---|---|
 | 216 | `lift` | `topak-core`, `lift.rs` |
 | 169 | `check_entry` | `topak-bundle`, `allowlist.rs` |
-| 165 | `launch` | `topak-node`, `mechanism/launch.rs` |
+| 165 | `launch` | `topak-node`, `launch.rs` under `src/mechanism/` |
 | 154 | `effect` | `topak-node`, `mechanism.rs` |
 | 142 | `apply_admit` | `topak-core`, `state.rs` |
 | 133 | `apply_grant` | `topak-core`, `state.rs` |
