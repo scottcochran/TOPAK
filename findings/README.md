@@ -204,3 +204,10 @@ were entered at the custodian's go-ahead for step 9 of that day's plan, each is 
 Reader's facts of ADR-0037 §9 and running the Reader rehearsal at rung 1 found in the reference, its models, the
 occupant's run and an earlier plan. They were entered at the custodian's go-ahead for step 9 of that day's plan, each
 is graded as the session found it, at `1f32ea6`, and by no second reader. None is addressed.
+
+**FL-0999 to FL-1002**, entered 2026.12.11, are PT-1 to PT-4 of `derived/topak-power-of-ten-reading-2026.12.11.md`:
+what reading the reference against the ten rules of Holzmann's "Power of Ten" found in its lints, a discarded
+proposal, the panics inside `apply` and the trace writer. `tools/findings-rows.py --rows` built them from the
+document, and each is graded as its source states it, at the commit that added the document, and by no second reader.
+The `evidence` of each names the lines the assistant opened, and the document says that none of the four was
+provoked. The assistant entered them with the document, unasked; the custodian kept them the same day.
