@@ -32,7 +32,11 @@ session building the scripted cell Observer (`IN_SESSION` now spans FL-0984 to F
 is changed.
 
 Brought on 2026.12.09 to the pin `854616d`, where the ledger holds six more rows, FL-0993 to FL-0998, found in session
-building the Reader's facts (`IN_SESSION` now spans FL-0984 to FL-0998, three sessions). Nothing else is changed."""
+building the Reader's facts (`IN_SESSION` now spans FL-0984 to FL-0998, three sessions). Nothing else is changed.
+
+Brought on 2026.12.11 to the pin `a784a81`, where the ledger holds four more rows, FL-0999 to FL-1002, from one more
+later derived document (`LEDGER_PARTS`' later documents are now 154 rows of eight, `LATER_SOURCES`). Nothing else is
+changed."""
 import re
 
 import lib
@@ -61,13 +65,13 @@ FINDINGS_TOP = ("README.md", "ledger.tsv", "not-entered.tsv", "passes")
 PASS_FILES = ("pass.txt", "presentation.md", "selection.txt", "sheet.tsv")
 PASSES = ("2026.11.29-1", "2026.11.30-1", "2026.11.30-2", "2026.11.30-3", "2026.12.01-1", "2026.12.01-2",
           "2026.12.01-3", "2026.12.02-1", "2026.12.02-2")
-LEDGER = {"rows": 998, "first": "FL-0001", "last": "FL-0998", "applied": 87, "declined": 25, "carried": 162,
-          "undecided": 724}
-LEDGER_PARTS = {"seed": 829, "later documents": 150, "by hand": 4, "in session": 15}     # findings/README.md: the seed; rows after it
+LEDGER = {"rows": 1002, "first": "FL-0001", "last": "FL-1002", "applied": 87, "declined": 25, "carried": 162,
+          "undecided": 728}
+LEDGER_PARTS = {"seed": 829, "later documents": 154, "by hand": 4, "in session": 15}     # findings/README.md: the seed; rows after it
 # the rows entered by hand, and their sources; every other row after the seed is from a later derived document
 BY_HAND = ("FL-0939", "FL-0942", ("derived/topak-ai-control-reading-qwen-3.8-reasoning-2026.12.01.md",
                                   "derived/topak-ai-control-reading-qwen-3.8-reasoning-agentic-2026.12.01.md"))
-LATER_SOURCES = 7      # six listed in the README's table, and the one of its last paragraph (2026.12.02)
+LATER_SOURCES = 8      # six listed in the README's table, and one each of two later paragraphs (2026.12.02, 2026.12.11)
 # the rows found in session, with no document (findings/README.md, "What gets a row"), and their source
 IN_SESSION = ("FL-0984", "FL-0998", ("session 2026.12.06", "session 2026.12.08", "session 2026.12.09"))
 NOT_ENTERED = 6                                                          # lines under the header
@@ -245,9 +249,9 @@ def build():
                "AI_SAFETY_README.md, AI_ALIGNMENT_README.md, FUNDING.md, ADOPTERS_GUIDE_README.md, SECURITY.md and "
                "NOTICE, their first lines; CODEOWNERS; manifests/EXCLUDE; manifests/SHA256SUMS-G12; "
                ".github/workflows/checks.yml. Amended 2026.12.04 from: editor/README.md; ADR-0082 (Proposed) Status "
-               "line; the tree's top level at " + lib.PIN_LINKS[:7] + ". Brought 2026.12.08 and 2026.12.09 from: findings/ledger.tsv "
+               "line; the tree's top level at " + lib.PIN_LINKS[:7] + ". Brought 2026.12.08, 2026.12.09 and 2026.12.11 from: findings/ledger.tsv "
                "and findings/README.md at " + lib.PIN_LINKS[:7])
-    c.note = lib.AMENDED_1209
+    c.note = lib.AMENDED_1211
     X0, X1 = c.x0, c.x1
     W = X1 - X0
     y = c.y
@@ -780,7 +784,7 @@ def beside_the_layers(c, X0, y, W):
     """The 2026.12.02 amendment, and the `editor/` card of 2026.12.04: what the tree's top level holds that the four
     layers above do not show. Returns the row's bottom."""
     n = LEDGER
-    LATER_NAMED = {7: "seven"}[LATER_SOURCES]
+    LATER_NAMED = {8: "eight"}[LATER_SOURCES]
     items = [
         (0.31, "`findings/`: the findings ledger", [
             "`findings/ledger.tsv`: \"the one list of findings made against this repository: what was found, how "

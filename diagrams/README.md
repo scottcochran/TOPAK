@@ -83,7 +83,7 @@ own key takes that key as its id: a record (`H2-adr-map-2026.10.05.svg#ADR-0057`
 the sources' own names, so a link stays good when a layout changes.
 
 **The pins.** Every link out opens `github.com/scottcochran/TOPAK/blob/<commit>/…` at a commit, never a branch:
-`PIN_LINKS` in [`topak/src/lib.py`](topak/src/lib.py) (`854616d`, 2026.12.09, the last commit of the Reader rehearsal's work before the move, on main once the plan's branch and that work merge by merge commits), or
+`PIN_LINKS` in [`topak/src/lib.py`](topak/src/lib.py) (`a784a81`, 2026.12.11, the commit that adds the paragraph of `findings/README.md` for FL-0999 to FL-1002, on main once pull request #163 merges by a merge commit), or
 `PIN_G12` for H9, which reads its files there; the Theory of Operation at its revision's tag (`PIN_TOO_REV14`
 to `16`). Lines are found in the file at that commit with git ([`topak/src/sources.py`](topak/src/sources.py)), not in
 the tree, so a link lands on the line it was made for after the file moves on. A heading of a Markdown file is opened
@@ -484,6 +484,23 @@ and Batch 40's, and is left as it was for A21. The family is still 85 diagrams. 
 error or warning, and runs under `PYTHONHASHSEED=0` and `1` give the same bytes; with every link stripped, only those
 seven differ from main; `check-links.py` (`55124504f6288a66`) accepts 29,100 links. `check-heading-anchors.py` was not
 run. No release has been cut for this move.
+
+**Pin moved and three diagrams amended, 2026.12.11.** The Power of Ten reading
+(`derived/topak-power-of-ten-reading-2026.12.11.md`, with its annex) added four rows to `findings/ledger.tsv`
+(FL-0999 to FL-1002, PT-1 to PT-4 of the document, with a paragraph of `findings/README.md`) and changed nothing else
+a diagram reads. `PIN_LINKS` moved from `854616d` to `a784a81`, the commit that adds that paragraph. **Amended:** H12,
+with its counts moved by the four rows, a second group "From one more later document" in the table by source, and
+the four rows named in its notes on the sources, on severity and on the record's third condition. H13, with a sixth
+entry after the last pass and the new last line of the running totals. H1, whose ledger card counts 154 rows from
+eight later derived documents. The three carry a new footer, `AMENDED_1211`, which names ADR-0033 A22 and ADR-0037
+A7 as pending beside A21; `AMENDED_1209`, which C1, E1 and H2 still carry, names A21 alone. **Not changed:** every
+other diagram's drawing and text. B11 differs beyond its links only where it prints the pin's hash; 80 diagrams
+changed in their links alone, which is the pin's hash and the line of each diagram's row in this README, eight lines
+lower at the new pin. H9, which reads at `PIN_G12`, did not change. The family is still 85 diagrams. Checked: 85
+diagrams build with no error or warning under Python 3.9.25, and runs with `PYTHONHASHSEED` unset, `0` and `1` give
+the same bytes; with the pin's hash set aside, only B11, H1, H12 and H13 differ from the commit before beyond that
+one line anchor. `check-links.py` and `check-heading-anchors.py` were not run in the session; the first runs in
+`diagrams.yml`. No release has been cut for this move.
 
 | Id | Diagram | What it shows |
 |---|---|---|
