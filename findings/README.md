@@ -230,3 +230,11 @@ omits the closest outside work on enforcement, and that nothing restricts the bu
 commit that added the document, and by no second reader. The `evidence` of each names the lines the assistant opened.
 FL-1010 was read and not provoked: no bundle with such a rule was built or loaded. The assistant entered them with
 the document, unasked.
+
+**FL-1011**, entered 2026.12.13, is NH-1 of `derived/topak-norm-hierarchy-and-labellers-2026.12.13.md`: that the
+obligations sketch of the same date puts a fold in the mechanism and does not weigh the two places the corpus speaks
+to that. `tools/findings-rows.py --rows` built it from the document, and it is graded as its source states it, at the
+commit that added the document, and by no second reader. Its `evidence` names the lines the assistant opened. That
+document's annex also bears on FL-1010: with the pinned OPA binary and no capabilities file a rule that reads the
+clock compiles, and with one it does not. FL-1010 is not regraded. The assistant entered the row with the document,
+unasked.
