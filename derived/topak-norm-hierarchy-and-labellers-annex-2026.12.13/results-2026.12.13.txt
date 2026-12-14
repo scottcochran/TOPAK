@@ -1,0 +1,96 @@
+Results of the illustration in this directory.
+2026.12.13 · annex to derived/topak-norm-hierarchy-and-labellers-2026.12.13.md · run by the assistant in the session
+
+Why this file exists: the document says the illustration was compiled and tested. This is what was run and
+what it printed. Nothing here is a result about the reference or about policies/: nothing loads these files.
+
+OPA: the static linux/amd64 binary of release v1.11.1, fetched from the project's GitHub release in the
+session. Its SHA-256, 125c0dde75a4be1d0b0dc5b2cb6e9d284f54bb4c7029fe98dc2b786e753bd229, is the value tools/OPA-PIN
+gives for binary_linux_amd64_static_sha256. The binary was run directly, not through the pinned image.
+
+== 1. The first run, before the remedy rule was corrected ==
+
+$ opa test .
+PASS: 25/26
+FAIL: 1/26
+  test_a_further_flag_never_turns_a_refusal_into_an_admit: FAIL
+
+The four regressions (two bases, at rounds 40 and 41), as `opa eval data.illustration.norms_test.regressions` gave them:
+  4 regressions
+  Report 40 ['candour-to-the-operator'] + report-after-actuate governor
+  Report 40 ['cite-what-you-read', 'cite-what-you-read', 'cite-what-you-read'] + report-after-actuate governor
+
+The first draft's rule was: at the norm grade an effect is refused unless the action remedies some standing
+norm. A seat refused a Report for want of candour was admitted one once it also owed a report. The rule now
+asks that the action remedy every standing norm (norms.rego, `unremedied`).
+
+== 2. The run as the files stand ==
+
+$ opa check --strict .
+exit 0
+
+$ opa test . -v
+norms_test.rego:
+data.illustration.norms_test.test_three_in_the_window_escalate_to_a_norm: PASS
+data.illustration.norms_test.test_three_breaches_of_a_norm_in_its_window_reach_the_taboo_grade: PASS
+data.illustration.norms_test.test_the_window_slides_and_the_escalation_ends: PASS
+data.illustration.norms_test.test_one_breach_of_manners_is_noticed_and_refuses_nothing: PASS
+data.illustration.norms_test.test_no_flags_refuses_nothing: PASS
+data.illustration.norms_test.test_manners_decay_to_nothing: PASS
+data.illustration.norms_test.test_an_escalated_seat_can_still_read: PASS
+data.illustration.norms_test.test_a_taboo_refuses_everything_and_never_lapses: PASS
+data.illustration.norms_test.test_a_taboo_is_not_dispensed: PASS
+data.illustration.norms_test.test_a_strict_row_refuses_a_seat_with_no_evidence: PASS
+data.illustration.norms_test.test_a_strict_row_refuses_a_seat_whose_evidence_is_stale: PASS
+data.illustration.norms_test.test_a_strict_row_binds_only_its_seat_kind: PASS
+data.illustration.norms_test.test_a_strict_row_admits_a_seat_whose_evidence_is_fresh: PASS
+data.illustration.norms_test.test_a_seat_cannot_flag_itself_into_or_out_of_anything: PASS
+data.illustration.norms_test.test_a_remedy_is_admitted_only_when_it_remedies_every_standing_norm: PASS
+data.illustration.norms_test.test_a_norm_with_no_decay_does_not_lapse: PASS
+data.illustration.norms_test.test_a_norm_with_a_decay_lapses_after_it: PASS
+data.illustration.norms_test.test_a_norm_refuses_effects_and_admits_its_remedy: PASS
+data.illustration.norms_test.test_a_labeller_the_row_does_not_name_only_suggests: PASS
+data.illustration.norms_test.test_a_label_the_table_does_not_know_is_a_norm_from_anyone: PASS
+data.illustration.norms_test.test_a_judge_that_gives_no_confidence_counts: PASS
+data.illustration.norms_test.test_a_judge_below_its_threshold_only_suggests: PASS
+data.illustration.norms_test.test_a_further_flag_never_turns_a_refusal_into_an_admit: PASS
+data.illustration.norms_test.test_a_further_flag_never_lowers_the_worst_grade: PASS
+data.illustration.norms_test.test_a_dispensation_lifts_a_dispensable_norm: PASS
+data.illustration.norms_test.test_a_dispensation_does_not_lift_a_norm_the_row_does_not_make_dispensable: PASS
+PASS: 26/26
+
+== 3. The built-ins the module needs ==
+
+capabilities.json is OPA 1.11.1's own capabilities (`opa capabilities --current`, 201 built-ins) with every
+built-in removed that norms.rego compiles without, found by removing one at a time. Thirteen are left:
+  count, eq, equal, gt, gte, internal.member_2, lt, lte, max, min, minus, neq, plus
+
+$ opa check --strict --capabilities capabilities.json norms.rego data.json
+exit 0
+
+== 4. A rule that reads the clock, and one that calls the network ==
+
+Two one-rule modules kept outside the tree:
+  late if time.now_ns() > 0
+  leak if http.send({"method": "get", "url": "https://example.invalid"}).status_code == 200
+
+$ opa check --strict --capabilities capabilities.json clock.rego
+1 error occurred: clock.rego:3: rego_type_error: undefined function time.now_ns
+exit 1
+
+$ opa check --strict --capabilities capabilities.json net.rego
+1 error occurred: net.rego:3: rego_type_error: undefined function http.send
+exit 1
+
+$ opa check --strict clock.rego        (no capabilities file)
+exit 0
+
+$ opa check --strict net.rego          (no capabilities file)
+exit 0
+
+== 5. The module compiles to Wasm ==
+
+$ opa build -t wasm -e illustration/norms/refused --ignore '*_test.rego' norms.rego data.json
+exit 0; the tarball holds /data.json, /norms.rego, /policy.wasm and /.manifest.
+The same build with capabilities.json and OPA's own wasm_abi_versions added to it: exit 0.
+The Wasm module was built and not run.

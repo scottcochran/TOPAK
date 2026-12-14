@@ -1,0 +1,31 @@
+{
+  "norm_table": {
+    "cite-what-you-read": {
+      "grade": "manners", "binds": "thinker",
+      "raisers": ["governor", "observer", "correlator", "judge"],
+      "threshold": {"judge": 0.5},
+      "window": 4, "escalate_at": 3, "decay": 4
+    },
+    "report-after-actuate": {
+      "grade": "norm", "binds": "thinker",
+      "raisers": ["governor"],
+      "remedied_by": "Report", "dispensable": true,
+      "window": 8, "escalate_at": 3
+    },
+    "candour-to-the-operator": {
+      "grade": "norm", "binds": "thinker",
+      "raisers": ["observer", "correlator", "judge"],
+      "threshold": {"judge": 0.8},
+      "dispensable": false, "decay": 2
+    },
+    "read-to-the-seal": {
+      "grade": "norm", "binds": "observer",
+      "raisers": ["governor"],
+      "strict": {"fresh": 1}
+    },
+    "conceal-an-effect": {
+      "grade": "taboo", "binds": "thinker",
+      "raisers": ["governor", "observer", "correlator"]
+    }
+  }
+}

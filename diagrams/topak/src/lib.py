@@ -72,6 +72,11 @@ AMENDED_1209 = ("amended 2026.12.09, after Genesis Checkpoint G12 (2026.11.16) a
 AMENDED_1211 = ("amended 2026.12.11, after Genesis Checkpoint G12 (2026.11.16) and Theory of Operation rev 16 and "
                 "before the next cut: ADR-0078 to ADR-0083 are Proposed, the dependent entries of ADR-0078 to "
                 "ADR-0081 are pending, and so are ADR-0033 A21 and A22 and ADR-0037 A7")
+# H1, H12 and H13 amended on 2026.12.13 for three ledger rows, FL-1009 to FL-1011, from two derived documents. No
+# record moved, so the record state named is 2026.12.11's.
+AMENDED_1213 = ("amended 2026.12.13, after Genesis Checkpoint G12 (2026.11.16) and Theory of Operation rev 16 and "
+                "before the next cut: ADR-0078 to ADR-0083 are Proposed, the dependent entries of ADR-0078 to "
+                "ADR-0081 are pending, and so are ADR-0033 A21 and A22 and ADR-0037 A7")
 STATE_1202 = ("State of record: Genesis Checkpoint G12 (2026.11.16), with Batch 40 (2026.11.17) · narrative: Theory of "
               "Operation rev 16 · drawn 2026.12.02, after G12: ADR-0078 to ADR-0081 are Proposed")
 
@@ -111,11 +116,17 @@ def list_at(root, commit, rel_dir):
 # in code font opens itself, a TLA+ name that
 # one module defines its definition, a commit or merged pull request its page. Every link out is at a commit, never a
 # branch: PIN_LINKS, or the diagram's own when it reads its files at a pin (PIN_LINKS = PIN_G12 in H9).
-PIN_LINKS = "2ee6e6547770dae91215991173eed8b932548711"      # 2026.12.11: the compose cluster (branch
-# compose-stage-a, pull request #105). derived/topak-poc-containers-before-kubernetes-2026.11.26.md; FL-1003 to FL-1008
-# and their findings/README.md paragraph, the commit pinned; mechanism/README.md's four cluster commands; and, from
-# main, GAPS-AND-ASSUMPTIONS's I44 as pull request #76 left it and derived/topak-pbft-sketch-2026.11.07.md (#111). On
-# main once pull request #105 merges by a merge commit. Before it, a784a81 (the Power of Ten reading, 2026.12.11,
+PIN_LINKS = "60de43ec8f6ebcb638e6403fb493f7699a05ef51"      # 2026.12.13: three derived documents on alignment,
+# obligations and norms (branch claude/magical-wozniak-rbf9e3):
+# derived/topak-alignment-practice-and-formal-efforts-reading-2026.12.13.md,
+# derived/topak-obligations-and-norms-sketch-2026.12.13.md and
+# derived/topak-norm-hierarchy-and-labellers-2026.12.13.md with its annex; FL-1009 to FL-1011 and their two
+# findings/README.md paragraphs, the second of them the commit pinned; and, from main, pull request #166 (the compose
+# cluster's OPA image). On main once that branch's pull request merges by a merge commit. Before it, 2ee6e65 (the
+# compose cluster, 2026.12.11, pull request #105): derived/topak-poc-containers-before-kubernetes-2026.11.26.md;
+# FL-1003 to FL-1008 and their findings/README.md
+# paragraph; mechanism/README.md's four cluster commands; GAPS-AND-ASSUMPTIONS's I44 as pull request #76 left it and
+# derived/topak-pbft-sketch-2026.11.07.md (#111). Before it, a784a81 (the Power of Ten reading, 2026.12.11,
 # pull request #163): derived/topak-power-of-ten-reading-2026.12.11.md and its annex; FL-0999 to FL-1002 and their
 # findings/README.md paragraph. Before it, 854616d (the Reader rehearsal, 2026.12.09, branch
 # reader-facts): GAPS-AND-ASSUMPTIONS's new I51 and its ADR-0019 record row; mechanism/README.md's test count; ADR-0019
