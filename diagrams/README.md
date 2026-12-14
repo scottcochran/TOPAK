@@ -83,7 +83,7 @@ own key takes that key as its id: a record (`H2-adr-map-2026.10.05.svg#ADR-0057`
 the sources' own names, so a link stays good when a layout changes.
 
 **The pins.** Every link out opens `github.com/scottcochran/TOPAK/blob/<commit>/…` at a commit, never a branch:
-`PIN_LINKS` in [`topak/src/lib.py`](topak/src/lib.py) (`60de43e`, 2026.12.13, the commit that adds the paragraph of `findings/README.md` for FL-1011, on main once the pull request of branch `claude/magical-wozniak-rbf9e3` merges by a merge commit), or
+`PIN_LINKS` in [`topak/src/lib.py`](topak/src/lib.py) (`e2d171e`, 2026.12.14, the commit of Batch 41, on main once pull request #168 of branch `batch-41` merges by a merge commit), or
 `PIN_G12` for H9, which reads its files there; the Theory of Operation at its revision's tag (`PIN_TOO_REV14`
 to `16`). Lines are found in the file at that commit with git ([`topak/src/sources.py`](topak/src/sources.py)), not in
 the tree, so a link lands on the line it was made for after the file moves on. A heading of a Markdown file is opened
@@ -553,6 +553,24 @@ still 85 diagrams. Checked: 85 diagrams build with no error or warning under Pyt
 the commit before beyond the pin's hash. `check-links.py` was not run where the move was made: `diagrams.yml` runs it
 on the pull request. `check-heading-anchors.py`, run at the pin, reports 92 files, 759 headings linked and no file
 failing.
+
+**Amended 2026.12.14** for Batch 41 (C1, H2); **pin moved; not released yet.** Batch 41 ratified ADR-0033 A21 and A22
+and ADR-0037 A7 and applied them inline, re-pinned both records in `mechanism/corpus-pins.sha256` and renamed the two
+manifests' notes in `manifests/index.tsv`. `PIN_LINKS` moved from `60de43e` to `e2d171e`, the batch's commit.
+**Amended:** H2, whose ADR-0033 tile names A21 and A22 with their batch and whose ADR-0037 tile names A7 with its
+batch, none of them in amber; its table of batches since G11 gains a row for Batch 41, and the sentence under it says
+this batch changes no record's status either. H2 now checks that only those two records name the batch, that each
+Status line differs from G12's by the batch's mark alone, and that each has its B41 row. C1, which expected A7 on
+ADR-0037's Pending line and drew nothing of it: its sources name A7 by its batch. The two carry a new footer,
+`AMENDED_1214`. **Not changed:** every other diagram's drawing and text. E1 keeps the footer `AMENDED_1209`, which
+names A21 as pending on the day it was amended, and H1, H12 and H13 keep `AMENDED_1213`, which names all three so:
+each is dated, and no drawing of theirs shows the three. B11 and H1 differ beyond their links only where they print
+the pin's hash; 80 diagrams changed in their links alone. H9, which reads at `PIN_G12`, did not change. The family is
+still 85 diagrams. Checked: 85 diagrams build with no error or warning under Python 3.9, and runs with
+`PYTHONHASHSEED` unset, `0` and `1` give the same bytes; with every link set aside, only C1 and H2 differ from the
+commit before beyond the pin's hash. `check-links.py`, the copy whose sha256 `diagrams.yml` names, reports 85 outputs
+and 29,132 links, all landing. `check-heading-anchors.py`, run at the pin, reports 92 files, 759 headings linked and
+no file failing. H2 was looked at in the light theme only.
 
 | Id | Diagram | What it shows |
 |---|---|---|

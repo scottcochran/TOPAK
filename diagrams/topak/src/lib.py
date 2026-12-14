@@ -77,6 +77,11 @@ AMENDED_1211 = ("amended 2026.12.11, after Genesis Checkpoint G12 (2026.11.16) a
 AMENDED_1213 = ("amended 2026.12.13, after Genesis Checkpoint G12 (2026.11.16) and Theory of Operation rev 16 and "
                 "before the next cut: ADR-0078 to ADR-0083 are Proposed, the dependent entries of ADR-0078 to "
                 "ADR-0081 are pending, and so are ADR-0033 A21 and A22 and ADR-0037 A7")
+# The diagrams amended on 2026.12.14 for Batch 41, which ratified ADR-0033 A21 and A22 and ADR-0037 A7: no entry is
+# pending but on a Proposed record.
+AMENDED_1214 = ("amended 2026.12.14, after Genesis Checkpoint G12 (2026.11.16), Theory of Operation rev 16 and Batch 41 "
+                "(2026.12.14) and before the next cut: ADR-0078 to ADR-0083 are Proposed, and the dependent entries "
+                "of ADR-0078 to ADR-0081 are pending")
 STATE_1202 = ("State of record: Genesis Checkpoint G12 (2026.11.16), with Batch 40 (2026.11.17) · narrative: Theory of "
               "Operation rev 16 · drawn 2026.12.02, after G12: ADR-0078 to ADR-0081 are Proposed")
 
@@ -116,7 +121,10 @@ def list_at(root, commit, rel_dir):
 # in code font opens itself, a TLA+ name that
 # one module defines its definition, a commit or merged pull request its page. Every link out is at a commit, never a
 # branch: PIN_LINKS, or the diagram's own when it reads its files at a pin (PIN_LINKS = PIN_G12 in H9).
-PIN_LINKS = "60de43ec8f6ebcb638e6403fb493f7699a05ef51"      # 2026.12.13: three derived documents on alignment,
+PIN_LINKS = "e2d171e2a2708f81224e53e800749170e561fde1"      # 2026.12.14: Batch 41 (branch batch-41): ADR-0033 A21
+# and A22 and ADR-0037 A7 ratified and applied inline, both records re-pinned in corpus-pins.sha256, and the notes
+# of manifests/index.tsv for REF-2026.12.08 and REF-2026.12.09. On main once that branch's pull request (#168) merges
+# by a merge commit. Before it, 60de43e (2026.12.13): three derived documents on alignment,
 # obligations and norms (branch claude/magical-wozniak-rbf9e3):
 # derived/topak-alignment-practice-and-formal-efforts-reading-2026.12.13.md,
 # derived/topak-obligations-and-norms-sketch-2026.12.13.md and
