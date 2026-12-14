@@ -83,7 +83,7 @@ own key takes that key as its id: a record (`H2-adr-map-2026.10.05.svg#ADR-0057`
 the sources' own names, so a link stays good when a layout changes.
 
 **The pins.** Every link out opens `github.com/scottcochran/TOPAK/blob/<commit>/…` at a commit, never a branch:
-`PIN_LINKS` in [`topak/src/lib.py`](topak/src/lib.py) (`e2d171e`, 2026.12.14, the commit of Batch 41, on main once pull request #168 of branch `batch-41` merges by a merge commit), or
+`PIN_LINKS` in [`topak/src/lib.py`](topak/src/lib.py) (`042f700`, 2026.12.14, the commit of Batch 42, on main once the pull request of branch `batch-42` merges by a merge commit), or
 `PIN_G12` for H9, which reads its files there; the Theory of Operation at its revision's tag (`PIN_TOO_REV14`
 to `16`). Lines are found in the file at that commit with git ([`topak/src/sources.py`](topak/src/sources.py)), not in
 the tree, so a link lands on the line it was made for after the file moves on. A heading of a Markdown file is opened
@@ -591,6 +591,20 @@ for byte the tree's at the tag and byte for byte as in `diagrams-v0.14.0`, `pins
 diagrams". A run of `pages` by hand on `3f36a67` before the tag, 49352750935, was given `v0.14.0` for the tag,
 which is not the form the workflow takes, and failed at its first step; it changed nothing on the site.
 
+**Amended 2026.12.14** for Batch 42 (B7, B11, H1, H2, H12, H13, H14); **pin moved; not yet released.** Batch 42
+ratified ADR-0078 (the findings ledger, at its R11) and ADR-0079 (the disposition mechanism, at its R5) together, with
+ADR-0029 A5 applied inline, and no confirmation criterion. `PIN_LINKS` moved from `e2d171e` to `042f700`, the batch's
+commit. Seven diagrams are redrawn where they said otherwise. H14 and H12 draw the two records as in force, with each
+record's condition as its last revision and its ratification left it: the residuals carried (a rendering by someone
+other than the drafter, what Z-6's rule leaves out, and on both a reader who is not the drafter) are drawn as not met.
+H13 says that every disposition and pass it shows was made before either record was ratified, and that §7 now binds
+the next cut. H2 draws both tiles Accepted with no marker, gives ADR-0029 A5 its batch, adds a row to the table of
+batches and counts 49 Accepted, 31 Proposed and 26 amendments pending; its cards dated 2026.12.02 and 2026.12.04 keep
+those days' counts. B7's card under the debt ledger says A5 is ratified and applied; the ledger it draws is G12's and
+is unchanged. H1 and B11 change the status they give the two records. ADR-0069 still calls ADR-0078 Proposed, and B11
+quotes it as written and says so. The other 77 diagrams change only in the commit their links name; H9 reads its files
+at `PIN_G12` and does not change. No row of the findings ledger moved.
+
 | Id | Diagram | What it shows |
 |---|---|---|
 | **A · Orientation** | | |
@@ -660,9 +674,9 @@ which is not the form the workflow takes, and failed at its first step; it chang
 | H9 | [The specification graph](topak/H9-specification-graph-2026.10.05.svg) | ADR-0057 and ADR-0058 (Proposed): open layers, the eight edge types ordered by what each leaves to a person, pins and premises, the checker's lists; the graph's layers and seventeen of its edges read from `specification-graph.json` at build time, stale ones red; a deployment's declaration against the archetype's |
 | H10 | [User documentation is a derived layer](topak/H10-documentation-layer-2026.10.05.svg) | ADR-0071 to ADR-0073 (Proposed): the corpus's revisions as the source, the gates and the store, the document set for every role (43 documents, the diagram's count), the service as a rebuildable projection, the reader over the public API alone; nothing built |
 | H11 | [TLA+ checks in the tla-kit image](topak/H11-tla-kit-image-2026.10.05.svg) | ADR-0077 (Proposed): the image as a pin by published digest, the proofs job, the prover pin's move by its own pull request; what the tree holds today (the jar and TLAPS pins, the CI workflows) beside what the record proposes, every §7 item but one not met |
-| H12 | [The findings ledger](topak/H12-findings-ledger-2026.10.05.svg) | ADR-0078 (Proposed): `findings/ledger.tsv` at the pin, its eighteen columns and who writes each, the rows by source, kind, severity, state and disposition in both counting conventions, what the lint holds a disposition to, the High and Medium-High rows still owed, and the record clause by clause |
+| H12 | [The findings ledger](topak/H12-findings-ledger-2026.10.05.svg) | ADR-0078 (Accepted, Batch 42): `findings/ledger.tsv` at the pin, its eighteen columns and who writes each, the rows by source, kind, severity, state and disposition in both counting conventions, what the lint holds a disposition to, the High and Medium-High rows still owed, and the record clause by clause |
 | H13 | [What moved in the findings ledger](topak/H13-findings-ledger-moves-2026.10.05.svg) | Everything that has moved in the ledger since it was seeded on 2026.11.29: the instructions in session, each pass in order, the rows entered, the regrades and the running totals; there is no earlier cut to compare with, and what the next cut owes under ADR-0078 §7 |
-| H14 | [The disposition loop](topak/H14-disposition-loop-2026.10.05.svg) | ADR-0079 (Proposed): select, present, decide, check, write, commit, coloured by who may do each; the twelve checks and whether each refuses or warns; what a pass leaves and is held to; the five programs |
+| H14 | [The disposition loop](topak/H14-disposition-loop-2026.10.05.svg) | ADR-0079 (Accepted, Batch 42): select, present, decide, check, write, commit, coloured by who may do each; the twelve checks and whether each refuses or warns; what a pass leaves and is held to; the five programs |
 | I1 | [`Seats.tla`](topak/I1-seats-2026.10.05.svg) | ADR-0037 §9's module, drawn whole, opening with its mechanism and read at build time: the machine, `OnlyThinkersAuthor` (§4) and `OneSeatPerPrincipal` (§1), `M_KIND` and `M_SEAT` by property, three witnesses, every statement of `Seats_proof.tla` (110 obligations, certified with 3 on LS4), the Lean encoding, mirror and graph check, the binding's premises, `SeatsModel.lean`, and the kinds and acts of §4 the frozen module does not model |
 | I2 | [`RunSeats.tla`](topak/I2-run-seats-2026.10.05.svg) | ADR-0043 §8's module: four seats in two domains, `OnlyThinkersActuate`, `ObserversConsultAndReport` (ADR-0043 §2) and `NoNameCrossesDomains` (ADR-0040 §2), `M_KIND`, `M_DOMAIN` and the provisional column `M_OBSEMIT` by property, three witnesses, every statement of `RunSeats_proof.tla` (147 obligations, certified with 4 on LS4), the Lean encoding, and each seat's alphabet against ADR-0043 §2's table |
 | I3 | [`FloorComposition.tla`](topak/I3-floor-composition-2026.10.05.svg) | ADR-0030's verified floor tier: the decision, the four policies and the havoc bundle, five properties (§1, §3 and the envelope), four mutations by property, three witnesses, ADR-0030 §9's table compared row by row, 171 obligations certified with 6 on LS4, the Lean encoding, mirror and graph check, `FloorRefinement.lean`; the binding's §4 for `BundleCannotWriteFloorInputs`, a finding |

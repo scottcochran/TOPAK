@@ -287,7 +287,7 @@
    "RulesFloor"
   ],
   "links": 35,
-  "links_out": 39,
+  "links_out": 42,
   "links_ext": 229
  },
  "B8": {
@@ -469,8 +469,8 @@
    "tlc"
   ],
   "links": 110,
-  "links_out": 139,
-  "links_ext": 701
+  "links_out": 141,
+  "links_ext": 699
  },
  "C1": {
   "file": "C1-principal-seat-cell-2026.10.05.svg",
@@ -1809,8 +1809,8 @@
    "tlapm"
   ],
   "links": 14,
-  "links_out": 38,
-  "links_ext": 375
+  "links_out": 40,
+  "links_ext": 372
  },
  "H2": {
   "file": "H2-adr-map-2026.10.05.svg",
@@ -1901,9 +1901,9 @@
    "ADR-0082",
    "ADR-0083"
   ],
-  "links": 212,
+  "links": 233,
   "links_out": 52,
-  "links_ext": 213
+  "links_ext": 219
  },
  "H3": {
   "file": "H3-verification-map-2026.10.05.svg",
@@ -2305,7 +2305,7 @@
  },
  "H12": {
   "file": "H12-findings-ledger-2026.10.05.svg",
-  "title": "The findings ledger at the pin: 1011 rows of eighteen columns in three parts. 87 applied, 25 declined, 162 carried and still owed, 737 with no disposition, each made under a rule that is not yet in force",
+  "title": "The findings ledger at the pin: 1011 rows of eighteen columns in three parts. 87 applied, 25 declined, 162 carried and still owed, 737 with no disposition, each decided before the rule was ratified on 2026.12.14",
   "records": [
    "ADR-0078"
   ],
@@ -2364,8 +2364,8 @@
    "statement"
   ],
   "links": 119,
-  "links_out": 40,
-  "links_ext": 216
+  "links_out": 46,
+  "links_ext": 217
  },
  "H13": {
   "file": "H13-findings-ledger-moves-2026.10.05.svg",
@@ -2385,8 +2385,8 @@
    "passes"
   ],
   "links": 0,
-  "links_out": 31,
-  "links_ext": 97
+  "links_out": 32,
+  "links_ext": 95
  },
  "H14": {
   "file": "H14-disposition-loop-2026.10.05.svg",
@@ -2406,8 +2406,8 @@
    "who-may"
   ],
   "links": 10,
-  "links_out": 31,
-  "links_ext": 109
+  "links_out": 39,
+  "links_ext": 119
  },
  "I1": {
   "file": "I1-seats-2026.10.05.svg",

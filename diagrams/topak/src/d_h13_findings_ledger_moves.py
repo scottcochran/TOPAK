@@ -1,4 +1,4 @@
-"""H13 — What moved in the findings ledger since it was seeded (ADR-0078 and ADR-0079, both Proposed). The last
+"""H13 — What moved in the findings ledger since it was seeded (ADR-0078 and ADR-0079, both Accepted in Batch 42). The last
 checkpoint cut is G12 (2026.11.16) and the ledger did not exist then: it reached `main` on 2026.11.29. So there is no
 earlier cut to compare with, and this diagram shows everything that has moved since the seed: two instructions in
 session, each pass under `findings/passes/` in order, the rows entered, the regrades and the running totals; and what
@@ -33,11 +33,16 @@ entry, and the new last line of the running totals.
 Brought on 2026.12.13 to the pin `60de43e`, where the ledger holds three more rows, entered after the last pass:
 FL-1009 and FL-1010, AO-1 and AO-2 of `derived/topak-obligations-and-norms-sketch-2026.12.13.md` (`BATCH_1213`), and
 FL-1011, NH-1 of `derived/topak-norm-hierarchy-and-labellers-2026.12.13.md` (`BATCH_1213B`): an eighth and a ninth
-entry, and the new last line of the running totals."""
+entry, and the new last line of the running totals.
+
+Amended 2026.12.14, with the family's pin, for Batch 42. No row and no pass moved. ADR-0078 (at its R11) and ADR-0079
+(at its R5) are Accepted (genesis), and ADR-0029 A5 is ratified and applied: the subtitle, the status strip, the
+bands and the cards on what the next cut owes say so. Every disposition and every pass drawn here was made before
+either record was ratified. §7 now binds the next cut. The footer carries lib.AMENDED_1214B."""
 import re
 
 import findings as F
-from lib import AMENDED_1213, Canvas, STATE_1202, linked, poster_link
+from lib import AMENDED_1214B, Canvas, STATE_1202, linked, poster_link
 
 ID, SLUG = "H13", "findings-ledger-moves"
 
@@ -48,7 +53,7 @@ G12 = "checkpoints/topak-genesis-checkpoint-G12-2026.11.16.md"
 
 # ---------------------------------------------------------------------------------------------- what is expected
 CUT = ("SHA256SUMS-G12", "2026.11.16", "0a1bc8d")
-# the ledger as it reached main: ADR-0078's Status note, "on `main` since `ee92b93`", and §11's digest for 938 rows
+# the ledger as it reached main: ADR-0078 §11, "On `main` since `ee92b93`", and §11's digest for 938 rows
 SEEDED = ("ee92b93", "2026.11.29", 938, "30ba0f44906dc756")
 SEED_ROWS, LATER_ROWS = 829, 109
 SEED_STATES = {"open": 805, "partly addressed": 58, "appears addressed": 51, "superseded": 7, "cannot tell": 17}
@@ -167,7 +172,7 @@ REGRADES = {("open", "appears addressed"): 31, ("partly addressed", "appears add
 REGRADED_AT = {"25515b5": 19, "ba7fefd": 12, "8a21243": 2, "02f3715": 1}
 REGRADED_SEED, REGRADED_LATER = 33, ["FL-0931"]
 QUOTES_78 = {
-    "since": "*and on `main` since `ee92b93`, where `checks` runs the lint*",
+    "since": "⟨R8⟩ On `main` since `ee92b93`.",       # §11; the Status note that said so was replaced at Batch 42
     "c1": "**C-1.** The checkpoint's manifest measures the ledger. `tools/cut-manifest.sh` measures every file that "
           "`manifests/EXCLUDE` does not list, and the ledger is not added to that list.",
     "c2": "**C-2.** The checkpoint's open list states the ledger's digest at the cut, and its counts: by state, by "
@@ -192,8 +197,8 @@ ITEM_121 = ("| 121 | **The self review of 2026.11.11, not dispositioned.** CR-40
             "register "
             "finds carried by no list")
 ITEM_122 = "| 122 | **The scenario inventory's findings, SF-1 to SF-26.**"
-A5_PENDING = ("**Pending:** **A5**, drafted 2026.11.28, dependent on ADR-0078 (Proposed): §7's debt ledger gains a "
-              "line for the findings ledger, marked inline and not applied.")
+A5_PENDING = ("**Pending:** A5, drafted 2026.11.28, with ADR-0078: §7's debt ledger gains a line for the findings "
+              "ledger, ratified 2026.12.14 (Batch 42) and applied inline ⟨B42⟩.")       # how it reads once applied
 
 BUILT = ("Built, on main since ee92b93", "teal", None)
 PENDING = ("Pending, not applied", "amber", "6 4")
@@ -385,7 +390,7 @@ def read_all():
     g12 = F.read(G12)
     F.need(ITEM_121 in g12 and ITEM_122 in g12, G12, "items 121 and 122 are not as H13 quotes them")
     F.need(A5_PENDING in _fold(F.read("decisions/ADR-0029.md")), "decisions/ADR-0029.md",
-           "its Pending line no longer says A5 is drafted and not applied: amend H13")
+           "its Pending line no longer says A5 is ratified in Batch 42 and applied: amend H13")
     for rel in ("tools/cut-manifest.sh", "checkpoints/README.md"):
         F.need("findings" not in F.read(rel), rel, "now names the findings ledger: re-read it, and amend H13's "
                                                    "statement that the cut procedure does not know the ledger")
@@ -416,17 +421,18 @@ def build():
                f"the ledger did not exist then: it reached `main` on {SEEDED[1]} at `{SEEDED[0]}`, with {SEEDED[2]} "
                "rows and no disposition. So this diagram shows everything that has moved since the seed, and **the "
                "next cut, G13, is the first that will measure the ledger** (ADR-0078 §7). ADR-0078 (the ledger) and "
-               "ADR-0079 (how a disposition is made) are both **Proposed**: every disposition counted here was made "
-               "under a rule that is not yet in force, and is the drafter's own until a reader who is not the author "
+               "ADR-0079 (how a disposition is made) are both **Accepted** since Batch 42 (2026.12.14), "
+               "after the last pass drawn here: every disposition counted here was made "
+               "before either was in force, and stands (ADR-0078 §6 D-1); each is the drafter's own until a reader who is not the author "
                "has read the finding (ADR-0078 §6 D-7). A disposition is the custodian's alone; `appears "
                "addressed` is "
                "a state, which a regrade writes, and not a disposition; a carried row is still owed. The passes, the "
                "ledger at the pin, the ledger as it reached `main` and the ledger at each pass's own commit are read "
                "at build and compared with what this diagram expects. What the ledger holds now is "
                + linked(h12, "H12") + "; the loop a pass follows is " + linked(h14, "H14") + ".",
-               W, "ADR-0078 R9 (Proposed): Status note, §5 S-3, S-4, §6 D-1, D-4, D-7, §7 C-1 to C-5, §8 L-9, "
+               W, "ADR-0078 R11 (Accepted, Batch 42): Status line, §5 S-3, S-4, §6 D-1, D-4, D-7, §7 C-1 to C-5, §8 L-9, "
                   "§9 Z-4, "
-               "§11, Consequences, Open obligations, Annex A; ADR-0079 R4 (Proposed): Context, §4 DS-4, DS-5, "
+               "§11, Consequences, Open obligations, Annex A; ADR-0079 R5 (Accepted, Batch 42): Context, §4 DS-4, DS-5, "
                "§5 CK-5, "
                "§6 PL-1 to PL-4, §7 BF-1, NM-1, §8, Open obligations; findings/README.md (\"Dispositioning rows: a "
                "pass\", \"The seed\", \"Rows after the seed\"); G12 §7 items 121 and 122; ADR-0029 Pending "
@@ -441,19 +447,19 @@ def build():
                "ledger at two commits, the running totals and \"if it were cut at the pin\" are the diagram's own "
                "computation; no record or checkpoint makes them.",
                state=STATE_1202)
-    c.note = AMENDED_1213
+    c.note = AMENDED_1214B
     X0, X1 = c.x0, c.x1
     WW = X1 - X0
     y = c.y
 
     y = F.status_strip(c, X0, X1, y, [
-        ("ADR-0078 (the ledger)", "proposed", "R9"),
-        ("ADR-0079 (the pass)", "proposed", "R4"),
+        ("ADR-0078 (the ledger)", "accepted", "Batch 42, 2026.12.14 · R11"),
+        ("ADR-0079 (the pass)", "accepted", "Batch 42, 2026.12.14 · R5"),
         ("G12, the latest cut", "accepted", f"{CUT[1]} · holds no ledger"),
         ("the ledger, its lint and the presenter", BUILT, ""),
         (f"{len(PASSES)} passes under `findings/passes/`", ("Applied, and on main", "teal", None), ""),
-        ("every disposition", ("made under a rule not yet in force", "amber", "6 4"), ""),
-        ("ADR-0029 A5 (the debt ledger's line)", PENDING, ""),
+        ("every disposition", ("made before the rule was in force", "amber", "6 4"), ""),
+        ("ADR-0029 A5 (the debt ledger's line)", ("Ratified and applied, Batch 42", "blue", None), ""),
         ("G13, the first cut to measure the ledger", NOTCUT, ""),
         ("a comparison with an earlier cut", ("None is possible yet", "red", "2 3"), ""),
     ])
@@ -461,7 +467,7 @@ def build():
 
     # ================================================================== the picture: from G12 to G13
     y = F.band(c, X0, y, "From G12 to the cut that is owed: the seed, two instructions in session, nine passes, the "
-               "rows entered, and the pin", status="proposed", extra="both records")
+               "rows entered, and the pin", status="accepted", extra="both records, since Batch 42")
     gap = 70
     n5 = 5
     cw = (WW - (n5 - 1) * gap) / n5
@@ -490,7 +496,7 @@ def build():
             "declined.** The custodian's words; the assistant wrote the cells (ADR-0079, Context).",
             "**Made before there was a presenter**, and the reason ADR-0079 was drafted: \"The decisions were three "
             "words each, given in the session.\"",
-            "**\"The dispositions already written stand\"** (ADR-0079 §7 BF-1 ⟨Q3⟩, Proposed). \"Their "
+            "**\"The dispositions already written stand\"** (ADR-0079 §7 BF-1 ⟨Q3⟩). \"Their "
             "`disposed` cells "
             "say they were instructions in session, which is what they were. They are not presented again.\"",
         ]),
@@ -629,7 +635,7 @@ def build():
 
     # ================================================================== the passes, whole
     y = F.band(c, X0, y, "Each pass in order: what its four files and the ledger say of it (`findings/passes/`; "
-               "ADR-0079 §6 PL-1 to PL-3)", status="proposed", extra="ADR-0079 · the passes are built and applied")
+               "ADR-0079 §6 PL-1 to PL-3)", status="accepted", extra="ADR-0079 · the passes were applied before Batch 42")
     trows = []
     a = dd = cc = 0
     for cell, kind, k in SESSION:
@@ -875,10 +881,10 @@ def build():
         ], "red", {"tint": False, "dash": "6 4"}),
         ("C-5 · the genesis debt ledger gains a line", [
             "\"the findings ledger's digest, the number of rows carried, and the number not dispositioned.\"",
-            "**By ADR-0029 A5**, which is [[amber|pending and not applied]]: the accepted §7 has no such line. Until "
-            "A5 is ratified the carried rows are not \"carried as named debt into the genesis debt ledger\" "
-            "(ADR-0079 §7 BF-1).",
-        ], "amber", {"tint": False, "dash": "6 4"}),
+            "**By ADR-0029 A5**, [[blue|ratified and applied in Batch 42]] (2026.12.14): §7's list has the line. "
+            "No checkpoint has been cut since, so no debt ledger states the count yet; the next cut's does "
+            "(ADR-0079 §7 BF-1 ⟨B42⟩).",
+        ], "red", {"tint": False, "dash": "6 4"}),
     ]
     ow = (inner - 4 * 22) / 5
     oh = max(c.card(0, 0, ow, t, b, draw=False, size=S, **k) for t, b, _, k in owes)
@@ -902,8 +908,8 @@ def build():
             "**A Batch that applies a finding does not set its row.**",
         ], "red", {"tint": False, "status": "notbuilt"}),
         ("What the cut does not change", [
-            "**Both records stay Proposed until ratified.** A cut measures the ledger as a file; it does not put "
-            "ADR-0078 in force, and it does not make a disposition anything more than the drafter's own (D-7).",
+            "**Both records were ratified in Batch 42, before the cut.** A cut measures the ledger as a file; "
+            "it does not make a disposition anything more than the drafter's own (D-7).",
             "**\"Dispositioning every row does not complete the review A2.1 asks for, and does not move the A2.5 "
             "line.\"**",
             "**After G13 there are two cuts to compare**, and this diagram's successor can show what moved between "
@@ -915,7 +921,7 @@ def build():
     for i, (t, b, acc, k) in enumerate(more):
         c.card(X0 + 24 + i * (mw + 22), r2, mw, t, b, accent=acc, size=S, h=mh, **k)
     c.region(X0, ry - 34, WW, r2 + mh + 24 - (ry - 34), "G13 · not cut · the first checkpoint that will measure the "
-             "ledger · ADR-0078 is Proposed, so §7 binds no cut until it is ratified", "red")
+             "ledger · ADR-0078 is Accepted since Batch 42, so §7 binds this cut", "red")
     y = r2 + mh + 24
     c.ymax = max(c.ymax, y)
     return c
