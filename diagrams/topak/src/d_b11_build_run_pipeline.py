@@ -20,7 +20,13 @@ with the tracked tarball (`mechanism/scripts/check-bundle.sh`); `tools/check-pin
 its digest is no longer the one ADR-0069 R4 states (R4_AT_PIN); and `.github/workflows/` gains `editor.yml`, which
 builds and tests the prototype editor of ADR-0082 (Proposed). ADR-0069 is still at R8 and names none of the three.
 The readings the diagram dates "at the pin" are of 2026.12.04, and the footer carries lib.AMENDED_1204. Nothing
-else is redrawn."""
+else is redrawn.
+
+Amended 2026.12.14, with the family's pin, for Batch 42: ADR-0078 (at its R11) and ADR-0079 (at its R5) are Accepted
+(genesis). The diagram's rows, legend and sources say so. ADR-0069 is still Proposed and at R8, still names no step
+for the passes, and still calls ADR-0078 Proposed, in its header and in the kinds of its History rows R5 to R8; the
+diagram quotes those as the record writes them and says beside them that ADR-0078 has since been ratified. The footer carries lib.AMENDED_1214B. Nothing else is
+redrawn."""
 import hashlib
 import pathlib
 import re
@@ -65,8 +71,8 @@ HISTORY = [("—", "2026.11.12"), ("R1", "2026.11.12"), ("R2", "2026.11.12"), ("
            ("R8", "2026.11.29")]
 # How each record's Status line begins, for every record the diagram gives a status pill or calls Proposed.
 STATUSES = {
-    "ADR-0069": "Proposed · 2026.11.12", "ADR-0077": "Proposed · 2026.11.16", "ADR-0078": "Proposed · 2026.11.28",
-    "ADR-0079": "Proposed · 2026.11.29", "ADR-0082": "Proposed · 2026.12.04", "ADR-0035": "Proposed",
+    "ADR-0069": "Proposed · 2026.11.12", "ADR-0077": "Proposed · 2026.11.16", "ADR-0078": "Accepted (genesis) · 2026.12.14",
+    "ADR-0079": "Accepted (genesis) · 2026.12.14", "ADR-0082": "Proposed · 2026.12.04", "ADR-0035": "Proposed",
     "ADR-0054": "Proposed",
     "ADR-0050": "Accepted (genesis) · provisional", "ADR-0052": "Accepted (genesis) · provisional",
     "ADR-0024": "Accepted (genesis)", "ADR-0044": "Accepted (genesis)", "ADR-0045": "Accepted (genesis)",
@@ -152,14 +158,14 @@ CHECKS_STEPS = [
     ("The findings ledger is well formed",
      ["tools/findings-lint.py --selftest", "tools/findings-lint.py --base", "tools/findings-seed.py --check",
       "tools/findings-rows.py --check"], "strict",
-     "**R5** (dependent on ADR-0078, Proposed): the findings lint, strict from its first run and not ratcheted. "
+     "**R5** (dependent on ADR-0078, Proposed then and Accepted since Batch 42): the findings lint, strict from its first run and not ratcheted. "
      "**R8:** \"Both are on `main` since `ee92b93`, and the step has run there\". §10.2's `checks` row names the "
      "lint only; History R8 names \"the seed and rows checks that join the same step\", and ADR-0078 §8 states "
      "them"),
     ("Every disposition pass agrees with the ledger",
      ["tools/findings-present.py --selftest", "tools/findings-present.py check"], "strict",
      "[[red|Not in ADR-0069 at R8]] (the diagram's observation): no row, list or History row of the record names "
-     "this step. ADR-0079 (Proposed) has it, §8: \"The check of PL-3 runs in `checks`\", marked Met at its R4 on "
+     "this step. ADR-0079 (Accepted, Batch 42) has it, §8: \"The check of PL-3 runs in `checks`\", marked Met at its R4 on "
      "runs 46260353496 and 46261739972"),
     ("Corpus pins (ratchet)", ["tools/ratchet.py", "mechanism/corpus-pins.sha256"], "ratcheted",
      "§10.2: ratcheted, \"the corpus pins\""),
@@ -491,9 +497,9 @@ def build():
                "mechanism/scripts/check-bundle.sh; ADR-0082 R3 (Proposed) §5 V-4. "
                "For the amendment of 2026.12.02: ADR-0077 R2 (Proposed) "
                "Status note, "
-               "§2, §3, §5, §7, Annex A item 1; ADR-0078 R9 (Proposed) Status note, §8, §11, Annex A item "
+               "§2, §3, §5, §7, Annex A item 1; ADR-0078 R11 (Accepted, Batch 42) Status note, §8, §11, Annex A item "
                "2; ADR-0079 "
-               "R4 (Proposed) §5, §8, Annex A. Read at build, at the family's pin, and compared with §10.2: "
+               "R5 (Accepted, Batch 42, 2026.12.14) §5, §8, Annex A. Read at build, at the family's pin, and compared with §10.2: "
                ".github/workflows/checks.yml (its steps), results.yml (its jobs), sources.yml and every other *.yml "
                "there; tools/TLA-PIN, TLA-KIT-PIN, TLAPS-PIN, check-pins.sh, check-proofs.sh, check-results.sh, "
                "compare-results.py, check-sources.sh, ci-plan.sh, findings-lint.py, ratchet.py; "
@@ -504,7 +510,7 @@ def build():
                "at PIN_G12 for what the 2026.11.17 drawing showed. The digest comparison, the step and job tables' "
                "first columns and the columns headed as the diagram's are the diagram's own; no record makes them.",
                state=STATE_G12)
-    c.note = lib.AMENDED_1204
+    c.note = lib.AMENDED_1214B
     X0, X1 = c.x0, c.x1
     WW = X1 - X0
     y = c.y
@@ -526,8 +532,9 @@ def build():
         ("Annex B's eight entries", ("Not drafted", "red", "2 3"), ""),
         ("stage 4's carrier for this repository", ("Built: checks, results, sources; promotes nothing (§10.3)",
                                                    "teal", None), ""),
-        ("ADR-0077 (R4 depends on it), ADR-0078 (R5 to R8)", "proposed", ""),
-        ("ADR-0079 (a step of `checks`; not in the record)", "proposed", ""),
+        ("ADR-0077 (R4 depends on it)", "proposed", ""),
+        ("ADR-0078 (R5 to R8 depend on it)", "accepted", "Batch 42"),
+        ("ADR-0079 (a step of `checks`; not in the record)", "accepted", "Batch 42"),
         ("ADR-0035, ADR-0054 (relied on)", "proposed", ""),
         ("ADR-0050, ADR-0052 (restated)", "provisional", ""),
         ("ADR-0024, ADR-0044, ADR-0045, ADR-0033 (restated or resolved)", "accepted", ""),
@@ -1256,7 +1263,7 @@ def build():
     y += c.table(X0, y, [("Job of `results` (the file, in its order)", 420), ("What it does (the file)", 1560),
                          ("Where ADR-0069 has it", WW - 1980)], job_rows, size=13.5) + 14
     y += c.para(X0, y, WW, "**Amber rows are new since B11 was drawn.** Each is a carrier's check: it refuses and "
-                "never admits (§9 C-2), and promotes nothing (§10.3). ADR-0077, ADR-0078, ADR-0079 and ADR-0082 are Proposed; "
+                "never admits (§9 C-2), and promotes nothing (§10.3). ADR-0077 and ADR-0082 are Proposed, and ADR-0078 and ADR-0079 are Accepted (Batch 42, 2026.12.14); "
                 "that a step is in the file says the carrier runs it, not that the record it serves is in force. "
                 "\"Rerun\" and \"compared\" are said of what the jobs do; nothing here is proved or checked by the "
                 "diagram, which reads the two files and no run.", 14, "muted") + 24
@@ -1269,7 +1276,7 @@ def build():
             "`tools/check-refs.py`, the record lint. `tools/ratchet.py` runs a ratcheted check on the base and on "
             "the change, refuses only the findings the change adds, and lists the standing ones in the job summary: "
             "§9 C-2 applied to the carrier's own checks (drafter's choice).",
-            "**R5: with ADR-0078 (Proposed) the findings lint is a strict check**, strict from its first run, "
+            "**R5: with ADR-0078 (Proposed then; Accepted since Batch 42) the findings lint is a strict check**, strict from its first run, "
             "because the ledger it reads starts with no finding of the lint's against it (ADR-0078 §8). It is not "
             "ratcheted, and the ratchet is unchanged.",
             "Consequences (R3): **a ratchet tolerates what stands.** Findings that predate CI pass every run until "
@@ -1385,7 +1392,7 @@ def build():
          "Not met, struck at R3. [[teal|Met on this record's branch]]: As built gives each file by digest; `checks` and "
          "`results` green on pull request #50 (runs 43350529281, 43350529296, 2026.11.13 UTC). " + NM +
          " on `main`: the workflows are not there, and `sources` has never run. **R5 to R8:** " + NM +
-         " for the findings lint that §10.2 gains with ADR-0078 (Proposed): R5's and R6's reasons are struck, and R8 "
+         " for the findings lint that §10.2 gains with ADR-0078 (Proposed then; Accepted since Batch 42): R5's and R6's reasons are struck, and R8 "
          "has \"for the rules ADR-0078 R8 adds, which have not run on GitHub; the lint as first written has run on "
          "`main`\"",
          f"The three workflows and `tools/TLA-PIN` are in the tree at the pin; {asb_ok} of {len(ASBUILT)} files in "
@@ -1659,7 +1666,8 @@ def build():
                 "(an R-revision owed). Resolves debts of ADR-0033, ADR-0044, ADR-0041 and ADR-0045 on ratification, and "
                 "only as far as Annex B's entries and the reference carry them. Closes nothing. The header since R4 "
                 "and R5: depended on by ADR-0077 (Proposed), \"the TLA+ checks in the tla-kit image\"; relates to "
-                "ADR-0078 (Proposed), \"the findings ledger, whose lint `checks` would run\".", 14, "muted") + 40
+                "ADR-0078 (Proposed, as the line still says; Accepted since Batch 42), \"the findings ledger, whose lint "
+                "`checks` would run\".", 14, "muted") + 40
 
     # ---------------------------------------------------------------- History
     _need(len(HISTORY) == 9, "the History band draws nine rows")

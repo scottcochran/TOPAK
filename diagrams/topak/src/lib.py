@@ -82,6 +82,11 @@ AMENDED_1213 = ("amended 2026.12.13, after Genesis Checkpoint G12 (2026.11.16) a
 AMENDED_1214 = ("amended 2026.12.14, after Genesis Checkpoint G12 (2026.11.16), Theory of Operation rev 16 and Batch 41 "
                 "(2026.12.14) and before the next cut: ADR-0078 to ADR-0083 are Proposed, and the dependent entries "
                 "of ADR-0078 to ADR-0081 are pending")
+# The diagrams amended on 2026.12.14 for Batch 42, which ratified ADR-0078 at its R11 and ADR-0079 at its R5, with
+# ADR-0029 A5: B7, B11, H1, H2, H12, H13 and H14.
+AMENDED_1214B = ("amended 2026.12.14, after Genesis Checkpoint G12 (2026.11.16), Theory of Operation rev 16 and Batches "
+                 "41 and 42 (2026.12.14) and before the next cut: ADR-0078 and ADR-0079 are Accepted (Batch 42); "
+                 "ADR-0080 to ADR-0083 are Proposed, and the dependent entries of ADR-0080 and ADR-0081 are pending")
 STATE_1202 = ("State of record: Genesis Checkpoint G12 (2026.11.16), with Batch 40 (2026.11.17) · narrative: Theory of "
               "Operation rev 16 · drawn 2026.12.02, after G12: ADR-0078 to ADR-0081 are Proposed")
 
@@ -121,7 +126,9 @@ def list_at(root, commit, rel_dir):
 # in code font opens itself, a TLA+ name that
 # one module defines its definition, a commit or merged pull request its page. Every link out is at a commit, never a
 # branch: PIN_LINKS, or the diagram's own when it reads its files at a pin (PIN_LINKS = PIN_G12 in H9).
-PIN_LINKS = "e2d171e2a2708f81224e53e800749170e561fde1"      # 2026.12.14: Batch 41 (branch batch-41): ADR-0033 A21
+PIN_LINKS = "042f700ca9f4a9ebbf21e947bb14868321ee1c92"      # 2026.12.14: Batch 42 (branch batch-42): ADR-0078 and
+# ADR-0079 ratified, ADR-0029 A5 applied inline and re-pinned, findings/README.md. On main once that branch's pull
+# request merges by a merge commit. Before it, e2d171e, 2026.12.14: Batch 41 (branch batch-41): ADR-0033 A21
 # and A22 and ADR-0037 A7 ratified and applied inline, both records re-pinned in corpus-pins.sha256, and the notes
 # of manifests/index.tsv for REF-2026.12.08 and REF-2026.12.09. On main once that branch's pull request (#168) merges
 # by a merge commit. Before it, 60de43e (2026.12.13): three derived documents on alignment,

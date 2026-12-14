@@ -1,9 +1,9 @@
 # Findings
 
 `ledger.tsv` is the one list of findings made against this repository: what was found, how each finding stands, and
-what the custodian decided about it. The rule is ADR-0078, which is **Proposed and not in force**. Until it is
-ratified this directory is a draft built to that record, and the dispositions in it were made under a rule that is
-not yet in force.
+what the custodian decided about it. The rule is ADR-0078, **ratified in Batch 42 (2026.12.14) and in force**. The
+dispositions written before that date were made under a rule that was not yet in force, and they stand (ADR-0078 §6
+D-1).
 
 It is a living file. It changes between cuts, a checkpoint's manifest measures it, and it is not a record: it
 decides nothing about the design, and a row changes no record.
@@ -71,7 +71,7 @@ every row does not complete the review ADR-0029 A2.1 asks for.
 
 ## Dispositioning rows: a pass
 
-ADR-0079 (Proposed) has dispositions made at a **pass**, through `tools/findings-present.py`. The assistant, or
+ADR-0079 (ratified in Batch 42) has dispositions made at a **pass**, through `tools/findings-present.py`. The assistant, or
 anyone, chooses and groups the rows; the program shows them; the custodian decides; the program checks and writes.
 
 1. **A selection** is a text file: `by:` and `filter:` lines, then `# heading` lines, each followed by row

@@ -43,7 +43,16 @@ inline. The two tiles name them with their batch and no longer in amber, the tab
 sentence under it says that this batch changes no record's status either. `ALONE_1208` is empty, and `BATCH_41`
 records what the batch did, which `_check` compares with the two records at the pin: no other record may name the
 batch, and no other accepted record's Status line may differ from G12's. The count of pending amendments, which counts
-those dependent on a Proposed record, is unchanged."""
+those dependent on a Proposed record, is unchanged.
+
+Amended 2026.12.14 again, with the family's pin, for Batch 42: ADR-0078 (at its R11) and ADR-0079 (at its R5) are
+ratified together, with no confirmation required and residuals carried, and ADR-0029 A5, ADR-0078's dependent entry,
+is ratified and applied inline. It is the first batch since G12 to change a record's status, so the counts at the pin
+are 49 Accepted, 31 Proposed and 26 amendments pending (`COUNTS_1214`, `INDEX_COUNTS_1214`); the cards dated
+2026.12.02 and 2026.12.04 keep those days' counts, and the table of 2026.12.02 marks A5 as ratified since. The two
+tiles are drawn Accepted with no marker, ADR-0029's tile gives A5 its batch, the table of batches gains a row, and
+`BATCH_42` and `BATCH_42_ENTRIES` record what the batch did, which `_check` compares with the three records at the
+pin: no other record may name the batch."""
 import math
 import re
 
@@ -106,7 +115,7 @@ R = {
     29: ("Genesis; the custodian ratifies unilaterally; bootstrap on a drafted TLA+ spec", "accepted",
          "for A2 (C3) and A4 only", "0024, 0025, 0026, 0027",
          "A4 (B34): the provisional status; floor fitness. [[blue|A3 provisional]]: the first operators; "
-         "[[amber|A5 pending]] (0078): a line in §7's ledger"),
+         "A5 (B42, with 0078): a line in §7's ledger for the findings ledger"),
     30: ("Bundles cannot add authority by construction; the floor runs on a verified evaluator", "accepted", "C1",
          "0007, 0010, 0012, 0018, 0023", "A2 (B34): labels in S, a well-formed allowlist; A3: the floor is "
          "genesis-provisional"),
@@ -263,14 +272,16 @@ R = {
     # ---- drafted after G12, all Proposed (each Status line; decisions/README.md, the rows marked "after G12").
     #      Titles are shortened from the index's, which INDEX_1202 holds whole; the note is from each History.
     78: ("Findings are kept in one living ledger: a row under its own identifier, graded at a named commit; only the "
-         "custodian dispositions it; every checkpoint measures it", "proposed", "C2", "0029",
-         "Drafted 11.28, after G12; R1–R9; built and on `main`: `findings/ledger.tsv`, its seed and its lint (R4, "
-         "R8); one dependent amendment pending, 0029 A5"),
+         "custodian dispositions it; every checkpoint measures it", "accepted", "", "0029",
+         "Drafted 11.28, after G12; R1–R11; ratified with 0079 and 0029 A5 (B42, 12.14), no confirmation required; "
+         "built and on `main`: `findings/ledger.tsv`, its seed and its lint; two residuals carried: what Z-6's "
+         "rule leaves out, and a reader who is not the drafter"),
     79: ("A disposition is made at a presentation: a program shows the ledger's rows as they are, the assistant "
-         "chooses and groups, the custodian decides on a sheet, each decision checked", "proposed", "C2",
+         "chooses and groups, the custodian decides on a sheet, each decision checked", "accepted", "",
          "0029, 0078",
-         "Drafted 11.29, after G12; R1–R4; rests on 0078, Proposed; the presenter built (R2), a first pass made "
-         "(R4); an R-revision owed on 0078"),
+         "Drafted 11.29, after G12; R1–R5; ratified with 0078, on which it rests (B42, 12.14), no confirmation "
+         "required; two residuals carried: a reproduction by someone other than the drafter, and a reader who is "
+         "not the drafter; its entry on 0078 is that record's R10"),
     80: ("The mechanism plants records in an Observer's reading and counts the ones it marks past in silence; every "
          "watcher reads through one stage, in one canonical form", "proposed", "C3, C4",
          "0003, 0007, 0038, 0039, 0042, 0043, 0051",
@@ -302,11 +313,11 @@ NEW_1202 = (78, 79, 80, 81)
 INDEX_1202 = {
     78: ("Findings are kept in one living ledger: a finding stated in a frozen file gets a row under its own "
          "identifier, how it stands is graded at a named commit, only the custodian dispositions it, and every "
-         "checkpoint measures the ledger", "Proposed (drafted 2026.11.28, after G12); confirmation required: C2"),
+         "checkpoint measures the ledger", "Accepted (genesis) · Batch 42, 2026.12.14 (drafted 2026.11.28, after G12)"),
     79: ("A disposition is made at a presentation: a program shows the ledger's rows as they are and says what was "
          "left out, the assistant chooses and groups them and adds nothing to a row, the custodian decides on a "
          "sheet, and each decision is checked before it is written",
-         "Proposed (drafted 2026.11.29, after G12); confirmation required: C2"),
+         "Accepted (genesis) · Batch 42, 2026.12.14 (drafted 2026.11.29, after G12)"),
     80: ("The mechanism plants records in an Observer's reading and counts the ones it marks past in silence; every "
          "watcher reads through one stage, in one canonical form, and reads no round topic itself",
          "Proposed (drafted 2026.12.02, after G12); confirmation required: C3, C4"),
@@ -340,7 +351,7 @@ OWED_1204 = {
 }
 BESIDE_1204 = "A tool beside the pattern, and not part of it."      # how each Deployment position line begins
 # each record's own Status line
-STATUS_1202 = {78: "Proposed · 2026.11.28", 79: "Proposed · 2026.11.29", 80: "Proposed · 2026.12.02",
+STATUS_1202 = {78: "Accepted (genesis) · 2026.12.14 ⟨B42⟩", 79: "Accepted (genesis) · 2026.12.14 ⟨B42⟩", 80: "Proposed · 2026.12.02",
                81: "Proposed · 2026.12.02"}
 # the records each header field names, struck text left out (the header of each record)
 HEADER_1202 = {
@@ -372,6 +383,14 @@ INPLACE_1202 = {
 ALONE_1208 = []        # none since Batch 41: ADR-0033 A21 and A22 and ADR-0037 A7 were the three
 # Batch 41 (2026.12.14): record, the amendments it ratified there, the kind of its B41 row
 BATCH_41 = {33: (("A21", "A22"), "Ratification"), 37: (("A7",), "Ratification (dependent entry)")}
+# Batch 42 (2026.12.14): the two records it ratified, whole, each with the revision it was ratified at and how its B42
+# row names the batch's contents; ADR-0079's dependent entry, ADR-0078 R10, whose History row is of kind "Revision
+# before ratification (dependent on ADR-0079)"; and ADR-0078's, ADR-0029 A5, ratified and applied inline
+BATCH_42 = {78: ("R11", "with ADR-0079, which depends on it, and ADR-0029 A5, its dependent entry, at R11, "),
+            79: ("R5", "with ADR-0078, on which it depends, and ADR-0029 A5, at R5, ")}
+BATCH_42_ENTRY = (78, "R10")
+BATCH_42_ENTRIES = {29: (("A5",), "Ratification (dependent entry)")}
+RATIFIED_42 = (("ADR-0029", "A5"),)       # of PENDING_1202: no longer pending at the pin
 # History rows of kind "Revision (to pending An)" on accepted records, where An is one of PENDING_1202's: a revision
 # of an amendment already pending, not a new amendment, so it adds nothing to the count of pending. (record, row, An)
 REVPENDING_1202 = {
@@ -382,17 +401,17 @@ REVPENDING_1202 = {
 }
 # what each one's "Carries a debt against" line leaves undrafted, in that line's words
 OWED_1202 = {
-    78: "nothing owed undrafted (Annex A)",
-    79: "owed: an R-revision on ADR-0078 (Annex A)",
+    78: "nothing owed undrafted (Annex A); ADR-0029 A5 ratified and applied in Batch 42",
+    79: "drafted on 2026.12.14, in place: ADR-0078 R10 (Annex A), ratified with that record in Batch 42",
     80: "owed: an ADR-0033 addendum, \"when the reference follows any of it\"",
     81: "owed: an ADR-0033 addendum, \"when the reference follows any of it\"",
 }
 # the last R row of each record's History: the four, and the six older Proposed records revised since 2026.11.17
-LAST_R = {35: "R10", 51: "R5", 54: "R8", 55: "R4", 69: "R8", 77: "R2", 78: "R9", 79: "R4", 80: "R6", 81: "R4",
+LAST_R = {35: "R10", 51: "R5", 54: "R8", 55: "R4", 69: "R8", 77: "R2", 78: "R11", 79: "R5", 80: "R6", 81: "R4",
           82: "R4", 83: "R2"}
 REVISED_SINCE_G12 = (35, 51, 54, 55, 69, 77)    # Proposed records drawn at G12 whose files differ at this pin
 # counts: as stated of G12 with Batch 40 (read at lib.PIN_G12), as they were on 2026.12.02 (read at lib.PIN_1202),
-# and as they are at this diagram's pin (2026.12.04)
+# as they were on 2026.12.04 (recorded then, at that day's pin), and as they are at this diagram's pin, after Batch 42
 COUNTS_G12 = {"files": 76, "accepted": 47, "provisional": 2, "proposed": 27, "superseded": 1, "tombstone": 1,
               "pending": 15}
 COUNTS_1202 = {"files": 80, "accepted": 47, "provisional": 2, "proposed": 31, "superseded": 1, "tombstone": 1,
@@ -400,7 +419,9 @@ COUNTS_1202 = {"files": 80, "accepted": 47, "provisional": 2, "proposed": 31, "s
 COUNTS_1204 = {"files": 82, "accepted": 47, "provisional": 2, "proposed": 33, "superseded": 1, "tombstone": 1,
                "pending": 27}
 # decisions/README.md at the pin: rows in all (ADR-0014 has a row and no file), and Accepted rows with a criterion
-INDEX_COUNTS_1204 = {"rows": 83, "accepted": 47, "confirmation": 29, "proposed": 33, "after G12": 6}
+COUNTS_1214 = {"files": 82, "accepted": 49, "provisional": 2, "proposed": 31, "superseded": 1, "tombstone": 1,
+               "pending": 26}
+INDEX_COUNTS_1214 = {"rows": 83, "accepted": 49, "confirmation": 29, "proposed": 31, "after G12": 6}
 # the figures the two tiles quote (ADR-0080 R4, R5; ADR-0081 R2, R3)
 PROOFS_1202 = {80: ("spec/Planting.tla", "spec/Planting_proof.tla", 829),
                81: ("spec/DualCoupling.tla", "spec/DualCoupling_proof.tla", 424)}
@@ -490,24 +511,34 @@ def _check():
               f"ADR-{n:04d}'s tile has a marker, or its index row now names a criterion")
     for n, want in INDEX_1202.items():
         _need(cells[n] == want, f"decisions/README.md's row for ADR-{n:04d} is not as recorded: {cells[n]!r}")
+        if n in BATCH_42:
+            _need(R[n][1] == "accepted" and R[n][2] == "" and "confirmation required" not in want[1]
+                  and want[1].startswith("Accepted (genesis) · Batch 42, 2026.12.14"),
+                  f"ADR-{n:04d}'s tile or index row is not Accepted in Batch 42 with no criterion")
+            continue
         _need(R[n][1] == "proposed" and want[1].endswith("confirmation required: " + R[n][2]),
               f"ADR-{n:04d}'s tile marker {R[n][2]!r} is not the index row's criteria")
     got = {"rows": len(rows), "accepted": sum(s.startswith("Accepted") for _, s in cells.values()),
            "confirmation": sum(s.startswith("Accepted") and "confirmation required" in s for _, s in cells.values()),
            "proposed": sum(s.startswith("Proposed") for _, s in cells.values()),
            "after G12": sum("after G12" in s for _, s in cells.values())}
-    _need(got == INDEX_COUNTS_1204, f"decisions/README.md counts {got}, recorded {INDEX_COUNTS_1204}")
+    _need(got == INDEX_COUNTS_1214, f"decisions/README.md counts {got}, recorded {INDEX_COUNTS_1214}")
+    _need(COUNTS_1214 == dict(COUNTS_1204, accepted=COUNTS_1204["accepted"] + len(BATCH_42),
+                              proposed=COUNTS_1204["proposed"] - len(BATCH_42),
+                              pending=COUNTS_1204["pending"] - len(RATIFIED_42)),
+          "COUNTS_1214 is not COUNTS_1204 with Batch 42's records moved from Proposed to Accepted and its entry "
+          "no longer pending, which is all Batch 42 did")
     # the files, at G12's pin and at this one
     _need(set(R) - {14} == {int(f[14:18]) for f in _records(pin)}, "the tiles are not the record files at the pin")
     for name, at, want in (("lib.PIN_G12", sources.at(lib.PIN_G12), COUNTS_G12),
-                           ("lib.PIN_1202", sources.at(lib.PIN_1202), COUNTS_1202), ("the pin", pin, COUNTS_1204)):
+                           ("lib.PIN_1202", sources.at(lib.PIN_1202), COUNTS_1202), ("the pin", pin, COUNTS_1214)):
         got = _counts(at)
         _need(got == want, f"Status and Pending lines at {name} count {got}, recorded {want}")
     drawn = {"accepted": 0, "provisional": 0, "proposed": 0, "superseded": 0, "tombstone": 0, "reserved": 0}
     for v in R.values():
         drawn[v[1]] += 1
-    _need(drawn["accepted"] + drawn["provisional"] == COUNTS_1204["accepted"]
-          and drawn["proposed"] == COUNTS_1204["proposed"], f"the tiles' statuses count {drawn}")
+    _need(drawn["accepted"] + drawn["provisional"] == COUNTS_1214["accepted"]
+          and drawn["proposed"] == COUNTS_1214["proposed"], f"the tiles' statuses count {drawn}")
     # the two of 2026.12.04: title, Status line, header fields, how the Deployment position begins
     for n in NEW_1204:
         rel = f"decisions/ADR-{n:04d}.md"
@@ -576,7 +607,8 @@ def _check():
         _need(not pend[n] and not inplace[n], f"ADR-{n:04d} now has an entry on another record: {pend[n]}, "
               f"{inplace[n]}; the diagram says it has none")
     for n in NEW_1202:
-        _need(tuple(sorted(pend[n])) == PENDING_1202[n], f"pending on ADR-{n:04d}: {sorted(pend[n])}")
+        _need(tuple(sorted(pend[n])) == tuple(x for x in PENDING_1202[n] if x not in RATIFIED_42),
+              f"pending on ADR-{n:04d}: {sorted(pend[n])}")
         _need(tuple(sorted(inplace[n], key=lambda x: (x[0], int(x[1][1:])))) == INPLACE_1202[n],
               f"revisions in place dependent on ADR-{n:04d}: {sorted(inplace[n])}")
     for n in NEW_1202:
@@ -596,24 +628,41 @@ def _check():
     for n in sorted(set(R) - {14} - set(NEW_1202) - set(NEW_1204)):
         rel = f"decisions/ADR-{n:04d}.md"
         a, b = (re.search(r"^\*\*Status:\*\* .*$", x.text(rel), re.M).group(0) for x in (g12, pin))
-        if n in BATCH_41:
-            tags, kind = BATCH_41[n]
+        if n in BATCH_41 or n in BATCH_42_ENTRIES:
+            bn = "41" if n in BATCH_41 else "42"
+            tags, kind = (BATCH_41 if n in BATCH_41 else BATCH_42_ENTRIES)[n]
             t = pin.text(rel)
-            _need(b == a + " ⟨B41⟩", f"{rel}: Batch 41 did more to its Status line than add its mark")
-            _need(re.search(rf"^\| B41 \| {re.escape(kind)} \| \*\*{' and '.join(tags)} ratified 2026\.12\.14\*\* ",
-                            t, re.M), f"{rel}: no B41 row of kind {kind!r} ratifying {tags}")
+            _need(b == a + f" ⟨B{bn}⟩", f"{rel}: Batch {bn} did more to its Status line than add its mark")
+            _need(re.search(rf"^\| B{bn} \| {re.escape(kind)} \| \*\*{' and '.join(tags)} ratified 2026\.12\.14\*\* ",
+                            t, re.M), f"{rel}: no B{bn} row of kind {kind!r} ratifying {tags}")
             m = re.search(r"^\*\*Pending:\*\* (.*?)(?=\n\*\*[A-Z]|\n\n)", t, re.S | re.M)
-            _need(m and "ratified 2026.12.14 (Batch 41)" in _flat(m.group(1))
+            _need(m and f"ratified 2026.12.14 (Batch {bn})" in _flat(m.group(1))
                   and not any(f"**{x}**" in m.group(1) for x in tags),
-                  f"{rel}: its Pending line does not have {tags} ratified in Batch 41")
+                  f"{rel}: its Pending line does not have {tags} ratified in Batch {bn}")
             for x in tags:
-                _need(re.search(rf"^\| {x} \| .*\| \*\*Applied\*\* ⟨B41⟩ ", t, re.M), f"{rel}: {x}'s row is not Applied")
-            _need("(B41" in R[n][4] and not any(f"{x} pending" in R[n][4] for x in tags),
+                _need(re.search(rf"^\| {x} \| .*\| \*\*Applied\*\* ⟨B{bn}⟩ ", t, re.M), f"{rel}: {x}'s row is not Applied")
+            _need(f"(B{bn}" in R[n][4] and not any(f"{x} pending" in R[n][4] for x in tags),
                   f"ADR-{n:04d}'s tile does not give {tags} their batch")
+            if bn == "41":
+                _need("Batch 42" not in t and "⟨B42⟩" not in t, f"{rel} names a Batch 42")
             continue
         _need(a == b, f"{rel}: its Status line changed since lib.PIN_G12, and the counts card says none did")
         _need("Batch 41" not in pin.text(rel) and "⟨B41⟩" not in pin.text(rel),
               f"{rel} names a Batch 41, and the diagram draws that batch on ADR-0033 and ADR-0037 alone")
+    # Batch 42: the two records it ratified, their dependent entries, and no other record
+    for n, (rev, said) in BATCH_42.items():
+        t = pin.text(f"decisions/ADR-{n:04d}.md")
+        _need(re.search(r"^\| B42 \| Ratification \| \*\*Ratified 2026\.12\.14\*\* by the genesis custodian "
+                        r"\(ADR-0029 §2\), in Batch 42, " + re.escape(said) + r".*\| \*\*Accepted \(genesis\)\*\* \|$",
+                        t, re.M), f"ADR-{n:04d}: no B42 row ratifying it at {rev}, {said!r}")
+        _need("**No confirmation is required, by the custodian's decision.**" in t
+              and "**Two residuals are carried**" in _flat(t), f"ADR-{n:04d}: its Status note moved; re-read it")
+    en, er = BATCH_42_ENTRY
+    _need(re.search(rf"^\| {er} \| Revision before ratification \(dependent on ADR-0079\) \| ",
+                    pin.text(f"decisions/ADR-{en:04d}.md"), re.M), f"ADR-{en:04d}: no row {er} dependent on ADR-0079")
+    for n in sorted(set(R) - {14} - set(BATCH_42) - set(BATCH_42_ENTRIES) - set(BATCH_41)):
+        _need("Batch 42" not in pin.text(f"decisions/ADR-{n:04d}.md") and "⟨B42⟩" not in pin.text(f"decisions/ADR-{n:04d}.md"),
+              f"ADR-{n:04d} names a Batch 42, and the diagram draws that batch on ADR-0078, ADR-0079 and ADR-0029 alone")
     accepted_moved = {n for n in moved if R[n][1] != "proposed"}
     for n, a, said in ALONE_1208:
         rel = f"decisions/ADR-{n:04d}.md"
@@ -624,7 +673,7 @@ def _check():
         _need(re.search(rf"\[\[amber\|{a} pending\]\]", R[n][4]), f"ADR-{n:04d}'s tile does not mark {a} pending")
         _need(n in accepted_moved, f"{rel} has not moved since lib.PIN_G12, and H2 draws {a} pending on it")
     _need(accepted_moved == {int(r[4:]) for v in PENDING_1202.values() for r, _ in v} | {n for n, _, _ in ALONE_1208}
-          | set(BATCH_41),
+          | set(BATCH_41) | set(BATCH_42),
           f"accepted records moved since lib.PIN_G12 other than by a pending amendment drawn here: {accepted_moved}")
     return what
 
@@ -650,8 +699,8 @@ ROWS = [
     [("Command-chain overlay: an overlay, not the archetype (Proposed; each Status note, ⟨Q11⟩)", "amber", 5,
       [59, 60, 61, 62, 63, 64, 65, 66, 67, 68]),
      ("User documentation and the archive of record (Proposed)", "amber", 3, [71, 72, 73, 74, 75, 76])],
-    # drafted after G12 (2026.11.28 to 2026.12.02): every tile Proposed, none in force
-    [("The findings ledger and its dispositions (Proposed, after G12)", "amber", 2, [78, 79]),
+    # drafted after G12 (2026.11.28 to 2026.12.02): ADR-0078 and ADR-0079 Accepted in Batch 42, the other two Proposed
+    [("The findings ledger and its dispositions (after G12; Accepted in Batch 42)", "blue", 2, [78, 79]),
      ("Observers: planted records; two to a cell, three lineages (Proposed, after G12)", "amber", 2, [80, 81])],
     # drafted 2026.12.04: both Proposed, neither in force
     [("Tools beside the pattern: the workflow editor, the lease console (Proposed, after G12)", "amber", 2,
@@ -690,7 +739,7 @@ EDGE = {"dep": ("blue", None, 1.6), "sup": ("grey", None, 3.0), "rev": ("red", "
 def build():
     what = _check()
     c = Canvas(ID, "The decision records, ADR-0001 to ADR-0083, by area",
-               "Every record with its status and confirmation markers at G12 and Batches 40 and 41 (2026.11.17, 2026.12.14), and its "
+               "Every record with its status and confirmation markers at G12 and Batches 40 to 42 (2026.11.17, 2026.12.14), and its "
                "amendments since G9, pending ones "
                "in amber; the four records drafted since, ADR-0078 to ADR-0081, and the twelve amendments pending on "
                "them, as they stood on 2026.12.02; and the two drafted on 2026.12.04, ADR-0082 and ADR-0083. Solid blue "
@@ -698,7 +747,8 @@ def build():
                "from each record's \"Depends on\" line, drawn where both records sit in the same row of tiles (every "
                "tile lists its full line); the grey edge is the one supersession; red dashed edges are the reversals "
                "in effect (ToO rev 16 §8.3) and ADR-0040's. The twenty-two records drafted after G11 are the sixth "
-               "and seventh bands and the six drafted after G12 the two lowest, every one Proposed and none in force.",
+               "and seventh bands and the six drafted after G12 the two lowest, every one Proposed and none in force but "
+               "ADR-0078 and ADR-0079, which Batch 42 ratified on 2026.12.14.",
                3600, "decisions/README.md (the index at G12); G10 §1, §1.2, §5, §6; G11 §1, §1.1, §1.2, §2.4, §4, §6, §7 "
                "items 6, 34, 43, 88, 92, 97, 101; G12 §0, §1 (the Batch table), §1.1, §1.2, §6, §7 item 76; ToO rev 16 "
                "§0, §8.3, §9; ADR-0029 A4 (the provisional status); ADR-0026 W1; the History tables of every record "
@@ -722,8 +772,11 @@ def build():
                "and its History row A21. Amended 2026.12.09 from: ADR-0033's Pending line and its History row A22; "
                "ADR-0037's Pending line and its History row A7. Amended 2026.12.14 from: the Status and Pending lines "
                "and the History rows A21, A22 and B41 of ADR-0033, and the Status and Pending lines and the History "
-               "rows A7 and B41 of ADR-0037")
-    c.note = lib.AMENDED_1214
+               "rows A7 and B41 of ADR-0037; and, for Batch 42, decisions/README.md (the rows for ADR-0078 and ADR-0079, "
+               "and its counts), the Status line, Status note and Carries a debt against line of each, the History "
+               "rows R10, R11 and B42 of ADR-0078 and R5 and B42 of ADR-0079, and the Status and Pending lines and "
+               "the History rows A5 and B42 of ADR-0029")
+    c.note = lib.AMENDED_1214B
     X0 = c.x0
     tw, ig, rp = 330, 20, 22       # tile width, inner gap, region padding
     rgap, band_gap = 60, 110
@@ -912,7 +965,7 @@ def build():
 def batches_block(c, lx, ly, gw):
     """The batches since G11 (G12 §1's table, whole, and Batch 40 from ADR-0033 B40), right of the band of
     ADR-0056 to 0058, 0069, 0070 and 0077. Returns its bottom."""
-    ly += c.heading(lx, ly, "Batches since G11: 38 and 39 (G12 §1), 40 and 41 (ADR-0033 B40, B41)", "ink", 19)
+    ly += c.heading(lx, ly, "Batches since G11: 38 and 39 (G12 §1), 40 and 41 (ADR-0033 B40, B41), 42 (ADR-0078 B42, ADR-0079 B42)", "ink", 19)
     cw = [136, 62, 236]
     cw.append(gw - sum(cw))
     ly += c.table(lx, ly, [("Batch", cw[0], {"bold": True}), ("Date", cw[1], {}), ("Contents", cw[2], {}),
@@ -946,10 +999,28 @@ def batches_block(c, lx, ly, gw):
                    "confirmation criterion attaches**, the custodian's decision. Trace validation of the admit path "
                    "and the Lean replay were not rerun. A16, A17 and A18 stay pending (ADR-0033 B41; ADR-0037 B41)"],
          "accent": "blue"},
+        {"cells": ["**42 · The findings ledger and its dispositions**, after G12", "12.14",
+                   "**ADR-0078**, at its R11, and **ADR-0079**, at its R5, together; **ADR-0029 A5**, ADR-0078's "
+                   "dependent entry, applied inline",
+                   "Findings are kept in one living ledger, and a disposition of a row is made at a presentation: "
+                   "the custodian decides on a sheet, and each decision is checked before it is written. Each "
+                   "record's last revision took a line out of its condition, carried as a residual: for ADR-0078, "
+                   "the findings Z-6's rule leaves out; for ADR-0079, a rendering by someone other than the "
+                   "drafter, on another machine, to the same bytes. On both, a reader who is not the drafter is not "
+                   "met and is named a residual. The custodian read one presentation against the ledger, cell by "
+                   "cell, and adopted the drafter's choices as written. **No confirmation criterion attaches** to "
+                   "either record or to A5, the custodian's decision; the drafter read C2 on each, and C3 on one "
+                   "reading of A5. ADR-0029's pin moved. The ledger's and the presenter's checks were run; the "
+                   "premise routes were not renewed (ADR-0078 B42; ADR-0079 B42; ADR-0029 B42)"],
+         "accent": "blue"},
     ], size=13.5)
     ph = c.para(lx, ly + 14, gw, "Neither Batch 38 nor 39 changes a record's status (G12 §0); Batch 40 changes none "
                 "either: ADR-0033 stays Accepted (genesis), its History gains rows A19, A20 and B40 (ADR-0033 B40). Nor does "
-                "Batch 41: ADR-0033 and ADR-0037 stay Accepted (genesis), and each gains a row B41. The "
+                "Batch 41: ADR-0033 and ADR-0037 stay Accepted (genesis), and each gains a row B41. **Batch 42 is "
+                "the first since G12 to change one**: ADR-0078 and ADR-0079, drafted after G12, become Accepted (genesis), "
+                f"so the pin holds **{COUNTS_1214['accepted']} Accepted and {COUNTS_1214['proposed']} Proposed**, and "
+                f"**{COUNTS_1214['pending']} amendments are pending**, ADR-0029 A5 having been ratified. The cards dated 2026.12.02 and "
+                "2026.12.04 below give those days' counts. The "
                 "twenty-two records drafted after G11 are Proposed, none in force (G12 §1.1).", 13.5, "muted")
     return ly + 14 + ph
 
@@ -990,6 +1061,12 @@ def since_g12_block(c, lx, ly, gw, what):
     rows = []
     for k in NEW_1202:
         for rec, a in PENDING_1202[k]:
+            if (rec, a) in RATIFIED_42:
+                rows.append({"cells": [f"**{rec} {a}**", f"ADR-{k:04d}", "[[blue|Ratified in Batch 42 (2026.12.14) "
+                                       "and applied inline]], with the record it depended on: §7's debt ledger "
+                                       "gains a line for the findings ledger (the record's Pending line)"],
+                             "accent": "blue"})
+                continue
             rows.append([f"**{rec} {a}**", f"ADR-{k:04d}", what[(rec, a)][0].upper() + what[(rec, a)][1:]])
     h2 = c.table(tx, ly, [("Pending, not applied", 150, {"bold": True}), ("Dependent on (Proposed)", 190, {}),
                           ("What it would change, in the accepted record's Pending line's words", tw_ - 340, {})],
@@ -1001,7 +1078,7 @@ def since_g12_block(c, lx, ly, gw, what):
     hrows = []
     for k in NEW_1202:
         h = HEADER_1202[k]
-        pend = ", ".join(f"{rec} {a}" for rec, a in PENDING_1202[k])
+        pend = ", ".join(f"{rec} {a}" for rec, a in PENDING_1202[k] if (rec, a) not in RATIFIED_42)
         inpl = ", ".join(f"{rec} {r}" for rec, r in INPLACE_1202[k])
         ent = []
         if pend:
