@@ -1,4 +1,4 @@
-# Diagrams
+# TOPAK diagrams
 
 Diagrams of the corpus and the generators that draw them. A diagram is a derived artifact: it describes the
 records and never decides anything. **Where a diagram and a record disagree, the record wins**, and the state of
@@ -535,7 +535,7 @@ release, on 2026.12.11: all 86 lines of `SHA256SUMS` verify, every SVG is byte f
 lists 85 diagrams; H1, H9, H12 and H13 as the site serves them are the release's. The tree at `4685348` is the tree
 of `6d98e9a`, at which `check-links.py` was run before the tag.
 
-**Pin moved and three diagrams amended, 2026.12.13; not released yet.** Three derived documents written in one
+**Pin moved and three diagrams amended, 2026.12.13; released as `diagrams-v0.14.0`.** Three derived documents written in one
 session on branch `claude/magical-wozniak-rbf9e3` entered three rows in `findings/ledger.tsv`: FL-1009 and FL-1010
 (AO-1 and AO-2 of `derived/topak-obligations-and-norms-sketch-2026.12.13.md`) and FL-1011 (NH-1 of
 `derived/topak-norm-hierarchy-and-labellers-2026.12.13.md`), each entry with a paragraph of `findings/README.md`.
@@ -554,7 +554,7 @@ the commit before beyond the pin's hash. `check-links.py` was not run where the 
 on the pull request. `check-heading-anchors.py`, run at the pin, reports 92 files, 759 headings linked and no file
 failing.
 
-**Amended 2026.12.14** for Batch 41 (C1, H2); **pin moved; not released yet.** Batch 41 ratified ADR-0033 A21 and A22
+**Amended 2026.12.14** for Batch 41 (C1, H2); **pin moved; released as `diagrams-v0.14.0`.** Batch 41 ratified ADR-0033 A21 and A22
 and ADR-0037 A7 and applied them inline, re-pinned both records in `mechanism/corpus-pins.sha256` and renamed the two
 manifests' notes in `manifests/index.tsv`. `PIN_LINKS` moved from `60de43e` to `e2d171e`, the batch's commit.
 **Amended:** H2, whose ADR-0033 tile names A21 and A22 with their batch and whose ADR-0037 tile names A7 with its
@@ -571,6 +571,14 @@ still 85 diagrams. Checked: 85 diagrams build with no error or warning under Pyt
 commit before beyond the pin's hash. `check-links.py`, the copy whose sha256 `diagrams.yml` names, reports 85 outputs
 and 29,132 links, all landing. `check-heading-anchors.py`, run at the pin, reports 92 files, 759 headings linked and
 no file failing. H2 was looked at in the light theme only.
+
+The release is the tag `diagrams-v0.14.0` on `1ff3245`, the merge of pull request #168, from run 49350752587:
+85 SVGs with `pins.json` and `SHA256SUMS`. It holds the two moves above, from `2ee6e65` to `60de43e` and from there to
+`e2d171e`; the first was not released alone. Checked after the release, on 2026.12.14: all 86 lines of `SHA256SUMS`
+verify, every SVG is byte for byte the tree's at the tag, `pins.json` names the tag and `PIN_LINKS` `e2d171e`, and the
+Pages site names the tag, serves the same `pins.json` and lists 85 diagrams; C1, H2, H9 and H12 as the site serves
+them are the release's. The `diagrams/` tree at `1ff3245` is that of `8bb088d`, at which `check-links.py` was run
+before the tag.
 
 | Id | Diagram | What it shows |
 |---|---|---|
