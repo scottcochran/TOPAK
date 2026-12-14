@@ -123,6 +123,7 @@ Do not mark a line met because it is nearly met, or because the batch is otherwi
 | Task | Command or form |
 |---|---|
 | Next batch number | `scripts/batch_lint.py --next` |
+| What could be ratified | `scripts/readiness.py`; add record numbers for every condition line |
 | Check a batch | `scripts/batch_lint.py <nn>` |
 | Drift test | `cargo test -p topak-core --release --test drift`, from `mechanism/` |
 | Premise routes | `./premise-routes.sh > premise-routes-results-<date>[b].txt`, from `spec/`; never overwrite one |
@@ -153,6 +154,10 @@ Do not mark a line met because it is nearly met, or because the batch is otherwi
   Read before step 5.
 - [knock-ons.md](references/knock-ons.md): pins, premise routes, the graph, the prose sweep, diagrams, and what must
   not be touched. Read before step 7.
+- `scripts/readiness.py`: a survey of every Proposed record and pending amendment or erratum: how each marks its
+  ratification condition, which open records it names, circular waits, and cited digests that are no longer the
+  file's. Start here when asked what is ready. It reads the records' own marks, so a line marked Met is a claim to
+  check, and a record that does not mark its lines is reported as unmarked.
 - `scripts/batch_lint.py`: next number, and a mechanical check of an applied batch. It sees form only: it cannot tell
   whether a decision was really made.
 - `decisions/ADR-0029.md`: the governing record. §2 to §4 and A2, A4.
