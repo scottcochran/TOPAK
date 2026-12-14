@@ -1,4 +1,4 @@
-# Diagrams
+# TOPAK diagrams
 
 Diagrams of the corpus and the generators that draw them. A diagram is a derived artifact: it describes the
 records and never decides anything. **Where a diagram and a record disagree, the record wins**, and the state of
