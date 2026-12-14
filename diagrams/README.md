@@ -580,6 +580,17 @@ Pages site names the tag, serves the same `pins.json` and lists 85 diagrams; C1,
 them are the release's. The `diagrams/` tree at `1ff3245` is that of `8bb088d`, at which `check-links.py` was run
 before the tag.
 
+**This file's title changed, 2026.12.14; released as `diagrams-v0.14.1`.** Its first heading was "Diagrams" and is
+"TOPAK diagrams". The Pages site renders this file at the release's tag, so its page was headed "Diagrams" with
+nothing to say whose, and a title in the tree reaches the site only by a release. **Not changed:** every diagram, and
+every pin. The release is the tag `diagrams-v0.14.1` on `3f36a67`, the merge of pull request #170, from run
+49353227127: 85 SVGs with `pins.json` and `SHA256SUMS`. It is a PATCH, and holds the title and the note above on
+`diagrams-v0.14.0`. Checked after the release, on 2026.12.14: all 86 lines of `SHA256SUMS` verify, every SVG is byte
+for byte the tree's at the tag and byte for byte as in `diagrams-v0.14.0`, `pins.json` names the tag and `PIN_LINKS`
+`e2d171e`, and the Pages site names the tag, serves the same `pins.json`, lists 85 diagrams and is headed "TOPAK
+diagrams". A run of `pages` by hand on `3f36a67` before the tag, 49352750935, was given `v0.14.0` for the tag,
+which is not the form the workflow takes, and failed at its first step; it changed nothing on the site.
+
 | Id | Diagram | What it shows |
 |---|---|---|
 | **A · Orientation** | | |
