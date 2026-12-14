@@ -36,7 +36,14 @@ other record changed.
 Amended 2026.12.09, with the family's pin, for ADR-0033 A22 (the Reader's facts, standing alone) and ADR-0037 A7 (§9's
 Reader-facts step met, dependent on A22), both drafted that day and pending. Neither depends on a Proposed record, so
 the count of pending amendments is unchanged; the two tiles mark them pending. `ALONE_1208` became a list, so that a
-record may have more than one, and its check reads an `Amendment (dependent)` row as well. No other record changed."""
+record may have more than one, and its check reads an `Amendment (dependent)` row as well. No other record changed.
+
+Amended 2026.12.14, with the family's pin, for Batch 41: ADR-0033 A21 and A22 and ADR-0037 A7 are ratified and applied
+inline. The two tiles name them with their batch and no longer in amber, the table of batches gains a row, and the
+sentence under it says that this batch changes no record's status either. `ALONE_1208` is empty, and `BATCH_41`
+records what the batch did, which `_check` compares with the two records at the pin: no other record may name the
+batch, and no other accepted record's Status line may differ from G12's. The count of pending amendments, which counts
+those dependent on a Proposed record, is unchanged."""
 import math
 import re
 
@@ -110,8 +117,8 @@ R = {
     33: ("The mechanism has a reference implementation: evidence, not the verified object", "accepted", "",
          "0010, 0015, 0022, 0024, 0026, 0029, 0032", "A1–A20; A7–A15 in B29, B31–B35; A19, A20 (B40, 2026.11.17): the "
          "reference measured at G12 and after `Paxos.tla`; §7 finding 9 closed; [[amber|A16, A17, A18 pending]] (0054, "
-         "0055, 0057); [[amber|A21 pending]], standing alone (2026.12.08): the read path and the scripted cell "
-         "Observer; [[amber|A22 pending]], standing alone (2026.12.09): the Reader's facts"),
+         "0055, 0057); A21, A22 (B41, 2026.12.14): the reference measured with the read path and the scripted cell "
+         "Observer, and with the Reader's facts"),
     34: ("Confinement is attested at lease grant; the archetype rung is a confidential VM", "accepted", "C2, C4",
          "0016, 0017, 0022, 0023, 0024, 0031, 0032, 0033, 0035", "Discharges 0022 §6 for Build; A2, the Run profile "
          "(B30); A3 (B29)"),
@@ -121,7 +128,7 @@ R = {
          "0017, 0022, 0031, 0033, 0034", "§6's launcher built; 0033 A7 ratified ahead of it (B29)"),
     37: ("The LTRO decomposes into principals: Thinker and Observer are seats", "accepted", "C3, C4",
          "0002, 0007, 0016, 0018, 0019, 0022, 0024, 0031", "A2–A4 (B34): labels; kinds `emergency`, `operator`; "
-         "[[amber|A5 pending]]: `orchestrator`; [[amber|A6 pending]] (0081); [[amber|A7 pending]] (0033 A22): §9's "
+         "[[amber|A5 pending]]: `orchestrator`; [[amber|A6 pending]] (0081); A7 (B41), with 0033 A22: §9's "
          "Reader-facts step met"),
     38: ("Observers are per cell; the shared group becomes the correlator", "accepted", "C3, C4",
          "0003, 0004, 0007, 0023, 0031, 0037", "Supersedes 0008; [[amber|A1, A2 pending]] (0080, 0081): `W(p)`'s "
@@ -362,11 +369,9 @@ INPLACE_1202 = {
 }
 # amendments pending on accepted records that stand alone, dependent on no Proposed record (the record's Pending line
 # and its History row): record, amendment, how the Pending line names it
-ALONE_1208 = [(33, "A21", "**A21**, drafted 2026.12.08 (the read path and the scripted cell Observer, with the "
-                           "Observer's measurements; `c60e431`), standing alone."),
-              (33, "A22", "**A22**, drafted 2026.12.09 (the Reader's facts, with the rung-1 run against them; "
-                          "`1f32ea6`), standing alone."),
-              (37, "A7", "**A7**, drafted 2026.12.09, dependent on ADR-0033 A22 (pending): §9's Reader-facts step met")]
+ALONE_1208 = []        # none since Batch 41: ADR-0033 A21 and A22 and ADR-0037 A7 were the three
+# Batch 41 (2026.12.14): record, the amendments it ratified there, the kind of its B41 row
+BATCH_41 = {33: (("A21", "A22"), "Ratification"), 37: (("A7",), "Ratification (dependent entry)")}
 # History rows of kind "Revision (to pending An)" on accepted records, where An is one of PENDING_1202's: a revision
 # of an amendment already pending, not a new amendment, so it adds nothing to the count of pending. (record, row, An)
 REVPENDING_1202 = {
@@ -591,9 +596,24 @@ def _check():
     for n in sorted(set(R) - {14} - set(NEW_1202) - set(NEW_1204)):
         rel = f"decisions/ADR-{n:04d}.md"
         a, b = (re.search(r"^\*\*Status:\*\* .*$", x.text(rel), re.M).group(0) for x in (g12, pin))
+        if n in BATCH_41:
+            tags, kind = BATCH_41[n]
+            t = pin.text(rel)
+            _need(b == a + " ⟨B41⟩", f"{rel}: Batch 41 did more to its Status line than add its mark")
+            _need(re.search(rf"^\| B41 \| {re.escape(kind)} \| \*\*{' and '.join(tags)} ratified 2026\.12\.14\*\* ",
+                            t, re.M), f"{rel}: no B41 row of kind {kind!r} ratifying {tags}")
+            m = re.search(r"^\*\*Pending:\*\* (.*?)(?=\n\*\*[A-Z]|\n\n)", t, re.S | re.M)
+            _need(m and "ratified 2026.12.14 (Batch 41)" in _flat(m.group(1))
+                  and not any(f"**{x}**" in m.group(1) for x in tags),
+                  f"{rel}: its Pending line does not have {tags} ratified in Batch 41")
+            for x in tags:
+                _need(re.search(rf"^\| {x} \| .*\| \*\*Applied\*\* ⟨B41⟩ ", t, re.M), f"{rel}: {x}'s row is not Applied")
+            _need("(B41" in R[n][4] and not any(f"{x} pending" in R[n][4] for x in tags),
+                  f"ADR-{n:04d}'s tile does not give {tags} their batch")
+            continue
         _need(a == b, f"{rel}: its Status line changed since lib.PIN_G12, and the counts card says none did")
         _need("Batch 41" not in pin.text(rel) and "⟨B41⟩" not in pin.text(rel),
-              f"{rel} names a Batch 41, and the diagram says no batch is made since Batch 40")
+              f"{rel} names a Batch 41, and the diagram draws that batch on ADR-0033 and ADR-0037 alone")
     accepted_moved = {n for n in moved if R[n][1] != "proposed"}
     for n, a, said in ALONE_1208:
         rel = f"decisions/ADR-{n:04d}.md"
@@ -603,7 +623,8 @@ def _check():
         _need(re.search(rf"^\| {a} \| Amendment( \(dependent\))? \| ", t, re.M), f"{rel}: no History row for the pending {a}")
         _need(re.search(rf"\[\[amber\|{a} pending\]\]", R[n][4]), f"ADR-{n:04d}'s tile does not mark {a} pending")
         _need(n in accepted_moved, f"{rel} has not moved since lib.PIN_G12, and H2 draws {a} pending on it")
-    _need(accepted_moved == {int(r[4:]) for v in PENDING_1202.values() for r, _ in v} | {n for n, _, _ in ALONE_1208},
+    _need(accepted_moved == {int(r[4:]) for v in PENDING_1202.values() for r, _ in v} | {n for n, _, _ in ALONE_1208}
+          | set(BATCH_41),
           f"accepted records moved since lib.PIN_G12 other than by a pending amendment drawn here: {accepted_moved}")
     return what
 
@@ -669,7 +690,7 @@ EDGE = {"dep": ("blue", None, 1.6), "sup": ("grey", None, 3.0), "rev": ("red", "
 def build():
     what = _check()
     c = Canvas(ID, "The decision records, ADR-0001 to ADR-0083, by area",
-               "Every record with its status and confirmation markers at G12 and Batch 40 (2026.11.17), and its "
+               "Every record with its status and confirmation markers at G12 and Batches 40 and 41 (2026.11.17, 2026.12.14), and its "
                "amendments since G9, pending ones "
                "in amber; the four records drafted since, ADR-0078 to ADR-0081, and the twelve amendments pending on "
                "them, as they stood on 2026.12.02; and the two drafted on 2026.12.04, ADR-0082 and ADR-0083. Solid blue "
@@ -699,8 +720,10 @@ def build():
                "against lines and the History rows of ADR-0082 and ADR-0083; the Status and Pending lines and the "
                f"History rows of every record at {lib.PIN_LINKS[:7]}. Amended 2026.12.08 from: ADR-0033's Pending line "
                "and its History row A21. Amended 2026.12.09 from: ADR-0033's Pending line and its History row A22; "
-               "ADR-0037's Pending line and its History row A7")
-    c.note = lib.AMENDED_1209
+               "ADR-0037's Pending line and its History row A7. Amended 2026.12.14 from: the Status and Pending lines "
+               "and the History rows A21, A22 and B41 of ADR-0033, and the Status and Pending lines and the History "
+               "rows A7 and B41 of ADR-0037")
+    c.note = lib.AMENDED_1214
     X0 = c.x0
     tw, ig, rp = 330, 20, 22       # tile width, inner gap, region padding
     rgap, band_gap = 60, 110
@@ -889,7 +912,7 @@ def build():
 def batches_block(c, lx, ly, gw):
     """The batches since G11 (G12 §1's table, whole, and Batch 40 from ADR-0033 B40), right of the band of
     ADR-0056 to 0058, 0069, 0070 and 0077. Returns its bottom."""
-    ly += c.heading(lx, ly, "Batches since G11: 38 and 39 (G12 §1), 40 (ADR-0033 B40)", "ink", 19)
+    ly += c.heading(lx, ly, "Batches since G11: 38 and 39 (G12 §1), 40 and 41 (ADR-0033 B40, B41)", "ink", 19)
     cw = [136, 62, 236]
     cw.append(gw - sum(cw))
     ly += c.table(lx, ly, [("Batch", cw[0], {"bold": True}), ("Date", cw[1], {}), ("Contents", cw[2], {}),
@@ -912,9 +935,21 @@ def batches_block(c, lx, ly, gw):
                    "criterion attaches**, the custodian's decision: both are measurements of the reference. A16, A17 "
                    "(ADR-0054, ADR-0055) and A18 (ADR-0057) stay pending (ADR-0033 B40, Pending)"],
          "accent": "blue"},
+        {"cells": ["**41 · The Observer and the Reader's facts**, after G12", "12.14",
+                   "**ADR-0033 A21 and A22**, together, each as drafted; **ADR-0037 A7**, A22's dependent entry; "
+                   "applied inline",
+                   "A21: `mechanism/` and `policies/` at `c60e431` by `SHA256SUMS-REF-2026.12.08` (125 entries), with "
+                   "the read path and the scripted cell Observer; 177 tests. A22: at `1f32ea6` by "
+                   "`SHA256SUMS-REF-2026.12.09` (125 entries), with the Reader's facts; 185 tests. ADR-0037 §9's "
+                   "Reader-facts step is met, by the custodian's reading; retention remains. The drafter's choices "
+                   "are adopted as written. No decision text changes, and neither addendum sets a value. **No "
+                   "confirmation criterion attaches**, the custodian's decision. Trace validation of the admit path "
+                   "and the Lean replay were not rerun. A16, A17 and A18 stay pending (ADR-0033 B41; ADR-0037 B41)"],
+         "accent": "blue"},
     ], size=13.5)
     ph = c.para(lx, ly + 14, gw, "Neither Batch 38 nor 39 changes a record's status (G12 §0); Batch 40 changes none "
-                "either: ADR-0033 stays Accepted (genesis), its History gains rows A19, A20 and B40 (ADR-0033 B40). The "
+                "either: ADR-0033 stays Accepted (genesis), its History gains rows A19, A20 and B40 (ADR-0033 B40). Nor does "
+                "Batch 41: ADR-0033 and ADR-0037 stay Accepted (genesis), and each gains a row B41. The "
                 "twenty-two records drafted after G11 are Proposed, none in force (G12 §1.1).", 13.5, "muted")
     return ly + 14 + ph
 
