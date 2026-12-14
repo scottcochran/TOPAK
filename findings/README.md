@@ -222,3 +222,19 @@ commit that changed the document, and by no second reader. The document was writ
 six items with no row; the rows were entered then, at the custodian's instruction. The `note` of three says what the
 assistant saw at entry: FL-1003 is on the same row of the register as FL-0935, FL-1004 answers FL-0937 and states no
 defect, and FL-1005 is partly overtaken by `tools/OPA-PIN`. None is regraded.
+
+**FL-1009 to FL-1010**, entered 2026.12.13, are AO-1 and AO-2 of
+`derived/topak-obligations-and-norms-sketch-2026.12.13.md`: that the alignment-practice reading of the same date
+omits the closest outside work on enforcement, and that nothing restricts the built-ins a bundle may call.
+`tools/findings-rows.py --rows` built them from the document, and each is graded as its source states it, at the
+commit that added the document, and by no second reader. The `evidence` of each names the lines the assistant opened.
+FL-1010 was read and not provoked: no bundle with such a rule was built or loaded. The assistant entered them with
+the document, unasked.
+
+**FL-1011**, entered 2026.12.13, is NH-1 of `derived/topak-norm-hierarchy-and-labellers-2026.12.13.md`: that the
+obligations sketch of the same date puts a fold in the mechanism and does not weigh the two places the corpus speaks
+to that. `tools/findings-rows.py --rows` built it from the document, and it is graded as its source states it, at the
+commit that added the document, and by no second reader. Its `evidence` names the lines the assistant opened. That
+document's annex also bears on FL-1010: with the pinned OPA binary and no capabilities file a rule that reads the
+clock compiles, and with one it does not. FL-1010 is not regraded. The assistant entered the row with the document,
+unasked.

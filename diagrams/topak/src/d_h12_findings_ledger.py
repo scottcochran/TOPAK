@@ -30,11 +30,17 @@ Brought on 2026.12.11 to the pin `a784a81`, where the ledger holds four more row
 Brought the same day to the pin `2ee6e65`, where the ledger holds six more rows, FL-1003 to FL-1008: L-1 to L-6 of
 `derived/topak-poc-containers-before-kubernetes-2026.11.26.md`, a third later document listed by the README in a
 paragraph (`BATCH_1211B`), and a group of their own in the table by source. All are open, with no proposal and no
-disposition; they are graded at the last commit that changed the document, which is not the one that added it."""
+disposition; they are graded at the last commit that changed the document, which is not the one that added it.
+
+Brought on 2026.12.13 to the pin `60de43e`, where the ledger holds three more rows: FL-1009 and FL-1010, AO-1 and AO-2
+of `derived/topak-obligations-and-norms-sketch-2026.12.13.md`, and FL-1011, NH-1 of
+`derived/topak-norm-hierarchy-and-labellers-2026.12.13.md`. They are a fourth and a fifth later document the README
+lists in a paragraph each (`BATCH_1213`, `BATCH_1213B`), and a group each in the table by source. All are open, with no
+proposal and no disposition, and are graded at the commit that added their document."""
 import re
 
 import findings as F
-from lib import AMENDED_1211, Canvas, STATE_1202, linked, poster_link
+from lib import AMENDED_1213, Canvas, STATE_1202, linked, poster_link
 
 ID, SLUG = "H12", "findings-ledger"
 RECORDS = ('ADR-0078',)   # the records this diagram draws in full: a name of one opens it
@@ -44,9 +50,9 @@ S = 14
 ADR = "decisions/ADR-0078.md"
 
 # ---------------------------------------------------------------------------------------------- what is expected
-ROWS, DIGEST = 1008, "09ac64d70d74d5ed"
+ROWS, DIGEST = 1011, "a626dee99f5c7b51"
 ENTERED = {"2026.11.29": 938, "2026.12.01": 4, "2026.12.02": 41, "2026.12.06": 1, "2026.12.08": 8, "2026.12.09": 6,
-           "2026.12.11": 10}
+           "2026.12.11": 10, "2026.12.13": 3}
 # the seed (findings/README.md "The seed"; ADR-0078 §9 Z-1, Z-2, Z-7): first row, last row, what
 SEED = [(1, 340, "Part I of `register.tsv`, every row but the open obligations and pending amendments"),
         (341, 825, "the 485 findings of `findings.tsv` that a verifier confirmed"),
@@ -136,21 +142,38 @@ BATCH_1211B_README = ("**FL-1003 to FL-1008**, entered 2026.12.11, are L-1 to L-
                       "partition, and the one code change a Kubernetes stage would need. `tools/findings-rows.py "
                       "--rows` built them from the document, and each is graded as its source states it, at the last "
                       "commit that changed the document, and by no second reader.")
+# three rows entered on 2026.12.13 (findings/README.md, its last two paragraphs): a fourth and a fifth later document,
+# written in one session and entered with them. Each is graded at the commit that added its document
+BATCH_1213 = (1009, 1010, "derived/topak-obligations-and-norms-sketch-2026.12.13.md", "AO-1", "AO-2")
+BATCH_1213_AT = "29bddf1"
+BATCH_1213_README = ("**FL-1009 to FL-1010**, entered 2026.12.13, are AO-1 and AO-2 of "
+                     "`derived/topak-obligations-and-norms-sketch-2026.12.13.md`: that the alignment-practice reading "
+                     "of the same date omits the closest outside work on enforcement, and that nothing restricts the "
+                     "built-ins a bundle may call. `tools/findings-rows.py --rows` built them from the document, and "
+                     "each is graded as its source states it, at the commit that added the document, and by no "
+                     "second reader.")
+BATCH_1213B = (1011, 1011, "derived/topak-norm-hierarchy-and-labellers-2026.12.13.md", "NH-1", "NH-1")
+BATCH_1213B_AT = "2447848"
+BATCH_1213B_README = ("**FL-1011**, entered 2026.12.13, is NH-1 of "
+                      "`derived/topak-norm-hierarchy-and-labellers-2026.12.13.md`: that the obligations sketch of the "
+                      "same date puts a fold in the mechanism and does not weigh the two places the corpus speaks to "
+                      "that. `tools/findings-rows.py --rows` built it from the document, and it is graded as its "
+                      "source states it, at the commit that added the document, and by no second reader.")
 # the items of the 2026.12.02 document that state what band 7 notes of ADR-0078's text, and how each row's statement begins
 BATCH_STATES = {"DF-21": "ADR-0078's Status note says \"No row has a disposition.\"",
                 "DF-22": "ADR-0078 §11 marks \"The custodian has dispositioned at least one row each way\" as Not "
                          "met, and cites the ledger by the digest `30ba0f44906dc756`, 938 rows.",
                 "DF-41": "`findings/README.md` says \"*Appears addressed* is not closed: only a disposition closes a "
                          "row.\""}
-BY_KIND = {"finding": 688, "gap": 48, "exposure": 42, "stale sentence": 72, "suggested entry": 142, "question": 16}
-BY_SEVERITY = {"High": 11, "Medium-High": 12, "Medium": 108, "Low-Medium": 192, "Low": 188, "ungraded": 497}
-BY_STATE = {"open": 840, "partly addressed": 56, "appears addressed": 88, "superseded": 7, "cannot tell": 17}
-BY_DISP = {"applied": 87, "declined": 25, "carried": 162, F.NONE: 734}            # the cells as written
-BY_DISP_COUNTED = {"applied": 87, "declined": 25, "carried": 168, F.NONE: 728}    # as the lint's --counts counts
+BY_KIND = {"finding": 691, "gap": 48, "exposure": 42, "stale sentence": 72, "suggested entry": 142, "question": 16}
+BY_SEVERITY = {"High": 11, "Medium-High": 12, "Medium": 108, "Low-Medium": 192, "Low": 188, "ungraded": 500}
+BY_STATE = {"open": 843, "partly addressed": 56, "appears addressed": 88, "superseded": 7, "cannot tell": 17}
+BY_DISP = {"applied": 87, "declined": 25, "carried": 162, F.NONE: 737}            # the cells as written
+BY_DISP_COUNTED = {"applied": 87, "declined": 25, "carried": 168, F.NONE: 731}    # as the lint's --counts counts
 # rows by severity and by state against the disposition the lint counts: applied, declined, carried, none
 SEV_X_DISP = {"High": [0, 0, 10, 1], "Medium-High": [0, 0, 1, 11], "Medium": [6, 0, 17, 85],
-              "Low-Medium": [5, 0, 8, 179], "Low": [6, 1, 3, 178], "ungraded": [70, 24, 129, 274]}
-STATE_X_DISP = {"open": [0, 3, 125, 712], "partly addressed": [0, 0, 43, 13], "appears addressed": [87, 0, 0, 1],
+              "Low-Medium": [5, 0, 8, 179], "Low": [6, 1, 3, 178], "ungraded": [70, 24, 129, 277]}
+STATE_X_DISP = {"open": [0, 3, 125, 715], "partly addressed": [0, 0, 43, 13], "appears addressed": [87, 0, 0, 1],
                 "superseded": [0, 7, 0, 0], "cannot tell": [0, 15, 0, 2]}
 # C-3: High or Medium-High, neither applied nor declined
 SERIOUS_OWED = ["FL-0341", "FL-0382", "FL-0383", "FL-0439", "FL-0466", "FL-0596", "FL-0624", "FL-0625", "FL-0676",
@@ -164,11 +187,12 @@ GRADED = {"bbda621": (796, True), "d58070e": (52, True), "f972e5c": (41, False),
           "5a77f97": (18, False), "a366bbc": (13, True), "ba7fefd": (12, False), "34e610c": (10, False),
           "2bf7cc5": (8, True), "d0d2bca": (7, False), "fb0998e": (3, False), "8a21243": (2, False),
           "02f3715": (1, False), "ad52395": (1, False), "28a6b03": (1, False), "c60e431": (8, False), "1f32ea6": (6, False),
-          "1ebd2e6": (4, False), "57278a3": (6, False)}
+          "1ebd2e6": (4, False), "57278a3": (6, False), "29bddf1": (2, False),
+          "2447848": (1, False)}
 SEED_PIN = "bbda621"
 SAME_AS = {"FL-0021": "FL-0005", "FL-0027": "FL-0001", "FL-0028": "FL-0005", "FL-0040": "FL-0005",
            "FL-0041": "FL-0001", "FL-0046": "FL-0036"}
-CARRIER_NONE, CARRIER_NONE_UNDECIDED = 693, 642
+CARRIER_NONE, CARRIER_NONE_UNDECIDED = 696, 645
 PROPOSED, PROPOSED_UNDECIDED = 284, 10
 NOT_ENTERED = (6, "derived/topak-adr-skills-comparison-2026.11.18.md", ["G-1", "G-2", "G-3", "G-4", "G-5", "G-6"],
                "a claim an outside answer made about the corpus, which the document corrects; not a finding against "
@@ -349,7 +373,27 @@ def read_all():
     _expect([a[:7] for a in last], [BATCH_1211B_AT], "the last commit that changed the document", BATCH_1211B[2])
     added = F._git("log", "--diff-filter=A", "--format=%H", M_pin(), "--", BATCH_1211B[2]).stdout.decode().split()
     _expect([a[:7] for a in added], [BATCH_1211B_ADDED], "the commit that added the document", BATCH_1211B[2])
-    _expect(BATCH_1211B[1], ROWS, "the last row the README lists", F.README)
+    # three rows entered on 2026.12.13: a fourth and a fifth later document, each graded at the commit that added it
+    prev = BATCH_1211B
+    for bt, at, para, what in ((BATCH_1213, BATCH_1213_AT, BATCH_1213_README, "the first entry of 2026.12.13"),
+                               (BATCH_1213B, BATCH_1213B_AT, BATCH_1213B_README, "the second entry of 2026.12.13")):
+        F.need(_fold(para) in _fold(readme), F.README,
+               f"its paragraph on {F.fl(bt[0])} to {F.fl(bt[1])} is not the one H12 quotes: re-read it, and amend H12")
+        _expect(prev[1] + 1, bt[0], f"the first row of {what}", F.README)
+        got = F.span(rows, *bt[:2])
+        _expect({(r["source"], r["entered"]) for r in got}, {(bt[2], "2026.12.13")},
+                f"the source of {F.fl(bt[0])} to {F.fl(bt[1])}")
+        stem = bt[3].rsplit("-", 1)[0]
+        _expect([r["source_id"] for r in got], [f"{stem}-{i}" for i in range(1, len(got) + 1)],
+                f"the identifiers of {what}")
+        _expect((got[0]["source_id"], got[-1]["source_id"]), bt[3:], "the first and last of them")
+        _expect({tuple(r[k] for k in ("kind", "severity", "state", "carrier", "proposed", "disposition", "same_as"))
+                 for r in got}, {BATCH_1211_CELLS}, f"how the rows of {what} stand")
+        _expect({r["checked_at"][:7] for r in got}, {at}, "the commit they are graded at")
+        added = F._git("log", "--diff-filter=A", "--format=%H", M_pin(), "--", bt[2]).stdout.decode().split()
+        _expect([a[:7] for a in added], [at], "the commit that added the document", bt[2])
+        prev = bt
+    _expect(BATCH_1213B[1], ROWS, "the last row the README lists", F.README)
     # C-3 and S-4
     owed = [r["id"] for r in rows if r["severity"] in F.SERIOUS and eff[r["id"]] not in ("applied", "declined")]
     _expect(owed, SERIOUS_OWED, "the High and Medium-High rows neither applied nor declined (C-3)")
@@ -468,7 +512,7 @@ def build():
                "diagram does not run the lint, and L-6 and L-9 are not recomputed. Columns and cards headed as the "
                "diagram's reading are its own; no record makes them.",
                state=STATE_1202)
-    c.note = AMENDED_1211
+    c.note = AMENDED_1213
     X0, X1 = c.x0, c.x1
     WW = X1 - X0
     y = c.y
@@ -681,6 +725,18 @@ def build():
     src.append([f"{F.fl(BATCH_1211B[0])} to {F.fl(BATCH_1211B[1])}", f"`{BATCH_1211B[2]}`: {BATCH_1211B[3]} to "
                 f"{BATCH_1211B[4]}, \"what building and running the compose cluster on 2026.11.26 left as leads\"",
                 str(len(b11b)), now(b11b)])
+    b13, b13b = F.span(rows, *BATCH_1213[:2]), F.span(rows, *BATCH_1213B[:2])
+    src.append({"group": f"From one more later document · {F.fl(BATCH_1213[0])} to {F.fl(BATCH_1213[1])} · "
+                         f"{len(b13)} rows · entered 2026.12.13", "accent": "teal"})
+    src.append([f"{F.fl(BATCH_1213[0])} to {F.fl(BATCH_1213[1])}", f"`{BATCH_1213[2]}`: {BATCH_1213[3]} and "
+                f"{BATCH_1213[4]}, \"that the alignment-practice reading of the same date omits the closest outside "
+                "work on enforcement, and that nothing restricts the built-ins a bundle may call\"",
+                str(len(b13)), now(b13)])
+    src.append({"group": f"From one more later document · {F.fl(BATCH_1213B[0])} · "
+                         f"{len(b13b)} row · entered 2026.12.13", "accent": "teal"})
+    src.append([F.fl(BATCH_1213B[0]), f"`{BATCH_1213B[2]}`: {BATCH_1213B[3]}, \"that the obligations sketch of the "
+                "same date puts a fold in the mechanism and does not weigh the two places the corpus speaks to "
+                "that\"", str(len(b13b)), now(b13b)])
     src.append(["**All rows**", f"**{F.fl(1)} to {F.fl(n)}**", f"**{n}**", f"**{now(rows)}**"])
     st = c.table(X0, y + 32, [("Rows", 210, {"bold": True}), ("Source, and what", lw_ - 210 - 90 - 250),
                               ("Rows", 90), ("Now: applied · declined · carried · none", 250)], src, size=S,
@@ -711,7 +767,11 @@ def build():
         f"built the same way and stand the same, graded \"at the last commit that changed the document\", "
         f"`{BATCH_1211B_AT}`, one after `{BATCH_1211B_ADDED}`, which added it. \"The document was written before "
         "`tools/findings-rows.py --check` existed\", and the rows \"were entered then, at the custodian's "
-        "instruction\". \"The `note` of three says what the assistant saw at entry\"; \"None is regraded.\"",
+        "instruction\". \"The `note` of three says what the assistant saw at entry\"; \"None is regraded.\" "
+        f"{F.fl(BATCH_1213[0])} and {F.fl(BATCH_1213[1])}, {BATCH_1213[3]} and {BATCH_1213[4]} of a fourth, and "
+        f"{F.fl(BATCH_1213B[0])}, {BATCH_1213B[3]} of a fifth, were entered on 2026.12.13, built the same way and "
+        f"standing the same, each graded at the commit that added its document, `{BATCH_1213_AT}` and "
+        f"`{BATCH_1213B_AT}`. The README says of each entry that the assistant made it \"with the document, unasked\".",
         f"**Found in session**: {F.fl(IN_SESSION[0])}, \"a finding made in session, with no document\", so `source` is "
         f"`{IN_SESSION[1]}` and `source_id` its line (README, \"What gets a row\"). Kind `{IN_SESSION_CELLS[0]}`, "
         f"`{IN_SESSION_CELLS[1]}`, `{IN_SESSION_CELLS[2]}` at `{IN_SESSION_AT}`, with carrier `{IN_SESSION_CELLS[3]}`, "
@@ -745,8 +805,9 @@ def build():
          "**The ledger does not regrade a severity** (§4). Only the verified findings of the self review and SF-1 to "
          "SF-26 carry one; a suggested entry, all of Part I and "
          f"{BATCH[3]} to {BATCH[4]}, {F.fl(IN_SESSION[0])}, {F.fl(SESSION_1208[0])} to {F.fl(SESSION_1208[1])}, "
-         f"{F.fl(SESSION_1209[0])} to {F.fl(SESSION_1209[1])}, {BATCH_1211[3]} to {BATCH_1211[4]} and "
-         f"{F.fl(BATCH_1211B[0])} to {F.fl(BATCH_1211B[1])} are `ungraded`."),
+         f"{F.fl(SESSION_1209[0])} to {F.fl(SESSION_1209[1])}, {BATCH_1211[3]} to {BATCH_1211[4]}, "
+         f"{F.fl(BATCH_1211B[0])} to {F.fl(BATCH_1211B[1])} and {F.fl(BATCH_1213[0])} to {F.fl(BATCH_1213B[1])} are "
+         "`ungraded`."),
         ("By kind, the register's six (F-4)", _parts(BY_KIND, F.KIND_ACCENT), None),
     ]
     for title, parts, note in bars:
@@ -1033,7 +1094,8 @@ def build():
                    f"on 2026.12.01; {len(batch)} on 2026.12.02 from a document dated after the record's count, "
                    f"{BATCH[3]} to {BATCH[4]}; {len(b11)} on 2026.12.11 from another, {BATCH_1211[3]} to "
                    f"{BATCH_1211[4]}; and {len(b11b)} the same day from a third, {F.fl(BATCH_1211B[0])} to "
-                   f"{F.fl(BATCH_1211B[1])}, with the pull request that carries it"], "accent": "amber"},
+                   f"{F.fl(BATCH_1211B[1])}, with the pull request that carries it; and {len(b13) + len(b13b)} on "
+                   f"2026.12.13 from two more, {F.fl(BATCH_1213[0])} to {F.fl(BATCH_1213B[1])}"], "accent": "amber"},
         {"cells": ["4", "**The custodian has dispositioned at least one row each way** (D-2, D-3, D-4), \"so that "
                         "each form is exercised before the rule is in force\"", NOTMET,
                    f"[[red|The record's text is behind the ledger.]] At the pin {BY_DISP['applied']} rows are "
