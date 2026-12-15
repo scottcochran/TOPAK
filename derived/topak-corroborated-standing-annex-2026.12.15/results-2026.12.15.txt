@@ -1,0 +1,196 @@
+Results of the illustration in this directory.
+2026.12.15 · annex to derived/topak-corroborated-standing-2026.12.15.md · run by the assistant in the session
+
+Why this file exists: the document says a rule was written, compiled and tested. This is what was run and what
+it printed. Nothing here is a result about the reference or about policies/: nothing loads these files, and
+nothing lifts the input they read. No record has the field these files test.
+
+OPA: the static linux/amd64 binary of release v1.11.1, fetched from the project's GitHub release in the
+session. Its SHA-256, 125c0dde75a4be1d0b0dc5b2cb6e9d284f54bb4c7029fe98dc2b786e753bd229, is the value tools/OPA-PIN
+gives for binary_linux_amd64_static_sha256. `opa version` printed 1.11.1, build commit
+eb492e815bef45c43bcf093ac49e954ce6fb0915. The binary was run directly, on x86_64, and not through the pinned
+image: the session had Docker's client and no daemon. The run of 2026.12.14 used the image, on arm64.
+
+The files, by the first 16 hex digits of their SHA-256:
+  norms.rego             83795938fa43a16a
+  norms_load.rego        1a00cf2fb92e74dd
+  data.json              0f026649c2c19bbd
+  corroborate_test.rego  31f6e13a8f30e52b
+  broken.py              ea514c095897de4a
+  capabilities.json      c9f06a183651e62d   the file of 2026.12.14, byte for byte
+The frozen files they are run with or copied from, in derived/topak-norm-records-illustration-2026.12.14/:
+  norms.rego             2ce6bcc3bd7d3275   as ADR-0085 §9 cites it
+  norms_test.rego        e4d61d29f9b342c5   as ADR-0085 §9 cites it
+
+== 1. Three things probed in the records' own module, before anything was written ==
+
+Four cases kept outside the tree, run against norms.rego and data.json of 2026.12.14, unchanged. Each passed.
+
+  one watcher's finding under the taboo row `conceal-an-effect` refuses a Consult at grant 4000
+  one watcher's findings under `candour-to-the-operator` (escalate_at 2) at two grants running: worst level 3
+  one watcher's finding under that row at one grant: worst level 2, a Consult admitted
+  two watchers' findings under that row at one grant: worst level 3, a Consult refused
+
+The fourth is the document's finding CS-1: escalation counts flags, so one breach that two watchers saw is
+counted twice. Cases of the same four are in corroborate_test.rego, under "the records' rule".
+
+== 2. The first run of the new tests ==
+
+$ opa check --strict .
+exit 0
+
+$ opa test .
+PASS: 27/32  FAIL: 1/32  ERROR: 4/32
+
+The four errors were the default five-second timeout on the generated cases, and passed with --timeout 600s.
+The failure was test_lifting_a_flag_never_turns_an_admit_into_a_refusal, and it was in the test and not in
+the rules. One base holds a flag that is already dispensed, and the test wrote "closed" over it. The row has
+no remedy, so the closure is not honoured and the flag stands again: the test had undone a dispensation and
+called it a lift. The test now lifts only a flag that is open. norms.rego was not changed after its first
+run.
+
+== 3. The run as the files stand ==
+
+$ opa check --strict .
+exit 0
+
+$ opa test . ../topak-norm-records-illustration-2026.12.14/norms_test.rego --timeout 600s --parallel 2
+PASS: 77/77
+
+The 45 tests of 2026.12.14 run from their own directory, unchanged, against this directory's norms.rego,
+norms_load.rego and data.json: 45 of 45. Their flags carry no `about`, and their rows no `corroborate`.
+
+The 32 tests of this directory, from the same run's --format json:
+  test_a_lone_finding_under_a_taboo_row_refuses_nothing_and_is_shown: PASS
+  test_a_lone_finding_under_a_norm_row_refuses_nothing: PASS
+  test_a_row_without_the_field_is_any_of: PASS
+  test_a_second_labeller_about_the_same_round_bars_under_the_taboo_row: PASS
+  test_a_second_labeller_about_the_same_round_holds_under_the_norm_row: PASS
+  test_the_same_labeller_twice_corroborates_nothing: PASS
+  test_two_labellers_about_different_rounds_corroborate_nothing: PASS
+  test_two_labellers_under_different_norm_labels_corroborate_nothing: PASS
+  test_a_correlator_corroborates_a_cell_observer: PASS
+  test_a_note_is_not_a_voice: PASS
+  test_a_finding_under_its_threshold_is_not_a_voice: PASS
+  test_a_finding_at_its_threshold_is_a_voice: PASS
+  test_a_fact_needs_no_second_voice: PASS
+  test_a_finding_beside_a_fact_about_its_round_is_backed: PASS
+  test_a_flag_with_no_round_is_held_at_its_grade: PASS
+  test_a_dispensation_of_one_voice_leaves_the_other_lone: PASS
+  test_a_lapsed_voice_still_corroborates: PASS
+  test_no_state_lifts_a_corroborated_taboo: PASS
+  test_under_the_records_rule_one_breach_two_watchers_escalates: PASS
+  test_one_breach_that_two_labellers_saw_is_counted_once: PASS
+  test_two_backed_rounds_in_the_window_escalate: PASS
+  test_one_labeller_alone_never_escalates: PASS
+  test_under_the_records_rule_one_labeller_alone_escalates: PASS
+  test_a_lone_finding_rises_with_an_escalated_row: PASS
+  test_the_table_in_data_json_loads: PASS
+  test_each_bad_row_fails_a_load_check: PASS
+  test_a_good_row_passes: PASS
+  test_a_further_flag_never_turns_a_refusal_into_an_admit: PASS
+  test_a_further_flag_never_lowers_the_worst_level: PASS
+  test_lifting_a_flag_never_turns_an_admit_into_a_refusal: PASS
+  test_nothing_lifts_a_corroborated_taboo: PASS
+  test_one_labellers_word_alone_holds_no_seat: PASS
+
+`opa test -v` over all 77 was killed twice for lack of memory, at a limit of 16 GB, and was not looked into
+further. The list above is from the JSON output of a run without it.
+
+== 4. The generated cases ==
+
+Counted by a query kept outside the tree, over the lists in corroborate_test.rego.
+
+  one labeller's word alone holds no seat              2,324 sets of one to three records, from a pool of 24,
+                                                       each at two grants: 4,648 cases
+  a further flag never turns a refusal into an admit   2,805 cases (11 bases, 17 extras, 3 actions, 5 grants);
+                                                       the base is refused in 816 of them
+  a further flag never lowers the worst level            935 cases
+  lifting a flag never turns an admit into a refusal     570 cases; the lift changes the outcome in 54
+  nothing lifts a corroborated taboo                   2,448 cases
+
+The cases are of the drafter's choosing.
+
+== 5. Eight broken copies of norms.rego, and the tests each fails ==
+
+$ python3 broken.py <opa>
+  norms.rego as it stands
+    PASS: 77/77
+
+  M_LONESTANDS  A lone finding is held at its row's grade. ADR-0085 as drafted, at R2.
+    PASS: 66/77  FAIL: 11/77
+      test_a_dispensation_of_one_voice_leaves_the_other_lone
+      test_a_finding_under_its_threshold_is_not_a_voice
+      test_a_lone_finding_rises_with_an_escalated_row
+      test_a_lone_finding_under_a_norm_row_refuses_nothing
+      test_a_lone_finding_under_a_taboo_row_refuses_nothing_and_is_shown
+      test_a_note_is_not_a_voice
+      test_one_labeller_alone_never_escalates
+      test_one_labellers_word_alone_holds_no_seat
+      test_the_same_labeller_twice_corroborates_nothing
+      test_two_labellers_about_different_rounds_corroborate_nothing
+      test_two_labellers_under_different_norm_labels_corroborate_nothing
+
+  M_SAMEVOICE  Corroboration counts flags and not labellers, so a watcher that repeats backs itself.
+    PASS: 75/77  FAIL: 2/77
+      test_one_labellers_word_alone_holds_no_seat
+      test_the_same_labeller_twice_corroborates_nothing
+
+  M_ANYROUND  Two voices under one norm label corroborate, whatever rounds they are about.
+    PASS: 74/77  FAIL: 3/77
+      test_a_finding_beside_a_fact_about_its_round_is_backed
+      test_a_lone_finding_rises_with_an_escalated_row
+      test_two_labellers_about_different_rounds_corroborate_nothing
+
+  M_NOTEVOICE  A note is a voice.
+    PASS: 76/77  FAIL: 1/77
+      test_a_note_is_not_a_voice
+
+  M_SOFTVOICE  A finding under its threshold is a voice.
+    PASS: 76/77  FAIL: 1/77
+      test_a_finding_under_its_threshold_is_not_a_voice
+
+  M_FLAGCOUNT  Under a row that asks, escalation counts flags, as under any other row. The records' rule.
+    PASS: 70/77  FAIL: 7/77
+      test_a_finding_at_its_threshold_is_a_voice
+      test_a_finding_under_its_threshold_is_not_a_voice
+      test_a_lapsed_voice_still_corroborates
+      test_a_second_labeller_about_the_same_round_holds_under_the_norm_row
+      test_one_breach_that_two_labellers_saw_is_counted_once
+      test_one_labeller_alone_never_escalates
+      test_one_labellers_word_alone_holds_no_seat
+
+  M_STANDINGVOICE  Only a flag that still stands corroborates, so a pair comes apart as one lapses.
+    PASS: 76/77  FAIL: 1/77
+      test_a_lapsed_voice_still_corroborates
+
+  M_FAILOPEN  A flag with no round is lone.
+    PASS: 76/77  FAIL: 1/77
+      test_a_flag_with_no_round_is_held_at_its_grade
+
+  No copy passes.
+
+Each copy is run against all 77 tests. No copy fails a test of 2026.12.14: those tests have no row that asks.
+M_NOTEVOICE, M_SOFTVOICE, M_STANDINGVOICE and M_FAILOPEN are each caught by one hand-written case and by no
+property test. The first run of this script reported that M_SAMEVOICE passed. It had not run: the copy did
+not parse, and the script read no output as no failure. The script now stops when the tests do not run.
+
+== 6. The built-ins, and Wasm ==
+
+$ opa check --strict --capabilities capabilities.json norms.rego data.json
+exit 0
+
+The module needs no built-in beyond the thirteen of 2026.12.14: count, eq, equal, gt, gte,
+internal.member_2, lt, lte, max, min, minus, neq, plus. It was not checked that it still needs all thirteen.
+norms_load.rego and the tests were not compiled under the file; the two new load checks use object.get,
+is_number and floor.
+
+$ opa build -t wasm -e illustration/norms/refused --capabilities capabilities.json norms.rego data.json
+exit 0. The Wasm module was built and not run.
+
+== 7. What was not run ==
+
+No fold writes `about`. The tests hand the module flags that carry it.
+Nothing was modelled: spec/NormFold.tla has one watcher, and was not changed or run.
+The round's hold of ADR-0085 §5 is the mechanism's and is not in the module, as on 2026.12.14.
+ADR-0084's records are not parsed. ADR-0051's `marked-past` is not in it.
