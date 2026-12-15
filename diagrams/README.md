@@ -83,7 +83,7 @@ own key takes that key as its id: a record (`H2-adr-map-2026.10.05.svg#ADR-0057`
 the sources' own names, so a link stays good when a layout changes.
 
 **The pins.** Every link out opens `github.com/scottcochran/TOPAK/blob/<commit>/…` at a commit, never a branch:
-`PIN_LINKS` in [`topak/src/lib.py`](topak/src/lib.py) (`042f700`, 2026.12.14, the commit of Batch 42, on main once the pull request of branch `batch-42` merges by a merge commit), or
+`PIN_LINKS` in [`topak/src/lib.py`](topak/src/lib.py) (`7a8a76c`, 2026.12.15, a commit of pull request #173, on main once it merges by a merge commit), or
 `PIN_G12` for H9, which reads its files there; the Theory of Operation at its revision's tag (`PIN_TOO_REV14`
 to `16`). Lines are found in the file at that commit with git ([`topak/src/sources.py`](topak/src/sources.py)), not in
 the tree, so a link lands on the line it was made for after the file moves on. A heading of a Markdown file is opened
@@ -605,6 +605,24 @@ is unchanged. H1 and B11 change the status they give the two records. ADR-0069 s
 quotes it as written and says so. The other 77 diagrams change only in the commit their links name; H9 reads its files
 at `PIN_G12` and does not change. No row of the findings ledger moved.
 
+**Amended 2026.12.15** for the norm hierarchy (B11, H2); **pin moved; not yet released.** Pull request #173 drafts
+ADR-0084, ADR-0085 and ADR-0086 (all Proposed), adds `spec/NormFold.tla` and `spec/NormFoldNorms.tla` with their
+results and proofs, and two derived directories. `PIN_LINKS` moved from `042f700` to `7a8a76c`, the commit that adds
+the proofs. The move stopped two diagrams, each on a file it reads, and each was re-read against the new text.
+**Amended:** H2, which now reaches ADR-0086, with the three records as a band of their own, each one's header in a
+table beside it, and the counts at the pin beside those Batch 42 left: 85 files, 49 Accepted, 34 Proposed and 26
+amendments pending. Its counts after Batch 42 are now read with git at that batch's commit, `PIN_B42` in
+[`topak/src/lib.py`](topak/src/lib.py), and stay as drawn. B11, whose reading of `spec/modules.tsv` gains two modules
+of tier `pr`, so 19, and which counts 39 proof modules in `spec/`; ADR-0069 is unchanged and still writes 14. The two
+carry a new footer, `AMENDED_1215`. **Not changed:** every other diagram's drawing and text. No diagram draws the two
+modules or the records' rules beyond what H2 says of them, and H3's table of modules is G12's. Of the other 83, 78
+changed in their links alone, three (I18, I22, I23) also in H2's title where they name it, and H1 where it prints the
+pin's hash. H9, which reads at `PIN_G12`, did not change. The family is still 85 diagrams. Checked: 85 diagrams build
+with no error or warning under Python 3.9, and runs with `PYTHONHASHSEED` unset, `0` and `1` give the same bytes.
+`check-links.py`, the copy whose sha256 `diagrams.yml` names, reports 85 outputs and 29,274 links, all landing.
+`check-heading-anchors.py`, run at the pin, reports 94 files, 762 headings linked and no file failing. The new band of
+H2 was looked at in both themes, and B11's table in the dark one.
+
 | Id | Diagram | What it shows |
 |---|---|---|
 | **A · Orientation** | | |
@@ -664,7 +682,7 @@ at `PIN_G12` and does not change. No row of the findings ledger moved.
 | G4 | [The overlay's threat model](topak/G4-overlay-threat-model-2026.10.05.svg) | ADR-0068 (Proposed; not revised): fourteen adversaries placed on the structure, with the diagram's own column of module properties; twelve trusted-base rows by class, four meeting neither half of ADR-0045's test; ten assumptions of use; what is given up |
 | **H · Corpus and implementation** | | |
 | H1 | [Corpus structure](topak/H1-corpus-structure-2026.10.05.svg) | Layers, precedence, the checkpoint chain to G11 beside the narrative revisions to rev 15, how a change moves, and what measures each part; the REF manifests; the three `lean/` directories and the Lean pin and tools (ADR-0053, B36) |
-| H2 | [ADR map](topak/H2-adr-map-2026.10.05.svg) | Every record, ADR-0001 to ADR-0055, by area, with status at G11 (provisional included; ADR-0054 and 0055 Proposed, in a Workflows region), markers, amendments (twelve pending) and dependencies |
+| H2 | [ADR map](topak/H2-adr-map-2026.10.05.svg) | Every record, ADR-0001 to ADR-0086, by area, with its status (provisional included), confirmation marker and amendments, the pending ones in amber; the batches since G11; the records drafted after G12 in bands of their own, each with the counts of its day; and dependencies |
 | H3 | [Verification map](topak/H3-verification-map-2026.10.05.svg) | Every check and proof at G11: TLC on 31 modules, 24 proofs (5,416 obligations, 21 certified), floor gates on the genesis floor and the four stages (`workflow` Proposed), 155 tests, trace validation (82 traces), what must fail, and what none of it claims; the Lean route as a sixth chain, a Lean note on each module it covers, and what is stale |
 | H4 | [Reference deployment](topak/H4-reference-deployment-2026.10.05.svg) | The reference as deployed in development, rebuilt in five stages on 2026.10.05 and two since (REF-2026.10.08 and 10.09, pending): processes, the workflow engine and orchestrator, the signed operator path and the BOOTSTRAP socket, the emergency activation, configuration, wire formats, and what is not built |
 | H5 | [Proof anatomy](topak/H5-proof-anatomy-2026.10.05.svg) | How a proof is built and kept in step: one proof module part by part, the shapes its invariants took, what the newest proofs added, and the sync loop with the certified run beside it (ADR-0046; `spec/proof-method.md`); the same loop for a Lean re-encoding, row by row against the TLAPS loop |
