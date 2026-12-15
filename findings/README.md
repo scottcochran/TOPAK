@@ -238,3 +238,9 @@ commit that added the document, and by no second reader. Its `evidence` names th
 document's annex also bears on FL-1010: with the pinned OPA binary and no capabilities file a rule that reads the
 clock compiles, and with one it does not. FL-1010 is not regraded. The assistant entered the row with the document,
 unasked.
+
+**FL-1012**, entered 2026.12.15, was found in a session, so the row is its statement: the pinned prover has a third
+unsound case, a `CASE` with two true guards, which no record in force names. The repository's `proofs` check found it
+on pull request 173, by refusing under a newer build a step the pinned build had certified. Upstream had it already.
+The row is checked at the commit before the amendment that would record it (ADR-0046 A4, pending) was drafted, and its
+proposed disposition is the assistant's. The assistant entered it at the custodian's direction.

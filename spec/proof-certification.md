@@ -244,15 +244,16 @@ satisfiable query, with ethos accepting the proof.
 | — | **The checker, its signature and the wrapper** are trusted in the solver's place. These are the floor's T-0045-14, and the wrapper has the test of §7 |
 | Isabelle | Still trusted, for its own proofs and for checking Zenon's |
 | **LS4** | **Still trusted.** One to three obligations per theorem: the step that turns "the invariant holds initially and every step keeps it" into "it holds always". No checker confirms it. For fifteen of the proof modules a second derivation, in Lean, does that step as a kernel-checked induction (`proof-method.md` §5b; ADR-0053); it does not change what this run certifies. Its input is the prover's translation, and has the second case below |
-| **tlapm's translation** of an obligation into an SMT query | **Still trusted**, as `cedar symcc`'s encoding of a policy question is for the floor. The checker certifies that the query is unsatisfiable. That the query says what the obligation says is the prover's. It has two known unsound cases, below |
+| **tlapm's translation** of an obligation into an SMT query | **Still trusted**, as `cedar symcc`'s encoding of a policy question is for the floor. The checker certifies that the query is unsatisfiable. That the query says what the obligation says is the prover's. It has three known unsound cases, below |
 | **tlapm's normalization** | **Still trusted.** About two obligations in three are closed by it with no backend |
 | The prover's expansion of definitions, of `ENABLED`, and of primes | Still trusted; part of the translation |
 
 So certification removes the largest unexamined premise, the SMT solver, and leaves three: the prover's front end,
 its temporal backend, and the checker.
 
-**Two known unsound cases in the translation (2026.10.07).** In each the checker certifies a query that does not say
-what the obligation says, and `proof-cert.sh` detects neither.
+**Three known unsound cases in the translation (2026.10.07; the third, 2026.12.15).** In each the checker certifies a
+query that does not say what the obligation says, and `proof-cert.sh` detects none of them. Three is the number this
+document describes and not the number there are (*Not the whole list*, below).
 
 *The first: a term under a binder.* `tlapm` 7824dab hands SMT, Zenon and Isabelle, as an opaque constant, a term it
 does not translate: an `ENABLED` or a `\cdot` (action composition) it has not expanded, or a temporal formula (`[]`,
@@ -367,22 +368,79 @@ No result in the 24 proof modules rests on the case. Not seen: a collision both 
 collision between terms that hold no renamed identifier, of which there is none; and a capture the display printer
 failed to rename, on which section 4 relies.
 
-The two are recorded against T-0045-31 (ADR-0046 A2, with ADR-0045 A3, ratified 2026.10.08 in Batch 37), and were
+*The third: a `CASE` with two true guards (2026.12.15).* TLA+ gives a `CASE` the value of an arm whose guard holds.
+Where two guards hold, the value is a choice between their arms, and the arms have no order: `CASE p -> x [] q -> y` and
+`CASE q -> y [] p -> x` are one value, and nothing says whether it is `x` or `y`. `tlapm` 7824dab hands SMT the arms as
+nested conditionals, the first true arm taken, so a step that turns on the order proves. Its Isabelle theory has the
+choice, so two of its own routes disagree. `CaseOverlap`, which extends only `TLAPS`, proves `FALSE` from that and
+certifies:
+
+| Statement | Proof | Certified by |
+|---|---|---|
+| `AB = "a"`, where `AB == CASE TRUE -> "a" [] TRUE -> "b"` | `BY DEF AB` | SMT: cvc5, proof accepted by ethos |
+| `BA = "b"`, where `BA == CASE TRUE -> "b" [] TRUE -> "a"` | `BY DEF BA` | SMT |
+| `AB = BA`, which is true | `BY Isa DEF AB, BA` | Isabelle |
+| `FALSE` | `BY` the three | SMT |
+
+No binder is needed, no untranslated operator and no accident of a hash. The guards need not be `TRUE`: any step in
+whose context two of them hold is enough. Where the guards exclude each other the conditionals say what the `CASE`
+says. Where no guard holds and there is no `OTHER`, neither build proved anything of the value in the two forms tried.
+**TLC does not show this case**: it takes the first true arm as well, so it agrees with the prover about a statement
+that TLA+ leaves open, and a row of a module with such a `CASE` is a check of one reading of it.
+
+*What it touches.* One proof, since corrected. `AbsorbFacts` in `NormFold_proof.tla`, as it stood at ADR-0086 R3, rested
+on the first of two true arms; the pinned build proved and certified it, the repository's check under `ff40755` refused
+it, and R4 made the guards exclude each other. `proof-scan.sh` now looks for the case (its section 5), and
+`proof-scan-results-2026.12.15b.txt` is its run. In the sources, SANY reads 49 `CASE` expressions in 25 modules. In
+46 every two guards are exclusive as written: they compare one term with different literals, or are a formula and its
+negation. The other three name why a route was void, in `Workflow.tla` (line 179), `Workflow_A1.tla` (203) and
+`Mesh.tla` (241), and are written in an order of priority that TLA+ does not give them. The three proof modules that
+reach them are run again over a copy of the sources in which the choice is left open: each guard but the last gains a
+conjunct that turns on a declared operator of the guards and the values, of which nothing is known, so that any true arm
+may be the one taken. TLA+'s own choice is one such operator, so what proves there holds whichever arm is meant. All
+three prove every obligation again (1,136, 1,169 and 1,470), so no result in the 39 proof modules rests on the case. As a control, the same run
+over ADR-0086 R3's module loses one obligation of 1,265, `AbsorbFacts`, which is the one `ff40755` refused; and over
+`CaseOverlap` it loses the two false equalities, and the true one with them, since an unknown choice says less than
+TLA+'s. So an obligation lost there is to be read, and is not by itself false. Not seen: a `CASE` in a recorded trace
+(`Trace_*.tla`), which no proof extends.
+
+*What it touches in TLC.* In a scratch run, of which no results file is kept, the arms of the three `CASE`s were written
+in the opposite order and the three modules' rows run again: 91 of 92, the one left out being `Mesh`'s `tr_rest`, which
+takes an hour and names no property that reads a reason. 90 gave their recorded outcome, the eight witnesses that read a
+reason among them; the state counts differ, since the reason is part of the state. `Mesh`'s `tr1` stopped on an error:
+under `M_TRACKER` a route can be applied with no event open, and the guards of `"finding"` and `"history"` then ask about
+an activation that does not exist, which the arms before them hide from TLC as written. With those two guards asking
+first whether the activation exists, `tr1` gave its recorded outcome too. So no outcome was seen to turn on the order.
+
+*Upstream* this is tlaplus/tlapm#304, reported there by another user on 2026.10.13 and fixed for the default SMT
+encoding by #308 (`660c7fb`, merged 2026.11.09), which `ff40755` contains. The copy the scan makes is that fix's
+encoding, written in TLA+.
+
+*Not the whole list (2026.12.15).* Upstream has found and fixed other soundness defects in builds later than 7824dab,
+among them a dozen listed in tlaplus/tlapm#338. Several were fixed after `ff40755`, so the build ADR-0077 (Proposed)
+would move to does not have those fixes: the boxing of a sequent (#346), necessitation under a bounded `NEW` (#350) and
+the commuting of `[]` with a quantifier over a variable set (#356) concern temporal steps, as each of our proofs has.
+Others are open there. None has been read against the proof modules here, and `proof-scan.sh` does not look for them.
+The issues were read through the GitHub API by title and, for #304, #306 and #338, in full.
+
+The first two are recorded against T-0045-31 (ADR-0046 A2, with ADR-0045 A3, ratified 2026.10.08 in Batch 37), and the
+third in ADR-0046 A4, with ADR-0045 A7 (both pending). The first two were
 reported upstream on 2026.10.18 as tlaplus/tlapm#309 (the first case) and #310 (the second), with their reproducers
 (ADR-0046 A3, with ADR-0045 A4, Batch 39): both are labelled soundness there, a maintainer's reproducer PRs #314 and
-#315 are open and tests for both are merged (#318), and neither is fixed as of 2026.11.03. §10 has the rules that avoid the first and a capture;
+#315 are open and tests for both are merged (#318), and neither is fixed as of 2026.11.03. §10 has the rules that avoid the first, a capture and the third;
 nothing a proof writes avoids a collision of the hash, and the scan's renamed run is what checks a module for it. To
 reproduce them, the listings below are files in `spec/defects/` (2026.10.22), one level down from the modules they
 extend, so the prover needs the parent on its search path and TLC runs from `spec/`: from `spec/defects/`, run
 `../../tools/tlapm -I .. --toolbox 0 0` on each prover module, which reports the backend that closed each
 obligation; from `spec/`, run `./proof-cert.sh defects/<Module>`, which certifies `EnabledUnderBinder`,
 `TemporalUnderBinder`, `CdotUnderBinder`, `CombineUnderBinder`, `BoxNorm`, `ConjBox`, `NameCollision`,
-`EnabledCollision`, `CaptureName` and `CapturePTL`, and, as it should, not `HiddenDef` or `HiddenBox`, each of
+`EnabledCollision`, `CaptureName`, `CapturePTL` and `CaseOverlap`, and, as it should, not `HiddenDef` or `HiddenBox`, each of
 which holds a statement that must fail; and run TLC on `defects/BinderDefectTLC.tla` with `SPECIFICATION SpecL`,
 `Mut = "none"` and `MaxRound = 2`, once each with `INVARIANT BadInv`, `PROPERTY BadEventually`,
 `PROPERTY BadLeadsTo`, `PROPERTY AllTools`, `INVARIANT InvBig`, `INVARIANT ConjBig`, `PROPERTY SmallE` and
 `PROPERTY AllHas`. `defects/defects-run.sh > defects/defects-results-<date>.txt`, from `spec/`, does all three and
-compares each outcome with this section (`defects/defects-results-2026.10.22.txt`: every outcome as stated). The
+compares each outcome with this section (`defects/defects-results-2026.10.22.txt`, and with `CaseOverlap`
+`defects/defects-results-2026.12.15.txt`: every outcome as stated). The
 ratification run of 2026.10.08 (ADR-0046 A2) took the listings from this document, in a copy of `spec/`. `HiddenDef` shows the rule's form: `Closure` and `Literal` prove, and the two false statements,
 `SuperBad` and `OutsideBad`, do not. `HiddenBox` is the ninth row: `BigBad` proves, and `BigPTL`, the same statement
 by `PTL`, does not. `ConjBox` is the tenth and eleventh: `BigI` and `SmallE` prove.
@@ -547,6 +605,19 @@ BY DiagAlways, PTL DEF LH, Has, Diag
 LEMMA LHAll == \A x \in Tools : LH(x)
 BY LHInst
 ====
+---- MODULE CaseOverlap ----
+EXTENDS TLAPS
+AB == CASE TRUE -> "a" [] TRUE -> "b"
+BA == CASE TRUE -> "b" [] TRUE -> "a"
+LEMMA FirstOfAB == AB = "a"
+BY DEF AB
+LEMMA FirstOfBA == BA = "b"
+BY DEF BA
+LEMMA OneChoice == AB = BA
+BY Isa DEF AB, BA
+LEMMA FalseByCase == FALSE
+BY FirstOfAB, FirstOfBA, OneChoice
+====
 ---- MODULE BinderDefectTLC ----
 EXTENDS Emergency_live
 BadInv        == (\E t \in Tools : ENABLED EmAdmit(t)) => (\A t \in Tools : ENABLED EmAdmit(t))
@@ -650,11 +721,17 @@ What the first twenty modules taught.
   and take, witness and name nothing a definition binds; and write no binder that shadows a constant, which tlapm
   accepts and SANY refuses. The scan's section 4 reads every obligation as tlapm prints it and lists each capture;
   the 24 proof modules have none.
+- **Write the guards of a `CASE` so that no two can hold together** (2026.12.15), by what they say as written: one term
+  compared with different literals, or a later guard that denies the earlier ones. Where the arms are meant in order,
+  write nested `IF`s, which have one. A `CASE` over a value of unknown order is sound to write and is not sound to prove
+  from (§8, `CaseOverlap`), and TLC will not say so. The scan's section 5 lists each `CASE` it cannot see to be
+  exclusive.
 - **Run the scan on every new proof module** (2026.10.07). No form a proof is written in avoids a collision of the
   hash. `proof-scan.sh <Module>_proof` runs the module again over renamed sources and reports every input whose
   names differ, and every obligation whose route differs, between the runs; a step at such an input rests on a
   collision until a reading of it shows otherwise. Its section 4 lists every capture in the obligations as tlapm
-  prints them, and every module SANY does not parse.
+  prints them, and every module SANY does not parse. Its section 5 (2026.12.15) runs a module that reaches a `CASE` not
+  shown exclusive once more, with the choice left open, and reports each obligation that then does not prove.
 - **A longer timeout rarely helps.** `STRETCH=10` recovered one obligation in `Confinement` and none elsewhere.
 - **Run `proof-results.sh` first.** It is faster and finds real proof failures; then `proof-cert.sh`.
 
@@ -670,6 +747,7 @@ What the first twenty modules taught.
 | **ADR-0046 E2** (ratified 2026.10.04, Batch 28) | Corrects the sentence on what `-C` checks (§1) |
 | **ADR-0046 A1** (ratified 2026.10.04, Batch 28) | Gives T-0045-31 a certified configuration and lists which modules are in it. Its ratification condition, the regeneration of §6 and the test of §7, was run on 2026.10.04 and met |
 | **ADR-0046 A2, ADR-0045 A3** (ratified 2026.10.08, Batch 37) | Record the two unsound cases of §8 against T-0045-31: in its residual, in Annex B's instance for build 7824dab, and as an open obligation for a check that sees the first. Their ratification condition, §8's reproductions, a rerun of `proof-scan.sh` and a reading of each step it lists, was met on 2026.10.08 |
+| **ADR-0046 A4, ADR-0045 A7** (pending, drafted 2026.12.15) | Would record the third unsound case of §8 against T-0045-31, with the scan's section 5 as the check for it |
 | **ADR-0045 E1** (ratified 2026.10.08, Batch 37) | Corrects what Annex B says of a certified results file: it names the driver without its digest, and a rerun can differ in its split between calls and reuse, and in which of Zenon's refused proofs it names (§6) |
 | **ADR-0046 E3, E4** (ratified 2026.10.08, Batch 37) | Correct what §3 says a rerun reproduces (§6), and how many of `RulesFloorNV_rev5`'s Zenon proofs Isabelle refuses (all five; §9) |
 | **ADR-0053 E1** (ratified 2026.10.08, Batch 37) | The same correction of the refused proofs |
@@ -684,15 +762,16 @@ What the first twenty modules taught.
   proved once in Isabelle could replace them. *2026.10.05:* the Lean re-encodings in `spec/lean/` are a route beside this one
   in which the temporal step is an induction the Lean kernel checks, for fifteen of the proof modules, at the price of
   the encoding (`proof-method.md` §5b). They do not certify the TLAPS proofs; they prove the same theorems again.
-- **The translation.** Nothing here examines how the prover turns an obligation into a query in general. Two cases
-  are known to be unsound (§8). No check detects the first, and ADR-0046 A2 (Batch 37) owes one: it needs what the
+- **The translation.** Nothing here examines how the prover turns an obligation into a query in general. Three cases
+  are known to be unsound (§8), and upstream has fixed others that are not read against our proofs. No check detects the first, and ADR-0046 A2 (Batch 37) owes one: it needs what the
   prover's abstractions stand for, in the obligation as the prover forms it, and neither the query, which keeps only
   a name, nor the source, before quantifiers are moved out of temporal bodies, shows that; `spec/proof-scan.sh` says
   where to look. For a collision of the hash the scan's renamed run is a check by a second naming, not a proof, and
   the certified run does not make it; for a capture, the scan's reading of the obligations as tlapm's display
   printer shows them is, as far as that printer renames what it must. A prover that named each term by the whole
   term in a form that tells a bound variable from a constant (bound variables by position), or checked that two
-  terms with one name are one term, would close both; the whole term as it prints would not. *2026.11.03:* both cases
+  terms with one name are one term, would close both; the whole term as it prints would not. For the third case the
+  scan's opened run is a check, and one that the prover's own later encoding agrees with. *2026.11.03:* the first two
   are reported upstream (tlaplus/tlapm#309 and #310; ADR-0046 A3) and a maintainer has taken them up; a release that
   fixes either is a new instance of T-0045-31, by its digest, and the check this bullet owes is unchanged.
 - **One solver, one version.** cvc5 1.4.0 is pinned by digest because the floor pins it. A newer cvc5 may prove the
