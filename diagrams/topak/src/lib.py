@@ -133,9 +133,9 @@ def list_at(root, commit, rel_dir):
 # in code font opens itself, a TLA+ name that
 # one module defines its definition, a commit or merged pull request its page. Every link out is at a commit, never a
 # branch: PIN_LINKS, or the diagram's own when it reads its files at a pin (PIN_LINKS = PIN_G12 in H9).
-PIN_LINKS = "7a8a76c08ccfb51fb177ebd6f082912cc6762e78"      # 2026.12.15: the norm hierarchy (branch
+PIN_LINKS = "c7d3cff4b2a5f1476c598306fe5106cdcd15857c"      # 2026.12.15: the norm hierarchy (branch
 # adr-norm-hierarchy): ADR-0084 to ADR-0086 (Proposed), spec/NormFold.tla and spec/NormFoldNorms.tla with their proofs,
-# and two derived directories. On main once that branch's pull request (#173) merges by a merge commit. Before it,
+# and two derived directories; moved from 7a8a76c the same day, for ADR-0086 R4, the fold's module corrected. On main once that branch's pull request (#173) merges by a merge commit. Before it,
 # 042f700, 2026.12.14: Batch 42 (branch batch-42): ADR-0078 and
 # ADR-0079 ratified, ADR-0029 A5 applied inline and re-pinned, findings/README.md. On main once that branch's pull
 # request merges by a merge commit. Before it, e2d171e, 2026.12.14: Batch 41 (branch batch-41): ADR-0033 A21

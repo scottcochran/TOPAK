@@ -83,7 +83,7 @@ own key takes that key as its id: a record (`H2-adr-map-2026.10.05.svg#ADR-0057`
 the sources' own names, so a link stays good when a layout changes.
 
 **The pins.** Every link out opens `github.com/scottcochran/TOPAK/blob/<commit>/…` at a commit, never a branch:
-`PIN_LINKS` in [`topak/src/lib.py`](topak/src/lib.py) (`7a8a76c`, 2026.12.15, a commit of pull request #173, on main once it merges by a merge commit), or
+`PIN_LINKS` in [`topak/src/lib.py`](topak/src/lib.py) (`c7d3cff`, 2026.12.15, a commit of pull request #173, on main once it merges by a merge commit), or
 `PIN_G12` for H9, which reads its files there; the Theory of Operation at its revision's tag (`PIN_TOO_REV14`
 to `16`). Lines are found in the file at that commit with git ([`topak/src/sources.py`](topak/src/sources.py)), not in
 the tree, so a link lands on the line it was made for after the file moves on. A heading of a Markdown file is opened
@@ -607,21 +607,22 @@ at `PIN_G12` and does not change. No row of the findings ledger moved.
 
 **Amended 2026.12.15** for the norm hierarchy (B11, H2); **pin moved; not yet released.** Pull request #173 drafts
 ADR-0084, ADR-0085 and ADR-0086 (all Proposed), adds `spec/NormFold.tla` and `spec/NormFoldNorms.tla` with their
-results and proofs, and two derived directories. `PIN_LINKS` moved from `042f700` to `7a8a76c`, the commit that adds
-the proofs. The move stopped two diagrams, each on a file it reads, and each was re-read against the new text.
-**Amended:** H2, which now reaches ADR-0086, with the three records as a band of their own, each one's header in a
-table beside it, and the counts at the pin beside those Batch 42 left: 85 files, 49 Accepted, 34 Proposed and 26
-amendments pending. Its counts after Batch 42 are now read with git at that batch's commit, `PIN_B42` in
-[`topak/src/lib.py`](topak/src/lib.py), and stay as drawn. B11, whose reading of `spec/modules.tsv` gains two modules
-of tier `pr`, so 19, and which counts 39 proof modules in `spec/`; ADR-0069 is unchanged and still writes 14. The two
-carry a new footer, `AMENDED_1215`. **Not changed:** every other diagram's drawing and text. No diagram draws the two
-modules or the records' rules beyond what H2 says of them, and H3's table of modules is G12's. Of the other 83, 78
-changed in their links alone, three (I18, I22, I23) also in H2's title where they name it, and H1 where it prints the
-pin's hash. H9, which reads at `PIN_G12`, did not change. The family is still 85 diagrams. Checked: 85 diagrams build
-with no error or warning under Python 3.9, and runs with `PYTHONHASHSEED` unset, `0` and `1` give the same bytes.
-`check-links.py`, the copy whose sha256 `diagrams.yml` names, reports 85 outputs and 29,274 links, all landing.
-`check-heading-anchors.py`, run at the pin, reports 94 files, 762 headings linked and no file failing. The new band of
-H2 was looked at in both themes, and B11's table in the dark one.
+results and proofs, and two derived directories. `PIN_LINKS` moved from `042f700` to `c7d3cff`, by way of `7a8a76c`,
+the commit that added the proofs: the fold's module had a fault that the repository's own check of the proofs found,
+and `c7d3cff` corrects it (ADR-0086 R4). The move stopped two diagrams, each on a file it reads, and each was re-read
+against the new text. **Amended:** H2, which now reaches ADR-0086, with the three records as a band of their own, each
+one's header in a table beside it, and the counts at the pin beside those Batch 42 left: 85 files, 49 Accepted, 34
+Proposed and 26 amendments pending. Its counts after Batch 42 are now read with git at that batch's commit, `PIN_B42`
+in [`topak/src/lib.py`](topak/src/lib.py), and stay as drawn. B11, whose reading of `spec/modules.tsv` gains two
+modules of tier `pr`, so 19, and which counts 39 proof modules in `spec/`; ADR-0069 is unchanged and still writes 14.
+The two carry a new footer, `AMENDED_1215`. **Not changed:** every other diagram's drawing and text. No diagram draws
+the two modules or the records' rules beyond what H2 says of them, and H3's table of modules is G12's. Of the other
+83, 78 changed in their links alone, three (I18, I22, I23) also in H2's title where they name it, and H1 where it
+prints the pin's hash. H9, which reads at `PIN_G12`, did not change. The family is still 85 diagrams. Checked: 85
+diagrams build with no error or warning under Python 3.9, and runs with `PYTHONHASHSEED` unset, `0` and `1` give the
+same bytes. `check-links.py`, the copy whose sha256 `diagrams.yml` names, reports 85 outputs and 29,278 links, all
+landing. `check-heading-anchors.py`, run at the pin, reports 94 files, 762 headings linked and no file failing. The
+new band of H2 was looked at in both themes, and B11's table in the dark one.
 
 | Id | Diagram | What it shows |
 |---|---|---|

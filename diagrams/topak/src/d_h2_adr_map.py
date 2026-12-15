@@ -319,12 +319,12 @@ R = {
     85: ("Norms are held at three grades in one table of the bundle; a labelled finding is held at its row's grade "
          "and never below an unlabelled one; no row takes a watcher's deny away", "proposed", "",
          "0007, 0030, 0038, 0049, 0050",
-         "Drafted 12.14, after G12; R1–R3; Archetype; a policy compiled and tested (R1); three of §9's five "
-         "properties checked (R2) and proved (R3) in 0086's modules; C4 left to ratification"),
+         "Drafted 12.14, after G12; R1–R4; Archetype; a policy compiled and tested (R1); three of §9's five "
+         "properties checked (R2) and proved (R3, R4) in 0086's modules; C4 left to ratification"),
     86: ("A seat's norm history reaches the bundle as attributes the mechanism folds and counts in the seat's grants; "
          "a flag is closed, lapsed or lifted only as its row says", "proposed", "C1", "0007, 0030, 0031, 0047, 0050",
-         "Drafted 12.14, after G12; R1–R3; Archetype; `NormFold.tla` and `NormFoldNorms.tla` checked (R2) and proved, "
-         "1,265 and 688 obligations (R3); the reference unchanged; C3 and C4 left to ratification"),
+         "Drafted 12.14, after G12; R1–R4; Archetype; `NormFold.tla` (corrected, R4) and `NormFoldNorms.tla` checked and "
+         "proved, 1,283 and 688 obligations (R4); the reference unchanged; C3 and C4 left to ratification"),
 }
 
 # ------------------------------------------------------------------------------------------------------------------
@@ -462,7 +462,7 @@ OWED_1202 = {
 }
 # the last R row of each record's History: the four, and the six older Proposed records revised since 2026.11.17
 LAST_R = {35: "R10", 51: "R5", 54: "R8", 55: "R4", 69: "R8", 77: "R2", 78: "R11", 79: "R5", 80: "R6", 81: "R4",
-          82: "R4", 83: "R2", 85: "R3", 86: "R3"}      # ADR-0084 has no R row: it is as first drafted
+          82: "R4", 83: "R2", 85: "R4", 86: "R4"}      # ADR-0084 has no R row: it is as first drafted
 REVISED_SINCE_G12 = (35, 51, 54, 55, 69, 77)    # Proposed records drawn at G12 whose files differ at this pin
 # counts: as stated of G12 with Batch 40 (read at lib.PIN_G12), as they were on 2026.12.02 (read at lib.PIN_1202),
 # as they were on 2026.12.04 (recorded then, at that day's pin), as Batch 42 left them (read at lib.PIN_B42), and as they
@@ -479,8 +479,8 @@ COUNTS_1214 = {"files": 82, "accepted": 49, "provisional": 2, "proposed": 31, "s
 COUNTS_1215 = {"files": 85, "accepted": 49, "provisional": 2, "proposed": 34, "superseded": 1, "tombstone": 1,
                "pending": 26}
 INDEX_COUNTS_1215 = {"rows": 86, "accepted": 49, "confirmation": 29, "proposed": 34, "after G12": 9}
-# the figures ADR-0086's tile quotes (ADR-0086 R3)
-PROOFS_1215 = {"NormFold": "1,265", "NormFoldNorms": "688"}
+# the figures ADR-0086's tile quotes (ADR-0086 R4)
+PROOFS_1215 = {"NormFold": "1,283", "NormFoldNorms": "688"}
 # the figures the two tiles quote (ADR-0080 R4, R5; ADR-0081 R2, R3)
 PROOFS_1202 = {80: ("spec/Planting.tla", "spec/Planting_proof.tla", 829),
                81: ("spec/DualCoupling.tla", "spec/DualCoupling_proof.tla", 424)}
@@ -1271,8 +1271,8 @@ def on_1215_block(c, lx, ly, gw):
         f"**{n['pending']} amendments pending**, the same {o['pending']}: no Pending line names any of the three, and "
         "no History row is a revision dependent on one (every record at the pin).",
         "**What is checked and proved is the modules, not code.** `NormFold.tla` and `NormFoldNorms.tla` state ADR-0086's fold "
-        f"and the norms it rests on; TLC checks both (R2) and TLAPS proves both, {PROOFS_1215['NormFold']} and "
-        f"{PROOFS_1215['NormFoldNorms']} obligations (R3). ADR-0084 has no module, two of ADR-0085's five properties "
+        f"and the norms it rests on; TLC checks both and TLAPS proves both, {PROOFS_1215['NormFold']} and "
+        f"{PROOFS_1215['NormFoldNorms']} obligations, again since one step of the fold was corrected (R4). ADR-0084 has no module, two of ADR-0085's five properties "
         "are in none, and the reference has none of it (ADR-0084 Status note; ADR-0085 §9; ADR-0086 §10).",
     ], accent="amber", size=13.5, status="proposed", status_extra="the three records")
     tx = lx + cw_ + 30
