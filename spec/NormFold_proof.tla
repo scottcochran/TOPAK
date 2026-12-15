@@ -35,7 +35,7 @@
 (*   THEOREM ShapeAlways                     (every mutation; see below)     *)
 (*                                                                           *)
 (* Each takes as hypothesis the mutations that break its property, as the    *)
-(* TLC rows record them (NormFold-results-2026.12.14.txt, the module's       *)
+(* TLC rows record them (NormFold-results-2026.12.15.txt, the module's       *)
 (* Breaks), and no other. Two of those rows are at particular constants, and *)
 (* the theorems are not: M_ROUNDFIELD breaks its two properties where a      *)
 (* round number may skip (MaxSkip > 1), and M_SHORTH breaks its two at H =   *)
@@ -171,7 +171,23 @@ LEMMA AbsorbFacts ==
                                  /\ rr # "note" => Absorb(x, rr, tt).rec # "note"
                                  /\ x.rec # "note" => Absorb(x, rr, tt).rec # "note"
                                  /\ tt => Absorb(x, rr, tt).tr
-BY DEF Absorb, FlagType, Recs
+<1>1. CASE x.st = "closed"
+    <2>1. Absorb(x, rr, tt) = [x EXCEPT !.rec = rr, !.tr = tt, !.st = "open", !.via = "none"]
+        BY <1>1 DEF Absorb
+    <2> QED
+        BY <1>1, <2>1 DEF FlagType, Recs
+<1>2. CASE x.st # "closed" /\ x.rec = "note" /\ rr # "note"
+    <2>1. Absorb(x, rr, tt) = [x EXCEPT !.rec = rr, !.tr = tt]
+        BY <1>2 DEF Absorb
+    <2> QED
+        BY <1>2, <2>1 DEF FlagType, Recs
+<1>3. CASE x.st # "closed" /\ ~(x.rec = "note" /\ rr # "note")
+    <2>1. Absorb(x, rr, tt) = [x EXCEPT !.tr = @ \/ tt]
+        BY <1>3 DEF Absorb
+    <2> QED
+        BY <1>3, <2>1 DEF FlagType, Recs
+<1> QED
+    BY <1>1, <1>2, <1>3
 
 LEMMA ClFacts ==
     ASSUME NEW x \in FlagType, NEW ac \in Actions
@@ -1462,7 +1478,7 @@ BY RaiseStands DEF Bys
 
 -----------------------------------------------------------------------------
 (* The theorems. Each takes as hypothesis the mutations that break its        *)
-(* property, as the rows of NormFold-results-2026.12.14.txt record them.      *)
+(* property, as the rows of NormFold-results-2026.12.15.txt record them.      *)
 
 THEOREM TypeOKAlways == Spec => []TypeOK
 <1>1. Shape => TypeOK
@@ -1672,7 +1688,7 @@ THEOREM SafeAlways ==
 
 -----------------------------------------------------------------------------
 (* Why each mutation must fail: what it admits. The counterexamples are       *)
-(* TLC's, in NormFold-results-2026.12.14.txt.                                 *)
+(* TLC's, in NormFold-results-2026.12.15.txt.                                 *)
 
 (* Age is read from the lease's round number.                                 *)
 LEMMA MutRoundField ==

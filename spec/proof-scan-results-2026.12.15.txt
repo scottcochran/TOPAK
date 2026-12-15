@@ -100,9 +100,9 @@ An opaque constant under a binder is sound when the term it stands for mentions 
   NonComposition_A1.tla (sha256 d1e9113480d016bb): 4 lines (3 [] between CASE arms; 1 [][A]_v, the box of an action)
   NonComposition_A1_proof.tla (sha256 11033360d0998c95): 5 lines (5 Spec => []P, P a bare name)
   NonComposition_proof.tla (sha256 6ce6aee98a43d40e): 5 lines (5 Spec => []P, P a bare name)
-  NormFold.tla (sha256 715633aff41ac52a): 27 lines (24 [] between CASE arms; 3 [][A]_v, the box of an action)
+  NormFold.tla (sha256 83f00af1f1b5eac1): 27 lines (24 [] between CASE arms; 3 [][A]_v, the box of an action)
   NormFoldNorms.tla (sha256 69944641bb43bcb4): 3 lines (3 [][A]_v, the box of an action)
-  NormFoldNorms_proof.tla (sha256 5644d33e199972c7): 26 lines (2 [][A]_v, the box of an action)
+  NormFoldNorms_proof.tla (sha256 e01f7915c2109343): 26 lines (2 [][A]_v, the box of an action)
     198: [] · LEMMA NormShapeAlways == NormSpec => []Shape
     762: [] · THEOREM NormTypeOKAlways == NormSpec => []NormTypeOK
     772: [] · PROVE  NormSpec => []Safe
@@ -127,10 +127,10 @@ An opaque constant under a binder is sound when the term it stands for mentions 
     951: [] · <1>7. NormSpec => []ATabooBreachBarsTheSeat
     953: [] · <1>8. NormSpec => []MechanismRowsNeedNoWatcher
     955: [] · <1>9. NormSpec => []NothingToFold
-  NormFold_proof.tla (sha256 b68581a041c466a0): 37 lines (33 Spec => []P, P a bare name; 1 [][A]_v, the box of an action)
-    781: [] · PROVE  Spec => [](Shape /\ RelB)
-    1492: [] · <1>1. Spec => [](Shape /\ RelB)
-    1574: [] · <1>1. Spec => [](Shape /\ RelB)
+  NormFold_proof.tla (sha256 b3cd778d2bd941c2): 37 lines (33 Spec => []P, P a bare name; 1 [][A]_v, the box of an action)
+    797: [] · PROVE  Spec => [](Shape /\ RelB)
+    1508: [] · <1>1. Spec => [](Shape /\ RelB)
+    1590: [] · <1>1. Spec => [](Shape /\ RelB)
   Observers.tla (sha256 96b0792ce948ec80): 1 lines (1 [][A]_v, the box of an action)
   Observers_proof.tla (sha256 f70c3246962b1837): 5 lines (5 Spec => []P, P a bare name)
   Operators.tla (sha256 a465d7af62becd03): 2 lines (1 [][A]_v, the box of an action)
@@ -181,32 +181,32 @@ An opaque constant under a binder is sound when the term it stands for mentions 
   lines with an untranslated operator, outside comments: 784, of which listed in full: 91
 
 2. Runs
-== NormFold_proof.tla (sha256 b68581a041c466a0): 1265 obligations (trivial 806 · SMT 430 · Zenon 1 · Isabelle 9 · LS4 19 · not proved 0) · 1 results reused · tlapm exit 0 · this run certifies
+== NormFold_proof.tla (sha256 b3cd778d2bd941c2): 1283 obligations (trivial 818 · SMT 436 · Zenon 1 · Isabelle 9 · LS4 19 · not proved 0) · 1 results reused · tlapm exit 0 · this run certifies
    SMT queries with an opaque constant under a binder: 12
-     line 265 · q-359145f0e7c8a420 · content a803b43759c76768 · h15bf9
-     line 455 · q-bca563dc97adb088 · content 5510b9d19ed30d1a · h727f8
-     line 547 · q-9eb298854f3f44bd · content b96fe42f98b7448a · ha88ac
-     line 597 · q-ebaf989afce8b09f · content 379ff93d5a562f1f · hfdc58
-     line 644 · q-d7f3d880e9e68f2c · content cfc091cbd1e405fc · h1097c
-     line 777 · q-027aa9d418cbc612 · content ab63f796d2010523 · h7c4c5
-     line 837 · q-0708789a803e5594 · content 3efc3b51f482c30b · hd9094
-     line 1167 · q-1ad77bfc7f5a9eaa · content 8fcd33fd020a6a1a · h16807
-     line 1239 · q-875e0fbbad25ca38 · content dca487fe1e13816c · hd914f
-     line 1261 · q-f27df0c3622f5402 · content 0100c153058dabc7 · h63d3f
-     line 1333 · q-467312f722a0f46b · content f787143dc2115677 · h302bf
-     line 1393 · q-3f00781033651ac0 · content 2bbe2a0886854fcf · h311ce
+     line 281 · q-ede1e42fe4d28893 · content 5240d0098c7c807d · h15bf9
+     line 471 · q-36576448266388d6 · content 74541fbdb89f5df0 · h727f8
+     line 563 · q-1ba9d5690497e2c1 · content 0c63f657bcb20a3e · ha88ac
+     line 613 · q-c3b1c0facfc58993 · content c40f28b1efef7dc8 · hfdc58
+     line 660 · q-fa595d0d500f8abb · content fe53ed5ee675cf03 · h1097c
+     line 793 · q-b243940661a46468 · content 161dfd380cf1d92d · h7c4c5
+     line 853 · q-37dce32f7c5bcf2e · content 14c4f6d85494e3de · hd9094
+     line 1183 · q-0c89c5323e07478d · content 070ed84d81057f4f · h16807
+     line 1255 · q-a6c7ee9ae3709c93 · content 596d1b449a820219 · hd914f
+     line 1277 · q-728063815072dee8 · content 016be7ffc6fcdfc8 · h63d3f
+     line 1349 · q-40fda9cc0a5bed26 · content dafa71ec2aa5ade3 · h302bf
+     line 1409 · q-5e1057e31c28c0b3 · content fa752cb2d7e25ef1 · h311ce
    Obligations Zenon or Isabelle closed: 10
-     line 382 · isabelle
-     line 387 · isabelle
-     line 411 · isabelle
-     line 420 · isabelle
-     line 438 · isabelle
-     line 874 · zenon
-     line 1043 · isabelle
-     line 1079 · isabelle
-     line 1091 · isabelle
-     line 1199 · isabelle
-== NormFoldNorms_proof.tla (sha256 5644d33e199972c7): 688 obligations (trivial 442 · SMT 227 · Zenon 0 · Isabelle 0 · LS4 19 · not proved 0) · 3 results reused · tlapm exit 0 · this run certifies
+     line 398 · isabelle
+     line 403 · isabelle
+     line 427 · isabelle
+     line 436 · isabelle
+     line 454 · isabelle
+     line 890 · zenon
+     line 1059 · isabelle
+     line 1095 · isabelle
+     line 1107 · isabelle
+     line 1215 · isabelle
+== NormFoldNorms_proof.tla (sha256 e01f7915c2109343): 688 obligations (trivial 442 · SMT 227 · Zenon 0 · Isabelle 0 · LS4 19 · not proved 0) · 3 results reused · tlapm exit 0 · this run certifies
    SMT queries with an opaque constant under a binder: 8
      line 185 · q-f4768f472d0eee50 · content 98b78b1dce684ed7 · h6fbaa
      line 386 · q-83591004b772dbfc · content 8f26e7299c90c763 · hdf556
@@ -222,13 +222,13 @@ Modules run: 2, of which this run certifies: 2 · SMT queries with an opaque con
 
 3. Names
   renamed copy: 85 modules copied; 2616 identifiers renamed, each to a name of the same length; 550 keyword, standard and module names kept
-== NormFold_proof.tla: SMT 435 (23 with two or more names, at most 8, 164 pairs) · Zenon 6 · Isabelle 9 · LS4 19 (19 with two or more names, at most 17, 325 pairs) · renamed run: each of 1265 obligations by the same route, no difference
+== NormFold_proof.tla: SMT 441 (23 with two or more names, at most 8, 164 pairs) · Zenon 6 · Isabelle 9 · LS4 19 (19 with two or more names, at most 17, 325 pairs) · renamed run: each of 1283 obligations by the same route, no difference
 == NormFoldNorms_proof.tla: SMT 226 (62 with two or more names, at most 8, 206 pairs) · Zenon 0 · Isabelle 0 · LS4 17 (17 with two or more names, at most 14, 347 pairs) · renamed run: each of 688 obligations by the same route, no difference
 
-Modules run: 2 · backend inputs: 712, of which hold two or more names: 121 · pairs of names within an input: 1042, so 0.0010 collisions to expect by accident · modules whose renamed run differs: 0
+Modules run: 2 · backend inputs: 718, of which hold two or more names: 121 · pairs of names within an input: 1042, so 0.0010 collisions to expect by accident · modules whose renamed run differs: 0
 
 4. Capture
-== NormFold_proof.tla: 458 obligations printed normalized, of the 458 sent to a backend · no capture · SANY: parses
+== NormFold_proof.tla: 464 obligations printed normalized, of the 464 sent to a backend · no capture · SANY: parses
 == NormFoldNorms_proof.tla: 243 obligations printed normalized, of the 243 sent to a backend · no capture · SANY: parses
 
-Modules: 2 · obligations sent to a backend: 701, printed normalized: 701 · captures: 0 · modules SANY parses: 2 of 2
+Modules: 2 · obligations sent to a backend: 707, printed normalized: 707 · captures: 0 · modules SANY parses: 2 of 2

@@ -1,5 +1,5 @@
 TOPAK — TLAPS proof results for NormFold.tla: every obligation of NormFold_proof.tla, checked by the prover below
-Modules: NormFold.tla (sha256 715633aff41ac52a) · NormFold_proof.tla (sha256 b68581a041c466a0)
+Modules: NormFold.tla (sha256 83f00af1f1b5eac1) · NormFold_proof.tla (sha256 b3cd778d2bd941c2)
 Prover: tlapm 7824dab (binary sha256 e150fb793fb28592) · backends: Z3 version 4.8.9 - 64 bit · zenon version 0.8.4 [a268] 2017-11-14 · Isabelle2025 · LS4 for PTL · driver: proof-results.sh
 Assumptions: MaxGrantPos == MaxGrant \in Nat \ {0} · MaxRaiseNat == MaxRaise \in Nat · MaxSkipNat == MaxSkip \in Nat · HNat == H \in Nat · LoadCheck == Mut = "M_SHORTH" \/ \A n \in Rows : (HasWindow(n) => H >= Window(n)) /\ (HasDecay(n) => H >= Decay(n))
 Theorems: ShapeAlways · TypeOKAlways · CountedInGrantsAlways · LapseOnlyByTheRowAlways · StandingNeverDroppedAlways · ClosedOnlyByItsRemedyAlways · DispensedOnlyWhereDispensableAlways · NoSelfAttestationAlways · OnePerLabellerAndGrantAlways · StateHoldsNoClaimAlways · HistoryIsBoundedAlways · HorizonLosesNothingAlways · EscalationCountsRaisedAlways · AFlagOnlySubtractsAlways · RemedyStaysOpenAlways · TabooLiftedOnlyBySeatingAlways · AFindingAdmittedStandsAlways · SafeAlways
@@ -30,5 +30,5 @@ Zenon error: exhausted search space without finding a proof
 WARNING: (943,54): 'if' cannot be used in patterns.
 WARNING: (826,54): 'if' cannot be used in patterns.
 WARNING: (838,54): 'if' cannot be used in patterns.
-File "./NormFold_proof.tla", line 1, character 1 to line 1778, character 77:
-[INFO]: All 1265 obligations proved.
+File "./NormFold_proof.tla", line 1, character 1 to line 1794, character 77:
+[INFO]: All 1283 obligations proved.

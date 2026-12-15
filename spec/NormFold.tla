@@ -252,11 +252,12 @@ Flag(n, b, rec, tr) ==
 SameKey(f, n, b) == f.norm = n /\ f.by = b /\ f.g = grant
 
 \* A further record under an entry's norm label, labeller and grant adds no entry. It opens a
-\* closed entry again, as the record it is, and it makes a note's entry a finding's.
+\* closed entry again, as the record it is, and it makes a note's entry a finding's. The two guards
+\* exclude each other: where two guards of a CASE hold, TLA+ does not say which arm is meant.
 Absorb(f, rec, tr) ==
-  CASE f.st = "closed"               -> [f EXCEPT !.rec = rec, !.tr = tr, !.st = "open", !.via = "none"]
-    [] f.rec = "note" /\ rec # "note" -> [f EXCEPT !.rec = rec, !.tr = tr]
-    [] OTHER                         -> [f EXCEPT !.tr = @ \/ tr]
+  CASE f.st = "closed" -> [f EXCEPT !.rec = rec, !.tr = tr, !.st = "open", !.via = "none"]
+    [] f.st # "closed" /\ f.rec = "note" /\ rec # "note" -> [f EXCEPT !.rec = rec, !.tr = tr]
+    [] OTHER -> [f EXCEPT !.tr = @ \/ tr]
 
 Admitted(F, n, b, rec, tr) ==
   CASE Mut = "M_NODEDUP"   -> F \cup {Flag(n, b, rec, tr)}

@@ -48,7 +48,7 @@
 (*                                  nine invariants together                  *)
 (*                                                                            *)
 (* THE HYPOTHESES. Those on Norms are the ones the rows show are needed       *)
-(* (NormFoldNorms-results-2026.12.14.txt): each norm's own property fails     *)
+(* (NormFoldNorms-results-2026.12.15.txt): each norm's own property fails     *)
 (* without it, but EveryBreachIsFlagged, which needs a breach to fail and so  *)
 (* holds by the table too; NoRefusalWithoutABreach fails without              *)
 (* RaiseOnlyBreaches; ATabooBreachBarsTheSeat fails where RaiseEveryBreach    *)
@@ -959,7 +959,7 @@ THEOREM NormSafeWithEveryNorm ==
 
 -----------------------------------------------------------------------------
 (* What a norm's absence admits. The counterexamples are TLC's                *)
-(* (NormFoldNorms-results-2026.12.14.txt); these say which guard is gone.     *)
+(* (NormFoldNorms-results-2026.12.15.txt); these say which guard is gone.     *)
 
 (* Without KeepTheTable a breach that is seen has no guard but the fold's on  *)
 (* the record it makes.                                                       *)
