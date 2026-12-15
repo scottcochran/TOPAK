@@ -1,0 +1,155 @@
+Results of the fold in this directory.
+2026.12.14 · derived/topak-norm-fold-2026.12.14/ · run by the assistant in the session
+
+Why this file exists: ADR-0086 §10 asks for the fold that lifts a seat's norm history, and its R1 said none was
+written. This is what was run over fold.py and what it printed. Nothing here is a result about the reference:
+nothing loads fold.py, and it is not under mechanism/.
+
+Files: fold.py (sha256 5e1dea9821c5949a) · fold_test.py (sha256 e736654721dbbaa6) · conform.py (sha256
+6405c131f98d64c1) · broken.py (sha256 3bde850800febbc4) · policy.py (sha256 7f74c350f71c9f47) · ask.rego (sha256
+a44b4262de7d9312) · module-table.json (sha256 6a4183fca2e0e6f3).
+
+Tools: Python 3.9.6, standard library only. OPA: the image tools/OPA-PIN names, openpolicyagent/opa:1.11.1 by the
+digest of its manifest list, sha256:41d50d7ce620d75506d671d859e5d1f53694427919c5ef28f72df9941eeecc4d, run on an
+arm64 Mac as `opa run --server` on a local port. TLC 2.19 of 08 August 2024, the jar tools/TLA-KIT-PIN names
+(sha256 936a262061c91469), under openjdk 27.0.1.1. The policy is norms.rego (sha256 2ce6bcc3bd7d3275) of
+derived/topak-norm-records-illustration-2026.12.14/, unchanged.
+
+== 1. The policy still compiles, with the question rule beside it ==
+
+$ opa check --strict norms.rego ask.rego
+exit 0
+
+$ opa eval -d norms_load.rego -d module-table.json 'data.illustration.norms_load.errors'
+[]
+
+ask.rego adds no rule: it asks norms.refused once for each of the three actions. module-table.json is the table
+of spec/NormFold.tla written as bundle data, and it passes the illustration's load checks.
+
+== 2. The fold's tests, on the illustration's table ==
+
+Every refusal below is norms.rego's answer on what the fold lifted.
+
+$ python3 fold_test.py
+PASS test_a_closed_entry_is_opened_again_by_a_further_record_in_the_grant
+PASS test_a_closed_entry_opened_again_by_a_note_is_a_note
+PASS test_a_closure_does_not_ask_who_raised_the_flag
+PASS test_a_dispensation_rides_on_a_regrant_and_is_not_counted
+PASS test_a_dispensation_the_row_does_not_allow_refuses_the_regrant
+PASS test_a_flag_closed_past_the_horizon_is_dropped_with_the_closure
+PASS test_a_flag_lapses_by_grants_whatever_the_round_number_does
+PASS test_a_note_then_a_finding_in_one_grant_is_a_finding
+PASS test_a_note_under_a_taboo_row_does_not_mask_the_finding
+PASS test_a_seat_with_no_grant_keeps_nothing
+PASS test_a_strict_row_holds_until_another_seat_supplies_the_evidence
+PASS test_a_table_the_fold_cannot_rely_on_does_not_load
+PASS test_a_taboo_is_lifted_only_by_a_seating
+PASS test_an_action_closes_only_the_flags_of_rows_that_name_it
+PASS test_an_entry_carries_its_record_its_grant_and_its_log_index
+PASS test_between_findings_the_entry_keeps_the_stronger
+PASS test_escalation_counts_the_closed_flags
+PASS test_generated_histories_answer_the_same_with_the_horizon_and_without (6000 steps, 655 of them with an entry dropped)
+PASS test_one_entry_for_each_norm_label_labeller_and_grant
+PASS test_the_remedy_closes_the_flag_and_the_seat_is_admitted_again
+PASS test_the_same_log_gives_the_same_state
+PASS test_the_seats_own_record_and_an_unlabelled_one_are_not_kept
+PASS test_what_no_longer_stands_is_dropped_past_the_horizon_and_what_stands_is_kept
+23/23 passed · 13554 questions asked of the policy
+
+They passed on their first run. The tests were written after the fold, by the same hand.
+
+== 3. The fold and the policy against the module ==
+
+conform.py runs TLC over spec/NormFold.tla at Mut = "none", dumps its state graph, drops the module's ghosts and
+the round number, and compares what is left with a breadth-first search over fold.py in which norms.rego decides
+each admit. A step is (state before, action name, state after).
+
+$ python3 conform.py --jar tools/tla2tools.jar
+NormFold.tla (sha256 715633aff41ac52a) · fold.py (sha256 5e1dea9821c5949a) · norms.rego (sha256 2ce6bcc3bd7d3275) · module-table.json (sha256 6a4183fca2e0e6f3)
+the module, MaxGrant=4 MaxRaise=2 MaxSkip=1 H=2 · Mut=none · TLC Version 2.19 of 08 August 2024 (jar sha256 936a262061c91469): 34845 distinct states and 156162 steps; with the ghosts and the round number dropped, 8785 states and 26952 steps that change one (9 s)
+the program, MaxGrant=4 MaxRaise=2: 8785 states and 26952 steps that change one, of 49796 taken; 8785 questions asked of the policy (7 s)
+states in the module and not the program: 0 · in the program and not the module: 0
+steps in the module and not the program: 0 · in the program and not the module: 0
+→ THE SAME STATES AND STEPS
+
+$ python3 conform.py --jar tools/tla2tools.jar MaxSkip=2
+NormFold.tla (sha256 715633aff41ac52a) · fold.py (sha256 5e1dea9821c5949a) · norms.rego (sha256 2ce6bcc3bd7d3275) · module-table.json (sha256 6a4183fca2e0e6f3)
+the module, MaxGrant=4 MaxRaise=2 MaxSkip=2 H=2 · Mut=none · TLC Version 2.19 of 08 August 2024 (jar sha256 936a262061c91469): 169107 distinct states and 765043 steps; with the ghosts and the round number dropped, 8785 states and 26952 steps that change one (23 s)
+the program, MaxGrant=4 MaxRaise=2: 8785 states and 26952 steps that change one, of 49796 taken; 8785 questions asked of the policy (6 s)
+states in the module and not the program: 0 · in the program and not the module: 0
+steps in the module and not the program: 0 · in the program and not the module: 0
+→ THE SAME STATES AND STEPS
+
+$ python3 conform.py --jar tools/tla2tools.jar MaxGrant=3 MaxRaise=3
+NormFold.tla (sha256 715633aff41ac52a) · fold.py (sha256 5e1dea9821c5949a) · norms.rego (sha256 2ce6bcc3bd7d3275) · module-table.json (sha256 6a4183fca2e0e6f3)
+the module, MaxGrant=3 MaxRaise=3 MaxSkip=1 H=2 · Mut=none · TLC Version 2.19 of 08 August 2024 (jar sha256 936a262061c91469): 223664 distinct states and 1016793 steps; with the ghosts and the round number dropped, 41253 states and 125039 steps that change one (37 s)
+the program, MaxGrant=3 MaxRaise=3: 41253 states and 125039 steps that change one, of 228436 taken; 41253 questions asked of the policy (33 s)
+states in the module and not the program: 0 · in the program and not the module: 0
+steps in the module and not the program: 0 · in the program and not the module: 0
+→ THE SAME STATES AND STEPS
+
+The second run lets the lease's round number skip. The module then has 169,107 states for 34,845, and the same
+8,785 once the round number is dropped: nothing the fold or the rule holds depends on it.
+
+== 4. Six broken copies of the fold ==
+
+$ python3 broken.py --jar tools/tla2tools.jar
+firstkept    ADR-0086 §2 at R1: a further record under an entry's norm label, labeller and grant is dropped.
+             states in the module and not the program: 0 · in the program and not the module: 0 · steps in the module and not the program: 91 · in the program and not the module: 21
+             → NOT THE SAME
+dropatgrant  The horizon is applied only at a grant.
+             states in the module and not the program: 0 · in the program and not the module: 220 · steps in the module and not the program: 190 · in the program and not the module: 592
+             → NOT THE SAME
+closeany     Any effect closes every open flag.
+             states in the module and not the program: 243 · in the program and not the module: 3170 · steps in the module and not the program: 1179 · in the program and not the module: 10681
+             → NOT THE SAME
+selfattest   The bound seat's own report is recorded as evidence.
+             states in the module and not the program: 0 · in the program and not the module: 0 · steps in the module and not the program: 0 · in the program and not the module: 6440
+             → NOT THE SAME
+dispenseany  A Regrant may dispense a standing flag of any row.
+             states in the module and not the program: 0 · in the program and not the module: 5070 · steps in the module and not the program: 0 · in the program and not the module: 17303
+             → NOT THE SAME
+dropall      Every entry older than the horizon is dropped, standing or not.
+             states in the module and not the program: 942 · in the program and not the module: 0 · steps in the module and not the program: 2942 · in the program and not the module: 425
+             → NOT THE SAME
+6 of 6 broken copies are not the same as the module
+
+conform.py first compared states only. That version passed firstkept and selfattest: each reaches exactly the
+module's states, by steps the module does not take. It compares steps since.
+
+== 5. What writing and running it found ==
+
+Against ADR-0086 at R1. The first two were found by the module and are in spec/NormFold-results-2026.12.14.txt as
+mutations; the fold has them as the module does.
+
+a. A further record under an entry's norm label, labeller and grant was dropped (§2). A watcher that noted a
+   suspicion and then found it, in one grant, was left with the note, at level 1. A seat that made its remedy
+   was free of the row for the rest of the grant, whatever it did. Here the further record adds no entry and is
+   not lost: it opens a closed entry again, as the record it is, and otherwise the entry keeps the stronger of
+   the two records.
+b. §7 did not say when the horizon is applied. Applied only at a grant, a flag closed past the horizon is kept
+   until the next grant. Here it is applied at a closure too.
+c. §1 said the fold reads three fields of the table. It reads five and the horizon: `binds`, to know that a row
+   is this seat's; `remedy`; `dispensable`; `decay`; and `strict.evidence`, to say which row a piece of evidence
+   answers.
+d. §2 did not say what the fold does with a record whose norm label the table does not hold for the seat's kind.
+   Here it keeps nothing: with no row it could not tell whether the entry stands, and would keep it for ever.
+e. Between two findings by one labeller in one grant, R1 did not say which confidence the entry carries. Here the
+   entry keeps the stronger: no confidence over any, and the higher of two.
+f. A dispensation names a flag, and R1 did not say by what. Here by its norm label, its labeller and its grant,
+   which §2 makes unique.
+g. §7's load check is stricter than the rules need. The module holds at a horizon one below it (M_SHORTH at
+   H = 1): a rule reads no entry older than the longest window less one, and a decay asks nothing of the
+   horizon. The check is kept as §7 has it.
+
+== 6. Not shown ==
+
+- Anything about the reference. fold.py is Python, it is not in `apply`, it holds one seat, and no replica runs
+  it.
+- Anything the module does not model: a confidence (a test here, no state of the module), a second seat kind, a
+  row that binds another kind, an unlabelled record. For those there are fold_test.py's cases and nothing else.
+- Another table. conform.py runs the module's table, and fold_test.py the illustration's.
+- The arguments of a step. conform.py compares a step's two states and its action's name.
+- Anything past the bounds: four grants and two records, or three and three.
+- Independence. One hand wrote the records, the policy, the module, the fold, the tests and the comparison, in
+  one day.

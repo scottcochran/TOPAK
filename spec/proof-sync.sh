@@ -56,6 +56,8 @@ for bf in "$here"/*.tla; do
     Lease)          why="frozen and superseded by Lease_A1, which is proved; its invariants are Lease_A1's at rungs 0..2" ;;
     Mechanism)      why="a trace replay, not a transition system with invariants; its target is the refinement (T-0045-28)" ;;
     ConfinementRefinement) why="predicates over Mechanism's replayed trace states, checked on every trace; no Spec of its own (T-0045-28, stage one)" ;;
+    NormFold)       why="checked in TLC only; ADR-0086 is Proposed, and its section 10 and open obligations name the proof as owed before it is ratified" ;;
+    NormFoldNorms)  why="extends NormFold in the form of gov-tla's GovernmentNorms: its rows run each property with a norm and without it, in TLC; its proof, each norm a hypothesis, is owed with NormFold's (ADR-0086, Proposed)" ;;
     Paxos)          why="an operational model of the reference's replica, written to be replayed against it (PaxosTrace) and checked in TLC; the safety argument is Voting's (ToO §11.3), which is not written as a module, and this one would refine it" ;;
     PaxosTrace)     why="a trace replay over Paxos's operators, not a transition system with invariants of its own" ;;
     *)              why="NO REASON RECORDED: write the proof or add the reason here"; status=1 ;;

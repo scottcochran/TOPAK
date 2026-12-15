@@ -1,0 +1,30 @@
+TOPAK — NormFold.tla (ADR-0086 §10 and ADR-0085 §9, Proposed), TLC results at three records 2026.12.14
+Module: NormFold.tla (sha256 715633aff41ac52a) · TLC Version 2.19 of 08 August 2024 (jar sha256 936a262061c91469) · openjdk version "27.0.1.1" 2026-11-17
+Runner: live-gen-results.sh (sha256 b4d8857ad6fb6081) · rows: NormFold-larger-rows.txt (sha256 7c79458af87d1adb) · MaxGrant = 4 · MaxRaise = 2 · MaxSkip = 1 · H = 2 unless the row says otherwise · TLC -workers 1 -fp 0, with -deadlock except on a DEADLOCK row
+expected: none: at three records the fifteen invariants (Safe) and the action property AFindingAdmittedStands HOLD.
+
+=== s-none-three · Mut=none · MaxGrant=4 MaxRaise=3 MaxSkip=1 H=2 · SPECIFICATION Spec · INVARIANT Safe
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 1.3E-7
+  based on the actual fingerprints:  val = 2.4E-7
+3662299 states generated, 828802 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 10.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 21 and the 95th percentile is 3).
+Finished in 10min 01s at (2026-12-14 21:57:39)
+→ HOLDS (expected HOLDS: as expected) · 828802 distinct states (expected 828802: as expected)
+
+=== p-none-stands-three · Mut=none · MaxGrant=4 MaxRaise=3 MaxSkip=1 H=2 · SPECIFICATION Spec · PROPERTY AFindingAdmittedStands
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 1.3E-7
+  based on the actual fingerprints:  val = 2.4E-7
+3662299 states generated, 828802 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 10.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 21 and the 95th percentile is 3).
+Finished in 52s at (2026-12-14 21:58:32)
+→ HOLDS (expected HOLDS: as expected)
+
+Rows: 2 · as expected: 2 · not as expected: none · ERROR: none
