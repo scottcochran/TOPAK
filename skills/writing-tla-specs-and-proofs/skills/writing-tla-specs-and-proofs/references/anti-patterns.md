@@ -222,6 +222,16 @@ step was oversized. Caught by: the certified run, where the checked solver
 is weaker than the default. Fix: split by clause, by field or by action;
 state the case split; name the `LET` parts.
 
+### A proof run under `nohup`
+
+Harmful because tlapm stops a timed-out backend with SIGHUP, which `nohup`
+makes every child ignore: the backends that should have stopped pile up
+until memory runs out, and the run and whatever else the machine was doing
+are lost. Caught by: a growing count of `poly`, `zenon` or solver
+processes; nothing in tlapm's output says so. Fix: a background mode,
+`tmux`, or `& disown`, as in
+[prover-habits.md](prover-habits.md#long-runs-never-under-nohup).
+
 ## Evidence and vocabulary
 
 ### "Proved" of a TLC result, "holds" of running code

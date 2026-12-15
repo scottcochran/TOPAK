@@ -270,6 +270,12 @@ exit status matter; a backend's failure line is noise when another backend
 closed the obligation. `scripts/proof_results.py <Module>` runs exactly
 this, with a throwaway cache directory.
 
+Never start a proof run, or a script that makes one, under `nohup`. tlapm
+stops timed-out backends with SIGHUP, which `nohup` makes them ignore, so
+they pile up until memory runs out. Use a background mode, `tmux` or
+`& disown`, and run no TLC beside a long proof run; see
+[prover-habits.md](references/prover-habits.md#long-runs-never-under-nohup).
+
 Proof structure, the patterns and the prover's habits in
 [proof-style.md](references/proof-style.md) and
 [prover-habits.md](references/prover-habits.md).
@@ -366,6 +372,7 @@ documentation, not as prover weakness.
 | "Checked" for TLC at constants, "proved" for the prover under named hypotheses, "sampled" for simulation | each word names what bounds the claim | review of every record that uses them |
 | A module cited by digest is frozen; change it as a successor module with its own proof in the same commit | evidence cites the digest; the proof follows the text | sync script: `STALE` |
 | `tlapm --cleanfp --strict`; read only the final count and exit status | fingerprints hide stale results; a backend's failure line is noise when another closed it | run script exit status |
+| Long proof runs in a background mode, `tmux` or `& disown`, never `nohup`; no TLC beside them | tlapm stops timed-out backends with SIGHUP, which `nohup` makes them ignore | the SIGHUP check in [prover-habits.md](references/prover-habits.md#long-runs-never-under-nohup) |
 | Flip one hypothesis and watch the proof fail before generating results | a proof that survives proves the wrong thing | scratch run, not committed |
 | Fairness as `WF`/`SF` on actions of `Next`, named for whose obligation it is, a row that drops each, a `NoBehaviour` row that is violated | a state condition is not machine-closed and can leave an empty spec under which everything holds | liveness rows |
 | A well-formedness assumption on constants is a named `ASSUME` in the module; a space-cutting bound stays in the run script | TLC checks the first against the config and the proof cites it; the second would narrow the theorem for nothing | theorem statement; the prover ignores an unnamed `ASSUME` |
@@ -393,6 +400,7 @@ Each row's rationale, with the anti-pattern it prevents, in
 | "The proof compiled, skip the flip test" | A proof that still proves with a hypothesis flipped to the mutation it excludes is proving something the mutation does not break. It takes one scratch run. |
 | "The property holds in every state by definition, no need to state it as a property" | Then prove it as a state lemma and lift it with `PTL`. An `ENABLED` invariant proved this way is the strongest form a "the mechanism never gates this" claim can take. |
 | "A longer timeout will get the last obligation through" | It rarely does. Split the step by field or by action, give the case split explicitly ("an old member, or the new one"), or name the parts of a large `LET`. Each failure so far was a real gap or an oversized step. |
+| "It's a long run, so start it with `nohup`" | `nohup` disables the signal tlapm uses to stop backends that time out. They pile up and can take the machine down, and the run with it. |
 | "`-deadlock` is on, so a stall would have been caught" | Modules with always-enabled actions never deadlock; a Thinker stalled for good is a livelock, which only a leads-to property sees. Audit the flag and state liveness where the design claims progress. |
 
 ## References
