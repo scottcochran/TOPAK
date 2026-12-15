@@ -1,0 +1,34 @@
+TOPAK — TLAPS proof results for NormFold.tla: every obligation of NormFold_proof.tla, checked by the prover below
+Modules: NormFold.tla (sha256 715633aff41ac52a) · NormFold_proof.tla (sha256 b68581a041c466a0)
+Prover: tlapm 7824dab (binary sha256 e150fb793fb28592) · backends: Z3 version 4.8.9 - 64 bit · zenon version 0.8.4 [a268] 2017-11-14 · Isabelle2025 · LS4 for PTL · driver: proof-results.sh
+Assumptions: MaxGrantPos == MaxGrant \in Nat \ {0} · MaxRaiseNat == MaxRaise \in Nat · MaxSkipNat == MaxSkip \in Nat · HNat == H \in Nat · LoadCheck == Mut = "M_SHORTH" \/ \A n \in Rows : (HasWindow(n) => H >= Window(n)) /\ (HasDecay(n) => H >= Decay(n))
+Theorems: ShapeAlways · TypeOKAlways · CountedInGrantsAlways · LapseOnlyByTheRowAlways · StandingNeverDroppedAlways · ClosedOnlyByItsRemedyAlways · DispensedOnlyWhereDispensableAlways · NoSelfAttestationAlways · OnePerLabellerAndGrantAlways · StateHoldsNoClaimAlways · HistoryIsBoundedAlways · HorizonLosesNothingAlways · EscalationCountsRaisedAlways · AFlagOnlySubtractsAlways · RemedyStaysOpenAlways · TabooLiftedOnlyBySeatingAlways · AFindingAdmittedStandsAlways · SafeAlways
+Lemmas: HAtLeastTwo · StandingIs · CloseOnIs · DispenseInIs · AdmittedIs · KeepIs · AbsorbFacts · ClFacts · DspFacts · TypeInit · TypeNext · RaiseIs · StepIs · ImageFinite · SubsetFinite · KeepFinite · FinNext · RelANext · RndNext · CurNext · ShapeInit · ShapeNext · ClNotStanding · StandMono · RelBNext · RelBAlways · TOpenNext · CountedInGrantsState · LapseOnlyByTheRowState · RemedyStaysOpenState · CountedSub · EscMono · LevelRange · LevelMono · AFlagOnlySubtractsState · StandingNeverDroppedState · TabooEntryBars · TabooState · HorizonState · EscalationState · InjImageCard · NoClaimState · ClosedNext · DispensedNext · NoSelfNext · HBIs · HBNext · OnePerNext · RaiseStands · StandsNext · MutRoundField · MutTabooLapse · MutDropAll · MutNoDrop · MutDropAtGrant · MutShortH · MutCloseAny · MutDispenseAny · MutHonourAny · MutSelfAttest · MutOracle · MutNoDedup · MutFirstKept · MutStandingCount · MutAnyRemedy · MutRefuseAll
+A proved obligation is a theorem of the module under its assumptions and the hypotheses the statement names; the prover, not the constants, bounds the claim. Mutations and witnesses are behaviours and stay with TLC.
+
+WARNING: (749,54): 'if' cannot be used in patterns.
+WARNING: (804,54): 'if' cannot be used in patterns.
+WARNING: (859,54): 'if' cannot be used in patterns.
+WARNING: (914,54): 'if' cannot be used in patterns.
+WARNING: (657,54): 'if' cannot be used in patterns.
+WARNING: (703,54): 'if' cannot be used in patterns.
+WARNING: (789,54): 'if' cannot be used in patterns.
+WARNING: (789,54): 'and' cannot be used in patterns.
+WARNING: (789,54): 'if' cannot be used in patterns.
+WARNING: (874,54): 'if' cannot be used in patterns.
+WARNING: (874,54): 'and' cannot be used in patterns.
+WARNING: (874,54): 'if' cannot be used in patterns.
+WARNING: (977,54): 'and' cannot be used in patterns.
+WARNING: (977,54): 'and' cannot be used in patterns.
+WARNING: (977,54): 'if' cannot be used in patterns.
+WARNING: (1054,54): 'and' cannot be used in patterns.
+WARNING: (1054,54): 'and' cannot be used in patterns.
+WARNING: (1054,54): 'if' cannot be used in patterns.
+Zenon error: exhausted search space without finding a proof
+Zenon error: exhausted search space without finding a proof
+Zenon error: exhausted search space without finding a proof
+WARNING: (943,54): 'if' cannot be used in patterns.
+WARNING: (826,54): 'if' cannot be used in patterns.
+WARNING: (838,54): 'if' cannot be used in patterns.
+File "./NormFold_proof.tla", line 1, character 1 to line 1778, character 77:
+[INFO]: All 1265 obligations proved.
