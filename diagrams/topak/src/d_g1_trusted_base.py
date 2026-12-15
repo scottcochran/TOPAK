@@ -1,8 +1,12 @@
-"""G1 — The trusted base: the admission rule, three classes and a refusal, and all thirty-seven rows (ADR-0045)."""
+"""G1 — The trusted base: the admission rule, three classes and a refusal, and all thirty-seven rows (ADR-0045).
+
+Amended 2026.12.15, with the family's pin, for ADR-0045 A7, pending with ADR-0046 A4: the subtitle and the paragraph on
+T-0045-31 say what it would add. No row changes: an entry that is pending is not applied. The footer carries
+lib.AMENDED_1215B."""
 import pathlib
 import re
 
-from lib import strip_external, Canvas, AMENDED_G12, linked
+from lib import strip_external, Canvas, AMENDED_1215B, linked
 
 ID, SLUG = "G1", "trusted-base"
 RECORDS = ('ADR-0045',)   # the records this diagram draws in full: a name of one opens it
@@ -113,11 +117,12 @@ def build():
                "instance that both unsound cases are reported upstream; A5 (pending, with ADR-0057) is not applied; "
                "no row changed, and Annex A holds thirty-seven rows at G12 (G12 §2.6). Since G12: A6 (pending, with "
                "ADR-0080, Proposed) is not applied; it would add two rows, and its note is drawn at the end of "
-               "\u201cNot rows, and why\u201d. "
+               "\u201cNot rows, and why\u201d. A7 (pending, with ADR-0046 A4, pending) is not applied; it would record a "
+               "third unsound case against T-0045-31. "
                "Tables below are drawn in full from the record; where the reference has moved past Annex B "
                "(G10 §2.6, item 89), the row's note says so.",
                3600, "ADR-0045 §1–§9, Findings 1–7, Annex A, Annex B, History (R1–R6, B22, B23, B24, B25, B27, B28, "
-               "B29, B30, A1, A2, B34, B36, A3, E1, B37, A4, B39, A5 and A6 pending); ADR-0046 §1–§3 (B25), A1 (B28), A2 (B37), "
+               "B29, B30, A1, A2, B34, B36, A3, E1, B37, A4, B39, A5, A6 and A7 pending); ADR-0046 §1–§3 (B25), A1 (B28), A2 (B37), "
                "A3 (B39); ADR-0033 A19, A20, B40 (Batch 40, 2026.11.17); ADR-0054 R7 and ADR-0055 R3 (Proposed); "
                "ADR-0056 §8 (Proposed); ADR-0076 §9, Annex B (Proposed); "
                "ADR-0015 (authority "
@@ -132,7 +137,7 @@ def build():
                "spec/Workflow-proof-results-2026.11.11.txt; spec/Mesh-proof-results-2026.11.11.txt; "
                "spec/premise-routes-results-2026.11.03.txt (B39); "
                "spec/theorem-premise-binding.md (BASE paragraph; 43 rows, revised 2026.10.06); ADR-0053 §3 (Batch 36)")
-    c.note = AMENDED_G12
+    c.note = AMENDED_1215B
     X0, X1 = c.x0, c.x1
     y = c.y
 
@@ -493,7 +498,9 @@ def build():
         "has both and that no result a record cites rests on either. **Since B39** (A4, ADR-0046 A3) the note ends "
         "with both cases reported upstream (`tlapm` #309 and #310, 2026.10.18); at G12 #309 is closed by #314 and "
         "#310's collisions fixed by #339, #310 open, both fixes in `ff40755`, and the pin still names `7824dab` "
-        "(G12 §2.6).",
+        "(G12 §2.6). [[amber|A7, pending]] (2026.12.15), would name a third: a `CASE` with two true guards, whose first "
+        "true arm reaches the solver where TLA+ leaves the choice open. No result in the 39 proof modules rests on it; it "
+        "is fixed upstream (`tlapm` #304, by #308), and so are others that are not read against the proofs.",
         "**T-0045-5** drops \"Proposed\" with ADR-0005's ratification (B27); its class is unchanged.",
         "**Annex B's confinement rows follow the launcher** (B29, ADR-0033 A7): rung 1 real, filling T-0045-19 and 20; "
         "rung 3 SIMULATED under test keys standing in for 16 and 17; rung 2 a seam. The declaration template "

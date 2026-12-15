@@ -59,7 +59,12 @@ ADR-0085 and ADR-0086, all Proposed, on the norm hierarchy, drawn as a band of t
 with the counts of 2026.12.15 (`COUNTS_1215`, `INDEX_COUNTS_1215`) and each one's header beside it. None has drafted an
 entry on another record, so the pending count is unchanged. What the diagram says of Batch 42 stays as drawn, and its
 counts are now read at that batch's commit (lib.PIN_B42); what it says of the three new records is compared with the
-files at the pin (`_check`)."""
+files at the pin (`_check`).
+
+Amended 2026.12.15 again, with the family's pin, for the prover's third unsound case (pull request #176): ADR-0046 A4,
+drafted that day, and ADR-0045 A7, which depends on it. Neither depends on a Proposed record, so the count of pending
+amendments is unchanged; the two tiles mark them pending (`ALONE_1208`), and the counts card says so. ADR-0086 is at
+R5, which changes no rule of it. The footer carries lib.AMENDED_1215B."""
 import math
 import re
 
@@ -168,10 +173,11 @@ R = {
          "Drafted by the assistant"),
     45: ("The trusted base is declared row by row", "accepted", "C2, C4", "0015, 0023, 0025, 0029, 0031, 0034",
          "A1, A2 (B34); B36: thirty-seven rows; A3, E1 (B37): T-0045-31's two unsound cases; A4 (B39): both reported "
-         "upstream; [[amber|A5, A6 pending]] (0057, 0080)"),
+         "upstream; [[amber|A5, A6 pending]] (0057, 0080); [[amber|A7 pending]] (0046 A4): a third case"),
     46: ("The formal layer's method is declared: TLC checks, TLAPS proves, the prover is a trusted-base row",
          "accepted", "C2, C4", "0023, 0026, 0029, 0045", "E2, A1 (B28): certified configuration; A2, E3, E4 (B37): "
-         "two unsound cases; A3 (B39, C4): the upstream report made, tlapm #309, #310"),
+         "two unsound cases; A3 (B39, C4): the upstream report made, tlapm #309, #310; [[amber|A4 pending]]: a third "
+         "case, and a scan for it"),
     47: ("The Listener labels what it delivers: a label on every item, a handle for what is suppressed", "accepted",
          "C4; C2 for §3", "0007, 0030, 0037, 0040, 0041, 0042, 0043, 0044", "Batch 34; [[amber|A1 pending]] (0054): "
          "the workflow's attributes"),
@@ -323,7 +329,7 @@ R = {
          "properties checked (R2) and proved (R3, R4) in 0086's modules; C4 left to ratification"),
     86: ("A seat's norm history reaches the bundle as attributes the mechanism folds and counts in the seat's grants; "
          "a flag is closed, lapsed or lifted only as its row says", "proposed", "C1", "0007, 0030, 0031, 0047, 0050",
-         "Drafted 12.14, after G12; R1–R4; Archetype; `NormFold.tla` (corrected, R4) and `NormFoldNorms.tla` checked and "
+         "Drafted 12.14, after G12; R1–R5; Archetype; `NormFold.tla` (corrected, R4) and `NormFoldNorms.tla` checked and "
          "proved, 1,283 and 688 obligations (R4); the reference unchanged; C3 and C4 left to ratification"),
 }
 
@@ -434,7 +440,9 @@ INPLACE_1202 = {
 }
 # amendments pending on accepted records that stand alone, dependent on no Proposed record (the record's Pending line
 # and its History row): record, amendment, how the Pending line names it
-ALONE_1208 = []        # none since Batch 41: ADR-0033 A21 and A22 and ADR-0037 A7 were the three
+# none from Batch 41, which ratified the three of 2026.12.08 and 12.09 (ADR-0033 A21 and A22, ADR-0037 A7), to 2026.12.15
+ALONE_1208 = [(46, "A4", "**A4**, drafted 2026.12.15: a third known unsound case in the prover's translation"),
+              (45, "A7", "**A7**, drafted 2026.12.15, dependent on ADR-0046 A4 (pending)")]
 # Batch 41 (2026.12.14): record, the amendments it ratified there, the kind of its B41 row
 BATCH_41 = {33: (("A21", "A22"), "Ratification"), 37: (("A7",), "Ratification (dependent entry)")}
 # Batch 42 (2026.12.14): the two records it ratified, whole, each with the revision it was ratified at and how its B42
@@ -462,7 +470,7 @@ OWED_1202 = {
 }
 # the last R row of each record's History: the four, and the six older Proposed records revised since 2026.11.17
 LAST_R = {35: "R10", 51: "R5", 54: "R8", 55: "R4", 69: "R8", 77: "R2", 78: "R11", 79: "R5", 80: "R6", 81: "R4",
-          82: "R4", 83: "R2", 85: "R4", 86: "R4"}      # ADR-0084 has no R row: it is as first drafted
+          82: "R4", 83: "R2", 85: "R4", 86: "R5"}      # ADR-0084 has no R row: it is as first drafted
 REVISED_SINCE_G12 = (35, 51, 54, 55, 69, 77)    # Proposed records drawn at G12 whose files differ at this pin
 # counts: as stated of G12 with Batch 40 (read at lib.PIN_G12), as they were on 2026.12.02 (read at lib.PIN_1202),
 # as they were on 2026.12.04 (recorded then, at that day's pin), as Batch 42 left them (read at lib.PIN_B42), and as they
@@ -878,8 +886,9 @@ def build():
                "Amended 2026.12.15 from: decisions/README.md (the rows for ADR-0084 to ADR-0086, and its counts); the "
                "title, Status, Status note, Pending, Deployment position, Depends on, Companions, Relates to and Carries "
                "a debt against lines and the History rows of ADR-0084 to ADR-0086, and ADR-0086 §10; the Status and "
-               f"Pending lines and the History rows of every record at {lib.PIN_LINKS[:7]}")
-    c.note = lib.AMENDED_1215
+               f"Pending lines and the History rows of every record at {lib.PIN_LINKS[:7]}, ADR-0046 A4 and ADR-0045 A7 "
+               "among them")
+    c.note = lib.AMENDED_1215B
     X0 = c.x0
     tw, ig, rp = 330, 20, 22       # tile width, inner gap, region padding
     rgap, band_gap = 60, 110
@@ -1269,7 +1278,9 @@ def on_1215_block(c, lx, ly, gw):
         "**One index row names a criterion**: ADR-0086's, C1, \"on the drafter's reading\", for the dispensation of its "
         "§5. Whether C4 attaches to each of the three, and C3 to ADR-0086, is left to ratification.",
         f"**{n['pending']} amendments pending**, the same {o['pending']}: no Pending line names any of the three, and "
-        "no History row is a revision dependent on one (every record at the pin).",
+        "no History row is a revision dependent on one (every record at the pin). **Two more entries are pending and not "
+        "in that count**, which is of those that depend on a Proposed record: [[amber|ADR-0046 A4]], a third unsound "
+        "case in the prover and a scan for it, and [[amber|ADR-0045 A7]], which depends on it (2026.12.15).",
         "**What is checked and proved is the modules, not code.** `NormFold.tla` and `NormFoldNorms.tla` state ADR-0086's fold "
         f"and the norms it rests on; TLC checks both and TLAPS proves both, {PROOFS_1215['NormFold']} and "
         f"{PROOFS_1215['NormFoldNorms']} obligations, again since one step of the fold was corrected (R4). ADR-0084 has no module, two of ADR-0085's five properties "

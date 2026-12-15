@@ -1,11 +1,15 @@
 """H6 — A certified proof: every obligation of a proof module accounted for by the route that closed it (ADR-0046 E2,
 A1; spec/proof-certification.md). The per-module table is read from the certified results files themselves, and the
-two trusted-base rows from ADR-0045, so neither can drift from the record."""
+two trusted-base rows from ADR-0045, so neither can drift from the record.
+
+Amended 2026.12.15, with the family's pin, for the prover's third unsound case, which spec/proof-certification.md §8 now
+describes and ADR-0046 A4 (pending) would record: the subtitle, the rule of §10 and the open item of §12 say so. The
+counts stay as drawn, at G12. The footer carries lib.AMENDED_1215B."""
 import hashlib
 import pathlib
 import re
 
-from lib import AMENDED_G12, Canvas, strip_external
+from lib import AMENDED_1215B, Canvas, strip_external
 
 ID, SLUG = "H6", "proof-certification"
 RECORDS = ('ADR-0046',)   # the records this diagram draws in full: a name of one opens it
@@ -163,13 +167,15 @@ def build():
                "is closed by the prover's normalization, by a checked proof, or by LS4. **A certified proof is not a "
                "verified one** (G12 §8): the prover's translation is **known to be unsound in two ways**, both reported "
                "upstream (ADR-0046 A3, Batch 39) and both fixed upstream in part, and **the pin has both**; a certified "
-               "proof is checked against the query, not the obligation (ADR-0046 A2, Batch 37). None of it is a claim "
+               "proof is checked against the query, not the obligation (ADR-0046 A2, Batch 37). [[amber|A third case is "
+               "pending]] (ADR-0046 A4, 2026.12.15): a `CASE` with two true guards. None of it is a claim "
                "about the running reference (T-0045-28). **Beside it, since Batch 36**: fifteen of these modules' "
                "theorems proved again in Lean, of re-encodings, with the temporal step a kernel-checked induction and "
                "no SMT solver; the three that do not certify among them (ADR-0053; H7). The Lean route is unchanged "
                "at G12 (§2.9).",
                3200,
-               "spec/proof-certification.md §1–§12 (DRAFT, 2026.10.04; 554cdf28a6221258 as amended to 2026.11.03); "
+               "spec/proof-certification.md §1–§12 (DRAFT, 2026.10.04; 554cdf28a6221258 as amended to 2026.11.03), and its §8, §10 "
+               "and §12 as amended 2026.12.15; ADR-0046 A4 (pending); spec/proof-scan-results-2026.12.15b.txt; "
                "spec/proof-cert.sh (315fa3d07b7a42de); spec/smt-checked (bb86642633822ae5); spec/smt-checked-selftest.sh; "
                "the thirty-four spec/*-proof-cert-results-*.txt files (2026.10.04 to 2026.11.11), read at build time, "
                "and the ten spec/*-proof-results-2026.11.1*.txt headers; "
@@ -183,7 +189,7 @@ def build():
                "(Proposed); G10 §1 (Batch 28), §3 (results 9; \"What these checks are\"), §5, §7 item 73; G11 §2.9, §3, "
                "§7 items 74, 104, §8; G12 §1.1, §2.6, §2.9, §3, §7 items 73, 74, 101, 104, 107, 112, 117, §8, §9; "
                "ToO rev 16 §5.5, §7.9, §11.3")
-    c.note = AMENDED_G12
+    c.note = AMENDED_1215B
     X0, X1 = c.x0, c.x1
     W = X1 - X0
     y = c.y
@@ -621,7 +627,9 @@ def build():
         "**Write to the prover's known defects** (§10, 2026.10.07 and 2026.10.08): an untranslated term behind a hidden "
         "definition; no definition expanded at an argument that names one of its bound variables; and the scan, "
         "`spec/proof-scan.sh`, run on every new proof module (ADR-0046 A2; G11 §5). Three scan files cover the "
-        "thirty-four; none finds a capture and no renamed run differs (G12 §2.9).",
+        "thirty-four; none finds a capture and no renamed run differs (G12 §2.9). **Since 2026.12.15**, no two guards of "
+        "a `CASE` hold together; the scan's fifth section lists each `CASE` it cannot see to keep that, three of 49, and "
+        "runs the proofs that reach one again with the choice left open: none of the 39 proof modules rests on an order.",
     ]
     p12 = [
         "**LS4.** No route checks a temporal step. The steps are few and of one shape; a small fixed lemma library "
@@ -633,7 +641,10 @@ def build():
         "name. No check detects the first, and one is owed; the scan's renamed run checks the second by a second "
         "naming, not a proof (G11 item 104). **Reported upstream** 2026.10.18 as tlaplus/tlapm#309 and #310 (ADR-0046 "
         "A3, B39); upstream closed #309 by #314 and fixed #310's collisions by #339, both in `ff40755`, which only "
-        "ADR-0077 (Proposed) records; **the pin has both** (G12 §2.6, item 104).",
+        "ADR-0077 (Proposed) records; **the pin has both** (G12 §2.6, item 104). [[amber|A third, pending]] (ADR-0046 A4, "
+        "2026.12.15): a `CASE` with two true guards reaches the solver as the first of them. From it and Isabelle's "
+        "reading, which has the choice, a module proves `FALSE` and certifies (`spec/defects/CaseOverlap.tla`). Fixed "
+        "upstream by #308, in `ff40755`. **Owed**: upstream's other soundness fixes, read against the proofs here.",
         "**One solver, one version.** cvc5 1.4.0 is pinned by digest because the floor pins it. A newer cvc5 may prove "
         "the six obligations that fail, and would be a different certification.",
         "**The three modules that do not certify** (section 4). Still uncertified here; also proved in Lean of a "
