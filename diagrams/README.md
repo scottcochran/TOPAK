@@ -675,6 +675,13 @@ Python 3.9, and runs with `PYTHONHASHSEED` `0` and `1` give the same bytes. `che
 reports 94 files, 762 headings linked and no file failing. The new rows and cards of H1, H12 and H13 were looked at in
 the light theme.
 
+The release is the tag `diagrams-v0.17.0` on `59a9f38`, the merge of pull request #182, from run 49932983646: 85 SVGs
+with `pins.json` and `SHA256SUMS`. Checked after the release, on 2026.12.16: all 86 lines of `SHA256SUMS` verify, every
+SVG is byte for byte the tree's at the tag, `pins.json` names the tag and `PIN_LINKS` `717d78b`, and the Pages site names
+the tag, serves the same `pins.json` and serves 85 diagrams, each of them byte for byte the release's. The tree at
+`59a9f38` is that of `d254482`, on which the checks above were run. H1, H12 and H13 as amended were not looked at in the
+dark theme, as the release's message says.
+
 | Id | Diagram | What it shows |
 |---|---|---|
 | **A · Orientation** | | |
