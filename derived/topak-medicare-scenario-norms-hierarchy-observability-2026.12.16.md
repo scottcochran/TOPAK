@@ -275,7 +275,7 @@ that waited on validation. Against: ADR-0080 §1.
 
 ## 7. What was not checked
 
-- **No source was fetched again.** The facts are the entry's, read on 2026-12-16; the entry lists them and what it
+- **No source was fetched again.** The facts are the entry's, read on 2026.12.16; the entry lists them and what it
   could not read.
 - **No module was written or run.** The rule of §4.1 is read from ADR-0039 and ADR-0053's History row, not from a
   run of `CouplingModel.lean`.

@@ -35,7 +35,7 @@ uv run --script scenarios.py index
 
 ## Sources
 
-Read on 2026-12-16. The primary sources are the Department of the Prime Minister and Cabinet's *Rapid Review into
+Read on 2026.12.16. The primary sources are the Department of the Prime Minister and Cabinet's *Rapid Review into
 Australian Government arrangements for an AI-driven cyber incident* (November 2026; read in full from its PDF,
 SHA-256 `e1e6d142ee5f9c33ea47574b0db3c9146391019abda58fbe53093bc96546ce48`, not held in the tree), the Prime
 Minister's press conferences of 24 September and 10 November 2026, and OpenAI's statement of 28 September 2026 with
