@@ -33,7 +33,7 @@ hand-assembled TLC output with a dated name and never change; the two generators
 | `Coupling_live.tla` | ADR-0039 §2; A12 (Theory of Operation §13); the liveness plan, Tier 1 item 1 (CR-37). Extends `Coupling.tla` without editing it: four leads-to properties, under fairness on the Observer's actions (A12), on the Thinker's `Admit` and on the grants, and two liveness mutations | `live-gen-results.sh` with `Coupling_live-rows.txt` | `Coupling_live-results-2026.10.07.txt` | none yet |
 | `Emergency_live.tla` | ADR-0039 A2; ADR-0052 §9 (provisional, B34); the liveness plan, Tier 0. Extends `Emergency.tla` without editing it: the emergency call split into its admit and its refusal, two `ENABLED` invariants, two mutations | `live-gen-results.sh` with `Emergency_live-rows.txt` | `Emergency_live-results-2026.10.07.txt` | none yet |
 | every module a `-deadlock` script checks, unmutated, at its results files' constants (`Operators` at two operators only) | the liveness plan's note on TLC's `-deadlock` flag ("Why it's worth the cost") | `deadlock-audit.sh` | `deadlock-audit-results-2026.10.07.txt`, `-2026.11.10.txt`, `-2026.11.20.txt`, `-2026.11.20-larger.txt`, `-2026.11.20-A1.txt` | none yet |
-| `defects/*.tla`: the thirteen listings of `proof-certification.md` §8 as files, twelve prover modules and the TLC model `BinderDefectTLC.tla` | ADR-0046 A2; ADR-0045 A3 (the prover's two unsound cases, Batch 37). The reproductions ADR-0046's ratification condition ran from the document, as files; reported upstream 2026.10.18 as tlaplus/tlapm#309 and #310 (ADR-0046 A3, ADR-0045 A4, Batch 39) | `defects/defects-run.sh`, from `spec/` | `defects/defects-results-2026.10.22.txt` | none; §8's text is the record |
+| `defects/*.tla`: the fourteen listings of `proof-certification.md` §8 as files, thirteen prover modules and the TLC model `BinderDefectTLC.tla` | ADR-0046 A2; ADR-0045 A3 (the prover's two unsound cases, Batch 37). The reproductions ADR-0046's ratification condition ran from the document, as files; reported upstream 2026.10.18 as tlaplus/tlapm#309 and #310 (ADR-0046 A3, ADR-0045 A4, Batch 39) | `defects/defects-run.sh`, from `spec/` | `defects/defects-results-2026.10.22.txt`; with `CaseOverlap`, `defects/defects-results-2026.12.15.txt` | none; §8's text is the record |
 | `Workflow.tla` | ADR-0054 §12 (Proposed) | `workflow-run.sh`; `workflow-gen-results.sh` with `Workflow-rows.txt` | `Workflow-results-2026.10.08.txt` | ADR-0054 |
 | `Workflow_A1.tla` | ADR-0054 §9 (Proposed), a draft the record does not yet carry. Successor to `Workflow.tla`: a fenced epoch fails the workflow, the property `FenceFailsWorkflow` (over `ENABLED Settle`), the mutation `M_FENCERUNS` (the frozen rule) and the witness `NeverFailedByFence`. Not yet proved | `workflow-run.sh`; `workflow-gen-results.sh` with `Workflow_A1-rows.txt`, both with `MODULE=Workflow_A1` | `Workflow_A1-results-2026.11.20.txt` | none yet |
 | `Mesh.tla` | ADR-0055 §11 (Proposed) | `mesh-run.sh`; `mesh-gen-results.sh` with `Mesh-rows.txt` | `Mesh-results-2026.10.07.txt` | ADR-0055 |
@@ -135,7 +135,15 @@ first in every proof module, checks every module for a collision of the hash by 
 reads every obligation as tlapm prints it for a capture (`proof-scan-results-2026.10.08.txt`); with a reading of
 each step it lists, no proof module rests on either. §10 has the rules that avoid the first and a capture:
 untranslated terms behind hidden definitions, and no definition expanded at an argument that names one of its bound
-variables. Both are recorded against T-0045-31 (ADR-0046 A2, with ADR-0045 A3, ratified in Batch 37). `smt-checked-selftest.sh` checks the
+variables. Both are recorded against T-0045-31 (ADR-0046 A2, with ADR-0045 A3, ratified in Batch 37).
+
+**A third case (2026.12.15).** Where two guards of a `CASE` hold, TLA+ makes the value a choice between their arms; this
+build hands SMT the first true arm, and a false statement can prove and certify from that. `proof-scan.sh` looks for it
+in its section 5: it lists each `CASE` whose guards it cannot see to be exclusive, three of 49 (in `Workflow`,
+`Workflow_A1` and `Mesh`), and runs each proof module that reaches one again with the choice left open. No proof module
+rests on the case (`proof-scan-results-2026.12.15b.txt`). §10 has the rule: no two guards of a `CASE` hold together.
+ADR-0046 A4 and ADR-0045 A7, both pending, would record it. Upstream has fixed it in a later build, and has fixed
+other soundness defects that are not yet read against the proofs here (§8). `smt-checked-selftest.sh` checks the
 wrapper against a dishonest solver. **`proof-certification.md` is the method**: what is checked and by what, how the
 wrapper binds a proof to its query, how to read and reproduce a results file, what stays trusted, and how to write
 proofs that certify. `proof-method.md` §5a has the first assessment.
@@ -143,18 +151,19 @@ proofs that certify. `proof-method.md` §5a has the first assessment.
 **The reproducers as files (2026.10.22).** `defects/` holds the thirteen modules §8 inlines, byte for byte: twelve
 prover modules (`EnabledUnderBinder`, `TemporalUnderBinder`, `CdotUnderBinder`, `CombineUnderBinder`, `BoxNorm`,
 `HiddenDef`, `HiddenBox`, `ConjBox`, `NameCollision`, `EnabledCollision`, `CaptureName`, `CapturePTL`) and the TLC
-model `BinderDefectTLC`. §8 says to put them in a copy of `spec/`; in `defects/` they are one level down from the
+model `BinderDefectTLC`. *2026.12.15:* a fourteenth, `CaseOverlap`, is the third case, and extends only `TLAPS`. §8 says to put them in a copy of `spec/`; in `defects/` they are one level down from the
 modules they extend (`Emergency_live`, `Emergency_live_proof`), so the prover needs the parent on its search path
 and TLC needs to run from `spec/`. `defects/defects-run.sh > defects/defects-results-<date>.txt`, from `spec/`,
 does the three steps ADR-0046's ratification condition names and compares each outcome with §8: `tlapm -I ..
 --toolbox 0 0` on each prover module, reporting the backend that closed each lemma; `proof-cert.sh defects/<Module>`
-on each, which must certify ten and not `HiddenDef` or `HiddenBox`; and TLC on `defects/BinderDefectTLC.tla` for
+on each, which must certify eleven and not `HiddenDef` or `HiddenBox`; and TLC on `defects/BinderDefectTLC.tla` for
 each of the eight statements, which must be violated. By hand: `../tools/tlapm -I .. --toolbox 0 0 <Module>.tla`
 from `defects/`; `./proof-cert.sh defects/<Module>` and `../tools/tlc -config <cfg> defects/BinderDefectTLC.tla`
 from `spec/`. The results file prints every module's digest and the prover's, and exits non-zero if any outcome
 differs from §8. These modules state what must not be true of a proof and are extended by nothing; `proof-sync.sh`
-and `proof-scan.sh` do not look at them. The same two cases are reported upstream as tlaplus/tlapm#309 and #310
+and `proof-scan.sh` do not look at them. The first two cases are reported upstream as tlaplus/tlapm#309 and #310
 (2026.10.18), with reproducers in `scottcochran/TLAPS-issues`; ADR-0046 A3 (Batch 39) records the report.
+The third was reported there by another user, as tlaplus/tlapm#304.
 
 `tools/tlapm` wraps the prover, which `tools/install-tlaps.sh` installs beside it (not tracked). `proof-results.sh
 <Module>_proof` checks one proof module and prints its results file, with the digest of every module in the EXTENDS

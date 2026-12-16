@@ -49,7 +49,11 @@ top-level name. Nothing else is changed.
 Amended 2026.12.14, with the family's pin, for Batch 42, which ratified ADR-0078 and ADR-0079 and, with them,
 ADR-0029 A5: the `findings/` card, the `findings/` row of section 4, the region's label and the sources say that both
 records are Accepted and that A5 is applied, and quote `findings/README.md` as it reads since the batch. No count of
-the ledger moved. The footer carries lib.AMENDED_1214B. Nothing else is changed."""
+the ledger moved. The footer carries lib.AMENDED_1214B. Nothing else is changed.
+
+Brought on 2026.12.15 to the pin `7cd68c8`, where the ledger holds one more row, FL-1012, found in a session
+(`IN_SESSION` now names two spans, and four sessions). The card's sentence on the passes, which still called ADR-0079
+Proposed, says Accepted, as the rest of the diagram has since Batch 42. The footer carries lib.AMENDED_1215B."""
 import re
 
 import lib
@@ -78,15 +82,16 @@ FINDINGS_TOP = ("README.md", "ledger.tsv", "not-entered.tsv", "passes")
 PASS_FILES = ("pass.txt", "presentation.md", "selection.txt", "sheet.tsv")
 PASSES = ("2026.11.29-1", "2026.11.30-1", "2026.11.30-2", "2026.11.30-3", "2026.12.01-1", "2026.12.01-2",
           "2026.12.01-3", "2026.12.02-1", "2026.12.02-2")
-LEDGER = {"rows": 1011, "first": "FL-0001", "last": "FL-1011", "applied": 87, "declined": 25, "carried": 162,
-          "undecided": 737}
-LEDGER_PARTS = {"seed": 829, "later documents": 163, "by hand": 4, "in session": 15}     # findings/README.md: the seed; rows after it
+LEDGER = {"rows": 1012, "first": "FL-0001", "last": "FL-1012", "applied": 87, "declined": 25, "carried": 162,
+          "undecided": 738}
+LEDGER_PARTS = {"seed": 829, "later documents": 163, "by hand": 4, "in session": 16}     # findings/README.md: the seed; rows after it
 # the rows entered by hand, and their sources; every other row after the seed is from a later derived document
 BY_HAND = ("FL-0939", "FL-0942", ("derived/topak-ai-control-reading-qwen-3.8-reasoning-2026.12.01.md",
                                   "derived/topak-ai-control-reading-qwen-3.8-reasoning-agentic-2026.12.01.md"))
 LATER_SOURCES = 11     # six listed in the README's table, and one each of five later paragraphs (2026.12.02, two of 2026.12.11, two of 2026.12.13)
 # the rows found in session, with no document (findings/README.md, "What gets a row"), and their source
-IN_SESSION = ("FL-0984", "FL-0998", ("session 2026.12.06", "session 2026.12.08", "session 2026.12.09"))
+IN_SESSION = ((("FL-0984", "FL-0998"), ("FL-1012", "FL-1012")),
+              ("session 2026.12.06", "session 2026.12.08", "session 2026.12.09", "session 2026.12.15"))
 NOT_ENTERED = 6                                                          # lines under the header
 # sentences drawn in quotation marks, each to be found in its file (bold marks and line breaks aside)
 QUOTES = {
@@ -181,14 +186,14 @@ def _check():
     _need(sum(LEDGER_PARTS.values()) == LEDGER["rows"], "LEDGER_PARTS does not add up to the ledger's rows")
     after = rows[LEDGER_PARTS["seed"]:]
     hand = [r for r in after if BY_HAND[0] <= r[0] <= BY_HAND[1]]
-    sess = [r for r in after if IN_SESSION[0] <= r[0] <= IN_SESSION[1]]
-    later = [r for r in after if not BY_HAND[0] <= r[0] <= BY_HAND[1] and not IN_SESSION[0] <= r[0] <= IN_SESSION[1]]
+    sess = [r for r in after if any(a <= r[0] <= b for a, b in IN_SESSION[0])]
+    later = [r for r in after if not BY_HAND[0] <= r[0] <= BY_HAND[1] and r not in sess]
     parts = {"seed": LEDGER_PARTS["seed"], "later documents": len(later), "by hand": len(hand),
              "in session": len(sess)}
     _need(parts == LEDGER_PARTS, f"findings/ledger.tsv: its rows fall into {parts}, recorded {LEDGER_PARTS}")
     _need({r[2] for r in hand} == set(BY_HAND[2]),
           "findings/ledger.tsv: the sources of the rows entered by hand moved")
-    _need({r[2] for r in sess} == set(IN_SESSION[2]),
+    _need({r[2] for r in sess} == set(IN_SESSION[1]),
           "findings/ledger.tsv: the source of the rows found in session moved")
     srcs = sorted({r[2] for r in later})
     _need(len(srcs) == LATER_SOURCES and all(x.startswith("derived/") for x in srcs),
@@ -262,9 +267,9 @@ def build():
                "AI_SAFETY_README.md, AI_ALIGNMENT_README.md, FUNDING.md, ADOPTERS_GUIDE_README.md, SECURITY.md and "
                "NOTICE, their first lines; CODEOWNERS; manifests/EXCLUDE; manifests/SHA256SUMS-G12; "
                ".github/workflows/checks.yml. Amended 2026.12.04 from: editor/README.md; ADR-0082 (Proposed) Status "
-               "line; the tree's top level at " + lib.PIN_LINKS[:7] + ". Brought 2026.12.08, 2026.12.09, 2026.12.11 and 2026.12.13 from: findings/ledger.tsv "
+               "line; the tree's top level at " + lib.PIN_LINKS[:7] + ". Brought 2026.12.08, 2026.12.09, 2026.12.11, 2026.12.13 and 2026.12.15 from: findings/ledger.tsv "
                "and findings/README.md at " + lib.PIN_LINKS[:7])
-    c.note = lib.AMENDED_1214B
+    c.note = lib.AMENDED_1215B
     X0, X1 = c.x0, c.x1
     W = X1 - X0
     y = c.y
@@ -811,7 +816,7 @@ def beside_the_layers(c, X0, y, W):
             "`findings/not-entered.tsv`: \"lists the items that are deliberately not rows, each with its reason\"; "
             f"{NOT_ENTERED} lines.",
             "`findings/passes/`: a directory for each pass at which rows were dispositioned through "
-            "`tools/findings-present.py`, as [[amber|ADR-0079, Proposed]], has it: `presentation.md`, `sheet.tsv`, "
+            "`tools/findings-present.py`, as [[blue|ADR-0079]] has it: `presentation.md`, `sheet.tsv`, "
             "the selection and `pass.txt`. \"A pass directory is not edited once it is on `main`\". "
             f"**{len(PASSES)} passes**, 2026.11.29 to 2026.12.02; by the diagram's count of the `disposition` "
             f"column, {n['applied']} rows applied, {n['declined']} declined, {n['carried']} carried and "

@@ -83,7 +83,7 @@ own key takes that key as its id: a record (`H2-adr-map-2026.10.05.svg#ADR-0057`
 the sources' own names, so a link stays good when a layout changes.
 
 **The pins.** Every link out opens `github.com/scottcochran/TOPAK/blob/<commit>/…` at a commit, never a branch:
-`PIN_LINKS` in [`topak/src/lib.py`](topak/src/lib.py) (`c7d3cff`, 2026.12.15, a commit of pull request #173, on main once it merges by a merge commit), or
+`PIN_LINKS` in [`topak/src/lib.py`](topak/src/lib.py) (`7cd68c8`, 2026.12.15, a commit of pull request #176, on main once it merges by a merge commit), or
 `PIN_G12` for H9, which reads its files there; the Theory of Operation at its revision's tag (`PIN_TOO_REV14`
 to `16`). Lines are found in the file at that commit with git ([`topak/src/sources.py`](topak/src/sources.py)), not in
 the tree, so a link lands on the line it was made for after the file moves on. A heading of a Markdown file is opened
@@ -623,6 +623,23 @@ diagrams build with no error or warning under Python 3.9, and runs with `PYTHONH
 same bytes. `check-links.py`, the copy whose sha256 `diagrams.yml` names, reports 85 outputs and 29,278 links, all
 landing. `check-heading-anchors.py`, run at the pin, reports 94 files, 762 headings linked and no file failing. The
 new band of H2 was looked at in both themes, and B11's table in the dark one.
+
+**Amended 2026.12.15** for the prover's third unsound case (G1, H1, H2, H6, H12, H13); **pin moved; not yet released.**
+Pull request #176, stacked on #173, drafts ADR-0046 A4 and ADR-0045 A7 (both pending), takes ADR-0086 to R5, enters
+FL-1012 in the findings ledger, and adds the case to `spec/proof-certification.md`, `spec/defects/` and
+`spec/proof-scan.sh`. `PIN_LINKS` moved from `c7d3cff` to `7cd68c8`. H12, H13, H1 and H2 record counts or
+entries that the move changed, and each was re-read. Nothing G1 or H6 checks moved; they were amended because they
+describe the prover's known cases. **Amended:** H12 and H13, whose ledger holds 1,012 rows, the new one open and with no disposition. H1, whose
+ledger card counts 16 rows found in a session; its sentence on the passes, which still called ADR-0079 Proposed, is
+corrected. H2, whose tiles for ADR-0045 and ADR-0046 mark the two entries pending, and whose card of counts says that
+they are not among the 26, which depend on a Proposed record; ADR-0086 is at R5. G1 and H6, which say what the pending
+entries would add, marked as pending. The six carry a new footer, `AMENDED_1215B`. **Not changed:** every other
+diagram's drawing and text, and the ones that say the prover is unsound in two ways, which is what the records in force
+say. H11 still gives `spec/proof-scan.sh` the digest ADR-0077 cites, which is no longer the file's. The other 78 of the
+84 that changed did so in their links or the pin's hash alone; H9, which reads at `PIN_G12`, did not change. The family is still 85
+diagrams. Checked: they build with no error or warning under Python 3.9, and runs with `PYTHONHASHSEED` unset, `0` and
+`1` give the same bytes. `check-links.py`, the copy whose sha256 `diagrams.yml` names, reports 85 outputs and 29,320
+links, all landing. The new rows of H12 and H13 and the changed tiles and card of H2 were looked at in the light theme.
 
 | Id | Diagram | What it shows |
 |---|---|---|
