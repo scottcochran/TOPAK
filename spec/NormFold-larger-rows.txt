@@ -1,0 +1,6 @@
+# Rows for live-gen-results.sh NormFold, the larger runs: name mut spec kind property expected [CONST=value ...] [states=N]
+# Run: DEFAULTS='MaxGrant=4 MaxRaise=2 MaxSkip=1 H=2' ./live-gen-results.sh NormFold NormFold-larger-rows.txt "<title>" > NormFold-larger-results-<date>.txt
+# Not in modules.tsv: the first row is 828,802 states and about a quarter of an hour at one worker. The defaults are NormFold-rows.txt's.
+# expected: none: at three records the fifteen invariants (Safe) and the action property AFindingAdmittedStands HOLD.
+s-none-three                                 none             Spec      INVARIANT Safe                           HOLDS    MaxRaise=3 states=828802
+p-none-stands-three                          none             Spec      PROPERTY  AFindingAdmittedStands         HOLDS    MaxRaise=3

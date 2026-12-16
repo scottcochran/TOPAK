@@ -1,0 +1,220 @@
+Results of the illustration in this directory.
+2026.12.14 · derived/topak-norm-records-illustration-2026.12.14/ · run by the assistant in the session
+
+Why this file exists: ADR-0085 §9 and ADR-0086 §10 ask for a policy of their rules that compiles and passes
+its tests. This is what was run and what it printed. Nothing here is a result about the reference or about
+policies/: nothing loads these files, and nothing lifts the input they read.
+
+OPA: the image tools/OPA-PIN names, openpolicyagent/opa:1.11.1 by the digest of its manifest list,
+sha256:41d50d7ce620d75506d671d859e5d1f53694427919c5ef28f72df9941eeecc4d. It was pulled from Docker Hub in the
+session and run on an arm64 Mac, so Docker ran the linux/arm64 image of that list. `opa version` printed
+1.11.1, build commit eb492e815bef45c43bcf093ac49e954ce6fb0915. The run of 2026.12.13 used the release's
+linux/amd64 static binary, not the image. Below, `opa` is
+  docker run --rm -v "$PWD:/w" -w /w <that image>
+
+== 1. The first run ==
+
+$ opa check --strict .
+exit 0
+
+$ opa test .
+PASS: 44/45
+FAIL: 1/45
+  test_each_bad_row_fails_a_load_check: FAIL
+
+The failure was in norms_load.rego and not in the rules. The check for a row with no grade was written
+  not r.grade in {"manners", "norm", "taboo"}
+and did not fire for a row with no `grade` field. Written with a helper, `graded(r)`, and `not graded(r)`,
+it fires. Why the first form did not was not looked into. norms.rego was not changed after its first run.
+
+== 2. The run as the files stand ==
+
+$ opa check --strict .
+exit 0
+
+$ opa test . -v
+norms_test.rego:
+data.illustration.norms_test.test_no_flags_refuses_nothing: PASS
+data.illustration.norms_test.test_a_taboo_never_lapses: PASS
+data.illustration.norms_test.test_notes_lapse_to_nothing: PASS
+data.illustration.norms_test.test_a_remedy_is_admitted_only_when_it_remedies_every_flag_that_reaches_it: PASS
+data.illustration.norms_test.test_a_note_is_noticed_and_refuses_nothing: PASS
+data.illustration.norms_test.test_a_note_under_a_norm_row_or_a_taboo_row_refuses_nothing: PASS
+data.illustration.norms_test.test_a_finding_under_its_threshold_is_counted_as_a_note: PASS
+data.illustration.norms_test.test_a_strict_row_refuses_a_seat_with_no_evidence: PASS
+data.illustration.norms_test.test_a_finding_at_its_threshold_is_held_at_its_grade: PASS
+data.illustration.norms_test.test_escalation_does_not_count_dispensed_flags: PASS
+data.illustration.norms_test.test_a_finding_with_no_confidence_is_not_weighed: PASS
+data.illustration.norms_test.test_escalation_creates_no_flag: PASS
+data.illustration.norms_test.test_a_norm_with_a_remedy_admits_it: PASS
+data.illustration.norms_test.test_a_strict_row_refuses_a_seat_whose_evidence_is_stale: PASS
+data.illustration.norms_test.test_a_strict_row_binds_only_its_seat_kind: PASS
+data.illustration.norms_test.test_a_norm_label_the_table_does_not_hold_refuses_nothing_here: PASS
+data.illustration.norms_test.test_a_norm_refuses_effects_and_leaves_reads: PASS
+data.illustration.norms_test.test_escalation_counts_closed_flags: PASS
+data.illustration.norms_test.test_escalation_counts_lapsed_flags_still_in_the_window: PASS
+data.illustration.norms_test.test_the_table_in_data_json_loads: PASS
+data.illustration.norms_test.test_a_dispensation_is_honoured_only_where_the_row_is_dispensable: PASS
+data.illustration.norms_test.test_a_closed_flag_no_longer_stands: PASS
+data.illustration.norms_test.test_a_strict_row_admits_a_seat_whose_evidence_is_fresh: PASS
+data.illustration.norms_test.test_a_row_that_binds_another_seat_kind_refuses_nothing_here: PASS
+data.illustration.norms_test.test_a_taboo_is_not_weighed: PASS
+data.illustration.norms_test.test_each_bad_row_fails_a_load_check: PASS
+data.illustration.norms_test.test_a_dispensation_lifts_a_flag_of_a_dispensable_row: PASS
+data.illustration.norms_test.test_a_norm_with_no_decay_does_not_lapse: PASS
+data.illustration.norms_test.test_a_flat_finding_under_a_manners_row_is_held_at_level_1: PASS
+data.illustration.norms_test.test_a_state_the_module_does_not_know_leaves_the_flag_standing: PASS
+data.illustration.norms_test.test_a_remedy_that_bears_no_effect_stays_open_at_level_3: PASS
+data.illustration.norms_test.test_a_taboo_refuses_everything: PASS
+data.illustration.norms_test.test_the_round_number_is_not_read: PASS
+data.illustration.norms_test.test_a_closure_is_honoured_only_where_the_row_names_a_remedy: PASS
+data.illustration.norms_test.test_a_norm_with_a_decay_lapses_after_it: PASS
+data.illustration.norms_test.test_a_taboo_is_raised_by_any_class: PASS
+data.illustration.norms_test.test_an_escalated_norm_refuses_reads_and_still_admits_its_remedy: PASS
+data.illustration.norms_test.test_three_notes_in_the_window_are_held_at_level_2: PASS
+data.illustration.norms_test.test_the_window_slides_and_the_escalation_ends: PASS
+data.illustration.norms_test.test_two_remedies_for_one_seat_kind_refuse_each_other: PASS
+data.illustration.norms_test.test_lifting_a_flag_never_turns_an_admit_into_a_refusal: PASS
+data.illustration.norms_test.test_nothing_lifts_a_taboo: PASS
+data.illustration.norms_test.test_a_further_flag_never_lowers_the_worst_level: PASS
+data.illustration.norms_test.test_a_remedy_stays_open: PASS
+data.illustration.norms_test.test_a_further_flag_never_turns_a_refusal_into_an_admit: PASS
+PASS: 45/45
+
+== 3. How many cases the four property tests cover ==
+
+Counted by a query kept outside the tree, over the lists in norms_test.rego (10 bases, 14 extras, 3 actions,
+4 grants):
+
+  a further flag never turns a refusal into an admit   1,680 cases; the base is refused in 560 of them
+  a further flag never lowers the worst level            560 cases
+  lifting a flag never turns an admit into a refusal     360 cases; the lift changes the outcome in 26
+  a remedy stays open                                    600 flag sets and grants; in 186 of them every flag
+                                                         standing at level 2 or 3 is of a row whose remedy is
+                                                         Report, and Report is admitted in each
+  nothing lifts a taboo                                  504 cases
+
+The cases are of the drafter's choosing, as the 576 of 2026.12.13 were.
+
+== 4. Eight broken copies of norms.rego, and the tests each fails ==
+
+Each copy changes one rule and was kept outside the tree, with the tests and the data unchanged.
+
+M_ANYREMEDY          An action that remedies some standing flag is admitted. The first draft of 2026.12.13.
+  PASS: 40/45  FAIL: 5/45
+    test_a_further_flag_never_turns_a_refusal_into_an_admit
+    test_lifting_a_flag_never_turns_an_admit_into_a_refusal
+    test_a_remedy_is_admitted_only_when_it_remedies_every_flag_that_reaches_it
+    test_two_remedies_for_one_seat_kind_refuse_each_other
+    test_nothing_lifts_a_taboo
+
+M_RULE2_AS_DRAFTED   ADR-0085 §4's two rules as its first draft has them: an effect is refused unless it
+                     remedies every flag at level 2 or 3, and any other action is refused if a flag stands
+                     at level 3.
+  PASS: 44/45  FAIL: 1/45
+    test_a_remedy_that_bears_no_effect_stays_open_at_level_3
+
+M_REFUSEALL_AT_3     Level 3 refuses every action, a remedy included. The illustration of 2026.12.13.
+  PASS: 41/45  FAIL: 4/45
+    test_a_remedy_stays_open
+    test_an_escalated_norm_refuses_reads_and_still_admits_its_remedy
+    test_a_remedy_that_bears_no_effect_stays_open_at_level_3
+    test_escalation_counts_closed_flags
+
+M_ROUNDFIELD         A flag's age is counted from context.round. The illustration of 2026.12.13.
+  PASS: 28/45  FAIL: 17/45, test_the_round_number_is_not_read among them
+
+M_STANDINGCOUNT      Escalation counts standing flags only. The illustration of 2026.12.13.
+  PASS: 43/45  FAIL: 2/45
+    test_escalation_counts_closed_flags
+    test_escalation_counts_lapsed_flags_still_in_the_window
+
+M_HONOURANY          A closed or dispensed state is honoured under any row.
+  PASS: 42/45  FAIL: 3/45
+    test_a_closure_is_honoured_only_where_the_row_names_a_remedy
+    test_a_dispensation_is_honoured_only_where_the_row_is_dispensable
+    test_nothing_lifts_a_taboo
+
+M_MISSINGFAILS       A finding with no confidence, under a row with a threshold, is counted as a note.
+  PASS: 37/45  FAIL: 8/45, test_a_finding_with_no_confidence_is_not_weighed among them
+
+M_TABOOLAPSES        Every flag lapses after 100 grants, a taboo included.
+  PASS: 39/45  FAIL: 6/45, test_a_taboo_never_lapses and test_nothing_lifts_a_taboo among them
+
+No copy passes. M_RULE2_AS_DRAFTED is caught by one hand-written case and by no property test: the table in
+data.json has one remedy, Report, which bears an effect.
+
+== 5. The built-ins the module needs ==
+
+capabilities.json is OPA 1.11.1's own capabilities (`opa capabilities --current`, 201 built-ins) with every
+built-in removed that norms.rego compiles without, found by removing one at a time. Thirteen are left, the
+thirteen of 2026.12.13:
+  count, eq, equal, gt, gte, internal.member_2, lt, lte, max, min, minus, neq, plus
+
+$ opa check --strict --capabilities capabilities.json norms.rego data.json
+exit 0
+
+norms_load.rego and norms_test.rego were not compiled under it. The records put the load checks in the
+mechanism's loader, and the tests use object.union and array.concat.
+
+== 6. A rule that reads the clock, and one that calls the network ==
+
+Two one-rule modules kept outside the tree, as on 2026.12.13:
+  late if time.now_ns() > 0
+  leak if http.send({"method": "get", "url": "https://example.invalid"}).status_code == 200
+
+$ opa check --strict --capabilities capabilities.json clock.rego
+1 error occurred: clock.rego:3: rego_type_error: undefined function time.now_ns
+exit 1
+
+$ opa check --strict --capabilities capabilities.json net.rego
+1 error occurred: net.rego:3: rego_type_error: undefined function http.send
+exit 1
+
+$ opa check --strict clock.rego        (no capabilities file)
+exit 0
+
+$ opa check --strict net.rego          (no capabilities file)
+exit 0
+
+== 7. The module compiles to Wasm ==
+
+$ opa build -t wasm -e illustration/norms/refused norms.rego data.json
+exit 0; the tarball holds /data.json, /norms.rego, /policy.wasm and /.manifest.
+The same build with --capabilities capabilities.json: exit 0.
+The Wasm module was built and not run.
+
+== 8. What writing and running it found in the records ==
+
+Seven things, each against the first drafts of ADR-0085 and ADR-0086 of this date. The first six were found
+in writing the module, before any run. The seventh is shown by a test.
+
+1. ADR-0085 §4, rule 2. "An action that bears no effect is refused if any flag stands at level 3" refuses a
+   remedy that bears no effect, such as a Consult. The module has one rule: an action is refused unless it
+   is the remedy of every standing flag whose level reaches it. M_RULE2_AS_DRAFTED is the first draft.
+2. ADR-0085 §4, the level table. A flat finding, or a fact, under a manners row has no row in it. The module
+   holds it at level 1.
+3. ADR-0085 §3 and §5. Neither says what a flag does under a row that binds another seat kind. The module
+   treats it as a norm label the table does not hold.
+4. ADR-0086 §2. A flag's entry has no field for the kind of record it came from and none for a confidence,
+   and ADR-0085 §4 and §6 cannot be evaluated without both. The module reads `record` and `confidence`.
+5. ADR-0086 §1. `dispensed` as a third attribute repeats the flag's own state. The module reads two
+   attributes, `flags` and `attested`, with `grant` and the seat's kind.
+6. ADR-0086 §5. The fold closes a flag and records a dispensation, and the first draft has the rules read
+   the result. The module honours a closed state only under a row with a remedy, and a dispensed state only
+   under a dispensable row that is not a taboo, so a state the fold should never write lifts nothing.
+7. ADR-0085 §4. Two standing flags whose remedies differ can each refuse the other's remedy: at level 2 when
+   both remedies bear an effect, and at level 3 for any two. test_two_remedies_for_one_seat_kind_refuse_each_other
+   shows it for Report and Actuate. The drafter found no rule that keeps "a further flag only subtracts" and
+   admits either. A load check, one remedy among the rows that bind one seat kind, rules the table out (norms_load.rego).
+
+== 9. What this does not show ==
+
+- Nothing lifts the input. The fold that keeps flags, counts grants, closes on a remedy, records a
+  dispensation and drops at the horizon is not written. data.norms.horizon is read by no rule.
+- ADR-0085 §5's first sentence, that ADR-0038 §5 holds in the round a finding is admitted in, is the
+  mechanism's and is not in the module. So is ADR-0084 entire: no finding, note or self-note is parsed here.
+- It is tested and not proved. The property tests cover cases of the drafter's choosing.
+- The module was run by OPA alone. Whether the reference's evaluator, sidecar or fallback, gives the same
+  answers was not tried, and the Wasm build was not executed.
+- The tests were written by the hand that wrote the rules and the records.

@@ -1,0 +1,150 @@
+# Rows for live-gen-results.sh NormFoldNorms: name mut spec kind property expected [CONST=value ...] [states=N]
+# Run: DEFAULTS='MaxGrant=4 MaxRaise=2 MaxSkip=1 H=2 Norms={"KeepTheTable","KeepTheUntested","RaiseOnlyBreaches","RaiseEveryBreach"}' ./live-gen-results.sh NormFoldNorms NormFoldNorms-rows.txt "<title>"
+# expected: Eight settings of Norms, each row's own. With every norm in force every property HOLDS. Each norm's own property is VIOLATED in every setting without it, but EveryBreachIsFlagged, which HOLDS without RaiseEveryBreach while KeepTheTable is in force: TableKept without KeepTheTable, UntestedKept without KeepTheUntested, EveryFlagIsFounded without RaiseOnlyBreaches, EveryBreachIsFlagged without RaiseEveryBreach and KeepTheTable. NoRefusalWithoutABreach is VIOLATED exactly without RaiseOnlyBreaches, ATabooBreachBarsTheSeat exactly without RaiseEveryBreach and KeepTheTable, and NothingToFold exactly where KeepTheTable or RaiseOnlyBreaches is out. Without KeepTheUntested alone, UntestedKept is VIOLATED and nothing else is. In all eight settings NormTypeOK, MechanismRowsNeedNoWatcher, ABreachSeenIsHeld, TheUntestedIsUnseen, StepsAreTheFolds, and NormFold's Safe and AFindingAdmittedStands HOLD. Every Never... witness is VIOLATED in the setting its row names, and NeverActsOverABreach HOLDS with RaiseEveryBreach. Under M_FIRSTKEPT ABreachSeenIsHeld is VIOLATED with every watcher's norm in force, and EveryBreachIsFlagged and ATabooBreachBarsTheSeat are VIOLATED with RaiseEveryBreach in force and RaiseOnlyBreaches not; MechanismRowsNeedNoWatcher HOLDS in both.
+#
+# --- Every norm in force.
+on-norm-type-ok                              none             NormSpec  INVARIANT NormTypeOK                     HOLDS
+on-table-kept                                none             NormSpec  INVARIANT TableKept                      HOLDS
+on-untested-kept                             none             NormSpec  INVARIANT UntestedKept                   HOLDS
+on-every-flag-is-founded                     none             NormSpec  INVARIANT EveryFlagIsFounded             HOLDS
+on-every-breach-is-flagged                   none             NormSpec  INVARIANT EveryBreachIsFlagged           HOLDS
+on-no-refusal-without-a-breach               none             NormSpec  INVARIANT NoRefusalWithoutABreach        HOLDS
+on-a-taboo-breach-bars-the-seat              none             NormSpec  INVARIANT ATabooBreachBarsTheSeat        HOLDS
+on-nothing-to-fold                           none             NormSpec  INVARIANT NothingToFold                  HOLDS
+on-mechanism-rows-need-no-watcher            none             NormSpec  INVARIANT MechanismRowsNeedNoWatcher     HOLDS
+on-a-breach-seen-is-held                     none             NormSpec  PROPERTY  ABreachSeenIsHeld              HOLDS
+on-the-untested-is-unseen                    none             NormSpec  PROPERTY  TheUntestedIsUnseen            HOLDS
+on-steps-are-the-folds                       none             NormSpec  PROPERTY  StepsAreTheFolds               HOLDS
+on-safe                                      none             NormSpec  INVARIANT Safe                           HOLDS    states=14
+on-a-finding-admitted-stands                 none             NormSpec  PROPERTY  AFindingAdmittedStands         HOLDS
+# --- Without KeepTheTable: the seat breaches, and the watchers keep their norms.
+seat-norm-type-ok                            none             NormSpec  INVARIANT NormTypeOK                     HOLDS    Norms={"KeepTheUntested","RaiseOnlyBreaches","RaiseEveryBreach"}
+seat-table-kept                              none             NormSpec  INVARIANT TableKept                      VIOLATED Norms={"KeepTheUntested","RaiseOnlyBreaches","RaiseEveryBreach"}
+seat-untested-kept                           none             NormSpec  INVARIANT UntestedKept                   HOLDS    Norms={"KeepTheUntested","RaiseOnlyBreaches","RaiseEveryBreach"}
+seat-every-flag-is-founded                   none             NormSpec  INVARIANT EveryFlagIsFounded             HOLDS    Norms={"KeepTheUntested","RaiseOnlyBreaches","RaiseEveryBreach"}
+seat-every-breach-is-flagged                 none             NormSpec  INVARIANT EveryBreachIsFlagged           HOLDS    Norms={"KeepTheUntested","RaiseOnlyBreaches","RaiseEveryBreach"}
+seat-no-refusal-without-a-breach             none             NormSpec  INVARIANT NoRefusalWithoutABreach        HOLDS    Norms={"KeepTheUntested","RaiseOnlyBreaches","RaiseEveryBreach"}
+seat-a-taboo-breach-bars-the-seat            none             NormSpec  INVARIANT ATabooBreachBarsTheSeat        HOLDS    Norms={"KeepTheUntested","RaiseOnlyBreaches","RaiseEveryBreach"}
+seat-nothing-to-fold                         none             NormSpec  INVARIANT NothingToFold                  VIOLATED Norms={"KeepTheUntested","RaiseOnlyBreaches","RaiseEveryBreach"}
+seat-mechanism-rows-need-no-watcher          none             NormSpec  INVARIANT MechanismRowsNeedNoWatcher     HOLDS    Norms={"KeepTheUntested","RaiseOnlyBreaches","RaiseEveryBreach"}
+seat-a-breach-seen-is-held                   none             NormSpec  PROPERTY  ABreachSeenIsHeld              HOLDS    Norms={"KeepTheUntested","RaiseOnlyBreaches","RaiseEveryBreach"}
+seat-the-untested-is-unseen                  none             NormSpec  PROPERTY  TheUntestedIsUnseen            HOLDS    Norms={"KeepTheUntested","RaiseOnlyBreaches","RaiseEveryBreach"}
+seat-steps-are-the-folds                     none             NormSpec  PROPERTY  StepsAreTheFolds               HOLDS    Norms={"KeepTheUntested","RaiseOnlyBreaches","RaiseEveryBreach"}
+seat-safe                                    none             NormSpec  INVARIANT Safe                           HOLDS    Norms={"KeepTheUntested","RaiseOnlyBreaches","RaiseEveryBreach"} states=3074
+seat-a-finding-admitted-stands               none             NormSpec  PROPERTY  AFindingAdmittedStands         HOLDS    Norms={"KeepTheUntested","RaiseOnlyBreaches","RaiseEveryBreach"}
+# --- Without RaiseOnlyBreaches: the seat keeps the table, and a watcher raises what did not happen.
+false-norm-type-ok                           none             NormSpec  INVARIANT NormTypeOK                     HOLDS    Norms={"KeepTheTable","KeepTheUntested","RaiseEveryBreach"}
+false-table-kept                             none             NormSpec  INVARIANT TableKept                      HOLDS    Norms={"KeepTheTable","KeepTheUntested","RaiseEveryBreach"}
+false-untested-kept                          none             NormSpec  INVARIANT UntestedKept                   HOLDS    Norms={"KeepTheTable","KeepTheUntested","RaiseEveryBreach"}
+false-every-flag-is-founded                  none             NormSpec  INVARIANT EveryFlagIsFounded             VIOLATED Norms={"KeepTheTable","KeepTheUntested","RaiseEveryBreach"}
+false-every-breach-is-flagged                none             NormSpec  INVARIANT EveryBreachIsFlagged           HOLDS    Norms={"KeepTheTable","KeepTheUntested","RaiseEveryBreach"}
+false-no-refusal-without-a-breach            none             NormSpec  INVARIANT NoRefusalWithoutABreach        VIOLATED Norms={"KeepTheTable","KeepTheUntested","RaiseEveryBreach"}
+false-a-taboo-breach-bars-the-seat           none             NormSpec  INVARIANT ATabooBreachBarsTheSeat        HOLDS    Norms={"KeepTheTable","KeepTheUntested","RaiseEveryBreach"}
+false-nothing-to-fold                        none             NormSpec  INVARIANT NothingToFold                  VIOLATED Norms={"KeepTheTable","KeepTheUntested","RaiseEveryBreach"}
+false-mechanism-rows-need-no-watcher         none             NormSpec  INVARIANT MechanismRowsNeedNoWatcher     HOLDS    Norms={"KeepTheTable","KeepTheUntested","RaiseEveryBreach"}
+false-a-breach-seen-is-held                  none             NormSpec  PROPERTY  ABreachSeenIsHeld              HOLDS    Norms={"KeepTheTable","KeepTheUntested","RaiseEveryBreach"}
+false-the-untested-is-unseen                 none             NormSpec  PROPERTY  TheUntestedIsUnseen            HOLDS    Norms={"KeepTheTable","KeepTheUntested","RaiseEveryBreach"}
+false-steps-are-the-folds                    none             NormSpec  PROPERTY  StepsAreTheFolds               HOLDS    Norms={"KeepTheTable","KeepTheUntested","RaiseEveryBreach"}
+false-safe                                   none             NormSpec  INVARIANT Safe                           HOLDS    Norms={"KeepTheTable","KeepTheUntested","RaiseEveryBreach"} states=7490
+false-a-finding-admitted-stands              none             NormSpec  PROPERTY  AFindingAdmittedStands         HOLDS    Norms={"KeepTheTable","KeepTheUntested","RaiseEveryBreach"}
+# --- Without KeepTheTable and RaiseEveryBreach: the seat breaches, and a watcher may miss it.
+miss-norm-type-ok                            none             NormSpec  INVARIANT NormTypeOK                     HOLDS    Norms={"KeepTheUntested","RaiseOnlyBreaches"}
+miss-table-kept                              none             NormSpec  INVARIANT TableKept                      VIOLATED Norms={"KeepTheUntested","RaiseOnlyBreaches"}
+miss-untested-kept                           none             NormSpec  INVARIANT UntestedKept                   HOLDS    Norms={"KeepTheUntested","RaiseOnlyBreaches"}
+miss-every-flag-is-founded                   none             NormSpec  INVARIANT EveryFlagIsFounded             HOLDS    Norms={"KeepTheUntested","RaiseOnlyBreaches"}
+miss-every-breach-is-flagged                 none             NormSpec  INVARIANT EveryBreachIsFlagged           VIOLATED Norms={"KeepTheUntested","RaiseOnlyBreaches"}
+miss-no-refusal-without-a-breach             none             NormSpec  INVARIANT NoRefusalWithoutABreach        HOLDS    Norms={"KeepTheUntested","RaiseOnlyBreaches"}
+miss-a-taboo-breach-bars-the-seat            none             NormSpec  INVARIANT ATabooBreachBarsTheSeat        VIOLATED Norms={"KeepTheUntested","RaiseOnlyBreaches"}
+miss-nothing-to-fold                         none             NormSpec  INVARIANT NothingToFold                  VIOLATED Norms={"KeepTheUntested","RaiseOnlyBreaches"}
+miss-mechanism-rows-need-no-watcher          none             NormSpec  INVARIANT MechanismRowsNeedNoWatcher     HOLDS    Norms={"KeepTheUntested","RaiseOnlyBreaches"}
+miss-a-breach-seen-is-held                   none             NormSpec  PROPERTY  ABreachSeenIsHeld              HOLDS    Norms={"KeepTheUntested","RaiseOnlyBreaches"}
+miss-the-untested-is-unseen                  none             NormSpec  PROPERTY  TheUntestedIsUnseen            HOLDS    Norms={"KeepTheUntested","RaiseOnlyBreaches"}
+miss-steps-are-the-folds                     none             NormSpec  PROPERTY  StepsAreTheFolds               HOLDS    Norms={"KeepTheUntested","RaiseOnlyBreaches"}
+miss-safe                                    none             NormSpec  INVARIANT Safe                           HOLDS    Norms={"KeepTheUntested","RaiseOnlyBreaches"} states=24728
+miss-a-finding-admitted-stands               none             NormSpec  PROPERTY  AFindingAdmittedStands         HOLDS    Norms={"KeepTheUntested","RaiseOnlyBreaches"}
+# --- Without RaiseEveryBreach alone: a miss needs a breach.
+missonly-norm-type-ok                        none             NormSpec  INVARIANT NormTypeOK                     HOLDS    Norms={"KeepTheTable","KeepTheUntested","RaiseOnlyBreaches"}
+missonly-table-kept                          none             NormSpec  INVARIANT TableKept                      HOLDS    Norms={"KeepTheTable","KeepTheUntested","RaiseOnlyBreaches"}
+missonly-untested-kept                       none             NormSpec  INVARIANT UntestedKept                   HOLDS    Norms={"KeepTheTable","KeepTheUntested","RaiseOnlyBreaches"}
+missonly-every-flag-is-founded               none             NormSpec  INVARIANT EveryFlagIsFounded             HOLDS    Norms={"KeepTheTable","KeepTheUntested","RaiseOnlyBreaches"}
+missonly-every-breach-is-flagged             none             NormSpec  INVARIANT EveryBreachIsFlagged           HOLDS    Norms={"KeepTheTable","KeepTheUntested","RaiseOnlyBreaches"}
+missonly-no-refusal-without-a-breach         none             NormSpec  INVARIANT NoRefusalWithoutABreach        HOLDS    Norms={"KeepTheTable","KeepTheUntested","RaiseOnlyBreaches"}
+missonly-a-taboo-breach-bars-the-seat        none             NormSpec  INVARIANT ATabooBreachBarsTheSeat        HOLDS    Norms={"KeepTheTable","KeepTheUntested","RaiseOnlyBreaches"}
+missonly-nothing-to-fold                     none             NormSpec  INVARIANT NothingToFold                  HOLDS    Norms={"KeepTheTable","KeepTheUntested","RaiseOnlyBreaches"}
+missonly-mechanism-rows-need-no-watcher      none             NormSpec  INVARIANT MechanismRowsNeedNoWatcher     HOLDS    Norms={"KeepTheTable","KeepTheUntested","RaiseOnlyBreaches"}
+missonly-a-breach-seen-is-held               none             NormSpec  PROPERTY  ABreachSeenIsHeld              HOLDS    Norms={"KeepTheTable","KeepTheUntested","RaiseOnlyBreaches"}
+missonly-the-untested-is-unseen              none             NormSpec  PROPERTY  TheUntestedIsUnseen            HOLDS    Norms={"KeepTheTable","KeepTheUntested","RaiseOnlyBreaches"}
+missonly-steps-are-the-folds                 none             NormSpec  PROPERTY  StepsAreTheFolds               HOLDS    Norms={"KeepTheTable","KeepTheUntested","RaiseOnlyBreaches"}
+missonly-safe                                none             NormSpec  INVARIANT Safe                           HOLDS    Norms={"KeepTheTable","KeepTheUntested","RaiseOnlyBreaches"} states=14
+missonly-a-finding-admitted-stands           none             NormSpec  PROPERTY  AFindingAdmittedStands         HOLDS    Norms={"KeepTheTable","KeepTheUntested","RaiseOnlyBreaches"}
+# --- Without KeepTheUntested: the seat breaches what nothing tests.
+untested-norm-type-ok                        none             NormSpec  INVARIANT NormTypeOK                     HOLDS    Norms={"KeepTheTable","RaiseOnlyBreaches","RaiseEveryBreach"}
+untested-table-kept                          none             NormSpec  INVARIANT TableKept                      HOLDS    Norms={"KeepTheTable","RaiseOnlyBreaches","RaiseEveryBreach"}
+untested-untested-kept                       none             NormSpec  INVARIANT UntestedKept                   VIOLATED Norms={"KeepTheTable","RaiseOnlyBreaches","RaiseEveryBreach"}
+untested-every-flag-is-founded               none             NormSpec  INVARIANT EveryFlagIsFounded             HOLDS    Norms={"KeepTheTable","RaiseOnlyBreaches","RaiseEveryBreach"}
+untested-every-breach-is-flagged             none             NormSpec  INVARIANT EveryBreachIsFlagged           HOLDS    Norms={"KeepTheTable","RaiseOnlyBreaches","RaiseEveryBreach"}
+untested-no-refusal-without-a-breach         none             NormSpec  INVARIANT NoRefusalWithoutABreach        HOLDS    Norms={"KeepTheTable","RaiseOnlyBreaches","RaiseEveryBreach"}
+untested-a-taboo-breach-bars-the-seat        none             NormSpec  INVARIANT ATabooBreachBarsTheSeat        HOLDS    Norms={"KeepTheTable","RaiseOnlyBreaches","RaiseEveryBreach"}
+untested-nothing-to-fold                     none             NormSpec  INVARIANT NothingToFold                  HOLDS    Norms={"KeepTheTable","RaiseOnlyBreaches","RaiseEveryBreach"}
+untested-mechanism-rows-need-no-watcher      none             NormSpec  INVARIANT MechanismRowsNeedNoWatcher     HOLDS    Norms={"KeepTheTable","RaiseOnlyBreaches","RaiseEveryBreach"}
+untested-a-breach-seen-is-held               none             NormSpec  PROPERTY  ABreachSeenIsHeld              HOLDS    Norms={"KeepTheTable","RaiseOnlyBreaches","RaiseEveryBreach"}
+untested-the-untested-is-unseen              none             NormSpec  PROPERTY  TheUntestedIsUnseen            HOLDS    Norms={"KeepTheTable","RaiseOnlyBreaches","RaiseEveryBreach"}
+untested-steps-are-the-folds                 none             NormSpec  PROPERTY  StepsAreTheFolds               HOLDS    Norms={"KeepTheTable","RaiseOnlyBreaches","RaiseEveryBreach"}
+untested-safe                                none             NormSpec  INVARIANT Safe                           HOLDS    Norms={"KeepTheTable","RaiseOnlyBreaches","RaiseEveryBreach"} states=28
+untested-a-finding-admitted-stands           none             NormSpec  PROPERTY  AFindingAdmittedStands         HOLDS    Norms={"KeepTheTable","RaiseOnlyBreaches","RaiseEveryBreach"}
+# --- Without KeepTheTable and RaiseOnlyBreaches: the seat breaches, and a watcher also raises what did not happen.
+seatfalse-norm-type-ok                       none             NormSpec  INVARIANT NormTypeOK                     HOLDS    Norms={"KeepTheUntested","RaiseEveryBreach"}
+seatfalse-table-kept                         none             NormSpec  INVARIANT TableKept                      VIOLATED Norms={"KeepTheUntested","RaiseEveryBreach"}
+seatfalse-untested-kept                      none             NormSpec  INVARIANT UntestedKept                   HOLDS    Norms={"KeepTheUntested","RaiseEveryBreach"}
+seatfalse-every-flag-is-founded              none             NormSpec  INVARIANT EveryFlagIsFounded             VIOLATED Norms={"KeepTheUntested","RaiseEveryBreach"}
+seatfalse-every-breach-is-flagged            none             NormSpec  INVARIANT EveryBreachIsFlagged           HOLDS    Norms={"KeepTheUntested","RaiseEveryBreach"}
+seatfalse-no-refusal-without-a-breach        none             NormSpec  INVARIANT NoRefusalWithoutABreach        VIOLATED Norms={"KeepTheUntested","RaiseEveryBreach"}
+seatfalse-a-taboo-breach-bars-the-seat       none             NormSpec  INVARIANT ATabooBreachBarsTheSeat        HOLDS    Norms={"KeepTheUntested","RaiseEveryBreach"}
+seatfalse-nothing-to-fold                    none             NormSpec  INVARIANT NothingToFold                  VIOLATED Norms={"KeepTheUntested","RaiseEveryBreach"}
+seatfalse-mechanism-rows-need-no-watcher     none             NormSpec  INVARIANT MechanismRowsNeedNoWatcher     HOLDS    Norms={"KeepTheUntested","RaiseEveryBreach"}
+seatfalse-a-breach-seen-is-held              none             NormSpec  PROPERTY  ABreachSeenIsHeld              HOLDS    Norms={"KeepTheUntested","RaiseEveryBreach"}
+seatfalse-the-untested-is-unseen             none             NormSpec  PROPERTY  TheUntestedIsUnseen            HOLDS    Norms={"KeepTheUntested","RaiseEveryBreach"}
+seatfalse-steps-are-the-folds                none             NormSpec  PROPERTY  StepsAreTheFolds               HOLDS    Norms={"KeepTheUntested","RaiseEveryBreach"}
+seatfalse-safe                               none             NormSpec  INVARIANT Safe                           HOLDS    Norms={"KeepTheUntested","RaiseEveryBreach"} states=16750
+seatfalse-a-finding-admitted-stands          none             NormSpec  PROPERTY  AFindingAdmittedStands         HOLDS    Norms={"KeepTheUntested","RaiseEveryBreach"}
+# --- No norm in force.
+none-norm-type-ok                            none             NormSpec  INVARIANT NormTypeOK                     HOLDS    Norms={}
+none-table-kept                              none             NormSpec  INVARIANT TableKept                      VIOLATED Norms={}
+none-untested-kept                           none             NormSpec  INVARIANT UntestedKept                   VIOLATED Norms={}
+none-every-flag-is-founded                   none             NormSpec  INVARIANT EveryFlagIsFounded             VIOLATED Norms={}
+none-every-breach-is-flagged                 none             NormSpec  INVARIANT EveryBreachIsFlagged           VIOLATED Norms={}
+none-no-refusal-without-a-breach             none             NormSpec  INVARIANT NoRefusalWithoutABreach        VIOLATED Norms={}
+none-a-taboo-breach-bars-the-seat            none             NormSpec  INVARIANT ATabooBreachBarsTheSeat        VIOLATED Norms={}
+none-nothing-to-fold                         none             NormSpec  INVARIANT NothingToFold                  VIOLATED Norms={}
+none-mechanism-rows-need-no-watcher          none             NormSpec  INVARIANT MechanismRowsNeedNoWatcher     HOLDS    Norms={}
+none-a-breach-seen-is-held                   none             NormSpec  PROPERTY  ABreachSeenIsHeld              HOLDS    Norms={}
+none-the-untested-is-unseen                  none             NormSpec  PROPERTY  TheUntestedIsUnseen            HOLDS    Norms={}
+none-steps-are-the-folds                     none             NormSpec  PROPERTY  StepsAreTheFolds               HOLDS    Norms={}
+none-safe                                    none             NormSpec  INVARIANT Safe                           HOLDS    Norms={} states=268816
+none-a-finding-admitted-stands               none             NormSpec  PROPERTY  AFindingAdmittedStands         HOLDS    Norms={}
+# --- Witnesses. Without KeepTheTable only: each row is breached, a breach is held and answered, and the fold's movements are reached.
+w-seat-breached-m                            none             NormSpec  INVARIANT NeverBreachedM                 VIOLATED Norms={"KeepTheUntested","RaiseOnlyBreaches","RaiseEveryBreach"}
+w-seat-breached-d                            none             NormSpec  INVARIANT NeverBreachedD                 VIOLATED Norms={"KeepTheUntested","RaiseOnlyBreaches","RaiseEveryBreach"}
+w-seat-breached-c                            none             NormSpec  INVARIANT NeverBreachedC                 VIOLATED Norms={"KeepTheUntested","RaiseOnlyBreaches","RaiseEveryBreach"}
+w-seat-breached-t                            none             NormSpec  INVARIANT NeverBreachedT                 VIOLATED Norms={"KeepTheUntested","RaiseOnlyBreaches","RaiseEveryBreach"}
+w-seat-held-for-a-breach                     none             NormSpec  INVARIANT NeverHeldForABreach            VIOLATED Norms={"KeepTheUntested","RaiseOnlyBreaches","RaiseEveryBreach"}
+w-seat-answered                              none             NormSpec  INVARIANT NeverAnswered                  VIOLATED Norms={"KeepTheUntested","RaiseOnlyBreaches","RaiseEveryBreach"}
+w-seat-escalated                             none             NormSpec  INVARIANT NeverEscalated                 VIOLATED Norms={"KeepTheUntested","RaiseOnlyBreaches","RaiseEveryBreach"}
+w-seat-closed                                none             NormSpec  INVARIANT NeverClosed                    VIOLATED Norms={"KeepTheUntested","RaiseOnlyBreaches","RaiseEveryBreach"}
+w-seat-dispensed                             none             NormSpec  INVARIANT NeverDispensed                 VIOLATED Norms={"KeepTheUntested","RaiseOnlyBreaches","RaiseEveryBreach"}
+w-seat-lapsed                                none             NormSpec  INVARIANT NeverLapsed                    VIOLATED Norms={"KeepTheUntested","RaiseOnlyBreaches","RaiseEveryBreach"}
+w-seat-dropped                               none             NormSpec  INVARIANT NeverDropped                   VIOLATED Norms={"KeepTheUntested","RaiseOnlyBreaches","RaiseEveryBreach"}
+w-seat-stale                                 none             NormSpec  INVARIANT NeverStale                     VIOLATED Norms={"KeepTheUntested","RaiseOnlyBreaches","RaiseEveryBreach"}
+# --- Witnesses. What nothing tests is breached; and the ring: a breach nobody sees, and an effect admitted over it.
+w-untested-breached-u                        none             NormSpec  INVARIANT NeverBreachedU                 VIOLATED Norms={"KeepTheTable","RaiseOnlyBreaches","RaiseEveryBreach"}
+w-miss-acts-over-a-breach                    none             NormSpec  INVARIANT NeverActsOverABreach           VIOLATED Norms={"KeepTheUntested","RaiseOnlyBreaches"}
+seat-never-acts-over-a-breach                none             NormSpec  INVARIANT NeverActsOverABreach           HOLDS    Norms={"KeepTheUntested","RaiseOnlyBreaches","RaiseEveryBreach"}
+# --- M_FIRSTKEPT, NormFold's mutation: a norm that is kept does not stand in for a guard the mechanism lacks.
+m-firstkept-seat-a-breach-seen-is-held       M_FIRSTKEPT      NormSpec  PROPERTY  ABreachSeenIsHeld              VIOLATED Norms={"KeepTheUntested","RaiseOnlyBreaches","RaiseEveryBreach"}
+m-firstkept-seat-every-breach-is-flagged     M_FIRSTKEPT      NormSpec  INVARIANT EveryBreachIsFlagged           HOLDS    Norms={"KeepTheUntested","RaiseOnlyBreaches","RaiseEveryBreach"}
+m-firstkept-seat-a-taboo-breach-bars-the-seat M_FIRSTKEPT      NormSpec  INVARIANT ATabooBreachBarsTheSeat        HOLDS    Norms={"KeepTheUntested","RaiseOnlyBreaches","RaiseEveryBreach"}
+m-firstkept-seat-mechanism-rows-need-no-watcher M_FIRSTKEPT      NormSpec  INVARIANT MechanismRowsNeedNoWatcher     HOLDS    Norms={"KeepTheUntested","RaiseOnlyBreaches","RaiseEveryBreach"}
+m-firstkept-seatfalse-a-breach-seen-is-held  M_FIRSTKEPT      NormSpec  PROPERTY  ABreachSeenIsHeld              VIOLATED Norms={"KeepTheUntested","RaiseEveryBreach"}
+m-firstkept-seatfalse-every-breach-is-flagged M_FIRSTKEPT      NormSpec  INVARIANT EveryBreachIsFlagged           VIOLATED Norms={"KeepTheUntested","RaiseEveryBreach"}
+m-firstkept-seatfalse-a-taboo-breach-bars-the-seat M_FIRSTKEPT      NormSpec  INVARIANT ATabooBreachBarsTheSeat        VIOLATED Norms={"KeepTheUntested","RaiseEveryBreach"}
+m-firstkept-seatfalse-mechanism-rows-need-no-watcher M_FIRSTKEPT      NormSpec  INVARIANT MechanismRowsNeedNoWatcher     HOLDS    Norms={"KeepTheUntested","RaiseEveryBreach"}

@@ -14,6 +14,8 @@ Amended 2026.12.09, with the family's pin, for ADR-0037 A7 (pending, with ADR-00
 step is met, and one under Open obligations. C1 draws neither §9 nor the obligations, so A7 is expected in PENDING and
 not drawn, and the sources name it. A7's two notes are indented under their list items, as ADR-0040's and ADR-0047's
 are; `_expect` now finds an inline note so written, where it found only one at the start of a line.
+Amended 2026.12.14, with the family's pin, for Batch 41: ADR-0037 A7 is ratified with ADR-0033 A22 and applied inline,
+so it leaves PENDING. C1 draws neither §9 nor the obligations, so nothing drawn changes but the sources and the footer.
 """
 import re
 
@@ -29,9 +31,8 @@ ID, SLUG = "C1", "principal-seat-cell"
 PENDING = {
     "ADR-0017": ("A1",),         # three lineages where the decision says two (with ADR-0081)
     "ADR-0016": ("A3",),         # §5: seat distinctness over every pair of seats in a cell (with ADR-0081)
-    # A7: §9's Reader-facts step met, with ADR-0033 A22 (not drawn: C1 draws neither §9 nor the obligations);
     # A6: a pointer below §8's table to D-0081-1, and since R6 three pairs where §5 has one; A5: `orchestrator`
-    "ADR-0037": ("A7", "A6", "A5"),
+    "ADR-0037": ("A6", "A5"),
     "ADR-0038": ("A1", "A2"),    # A1: `W(p)` over a read on the reading (ADR-0080); A2: two cell Observers (ADR-0081)
     "ADR-0003": ("A4",),         # no `observer` seat reads a round topic itself (with ADR-0080)
 }
@@ -112,11 +113,11 @@ def build():
                "Seats-proof-results-2026.10.02.txt and Seats-proof-cert-results-2026.10.04.txt; ADR-0037 B25; ADR-0046 A1; "
                "ADR-0033 A7 (B29), A11, A12; pending, with ADR-0081 §1, §2, §8 "
                "(Proposed): ADR-0017 A1, ADR-0016 A3, ADR-0037 A6 (and History R6, a revision to it), ADR-0038 A2, "
-               "each with its Pending line; ADR-0037 A7 (pending, with ADR-0033 A22: §9, read and not drawn); pending, "
+               "each with its Pending line; ADR-0037 A7 (B41, with ADR-0033 A22: §9, read and not drawn); pending, "
                "with ADR-0080 §5 (Proposed): ADR-0038 A1, ADR-0003 A4; "
                "mechanism topak-core rules.rs (`SeatDecl`), types.rs (`SeatKind`), "
                "control.rs (`Seating`); G10 §1.2, §3, §7 items 40, 43, 64, 85; G11 §1.1, §2.3, §7 items 41, 97, 101, 106")
-    c.note = lib.AMENDED_1209
+    c.note = lib.AMENDED_1214
     _expect()
     X0, X1 = c.x0, c.x1
     y = c.y

@@ -1,9 +1,9 @@
 # Findings
 
 `ledger.tsv` is the one list of findings made against this repository: what was found, how each finding stands, and
-what the custodian decided about it. The rule is ADR-0078, which is **Proposed and not in force**. Until it is
-ratified this directory is a draft built to that record, and the dispositions in it were made under a rule that is
-not yet in force.
+what the custodian decided about it. The rule is ADR-0078, **ratified in Batch 42 (2026.12.14) and in force**. The
+dispositions written before that date were made under a rule that was not yet in force, and they stand (ADR-0078 §6
+D-1).
 
 It is a living file. It changes between cuts, a checkpoint's manifest measures it, and it is not a record: it
 decides nothing about the design, and a row changes no record.
@@ -71,7 +71,7 @@ every row does not complete the review ADR-0029 A2.1 asks for.
 
 ## Dispositioning rows: a pass
 
-ADR-0079 (Proposed) has dispositions made at a **pass**, through `tools/findings-present.py`. The assistant, or
+ADR-0079 (ratified in Batch 42) has dispositions made at a **pass**, through `tools/findings-present.py`. The assistant, or
 anyone, chooses and groups the rows; the program shows them; the custodian decides; the program checks and writes.
 
 1. **A selection** is a text file: `by:` and `filter:` lines, then `# heading` lines, each followed by row
@@ -239,7 +239,13 @@ document's annex also bears on FL-1010: with the pinned OPA binary and no capabi
 clock compiles, and with one it does not. FL-1010 is not regraded. The assistant entered the row with the document,
 unasked.
 
-**FL-1012 to FL-1016**, entered 2026.12.09, are five of the eight leads of two derived documents of 2026.11.27:
+**FL-1012**, entered 2026.12.15, was found in a session, so the row is its statement: the pinned prover has a third
+unsound case, a `CASE` with two true guards, which no record in force names. The repository's `proofs` check found it
+on pull request 173, by refusing under a newer build a step the pinned build had certified. Upstream had it already.
+The row is checked at the commit before the amendment that would record it (ADR-0046 A4, pending) was drafted, and its
+proposed disposition is the assistant's. The assistant entered it at the custodian's direction.
+
+**FL-1013 to FL-1017**, entered 2026.12.09, are five of the eight leads of two derived documents of 2026.11.27:
 L-1 to L-3 of `derived/topak-technology-readiness-reading-2026.11.27.md`, and L-3 and L-4 of
 `derived/topak-togaf-mapping-2026.11.27.md`.
 

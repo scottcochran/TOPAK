@@ -1,4 +1,4 @@
-# Diagrams
+# TOPAK diagrams
 
 Diagrams of the corpus and the generators that draw them. A diagram is a derived artifact: it describes the
 records and never decides anything. **Where a diagram and a record disagree, the record wins**, and the state of
@@ -83,7 +83,7 @@ own key takes that key as its id: a record (`H2-adr-map-2026.10.05.svg#ADR-0057`
 the sources' own names, so a link stays good when a layout changes.
 
 **The pins.** Every link out opens `github.com/scottcochran/TOPAK/blob/<commit>/…` at a commit, never a branch:
-`PIN_LINKS` in [`topak/src/lib.py`](topak/src/lib.py) (`60de43e`, 2026.12.13, the commit that adds the paragraph of `findings/README.md` for FL-1011, on main once the pull request of branch `claude/magical-wozniak-rbf9e3` merges by a merge commit), or
+`PIN_LINKS` in [`topak/src/lib.py`](topak/src/lib.py) (`7cd68c8`, 2026.12.15, a commit of pull request #176, on main once it merges by a merge commit), or
 `PIN_G12` for H9, which reads its files there; the Theory of Operation at its revision's tag (`PIN_TOO_REV14`
 to `16`). Lines are found in the file at that commit with git ([`topak/src/sources.py`](topak/src/sources.py)), not in
 the tree, so a link lands on the line it was made for after the file moves on. A heading of a Markdown file is opened
@@ -535,7 +535,7 @@ release, on 2026.12.11: all 86 lines of `SHA256SUMS` verify, every SVG is byte f
 lists 85 diagrams; H1, H9, H12 and H13 as the site serves them are the release's. The tree at `4685348` is the tree
 of `6d98e9a`, at which `check-links.py` was run before the tag.
 
-**Pin moved and three diagrams amended, 2026.12.13; not released yet.** Three derived documents written in one
+**Pin moved and three diagrams amended, 2026.12.13; released as `diagrams-v0.14.0`.** Three derived documents written in one
 session on branch `claude/magical-wozniak-rbf9e3` entered three rows in `findings/ledger.tsv`: FL-1009 and FL-1010
 (AO-1 and AO-2 of `derived/topak-obligations-and-norms-sketch-2026.12.13.md`) and FL-1011 (NH-1 of
 `derived/topak-norm-hierarchy-and-labellers-2026.12.13.md`), each entry with a paragraph of `findings/README.md`.
@@ -553,6 +553,93 @@ still 85 diagrams. Checked: 85 diagrams build with no error or warning under Pyt
 the commit before beyond the pin's hash. `check-links.py` was not run where the move was made: `diagrams.yml` runs it
 on the pull request. `check-heading-anchors.py`, run at the pin, reports 92 files, 759 headings linked and no file
 failing.
+
+**Amended 2026.12.14** for Batch 41 (C1, H2); **pin moved; released as `diagrams-v0.14.0`.** Batch 41 ratified ADR-0033 A21 and A22
+and ADR-0037 A7 and applied them inline, re-pinned both records in `mechanism/corpus-pins.sha256` and renamed the two
+manifests' notes in `manifests/index.tsv`. `PIN_LINKS` moved from `60de43e` to `e2d171e`, the batch's commit.
+**Amended:** H2, whose ADR-0033 tile names A21 and A22 with their batch and whose ADR-0037 tile names A7 with its
+batch, none of them in amber; its table of batches since G11 gains a row for Batch 41, and the sentence under it says
+this batch changes no record's status either. H2 now checks that only those two records name the batch, that each
+Status line differs from G12's by the batch's mark alone, and that each has its B41 row. C1, which expected A7 on
+ADR-0037's Pending line and drew nothing of it: its sources name A7 by its batch. The two carry a new footer,
+`AMENDED_1214`. **Not changed:** every other diagram's drawing and text. E1 keeps the footer `AMENDED_1209`, which
+names A21 as pending on the day it was amended, and H1, H12 and H13 keep `AMENDED_1213`, which names all three so:
+each is dated, and no drawing of theirs shows the three. B11 and H1 differ beyond their links only where they print
+the pin's hash; 80 diagrams changed in their links alone. H9, which reads at `PIN_G12`, did not change. The family is
+still 85 diagrams. Checked: 85 diagrams build with no error or warning under Python 3.9, and runs with
+`PYTHONHASHSEED` unset, `0` and `1` give the same bytes; with every link set aside, only C1 and H2 differ from the
+commit before beyond the pin's hash. `check-links.py`, the copy whose sha256 `diagrams.yml` names, reports 85 outputs
+and 29,132 links, all landing. `check-heading-anchors.py`, run at the pin, reports 92 files, 759 headings linked and
+no file failing. H2 was looked at in the light theme only.
+
+The release is the tag `diagrams-v0.14.0` on `1ff3245`, the merge of pull request #168, from run 49350752587:
+85 SVGs with `pins.json` and `SHA256SUMS`. It holds the two moves above, from `2ee6e65` to `60de43e` and from there to
+`e2d171e`; the first was not released alone. Checked after the release, on 2026.12.14: all 86 lines of `SHA256SUMS`
+verify, every SVG is byte for byte the tree's at the tag, `pins.json` names the tag and `PIN_LINKS` `e2d171e`, and the
+Pages site names the tag, serves the same `pins.json` and lists 85 diagrams; C1, H2, H9 and H12 as the site serves
+them are the release's. The `diagrams/` tree at `1ff3245` is that of `8bb088d`, at which `check-links.py` was run
+before the tag.
+
+**This file's title changed, 2026.12.14; released as `diagrams-v0.14.1`.** Its first heading was "Diagrams" and is
+"TOPAK diagrams". The Pages site renders this file at the release's tag, so its page was headed "Diagrams" with
+nothing to say whose, and a title in the tree reaches the site only by a release. **Not changed:** every diagram, and
+every pin. The release is the tag `diagrams-v0.14.1` on `3f36a67`, the merge of pull request #170, from run
+49353227127: 85 SVGs with `pins.json` and `SHA256SUMS`. It is a PATCH, and holds the title and the note above on
+`diagrams-v0.14.0`. Checked after the release, on 2026.12.14: all 86 lines of `SHA256SUMS` verify, every SVG is byte
+for byte the tree's at the tag and byte for byte as in `diagrams-v0.14.0`, `pins.json` names the tag and `PIN_LINKS`
+`e2d171e`, and the Pages site names the tag, serves the same `pins.json`, lists 85 diagrams and is headed "TOPAK
+diagrams". A run of `pages` by hand on `3f36a67` before the tag, 49352750935, was given `v0.14.0` for the tag,
+which is not the form the workflow takes, and failed at its first step; it changed nothing on the site.
+
+**Amended 2026.12.14** for Batch 42 (B7, B11, H1, H2, H12, H13, H14); **pin moved; not yet released.** Batch 42
+ratified ADR-0078 (the findings ledger, at its R11) and ADR-0079 (the disposition mechanism, at its R5) together, with
+ADR-0029 A5 applied inline, and no confirmation criterion. `PIN_LINKS` moved from `e2d171e` to `042f700`, the batch's
+commit. Seven diagrams are redrawn where they said otherwise. H14 and H12 draw the two records as in force, with each
+record's condition as its last revision and its ratification left it: the residuals carried (a rendering by someone
+other than the drafter, what Z-6's rule leaves out, and on both a reader who is not the drafter) are drawn as not met.
+H13 says that every disposition and pass it shows was made before either record was ratified, and that §7 now binds
+the next cut. H2 draws both tiles Accepted with no marker, gives ADR-0029 A5 its batch, adds a row to the table of
+batches and counts 49 Accepted, 31 Proposed and 26 amendments pending; its cards dated 2026.12.02 and 2026.12.04 keep
+those days' counts. B7's card under the debt ledger says A5 is ratified and applied; the ledger it draws is G12's and
+is unchanged. H1 and B11 change the status they give the two records. ADR-0069 still calls ADR-0078 Proposed, and B11
+quotes it as written and says so. The other 77 diagrams change only in the commit their links name; H9 reads its files
+at `PIN_G12` and does not change. No row of the findings ledger moved.
+
+**Amended 2026.12.15** for the norm hierarchy (B11, H2); **pin moved; not yet released.** Pull request #173 drafts
+ADR-0084, ADR-0085 and ADR-0086 (all Proposed), adds `spec/NormFold.tla` and `spec/NormFoldNorms.tla` with their
+results and proofs, and two derived directories. `PIN_LINKS` moved from `042f700` to `c7d3cff`, by way of `7a8a76c`,
+the commit that added the proofs: the fold's module had a fault that the repository's own check of the proofs found,
+and `c7d3cff` corrects it (ADR-0086 R4). The move stopped two diagrams, each on a file it reads, and each was re-read
+against the new text. **Amended:** H2, which now reaches ADR-0086, with the three records as a band of their own, each
+one's header in a table beside it, and the counts at the pin beside those Batch 42 left: 85 files, 49 Accepted, 34
+Proposed and 26 amendments pending. Its counts after Batch 42 are now read with git at that batch's commit, `PIN_B42`
+in [`topak/src/lib.py`](topak/src/lib.py), and stay as drawn. B11, whose reading of `spec/modules.tsv` gains two
+modules of tier `pr`, so 19, and which counts 39 proof modules in `spec/`; ADR-0069 is unchanged and still writes 14.
+The two carry a new footer, `AMENDED_1215`. **Not changed:** every other diagram's drawing and text. No diagram draws
+the two modules or the records' rules beyond what H2 says of them, and H3's table of modules is G12's. Of the other
+83, 78 changed in their links alone, three (I18, I22, I23) also in H2's title where they name it, and H1 where it
+prints the pin's hash. H9, which reads at `PIN_G12`, did not change. The family is still 85 diagrams. Checked: 85
+diagrams build with no error or warning under Python 3.9, and runs with `PYTHONHASHSEED` unset, `0` and `1` give the
+same bytes. `check-links.py`, the copy whose sha256 `diagrams.yml` names, reports 85 outputs and 29,278 links, all
+landing. `check-heading-anchors.py`, run at the pin, reports 94 files, 762 headings linked and no file failing. The
+new band of H2 was looked at in both themes, and B11's table in the dark one.
+
+**Amended 2026.12.15** for the prover's third unsound case (G1, H1, H2, H6, H12, H13); **pin moved; not yet released.**
+Pull request #176, stacked on #173, drafts ADR-0046 A4 and ADR-0045 A7 (both pending), takes ADR-0086 to R5, enters
+FL-1012 in the findings ledger, and adds the case to `spec/proof-certification.md`, `spec/defects/` and
+`spec/proof-scan.sh`. `PIN_LINKS` moved from `c7d3cff` to `7cd68c8`. H12, H13, H1 and H2 record counts or
+entries that the move changed, and each was re-read. Nothing G1 or H6 checks moved; they were amended because they
+describe the prover's known cases. **Amended:** H12 and H13, whose ledger holds 1,012 rows, the new one open and with no disposition. H1, whose
+ledger card counts 16 rows found in a session; its sentence on the passes, which still called ADR-0079 Proposed, is
+corrected. H2, whose tiles for ADR-0045 and ADR-0046 mark the two entries pending, and whose card of counts says that
+they are not among the 26, which depend on a Proposed record; ADR-0086 is at R5. G1 and H6, which say what the pending
+entries would add, marked as pending. The six carry a new footer, `AMENDED_1215B`. **Not changed:** every other
+diagram's drawing and text, and the ones that say the prover is unsound in two ways, which is what the records in force
+say. H11 still gives `spec/proof-scan.sh` the digest ADR-0077 cites, which is no longer the file's. The other 78 of the
+84 that changed did so in their links or the pin's hash alone; H9, which reads at `PIN_G12`, did not change. The family is still 85
+diagrams. Checked: they build with no error or warning under Python 3.9, and runs with `PYTHONHASHSEED` unset, `0` and
+`1` give the same bytes. `check-links.py`, the copy whose sha256 `diagrams.yml` names, reports 85 outputs and 29,320
+links, all landing. The new rows of H12 and H13 and the changed tiles and card of H2 were looked at in the light theme.
 
 | Id | Diagram | What it shows |
 |---|---|---|
@@ -613,7 +700,7 @@ failing.
 | G4 | [The overlay's threat model](topak/G4-overlay-threat-model-2026.10.05.svg) | ADR-0068 (Proposed; not revised): fourteen adversaries placed on the structure, with the diagram's own column of module properties; twelve trusted-base rows by class, four meeting neither half of ADR-0045's test; ten assumptions of use; what is given up |
 | **H · Corpus and implementation** | | |
 | H1 | [Corpus structure](topak/H1-corpus-structure-2026.10.05.svg) | Layers, precedence, the checkpoint chain to G11 beside the narrative revisions to rev 15, how a change moves, and what measures each part; the REF manifests; the three `lean/` directories and the Lean pin and tools (ADR-0053, B36) |
-| H2 | [ADR map](topak/H2-adr-map-2026.10.05.svg) | Every record, ADR-0001 to ADR-0055, by area, with status at G11 (provisional included; ADR-0054 and 0055 Proposed, in a Workflows region), markers, amendments (twelve pending) and dependencies |
+| H2 | [ADR map](topak/H2-adr-map-2026.10.05.svg) | Every record, ADR-0001 to ADR-0086, by area, with its status (provisional included), confirmation marker and amendments, the pending ones in amber; the batches since G11; the records drafted after G12 in bands of their own, each with the counts of its day; and dependencies |
 | H3 | [Verification map](topak/H3-verification-map-2026.10.05.svg) | Every check and proof at G11: TLC on 31 modules, 24 proofs (5,416 obligations, 21 certified), floor gates on the genesis floor and the four stages (`workflow` Proposed), 155 tests, trace validation (82 traces), what must fail, and what none of it claims; the Lean route as a sixth chain, a Lean note on each module it covers, and what is stale |
 | H4 | [Reference deployment](topak/H4-reference-deployment-2026.10.05.svg) | The reference as deployed in development, rebuilt in five stages on 2026.10.05 and two since (REF-2026.10.08 and 10.09, pending): processes, the workflow engine and orchestrator, the signed operator path and the BOOTSTRAP socket, the emergency activation, configuration, wire formats, and what is not built |
 | H5 | [Proof anatomy](topak/H5-proof-anatomy-2026.10.05.svg) | How a proof is built and kept in step: one proof module part by part, the shapes its invariants took, what the newest proofs added, and the sync loop with the certified run beside it (ADR-0046; `spec/proof-method.md`); the same loop for a Lean re-encoding, row by row against the TLAPS loop |
@@ -623,9 +710,9 @@ failing.
 | H9 | [The specification graph](topak/H9-specification-graph-2026.10.05.svg) | ADR-0057 and ADR-0058 (Proposed): open layers, the eight edge types ordered by what each leaves to a person, pins and premises, the checker's lists; the graph's layers and seventeen of its edges read from `specification-graph.json` at build time, stale ones red; a deployment's declaration against the archetype's |
 | H10 | [User documentation is a derived layer](topak/H10-documentation-layer-2026.10.05.svg) | ADR-0071 to ADR-0073 (Proposed): the corpus's revisions as the source, the gates and the store, the document set for every role (43 documents, the diagram's count), the service as a rebuildable projection, the reader over the public API alone; nothing built |
 | H11 | [TLA+ checks in the tla-kit image](topak/H11-tla-kit-image-2026.10.05.svg) | ADR-0077 (Proposed): the image as a pin by published digest, the proofs job, the prover pin's move by its own pull request; what the tree holds today (the jar and TLAPS pins, the CI workflows) beside what the record proposes, every §7 item but one not met |
-| H12 | [The findings ledger](topak/H12-findings-ledger-2026.10.05.svg) | ADR-0078 (Proposed): `findings/ledger.tsv` at the pin, its eighteen columns and who writes each, the rows by source, kind, severity, state and disposition in both counting conventions, what the lint holds a disposition to, the High and Medium-High rows still owed, and the record clause by clause |
+| H12 | [The findings ledger](topak/H12-findings-ledger-2026.10.05.svg) | ADR-0078 (Accepted, Batch 42): `findings/ledger.tsv` at the pin, its eighteen columns and who writes each, the rows by source, kind, severity, state and disposition in both counting conventions, what the lint holds a disposition to, the High and Medium-High rows still owed, and the record clause by clause |
 | H13 | [What moved in the findings ledger](topak/H13-findings-ledger-moves-2026.10.05.svg) | Everything that has moved in the ledger since it was seeded on 2026.11.29: the instructions in session, each pass in order, the rows entered, the regrades and the running totals; there is no earlier cut to compare with, and what the next cut owes under ADR-0078 §7 |
-| H14 | [The disposition loop](topak/H14-disposition-loop-2026.10.05.svg) | ADR-0079 (Proposed): select, present, decide, check, write, commit, coloured by who may do each; the twelve checks and whether each refuses or warns; what a pass leaves and is held to; the five programs |
+| H14 | [The disposition loop](topak/H14-disposition-loop-2026.10.05.svg) | ADR-0079 (Accepted, Batch 42): select, present, decide, check, write, commit, coloured by who may do each; the twelve checks and whether each refuses or warns; what a pass leaves and is held to; the five programs |
 | I1 | [`Seats.tla`](topak/I1-seats-2026.10.05.svg) | ADR-0037 §9's module, drawn whole, opening with its mechanism and read at build time: the machine, `OnlyThinkersAuthor` (§4) and `OneSeatPerPrincipal` (§1), `M_KIND` and `M_SEAT` by property, three witnesses, every statement of `Seats_proof.tla` (110 obligations, certified with 3 on LS4), the Lean encoding, mirror and graph check, the binding's premises, `SeatsModel.lean`, and the kinds and acts of §4 the frozen module does not model |
 | I2 | [`RunSeats.tla`](topak/I2-run-seats-2026.10.05.svg) | ADR-0043 §8's module: four seats in two domains, `OnlyThinkersActuate`, `ObserversConsultAndReport` (ADR-0043 §2) and `NoNameCrossesDomains` (ADR-0040 §2), `M_KIND`, `M_DOMAIN` and the provisional column `M_OBSEMIT` by property, three witnesses, every statement of `RunSeats_proof.tla` (147 obligations, certified with 4 on LS4), the Lean encoding, and each seat's alphabet against ADR-0043 §2's table |
 | I3 | [`FloorComposition.tla`](topak/I3-floor-composition-2026.10.05.svg) | ADR-0030's verified floor tier: the decision, the four policies and the havoc bundle, five properties (§1, §3 and the envelope), four mutations by property, three witnesses, ADR-0030 §9's table compared row by row, 171 obligations certified with 6 on LS4, the Lean encoding, mirror and graph check, `FloorRefinement.lean`; the binding's §4 for `BundleCannotWriteFloorInputs`, a finding |

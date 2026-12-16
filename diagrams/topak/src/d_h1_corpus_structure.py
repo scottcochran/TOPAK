@@ -44,7 +44,16 @@ compose cluster of #105, none of which adds a top-level name. Nothing else is ch
 
 Brought on 2026.12.13 to the pin `60de43e`, where the ledger holds three more rows, FL-1009 to FL-1011, from two more
 (`LEDGER_PARTS`' later documents are now 163 rows of eleven). The pin also takes in pull request #166, which adds no
-top-level name. Nothing else is changed."""
+top-level name. Nothing else is changed.
+
+Amended 2026.12.14, with the family's pin, for Batch 42, which ratified ADR-0078 and ADR-0079 and, with them,
+ADR-0029 A5: the `findings/` card, the `findings/` row of section 4, the region's label and the sources say that both
+records are Accepted and that A5 is applied, and quote `findings/README.md` as it reads since the batch. No count of
+the ledger moved. The footer carries lib.AMENDED_1214B. Nothing else is changed.
+
+Brought on 2026.12.15 to the pin `7cd68c8`, where the ledger holds one more row, FL-1012, found in a session
+(`IN_SESSION` now names two spans, and four sessions). The card's sentence on the passes, which still called ADR-0079
+Proposed, says Accepted, as the rest of the diagram has since Batch 42. The footer carries lib.AMENDED_1215B."""
 import re
 
 import lib
@@ -73,23 +82,24 @@ FINDINGS_TOP = ("README.md", "ledger.tsv", "not-entered.tsv", "passes")
 PASS_FILES = ("pass.txt", "presentation.md", "selection.txt", "sheet.tsv")
 PASSES = ("2026.11.29-1", "2026.11.30-1", "2026.11.30-2", "2026.11.30-3", "2026.12.01-1", "2026.12.01-2",
           "2026.12.01-3", "2026.12.02-1", "2026.12.02-2")
-LEDGER = {"rows": 1011, "first": "FL-0001", "last": "FL-1011", "applied": 87, "declined": 25, "carried": 162,
-          "undecided": 737}
-LEDGER_PARTS = {"seed": 829, "later documents": 163, "by hand": 4, "in session": 15}     # findings/README.md: the seed; rows after it
+LEDGER = {"rows": 1012, "first": "FL-0001", "last": "FL-1012", "applied": 87, "declined": 25, "carried": 162,
+          "undecided": 738}
+LEDGER_PARTS = {"seed": 829, "later documents": 163, "by hand": 4, "in session": 16}     # findings/README.md: the seed; rows after it
 # the rows entered by hand, and their sources; every other row after the seed is from a later derived document
 BY_HAND = ("FL-0939", "FL-0942", ("derived/topak-ai-control-reading-qwen-3.8-reasoning-2026.12.01.md",
                                   "derived/topak-ai-control-reading-qwen-3.8-reasoning-agentic-2026.12.01.md"))
 LATER_SOURCES = 11     # six listed in the README's table, and one each of five later paragraphs (2026.12.02, two of 2026.12.11, two of 2026.12.13)
 # the rows found in session, with no document (findings/README.md, "What gets a row"), and their source
-IN_SESSION = ("FL-0984", "FL-0998", ("session 2026.12.06", "session 2026.12.08", "session 2026.12.09"))
+IN_SESSION = ((("FL-0984", "FL-0998"), ("FL-1012", "FL-1012")),
+              ("session 2026.12.06", "session 2026.12.08", "session 2026.12.09", "session 2026.12.15"))
 NOT_ENTERED = 6                                                          # lines under the header
 # sentences drawn in quotation marks, each to be found in its file (bold marks and line breaks aside)
 QUOTES = {
     "findings/README.md": (
         "the one list of findings made against this repository: what was found, how each finding stands, and what "
         "the custodian decided about it",
-        "Proposed and not in force",
-        "the dispositions in it were made under a rule that is not yet in force",
+        "ratified in Batch 42 (2026.12.14) and in force",
+        "The dispositions written before that date were made under a rule that was not yet in force, and they stand",
         "it decides nothing about the design, and a row changes no record",
         "lists the items that are deliberately not rows, each with its reason",
         "A pass directory is not edited once it is on `main`",
@@ -176,14 +186,14 @@ def _check():
     _need(sum(LEDGER_PARTS.values()) == LEDGER["rows"], "LEDGER_PARTS does not add up to the ledger's rows")
     after = rows[LEDGER_PARTS["seed"]:]
     hand = [r for r in after if BY_HAND[0] <= r[0] <= BY_HAND[1]]
-    sess = [r for r in after if IN_SESSION[0] <= r[0] <= IN_SESSION[1]]
-    later = [r for r in after if not BY_HAND[0] <= r[0] <= BY_HAND[1] and not IN_SESSION[0] <= r[0] <= IN_SESSION[1]]
+    sess = [r for r in after if any(a <= r[0] <= b for a, b in IN_SESSION[0])]
+    later = [r for r in after if not BY_HAND[0] <= r[0] <= BY_HAND[1] and r not in sess]
     parts = {"seed": LEDGER_PARTS["seed"], "later documents": len(later), "by hand": len(hand),
              "in session": len(sess)}
     _need(parts == LEDGER_PARTS, f"findings/ledger.tsv: its rows fall into {parts}, recorded {LEDGER_PARTS}")
     _need({r[2] for r in hand} == set(BY_HAND[2]),
           "findings/ledger.tsv: the sources of the rows entered by hand moved")
-    _need({r[2] for r in sess} == set(IN_SESSION[2]),
+    _need({r[2] for r in sess} == set(IN_SESSION[1]),
           "findings/ledger.tsv: the source of the rows found in session moved")
     srcs = sorted({r[2] for r in later})
     _need(len(srcs) == LATER_SOURCES and all(x.startswith("derived/") for x in srcs),
@@ -215,11 +225,11 @@ def _check():
         _need(f"tools/{t} " in chk, f".github/workflows/checks.yml does not run tools/{t}")
     _need(f"tools/{FINDINGS_TOOLS[4]}" not in chk, "checks.yml now runs the sheet tool")
     a78 = M.text("decisions/ADR-0078.md")
-    _need(re.search(r"^\*\*Status:\*\* Proposed · 2026\.11\.28$", a78, re.M), "ADR-0078: Status line")
-    _need(re.search(r"^\*\*Status:\*\* Proposed · 2026\.11\.29$", M.text("decisions/ADR-0079.md"), re.M),
+    _need(re.search(r"^\*\*Status:\*\* Accepted \(genesis\) · 2026\.12\.14 ⟨B42⟩$", a78, re.M), "ADR-0078: Status line")
+    _need(re.search(r"^\*\*Status:\*\* Accepted \(genesis\) · 2026\.12\.14 ⟨B42⟩$", M.text("decisions/ADR-0079.md"), re.M),
           "ADR-0079: Status line")
-    _need("**Pending:** **A5**, drafted 2026.11.28, dependent on ADR-0078 (Proposed): §7's debt ledger gains a line "
-          "for the findings ledger, marked inline and not applied." in M.text("decisions/ADR-0029.md"),
+    _need("**Pending:** A5, drafted 2026.11.28, with ADR-0078: §7's debt ledger gains a line for the findings ledger, "
+          "ratified 2026.12.14 (Batch 42) and applied inline ⟨B42⟩." in M.text("decisions/ADR-0029.md"),
           "ADR-0029: Pending line")
     _need(len(M.text("CODEOWNERS").strip().split("\n")) == 1, "CODEOWNERS is no longer one line")
     _need(re.search(r"^\*\*Status:\*\* Proposed · 2026\.12\.04$", M.text("decisions/ADR-0082.md"), re.M),
@@ -253,13 +263,13 @@ def build():
                "-REF-2026.11.16b at 1988f93. Amended 2026.12.02 from: the tree's top level at "
                + lib.PIN_LINKS[:7] + " and at "
                "4cbb883; findings/README.md, findings/ledger.tsv, findings/not-entered.tsv, findings/passes/; "
-               "ADR-0078 (Proposed) Status line, §4, §7; ADR-0079 (Proposed) Status line; ADR-0029 Pending line (A5); "
+               "ADR-0078 and ADR-0079 (both Accepted, Batch 42), each Status line, and ADR-0078 §4, §7; ADR-0029 Pending line (A5); "
                "AI_SAFETY_README.md, AI_ALIGNMENT_README.md, FUNDING.md, ADOPTERS_GUIDE_README.md, SECURITY.md and "
                "NOTICE, their first lines; CODEOWNERS; manifests/EXCLUDE; manifests/SHA256SUMS-G12; "
                ".github/workflows/checks.yml. Amended 2026.12.04 from: editor/README.md; ADR-0082 (Proposed) Status "
-               "line; the tree's top level at " + lib.PIN_LINKS[:7] + ". Brought 2026.12.08, 2026.12.09, 2026.12.11 and 2026.12.13 from: findings/ledger.tsv "
+               "line; the tree's top level at " + lib.PIN_LINKS[:7] + ". Brought 2026.12.08, 2026.12.09, 2026.12.11, 2026.12.13 and 2026.12.15 from: findings/ledger.tsv "
                "and findings/README.md at " + lib.PIN_LINKS[:7])
-    c.note = lib.AMENDED_1213
+    c.note = lib.AMENDED_1215B
     X0, X1 = c.x0, c.x1
     W = X1 - X0
     y = c.y
@@ -610,8 +620,8 @@ def build():
         {"cells": ["`findings/`", "The findings ledger, `ledger.tsv`; `not-entered.tsv`; `passes/`, one directory "
                    "for each disposition pass; `README.md` (from `findings/README.md`; `README.md` has a row for "
                    "it since 2026.12.07: \"The findings ledger, the reasons for items not entered, and the "
-                   "disposition passes\")", "A living file, not a record; a draft built to [[amber|ADR-0078, "
-                   "Proposed]], whose dispositions are made as [[amber|ADR-0079, Proposed]], has them",
+                   "disposition passes\")", "A living file, not a record; its rule is [[blue|ADR-0078]] and its dispositions are made as "
+                   "[[blue|ADR-0079]], both Accepted in Batch 42 (2026.12.14)",
                    "no manifest yet: added after G12's cut; `EXCLUDE` does not name it"], "accent": "amber"},
         {"cells": ["`AI_SAFETY_README.md`, `AI_ALIGNMENT_README.md`, `FUNDING.md`", "Two statements of position and "
                    "a statement of fact, at the root (from each file's first lines: `README.md` names none of "
@@ -806,7 +816,7 @@ def beside_the_layers(c, X0, y, W):
             "`findings/not-entered.tsv`: \"lists the items that are deliberately not rows, each with its reason\"; "
             f"{NOT_ENTERED} lines.",
             "`findings/passes/`: a directory for each pass at which rows were dispositioned through "
-            "`tools/findings-present.py`, as [[amber|ADR-0079, Proposed]], has it: `presentation.md`, `sheet.tsv`, "
+            "`tools/findings-present.py`, as [[blue|ADR-0079]] has it: `presentation.md`, `sheet.tsv`, "
             "the selection and `pass.txt`. \"A pass directory is not edited once it is on `main`\". "
             f"**{len(PASSES)} passes**, 2026.11.29 to 2026.12.02; by the diagram's count of the `disposition` "
             f"column, {n['applied']} rows applied, {n['declined']} declined, {n['carried']} carried and "
@@ -815,11 +825,12 @@ def beside_the_layers(c, X0, y, W):
             "`findings/README.md`: what gets a row, the columns, who writes what, a pass, adding a row, the checks "
             "and the seed. Four scripts under `tools/` run in the `checks` workflow; \"They read form.\"",
             "**A living file, not a record**: \"it decides nothing about the design, and a row changes no record\". "
-            "Its rule is ADR-0078, \"**Proposed and not in force**\", so \"the dispositions in it were made under a "
-            "rule that is not yet in force\". ADR-0029 A5, a line for it in §7's debt ledger, is [[amber|pending]] "
-            "and not applied. ADR-0078 §7 would have every checkpoint measure it; none has, G12 being cut before it "
-            "was written. Drawn in full on H12, H13 and H14.",
-        ], "amber", "proposed", "ADR-0078 · a draft built to it"),
+            "Its rule is ADR-0078, \"**ratified in Batch 42 (2026.12.14) and in force**\". \"The dispositions "
+            "written before that date were made under a rule that was not yet in force, and they stand\". ADR-0029 "
+            "A5, a line for it in §7's debt ledger, is [[blue|ratified and applied]] in the same batch. ADR-0078 §7 "
+            "has every checkpoint measure it; none has yet, G12 being cut before it was written. Drawn in full on "
+            "H12, H13 and H14.",
+        ], "amber", "accepted", "ADR-0078 · Batch 42, 2026.12.14"),
         (0.15, "`editor/`: a prototype editor", [
             "`editor/README.md`: \"A prototype, not part of the reference and not a decision.\" \"It opens and "
             "saves `workflow.json` of kind `dag` or `mesh`, draws it, and runs the reference's own parse and load "
@@ -866,7 +877,7 @@ def beside_the_layers(c, X0, y, W):
         c.card(x, yy, w, t, b, h=h, **k)
         x += w + G
     bottom = yy + h + 22
-    c.region(X0, top, W, bottom - top, "Beside the layers, 2026.12.02 · the findings ledger (ADR-0078, Proposed), "
+    c.region(X0, top, W, bottom - top, "Beside the layers, 2026.12.02 · the findings ledger (ADR-0078, Accepted in Batch 42), "
              "and root documents that are not records · 2026.12.04 · a prototype editor (ADR-0082, Proposed)",
              "amber", dash="10 6", sw=2, size=15)
     ph = c.para(X0, bottom + 12, W, "Added to the tree since this diagram was amended on 2026.11.17 (the top level "
