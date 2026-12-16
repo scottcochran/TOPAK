@@ -591,7 +591,7 @@ for byte the tree's at the tag and byte for byte as in `diagrams-v0.14.0`, `pins
 diagrams". A run of `pages` by hand on `3f36a67` before the tag, 49352750935, was given `v0.14.0` for the tag,
 which is not the form the workflow takes, and failed at its first step; it changed nothing on the site.
 
-**Amended 2026.12.14** for Batch 42 (B7, B11, H1, H2, H12, H13, H14); **pin moved; not yet released.** Batch 42
+**Amended 2026.12.14** for Batch 42 (B7, B11, H1, H2, H12, H13, H14); **pin moved; released as `diagrams-v0.15.0`.** Batch 42
 ratified ADR-0078 (the findings ledger, at its R11) and ADR-0079 (the disposition mechanism, at its R5) together, with
 ADR-0029 A5 applied inline, and no confirmation criterion. `PIN_LINKS` moved from `e2d171e` to `042f700`, the batch's
 commit. Seven diagrams are redrawn where they said otherwise. H14 and H12 draw the two records as in force, with each
@@ -605,7 +605,14 @@ is unchanged. H1 and B11 change the status they give the two records. ADR-0069 s
 quotes it as written and says so. The other 77 diagrams change only in the commit their links name; H9 reads its files
 at `PIN_G12` and does not change. No row of the findings ledger moved.
 
-**Amended 2026.12.15** for the norm hierarchy (B11, H2); **pin moved; not yet released.** Pull request #173 drafts
+The release is the tag `diagrams-v0.15.0` on `fcea5cd`, the merge of pull request #172, from run 49418476983:
+85 SVGs with `pins.json` and `SHA256SUMS`. It holds this move alone. Checked only on 2026.12.15, after the next
+release, when this paragraph was written: all 86 lines of `SHA256SUMS` verify, every SVG is byte for byte the tree's
+at the tag, and `pins.json` names the tag and `PIN_LINKS` `042f700`. What the Pages site served between the two
+releases was not checked; it now serves `diagrams-v0.16.0`. The `diagrams/` tree at `fcea5cd` is that of `2647d52`,
+at which `check-links.py` was run before the tag.
+
+**Amended 2026.12.15** for the norm hierarchy (B11, H2); **pin moved; released as `diagrams-v0.16.0`.** Pull request #173 drafts
 ADR-0084, ADR-0085 and ADR-0086 (all Proposed), adds `spec/NormFold.tla` and `spec/NormFoldNorms.tla` with their
 results and proofs, and two derived directories. `PIN_LINKS` moved from `042f700` to `c7d3cff`, by way of `7a8a76c`,
 the commit that added the proofs: the fold's module had a fault that the repository's own check of the proofs found,
@@ -624,7 +631,7 @@ same bytes. `check-links.py`, the copy whose sha256 `diagrams.yml` names, report
 landing. `check-heading-anchors.py`, run at the pin, reports 94 files, 762 headings linked and no file failing. The
 new band of H2 was looked at in both themes, and B11's table in the dark one.
 
-**Amended 2026.12.15** for the prover's third unsound case (G1, H1, H2, H6, H12, H13); **pin moved; not yet released.**
+**Amended 2026.12.15** for the prover's third unsound case (G1, H1, H2, H6, H12, H13); **pin moved; released as `diagrams-v0.16.0`.**
 Pull request #176, stacked on #173, drafts ADR-0046 A4 and ADR-0045 A7 (both pending), takes ADR-0086 to R5, enters
 FL-1012 in the findings ledger, and adds the case to `spec/proof-certification.md`, `spec/defects/` and
 `spec/proof-scan.sh`. `PIN_LINKS` moved from `c7d3cff` to `7cd68c8`. H12, H13, H1 and H2 record counts or
@@ -640,6 +647,17 @@ say. H11 still gives `spec/proof-scan.sh` the digest ADR-0077 cites, which is no
 diagrams. Checked: they build with no error or warning under Python 3.9, and runs with `PYTHONHASHSEED` unset, `0` and
 `1` give the same bytes. `check-links.py`, the copy whose sha256 `diagrams.yml` names, reports 85 outputs and 29,320
 links, all landing. The new rows of H12 and H13 and the changed tiles and card of H2 were looked at in the light theme.
+
+The release is the tag `diagrams-v0.16.0` on `b81dbac`, the merge of pull request #173, from run 49701984061:
+85 SVGs with `pins.json` and `SHA256SUMS`. Pull request #176 had been merged into #173's branch, so the release holds
+the two moves above, from `042f700` to `c7d3cff` and from there to `7cd68c8`; the first was not released alone. Checked
+after the release, on 2026.12.15: all 86 lines of `SHA256SUMS` verify, every SVG is byte for byte the tree's at the
+tag, `pins.json` names the tag and `PIN_LINKS` `7cd68c8`, and the Pages site names the tag, serves the same
+`pins.json` and lists 85 diagrams, each of them byte for byte the release's. The `diagrams/` tree at `b81dbac` is that
+of `a24267c`. Before the tag, at `b81dbac`, the family was generated again with `PYTHONHASHSEED` `0` and `1` and gave
+the committed bytes, `check-links.py` reported 29,320 links, all landing, and `check-heading-anchors.py` reported 94
+files, 762 headings linked and no file failing. G1, H1 and H6 as amended had not been looked at, as the release's
+message says.
 
 | Id | Diagram | What it shows |
 |---|---|---|
