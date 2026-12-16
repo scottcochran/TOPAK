@@ -257,3 +257,5 @@ L-1 to L-3 of `derived/topak-technology-readiness-reading-2026.11.27.md`, and L-
   not confirm, which is a limit of the document and not a finding against the tree.
 - **The choice is the assistant's.** It was made to meet the coverage check after the two documents were written,
   and not at the custodian's instruction.
+
+**FL-1018 to FL-1033**, entered 2026.12.16, are from `derived/topak-medicare-scenario-norms-hierarchy-observability-2026.12.16.md`, which reads the OpenAI and Medicare scenario entry of the same date against the norm records, the ranking of norms and observability: its findings MD-1 to MD-9 and the seven items of its §6. `tools/findings-rows.py --rows` built them from the document. The findings are graded as the source states them, at the commit the document was read against, and by no second reader; their `evidence` names the lines the assistant opened. The suggested entries are ungraded. The drafter of the document also wrote the scenario entry, so neither reads the other independently. The assistant entered the rows with the document, at the custodian's direction.
