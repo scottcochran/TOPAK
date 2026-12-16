@@ -244,3 +244,16 @@ unsound case, a `CASE` with two true guards, which no record in force names. The
 on pull request 173, by refusing under a newer build a step the pinned build had certified. Upstream had it already.
 The row is checked at the commit before the amendment that would record it (ADR-0046 A4, pending) was drafted, and its
 proposed disposition is the assistant's. The assistant entered it at the custodian's direction.
+
+**FL-1013 to FL-1017**, entered 2026.12.09, are five of the eight leads of two derived documents of 2026.11.27:
+L-1 to L-3 of `derived/topak-technology-readiness-reading-2026.11.27.md`, and L-3 and L-4 of
+`derived/topak-togaf-mapping-2026.11.27.md`.
+
+- **`tools/findings-rows.py --rows` built them, and the assistant chose which to enter.** Each is graded as its
+  source states it, at the last commit that changed the source, and by no second reader.
+- **Two are entered as `question`** where the script gave `finding`: each asks whether the corpus should state
+  something at all, which is the custodian's to say. Each row's `note` says so.
+- **The other three leads have lines in `not-entered.tsv`.** Each says what its own document did not read or did
+  not confirm, which is a limit of the document and not a finding against the tree.
+- **The choice is the assistant's.** It was made to meet the coverage check after the two documents were written,
+  and not at the custodian's instruction.
