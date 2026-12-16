@@ -1,0 +1,12 @@
+{
+  "norms": {
+    "horizon": 2,
+    "table": {
+      "m": {"grade": "manners", "binds": "thinker", "window": 2, "escalate_at": 2, "decay": 2},
+      "d": {"grade": "norm", "binds": "thinker", "remedy": "Report", "dispensable": true, "window": 2, "escalate_at": 2},
+      "c": {"grade": "norm", "binds": "thinker", "decay": 1},
+      "t": {"grade": "taboo", "binds": "thinker"},
+      "s": {"grade": "norm", "binds": "thinker", "strict": {"evidence": "covered-to-the-seal", "fresh": 1}}
+    }
+  }
+}

@@ -33,7 +33,7 @@ hand-assembled TLC output with a dated name and never change; the two generators
 | `Coupling_live.tla` | ADR-0039 §2; A12 (Theory of Operation §13); the liveness plan, Tier 1 item 1 (CR-37). Extends `Coupling.tla` without editing it: four leads-to properties, under fairness on the Observer's actions (A12), on the Thinker's `Admit` and on the grants, and two liveness mutations | `live-gen-results.sh` with `Coupling_live-rows.txt` | `Coupling_live-results-2026.10.07.txt` | none yet |
 | `Emergency_live.tla` | ADR-0039 A2; ADR-0052 §9 (provisional, B34); the liveness plan, Tier 0. Extends `Emergency.tla` without editing it: the emergency call split into its admit and its refusal, two `ENABLED` invariants, two mutations | `live-gen-results.sh` with `Emergency_live-rows.txt` | `Emergency_live-results-2026.10.07.txt` | none yet |
 | every module a `-deadlock` script checks, unmutated, at its results files' constants (`Operators` at two operators only) | the liveness plan's note on TLC's `-deadlock` flag ("Why it's worth the cost") | `deadlock-audit.sh` | `deadlock-audit-results-2026.10.07.txt`, `-2026.11.10.txt`, `-2026.11.20.txt`, `-2026.11.20-larger.txt`, `-2026.11.20-A1.txt` | none yet |
-| `defects/*.tla`: the thirteen listings of `proof-certification.md` §8 as files, twelve prover modules and the TLC model `BinderDefectTLC.tla` | ADR-0046 A2; ADR-0045 A3 (the prover's two unsound cases, Batch 37). The reproductions ADR-0046's ratification condition ran from the document, as files; reported upstream 2026.10.18 as tlaplus/tlapm#309 and #310 (ADR-0046 A3, ADR-0045 A4, Batch 39) | `defects/defects-run.sh`, from `spec/` | `defects/defects-results-2026.10.22.txt` | none; §8's text is the record |
+| `defects/*.tla`: the fourteen listings of `proof-certification.md` §8 as files, thirteen prover modules and the TLC model `BinderDefectTLC.tla` | ADR-0046 A2; ADR-0045 A3 (the prover's two unsound cases, Batch 37). The reproductions ADR-0046's ratification condition ran from the document, as files; reported upstream 2026.10.18 as tlaplus/tlapm#309 and #310 (ADR-0046 A3, ADR-0045 A4, Batch 39) | `defects/defects-run.sh`, from `spec/` | `defects/defects-results-2026.10.22.txt`; with `CaseOverlap`, `defects/defects-results-2026.12.15.txt` | none; §8's text is the record |
 | `Workflow.tla` | ADR-0054 §12 (Proposed) | `workflow-run.sh`; `workflow-gen-results.sh` with `Workflow-rows.txt` | `Workflow-results-2026.10.08.txt` | ADR-0054 |
 | `Workflow_A1.tla` | ADR-0054 §9 (Proposed), a draft the record does not yet carry. Successor to `Workflow.tla`: a fenced epoch fails the workflow, the property `FenceFailsWorkflow` (over `ENABLED Settle`), the mutation `M_FENCERUNS` (the frozen rule) and the witness `NeverFailedByFence`. Not yet proved | `workflow-run.sh`; `workflow-gen-results.sh` with `Workflow_A1-rows.txt`, both with `MODULE=Workflow_A1` | `Workflow_A1-results-2026.11.20.txt` | none yet |
 | `Mesh.tla` | ADR-0055 §11 (Proposed) | `mesh-run.sh`; `mesh-gen-results.sh` with `Mesh-rows.txt` | `Mesh-results-2026.10.07.txt` | ADR-0055 |
@@ -51,6 +51,8 @@ hand-assembled TLC output with a dated name and never change; the two generators
 | `PaxosTrace.tla` | ADR-0033 finding 9; the stage-one replay `Mechanism.tla` is for the admit path, for the consensus log | `paxos-trace-run.sh` on traces the reference's simulation records; `paxos-trace-results.sh` regenerates the file; `paxos-trace2tla.py` converts | `Paxos-trace-results-2026.11.14.txt` | none yet |
 | `DualCoupling.tla` | ADR-0081 §9 (Proposed). Coupling to every declared cell Observer, with two seats of which one may be a colluder; the mutation `M_ANYONE` is ADR-0039 §2 as accepted | `live-gen-results.sh` with `DualCoupling-rows.txt` | `DualCoupling-results-2026.12.02.txt` | none yet |
 | `Planting.tla` | ADR-0080 §10 (Proposed). Planted records in a watcher's reading, the reading's numbers and map, settlement with a grace, and the fold `planted-past`; twelve properties and fourteen mutations | `live-gen-results.sh` with `Planting-rows.txt` | `Planting-results-2026.12.02.txt` | none yet |
+| `NormFold.tla` | ADR-0086 §10 and ADR-0085 §9 (both Proposed). The fold that keeps a seat's flags, in the seat's grants, to a horizon, and the rule that reads them; sixteen properties and seventeen mutations, of which three are the illustration of 2026.12.13 and two are what ADR-0086 said before the module (a further record dropped, the horizon applied only at a grant) | `live-gen-results.sh` with `NormFold-rows.txt`; the runs at three records with `NormFold-larger-rows.txt`, which is not in `modules.tsv` | `NormFold-results-2026.12.15.txt`; `NormFold-larger-results-2026.12.15.txt`; the module before its correction: `NormFold-results-2026.12.14.txt`, `NormFold-larger-results-2026.12.14.txt` | none yet |
+| `NormFoldNorms.tla` | ADR-0086 §2 and §10, ADR-0085 §8 (both Proposed). Extends `NormFold.tla` in the form of the gov-tla repository's `GovernmentNorms.tla`: four norms the mechanism does not impose, two on the seat and two on a watcher, the act each forbids, and every property run with the norm and without it, in eight settings | `live-gen-results.sh` with `NormFoldNorms-rows.txt` | `NormFoldNorms-results-2026.12.15.txt`; over the fold before its correction: `NormFoldNorms-results-2026.12.14.txt` | none yet |
 
 **The consensus log (2026.11.14).** `Paxos.tla` is the message-level module Theory of Operation §11.3 puts over
 `Voting`, and the one ADR-0033's finding 9 asks to model proposer retry. It is written from `replica.rs`, one
@@ -133,7 +135,15 @@ first in every proof module, checks every module for a collision of the hash by 
 reads every obligation as tlapm prints it for a capture (`proof-scan-results-2026.10.08.txt`); with a reading of
 each step it lists, no proof module rests on either. §10 has the rules that avoid the first and a capture:
 untranslated terms behind hidden definitions, and no definition expanded at an argument that names one of its bound
-variables. Both are recorded against T-0045-31 (ADR-0046 A2, with ADR-0045 A3, ratified in Batch 37). `smt-checked-selftest.sh` checks the
+variables. Both are recorded against T-0045-31 (ADR-0046 A2, with ADR-0045 A3, ratified in Batch 37).
+
+**A third case (2026.12.15).** Where two guards of a `CASE` hold, TLA+ makes the value a choice between their arms; this
+build hands SMT the first true arm, and a false statement can prove and certify from that. `proof-scan.sh` looks for it
+in its section 5: it lists each `CASE` whose guards it cannot see to be exclusive, three of 49 (in `Workflow`,
+`Workflow_A1` and `Mesh`), and runs each proof module that reaches one again with the choice left open. No proof module
+rests on the case (`proof-scan-results-2026.12.15b.txt`). §10 has the rule: no two guards of a `CASE` hold together.
+ADR-0046 A4 and ADR-0045 A7, both pending, would record it. Upstream has fixed it in a later build, and has fixed
+other soundness defects that are not yet read against the proofs here (§8). `smt-checked-selftest.sh` checks the
 wrapper against a dishonest solver. **`proof-certification.md` is the method**: what is checked and by what, how the
 wrapper binds a proof to its query, how to read and reproduce a results file, what stays trusted, and how to write
 proofs that certify. `proof-method.md` §5a has the first assessment.
@@ -141,18 +151,19 @@ proofs that certify. `proof-method.md` §5a has the first assessment.
 **The reproducers as files (2026.10.22).** `defects/` holds the thirteen modules §8 inlines, byte for byte: twelve
 prover modules (`EnabledUnderBinder`, `TemporalUnderBinder`, `CdotUnderBinder`, `CombineUnderBinder`, `BoxNorm`,
 `HiddenDef`, `HiddenBox`, `ConjBox`, `NameCollision`, `EnabledCollision`, `CaptureName`, `CapturePTL`) and the TLC
-model `BinderDefectTLC`. §8 says to put them in a copy of `spec/`; in `defects/` they are one level down from the
+model `BinderDefectTLC`. *2026.12.15:* a fourteenth, `CaseOverlap`, is the third case, and extends only `TLAPS`. §8 says to put them in a copy of `spec/`; in `defects/` they are one level down from the
 modules they extend (`Emergency_live`, `Emergency_live_proof`), so the prover needs the parent on its search path
 and TLC needs to run from `spec/`. `defects/defects-run.sh > defects/defects-results-<date>.txt`, from `spec/`,
 does the three steps ADR-0046's ratification condition names and compares each outcome with §8: `tlapm -I ..
 --toolbox 0 0` on each prover module, reporting the backend that closed each lemma; `proof-cert.sh defects/<Module>`
-on each, which must certify ten and not `HiddenDef` or `HiddenBox`; and TLC on `defects/BinderDefectTLC.tla` for
+on each, which must certify eleven and not `HiddenDef` or `HiddenBox`; and TLC on `defects/BinderDefectTLC.tla` for
 each of the eight statements, which must be violated. By hand: `../tools/tlapm -I .. --toolbox 0 0 <Module>.tla`
 from `defects/`; `./proof-cert.sh defects/<Module>` and `../tools/tlc -config <cfg> defects/BinderDefectTLC.tla`
 from `spec/`. The results file prints every module's digest and the prover's, and exits non-zero if any outcome
 differs from §8. These modules state what must not be true of a proof and are extended by nothing; `proof-sync.sh`
-and `proof-scan.sh` do not look at them. The same two cases are reported upstream as tlaplus/tlapm#309 and #310
+and `proof-scan.sh` do not look at them. The first two cases are reported upstream as tlaplus/tlapm#309 and #310
 (2026.10.18), with reproducers in `scottcochran/TLAPS-issues`; ADR-0046 A3 (Batch 39) records the report.
+The third was reported there by another user, as tlaplus/tlapm#304.
 
 `tools/tlapm` wraps the prover, which `tools/install-tlaps.sh` installs beside it (not tracked). `proof-results.sh
 <Module>_proof` checks one proof module and prints its results file, with the digest of every module in the EXTENDS
@@ -200,10 +211,14 @@ The `1.6.0-pre` release tag is rebuilt by its upstream: on 2026.10.03 both asset
 | `Mesh_proof.tla` | `Mesh.tla` | ADR-0055 §11 (Proposed) | all seven, each under the mutations that break it and no others, at the module's own mesh and budget `N = 6`, for every length of log. The proof needs no state constraint, so it covers what `Mesh-rows.txt`'s `M_ORCHFREE` and `M_TRACKER` remainder rows check only under `CapOnePast` | none | `Mesh-proof-results-2026.11.11.txt`, `Mesh-proof-cert-results-2026.11.11.txt` |
 | `DualCoupling_proof.tla` | `DualCoupling.tla` | ADR-0081 §9 (Proposed) | all four, including the `ENABLED` invariant `CorrelatorNeverGates`, for every K, R and MaxRound, every set of declared seats and every honest subset. `CorrelatorNeverGates` is not proved under `M_ANYONE` or `M_FASTER`, where TLC has it hold at two seats | `K, R, MaxRound ∈ Nat`; `Honest ⊆ Declared` | `DualCoupling-proof-results-2026.12.02.txt`, `DualCoupling-proof-cert-results-2026.12.02.txt` |
 | `Planting_proof.tla` | `Planting.tla` | ADR-0080 §10 (Proposed) | all twelve, including the `ENABLED` invariant `NothingHereGates`, for every K, R, G, MMiss and MaxPlants and every kind of the two watchers. `MapKeepsTheBound` is not proved under `M_COUNT`, nor `NothingHereGates` under `M_RAWMARK`, where TLC has each hold | `K, R, G, MMiss, MaxPlants ∈ Nat` | `Planting-proof-results-2026.12.02.txt`, `Planting-proof-cert-results-2026.12.02.txt` |
+| `NormFold_proof.tla` | `NormFold.tla` | ADR-0086 §10, ADR-0085 §9 (Proposed) | all fifteen invariants and the action property `AFindingAdmittedStands`, each under the mutations that break it and no others, for every horizon and bound, at the module's own table | `MaxGrant ∈ Nat \ {0}`; `MaxRaise, MaxSkip, H ∈ Nat`; the module's load check on the horizon | `NormFold-proof-results-2026.12.15.txt`, `NormFold-proof-cert-results-2026.12.15.txt` |
+| `NormFoldNorms_proof.tla` | `NormFoldNorms.tla` | ADR-0086 §2 and §10 (Proposed) | the refinement `NormSpec => Spec` whatever norms are in force and under every mutation; the nine invariants and two action properties, each norm a hypothesis where the property rests on it. `ATabooBreachBarsTheSeat` is proved under every mutation but four, which the module's rows do not run | as `NormFold_proof.tla` | `NormFoldNorms-proof-results-2026.12.15.txt`, `NormFoldNorms-proof-cert-results-2026.12.15.txt` |
 
 **The command-chain overlay's eight modules** (2026.11.10, ADR-0059 to ADR-0066, Proposed) were written from the ratification conditions of those records and proposal §10 of `derived/topak-federated-c2-design-proposal-2026.11.10b.md`. Each is checked, proved and certified as a pair of results files above; `proof-scan-results-2026.11.10.txt` scans the eight proof modules and `deadlock-audit-results-2026.11.10.txt` audits their `-deadlock` runs. `OneSuccessor` is in `Membership.tla` where proposal §10 lists it under `Federation`, since it shares no state with the charter chain. Each module's header states what it found against its record, and the R1 row of each of ADR-0059 to ADR-0066 (2026.11.10) cites its modules and results files by digest and says how the record took the findings.
 
 `Workflow_proof` and `Mesh_proof` (2026.11.11) discharge the "proofs" item of ADR-0054 §12 and ADR-0055 §11. Both certify, with no obligation left to Zenon or Isabelle; `proof-scan-results-2026.11.11.txt` scans the two modules, and each flipped hypothesis failed in the lemma of the property it guards (a scratch run, not an artefact). The modules are small and fixed, as their headers say: what is proved is these modules, not fan-out, joins or more than one decision point.
+
+`NormFold_proof` and `NormFoldNorms_proof` (2026.12.15) discharge the proof ADR-0086 §10 owed. Both certify; `proof-scan-results-2026.12.15.txt` scans the two modules. `NormFoldNorms_proof` takes a norm as a hypothesis, as a mutation is taken, in the form of the gov-tla repository's `GovernmentNorms_proof.tla`. Each flipped hypothesis failed (a scratch run, not an artefact). The fold's `Absorb` was first written as a `CASE` two of whose guards could hold together, where TLA+ does not say which arm is meant; tlapm 7824dab took the first and certified the step, and the image's newer build refused it (ADR-0086, finding 12). Write the guards of a `CASE` so that no two can hold.
 
 The thirteen of 2026.10.02 are cited by digest in ADR-0046, and frozen. **`proof-method.md`** records how they were written, the patterns they
 share, the prover's habits, and a dated assessment of why they were cheap and where that stops.

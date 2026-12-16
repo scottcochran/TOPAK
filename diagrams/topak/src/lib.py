@@ -87,12 +87,22 @@ AMENDED_1214 = ("amended 2026.12.14, after Genesis Checkpoint G12 (2026.11.16), 
 AMENDED_1214B = ("amended 2026.12.14, after Genesis Checkpoint G12 (2026.11.16), Theory of Operation rev 16 and Batches "
                  "41 and 42 (2026.12.14) and before the next cut: ADR-0078 and ADR-0079 are Accepted (Batch 42); "
                  "ADR-0080 to ADR-0083 are Proposed, and the dependent entries of ADR-0080 and ADR-0081 are pending")
+# B11 and H2 amended on 2026.12.15 for the norm hierarchy (pull request #173): three more records, all Proposed, with no
+# entry drafted on any other record, and two more rows in spec/modules.tsv.
+AMENDED_1215 = ("amended 2026.12.15, after Genesis Checkpoint G12 (2026.11.16), Theory of Operation rev 16 and Batches "
+                "41 and 42 (2026.12.14) and before the next cut: ADR-0078 and ADR-0079 are Accepted (Batch 42); "
+                "ADR-0080 to ADR-0086 are Proposed, and the dependent entries of ADR-0080 and ADR-0081 are pending")
+# G1, H1, H2, H6, H12 and H13 amended on 2026.12.15 for the prover's third unsound case (pull request #176): two entries
+# drafted on accepted records, the first since Batch 41 that wait on no Proposed record, and one ledger row, FL-1012.
+AMENDED_1215B = (AMENDED_1215 + ", as are ADR-0046 A4 and ADR-0045 A7, the prover's third unsound case")
 STATE_1202 = ("State of record: Genesis Checkpoint G12 (2026.11.16), with Batch 40 (2026.11.17) · narrative: Theory of "
               "Operation rev 16 · drawn 2026.12.02, after G12: ADR-0078 to ADR-0081 are Proposed")
 
 # A diagram that reads corpus files at build time reads them with git at the commit it was drawn at, once those files
 # have moved on: it then regenerates as drawn, and a later change to the files is not a change to the diagram
 # (diagrams/README.md). Moving a diagram's pin is an amendment of that diagram.
+PIN_B42 = "042f700ca9f4a9ebbf21e947bb14868321ee1c92"   # Batch 42, 2026.12.14: the family's pin before pull request
+# #173, at which H2 reads that day's counts
 PIN_G12 = "4cbb883795d9e3b04a8eb252c81b31821dc2b0b9"   # main as the G12 amendment was drawn: the merge of PR #86, 2026.11.17
 
 
@@ -126,7 +136,13 @@ def list_at(root, commit, rel_dir):
 # in code font opens itself, a TLA+ name that
 # one module defines its definition, a commit or merged pull request its page. Every link out is at a commit, never a
 # branch: PIN_LINKS, or the diagram's own when it reads its files at a pin (PIN_LINKS = PIN_G12 in H9).
-PIN_LINKS = "042f700ca9f4a9ebbf21e947bb14868321ee1c92"      # 2026.12.14: Batch 42 (branch batch-42): ADR-0078 and
+PIN_LINKS = "7cd68c88b70438c289abead4aa832a1912bc716f"      # 2026.12.15: the prover's third unsound case
+# (branch prover-case-defect): ADR-0046 A4 and ADR-0045 A7 pending, ADR-0045 re-pinned, ADR-0086 R5, FL-1012 and its
+# findings/README.md paragraph, spec/proof-certification.md, spec/proof-scan.sh and spec/defects/. On main once that
+# branch's pull request (#176), stacked on #173, merges by a merge commit. Before it, c7d3cff, 2026.12.15: the norm
+# hierarchy (branch adr-norm-hierarchy): ADR-0084 to ADR-0086 (Proposed), spec/NormFold.tla and spec/NormFoldNorms.tla with their proofs,
+# and two derived directories; moved from 7a8a76c the same day, for ADR-0086 R4, the fold's module corrected. On main once that branch's pull request (#173) merges by a merge commit. Before it,
+# 042f700, 2026.12.14: Batch 42 (branch batch-42): ADR-0078 and
 # ADR-0079 ratified, ADR-0029 A5 applied inline and re-pinned, findings/README.md. On main once that branch's pull
 # request merges by a merge commit. Before it, e2d171e, 2026.12.14: Batch 41 (branch batch-41): ADR-0033 A21
 # and A22 and ADR-0037 A7 ratified and applied inline, both records re-pinned in corpus-pins.sha256, and the notes

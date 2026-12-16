@@ -26,7 +26,13 @@ Amended 2026.12.14, with the family's pin, for Batch 42: ADR-0078 (at its R11) a
 (genesis). The diagram's rows, legend and sources say so. ADR-0069 is still Proposed and at R8, still names no step
 for the passes, and still calls ADR-0078 Proposed, in its header and in the kinds of its History rows R5 to R8; the
 diagram quotes those as the record writes them and says beside them that ADR-0078 has since been ratified. The footer carries lib.AMENDED_1214B. Nothing else is
-redrawn."""
+redrawn.
+
+Amended 2026.12.15, with the family's pin, for pull request #173: `spec/modules.tsv` gained two rows of tier `pr`,
+NormFold and NormFoldNorms, the modules of ADR-0086 (Proposed), and `spec/` two proof modules, so it holds 39. The row
+of the As-built table that lists the tier, the count in "The TLAPS and Lean pins, and TLC", the two dates beside them
+and the `proofs` job's count of modules say so. ADR-0069 is unchanged and still
+writes 14. The footer carries lib.AMENDED_1215. Nothing else is redrawn."""
 import hashlib
 import pathlib
 import re
@@ -79,14 +85,14 @@ STATUSES = {
     "ADR-0033": "Accepted (genesis)",
 }
 # The digest of each As-built file at the family's pin (read 2026.12.02 with git at lib.PIN_LINKS; checks.yml and
-# check-pins.sh read again 2026.12.04).
+# check-pins.sh read again 2026.12.04; spec/modules.tsv read again 2026.12.15).
 AT_PIN = {
     ".github/workflows/checks.yml": "0f6e0abf2326ece6", ".github/workflows/results.yml": "f8dc33e2f3e352d0",
     ".github/workflows/sources.yml": "6de6aa2ad3817489", "tools/TLA-PIN": "3413293630da647c",
     "tools/check-results.sh": "2c6e088995f96772", "tools/compare-results.py": "353afc6ccf3f4e85",
     "tools/ratchet.py": "2f4aa71a85cb3604", "tools/ci-plan.sh": "d54c1c2097276a90",
     "tools/check-sources.sh": "4a3b4ef6ba95eff7", "tools/check-pins.sh": "c56eca6a0441e48b",
-    "spec/modules.tsv": "5542400edf4aa590",
+    "spec/modules.tsv": "f5036f1eaf7c8799",
 }
 # §10.2 "As built", the paragraphs R4 and R6 add: file -> the digest the record states there, and what it says.
 R4_BUILT = [
@@ -110,11 +116,11 @@ R6_AT_PIN = {"tools/findings-lint.py": "505b04dab784659b", ".github/workflows/ch
 R4_AT_PIN = {"tools/check-pins.sh": "c56eca6a0441e48b"}
 # Which of the As-built table's digests (R3, at 6351039) the files did not match as B11 was drawn, at PIN_G12.
 G12_DIFFERED = ["spec/modules.tsv"]
-# spec/modules.tsv's rows of tier `pr`, and the two that joined after PIN_G12; the other tiers.
+# spec/modules.tsv's rows of tier `pr`, and the four that joined after PIN_G12; the other tiers.
 PR_MODULES = ["Alone", "Coupling_live", "Emergency_live", "Federation", "Intent", "Membership", "Outstanding", "Peer",
               "PlaneClock", "Release", "BreakGlass_A1", "NonComposition_A1", "RunConfinement", "Workflow", "Paxos",
-              "DualCoupling", "Planting"]
-PR_SINCE_G12 = ["DualCoupling", "Planting"]
+              "DualCoupling", "Planting", "NormFold", "NormFoldNorms"]
+PR_SINCE_G12 = ["DualCoupling", "Planting", "NormFold", "NormFoldNorms"]
 OTHER_TIERS = {"manual": ["Mesh"]}
 # The workflows under .github/workflows as B11 was drawn, and the ones that are not §10.2's: what each file's own
 # header says it does. A workflow not listed here is one to read.
@@ -212,7 +218,7 @@ RESULTS_JOBS = [
 # tools/TLA-KIT-PIN and tools/TLAPS-PIN: the release and the date the first names, and the prover commit the second
 # pins. While the prover is 7824dab, ADR-0077 §5 has not been carried out.
 KIT_RELEASE, KIT_PINNED, PROVER_COMMIT = "v0.4.0", "2026.11.18", "7824dab"
-N_PROOF_MODULES = 37      # spec/*_proof.tla at the pin (git ls-tree | grep -c)
+N_PROOF_MODULES = 39      # spec/*_proof.tla at the pin (git ls-tree | grep -c)
 N_PASSES = 9              # entries under findings/passes/ at the pin
 # Sentences the diagram quotes or restates from the revisions after R3: each must be in the file as written (white
 # space aside). A failure means the record's text moved and the card that carries it is to be re-read.
@@ -492,7 +498,7 @@ def build():
                "table), §12 item by item, Options, "
                "Consequences, Open obligations, Annex A, Annex B, History; ADR-0033 §1, A6; ADR-0024 §4, A3; ADR-0045 "
                "§6, T-0045-13; ADR-0050; mechanism/GAPS-AND-ASSUMPTIONS.md I18; G12 §9 (the CI and pin tools row), "
-               "items 113, 114; ToO rev 16 §7.14. For the amendment of 2026.12.04: .github/workflows/checks.yml "
+               "items 113, 114; ToO rev 16 §7.14. For the amendment of 2026.12.15: spec/modules.tsv. For the amendment of 2026.12.04: .github/workflows/checks.yml "
                "and editor.yml (their headers), tools/check-pins.sh, tools/OPA-PIN, "
                "mechanism/scripts/check-bundle.sh; ADR-0082 R3 (Proposed) §5 V-4. "
                "For the amendment of 2026.12.02: ADR-0077 R2 (Proposed) "
@@ -510,7 +516,7 @@ def build():
                "at PIN_G12 for what the 2026.11.17 drawing showed. The digest comparison, the step and job tables' "
                "first columns and the columns headed as the diagram's are the diagram's own; no record makes them.",
                state=STATE_G12)
-    c.note = lib.AMENDED_1214B
+    c.note = lib.AMENDED_1215
     X0, X1 = c.x0, c.x1
     WW = X1 - X0
     y = c.y
@@ -1186,7 +1192,7 @@ def build():
          "; `spec/modules.tsv` " + cmp("spec/modules.tsv", "011c990f416d8fe3") +
          f", listing **{len(pr_mods)} modules of tier `pr`** ({', '.join('`' + m + '`' for m in pr_mods)}); {other_s}"
          f". As drawn on 2026.11.17 it listed {F['g12_pr']} of tier `pr` and already differed; "
-         + " and ".join(f"`{m}`" for m in PR_SINCE_G12) + " joined since"],
+         + ", ".join(f"`{m}`" for m in PR_SINCE_G12[:-1]) + f" and `{PR_SINCE_G12[-1]}` joined since"],
         ["`tools/ratchet.py`", "`2f4aa71a85cb3604`", "Runs a ratcheted check on the base and on the change (below)",
          cmp("tools/ratchet.py", "2f4aa71a85cb3604")],
     ]
@@ -1195,7 +1201,7 @@ def build():
                                f"present, `{dgs}` (the diagram's row)"], "accent": "grey"})
     pin7 = lib.PIN_LINKS[:7]
     y += c.table(X0, y, [("File (the record)", 520), ("Digest (the record)", 330), ("What it does (the record)", 820),
-                         (f"At the family's pin, `{pin7}`, 2026.12.04 (the diagram's column)", WW - 1670)], rows,
+                         (f"At the family's pin, `{pin7}`, 2026.12.15 (the diagram's column)", WW - 1670)], rows,
                  size=13.5) + 14
     n_g12 = len(ASBUILT) + len(ASBUILT_INNER) - len(G12_DIFFERED)
     y += c.para(X0, y, WW, f"**As B11 was drawn, 2026.11.17 (read at PIN_G12):** {n_g12} of the "
@@ -1289,7 +1295,7 @@ def build():
             "**TLC: 14 modules on every pull request that touches them, and Mesh on demand** (about 70 minutes). "
             "Five are not listed because their rows files are not tracked: Correlator, Emergency, Labels, Operators, "
             "ToolList; `tools/check-results.sh` gives each exclusion and its reason.",
-            f"**The diagram's reading of `spec/modules.tsv` at the pin, 2026.12.04: {len(pr_mods)} of tier `pr`** "
+            f"**The diagram's reading of `spec/modules.tsv` at the pin, 2026.12.15: {len(pr_mods)} of tier `pr`** "
             f"(the first table of this band lists them); {F['g12_pr']} as drawn on 2026.11.17. Where that is not 14, "
             "the file has moved since the record's digest.",
         ], "grey", {}),

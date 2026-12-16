@@ -1,0 +1,3604 @@
+TOPAK — NormFold.tla (ADR-0086 §10 and ADR-0085 §9, Proposed), TLC results 2026.12.15
+Module: NormFold.tla (sha256 83f00af1f1b5eac1) · TLC Version 2.19 of 08 August 2024 (jar sha256 936a262061c91469) · openjdk version "27.0.1.1" 2026-11-17
+Runner: live-gen-results.sh (sha256 b4d8857ad6fb6081) · rows: NormFold-rows.txt (sha256 b48d2f39d11081f2) · MaxGrant = 4 · MaxRaise = 2 · MaxSkip = 1 · H = 2 unless the row says otherwise · TLC -workers 1 -fp 0, with -deadlock except on a DEADLOCK row
+expected: none: all sixteen properties HOLD (the fifteen invariants as Safe and the action property AFindingAdmittedStands, each with a round number that rises by one and with one that may skip; at three records in NormFold-larger-rows.txt) and every witness is VIOLATED; each mutation breaks the properties the module's header names for it and no other, which is one row for each named property (VIOLATED), one for TheRest, the module's conjunction of every invariant its Breaks does not name for that mutation at those constants (HOLDS), and one for the action property: M_ROUNDFIELD CountedInGrants and EscalationCountsRaised (at MaxSkip=2); M_TABOOLAPSE LapseOnlyByTheRow, StandingNeverDropped and TabooLiftedOnlyBySeating; M_DROPALL StandingNeverDropped, HorizonLosesNothing and TabooLiftedOnlyBySeating; M_NODROP HistoryIsBounded; M_DROPATGRANT HistoryIsBounded; M_SHORTH HorizonLosesNothing and EscalationCountsRaised (at H=0); M_CLOSEANY ClosedOnlyByItsRemedy; M_DISPENSEANY DispensedOnlyWhereDispensable; M_HONOURANY none; M_PARDON DispensedOnlyWhereDispensable and TabooLiftedOnlyBySeating; M_SELFATTEST NoSelfAttestation; M_ORACLE StandingNeverDropped, StateHoldsNoClaim, TabooLiftedOnlyBySeating and AFindingAdmittedStands; M_NODEDUP StateHoldsNoClaim and OnePerLabellerAndGrant; M_FIRSTKEPT AFindingAdmittedStands; M_STANDINGCOUNT EscalationCountsRaised; M_ANYREMEDY AFlagOnlySubtracts and TabooLiftedOnlyBySeating; M_REFUSEALL RemedyStaysOpen; under M_SHORTH at H=1, which the load check also refuses, all fifteen invariants HOLD.
+
+=== s-none-default · Mut=none · MaxGrant=4 MaxRaise=2 MaxSkip=1 H=2 · SPECIFICATION Spec · INVARIANT Safe
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 2.3E-10
+  based on the actual fingerprints:  val = 1.6E-11
+156163 states generated, 34845 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 9.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 20 and the 95th percentile is 3).
+Finished in 24s at (2026-12-15 13:29:09)
+→ HOLDS (expected HOLDS: as expected) · 34845 distinct states (expected 34845: as expected)
+
+=== s-none-skip · Mut=none · MaxGrant=4 MaxRaise=2 MaxSkip=2 H=2 · SPECIFICATION Spec · INVARIANT Safe
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 5.5E-9
+  based on the actual fingerprints:  val = 6.2E-10
+765044 states generated, 169107 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 9.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 22 and the 95th percentile is 4).
+Finished in 01min 37s at (2026-12-15 13:30:46)
+→ HOLDS (expected HOLDS: as expected) · 169107 distinct states (expected 169107: as expected)
+
+=== p-none-stands · Mut=none · MaxGrant=4 MaxRaise=2 MaxSkip=1 H=2 · SPECIFICATION Spec · PROPERTY AFindingAdmittedStands
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 2.3E-10
+  based on the actual fingerprints:  val = 1.6E-11
+156163 states generated, 34845 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 9.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 20 and the 95th percentile is 3).
+Finished in 07s at (2026-12-15 13:30:54)
+→ HOLDS (expected HOLDS: as expected)
+
+=== p-none-stands-skip · Mut=none · MaxGrant=4 MaxRaise=2 MaxSkip=2 H=2 · SPECIFICATION Spec · PROPERTY AFindingAdmittedStands
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 5.5E-9
+  based on the actual fingerprints:  val = 6.2E-10
+765044 states generated, 169107 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 9.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 22 and the 95th percentile is 4).
+Finished in 13s at (2026-12-15 13:31:07)
+→ HOLDS (expected HOLDS: as expected)
+
+=== w-escalated · Mut=none · MaxGrant=4 MaxRaise=2 MaxSkip=1 H=2 · SPECIFICATION Spec · INVARIANT NeverEscalated
+Error: Invariant NeverEscalated is violated.
+Error: The behavior up to this point is:
+State 1: <Initial predicate>
+/\ raises = 0
+/\ flags = {}
+/\ all = {}
+/\ ev = [has |-> FALSE, g |-> 0, by |-> "none"]
+/\ round = 1
+/\ grant = 1
+State 2: <Raise line 279, col 3 to line 285, col 35 of module NormFold>
+/\ raises = 1
+/\ flags = { [ g |-> 1,
+    by |-> "o",
+    r |-> 1,
+    norm |-> "d",
+    st |-> "open",
+    tr |-> FALSE,
+    rec |-> "note",
+    via |-> "none" ] }
+/\ all = { [ g |-> 1,
+    by |-> "o",
+    r |-> 1,
+    norm |-> "d",
+    st |-> "open",
+    tr |-> FALSE,
+    rec |-> "note",
+    via |-> "none" ] }
+/\ ev = [has |-> FALSE, g |-> 0, by |-> "none"]
+/\ round = 1
+/\ grant = 1
+State 3: <Raise line 279, col 3 to line 285, col 35 of module NormFold>
+/\ raises = 2
+/\ flags = { [ g |-> 1,
+    by |-> "mech",
+    r |-> 1,
+    norm |-> "d",
+    st |-> "open",
+    tr |-> TRUE,
+    rec |-> "fact",
+    via |-> "none" ],
+  [ g |-> 1,
+    by |-> "o",
+    r |-> 1,
+    norm |-> "d",
+    st |-> "open",
+    tr |-> FALSE,
+    rec |-> "note",
+    via |-> "none" ] }
+/\ all = { [ g |-> 1,
+    by |-> "mech",
+    r |-> 1,
+    norm |-> "d",
+    st |-> "open",
+    tr |-> TRUE,
+    rec |-> "fact",
+    via |-> "none" ],
+  [ g |-> 1,
+    by |-> "o",
+    r |-> 1,
+    norm |-> "d",
+    st |-> "open",
+    tr |-> FALSE,
+    rec |-> "note",
+    via |-> "none" ] }
+/\ ev = [has |-> FALSE, g |-> 0, by |-> "none"]
+/\ round = 1
+/\ grant = 1
+77 states generated, 69 distinct states found, 64 states left on queue.
+The depth of the complete state graph search is 3.
+The average outdegree of the complete state graph is 19 (minimum is 18, the maximum 20 and the 95th percentile is 20).
+Finished in 05s at (2026-12-15 13:31:13)
+→ VIOLATED (expected VIOLATED: as expected)
+
+=== w-closed · Mut=none · MaxGrant=4 MaxRaise=2 MaxSkip=1 H=2 · SPECIFICATION Spec · INVARIANT NeverClosed
+Error: Invariant NeverClosed is violated.
+Error: The behavior up to this point is:
+State 1: <Initial predicate>
+/\ raises = 0
+/\ flags = {}
+/\ all = {}
+/\ ev = [has |-> FALSE, g |-> 0, by |-> "none"]
+/\ round = 1
+/\ grant = 1
+State 2: <Raise line 279, col 3 to line 285, col 35 of module NormFold>
+/\ raises = 1
+/\ flags = { [ g |-> 1,
+    by |-> "o",
+    r |-> 1,
+    norm |-> "d",
+    st |-> "open",
+    tr |-> FALSE,
+    rec |-> "note",
+    via |-> "none" ] }
+/\ all = { [ g |-> 1,
+    by |-> "o",
+    r |-> 1,
+    norm |-> "d",
+    st |-> "open",
+    tr |-> FALSE,
+    rec |-> "note",
+    via |-> "none" ] }
+/\ ev = [has |-> FALSE, g |-> 0, by |-> "none"]
+/\ round = 1
+/\ grant = 1
+State 3: <Attest line 319, col 3 to line 320, col 51 of module NormFold>
+/\ raises = 1
+/\ flags = { [ g |-> 1,
+    by |-> "o",
+    r |-> 1,
+    norm |-> "d",
+    st |-> "open",
+    tr |-> FALSE,
+    rec |-> "note",
+    via |-> "none" ] }
+/\ all = { [ g |-> 1,
+    by |-> "o",
+    r |-> 1,
+    norm |-> "d",
+    st |-> "open",
+    tr |-> FALSE,
+    rec |-> "note",
+    via |-> "none" ] }
+/\ ev = [has |-> TRUE, g |-> 1, by |-> "other"]
+/\ round = 1
+/\ grant = 1
+State 4: <Admit line 295, col 3 to line 298, col 43 of module NormFold>
+/\ raises = 1
+/\ flags = { [ g |-> 1,
+    by |-> "o",
+    r |-> 1,
+    norm |-> "d",
+    st |-> "closed",
+    tr |-> FALSE,
+    rec |-> "note",
+    via |-> "Report" ] }
+/\ all = { [ g |-> 1,
+    by |-> "o",
+    r |-> 1,
+    norm |-> "d",
+    st |-> "closed",
+    tr |-> FALSE,
+    rec |-> "note",
+    via |-> "Report" ] }
+/\ ev = [has |-> TRUE, g |-> 1, by |-> "other"]
+/\ round = 1
+/\ grant = 1
+809 states generated, 413 distinct states found, 336 states left on queue.
+The depth of the complete state graph search is 4.
+The average outdegree of the complete state graph is 5 (minimum is 1, the maximum 20 and the 95th percentile is 19).
+Finished in 05s at (2026-12-15 13:31:18)
+→ VIOLATED (expected VIOLATED: as expected)
+
+=== w-dispensed · Mut=none · MaxGrant=4 MaxRaise=2 MaxSkip=1 H=2 · SPECIFICATION Spec · INVARIANT NeverDispensed
+Error: Invariant NeverDispensed is violated.
+Error: The behavior up to this point is:
+State 1: <Initial predicate>
+/\ raises = 0
+/\ flags = {}
+/\ all = {}
+/\ ev = [has |-> FALSE, g |-> 0, by |-> "none"]
+/\ round = 1
+/\ grant = 1
+State 2: <Raise line 279, col 3 to line 285, col 35 of module NormFold>
+/\ raises = 1
+/\ flags = { [ g |-> 1,
+    by |-> "o",
+    r |-> 1,
+    norm |-> "d",
+    st |-> "open",
+    tr |-> FALSE,
+    rec |-> "note",
+    via |-> "none" ] }
+/\ all = { [ g |-> 1,
+    by |-> "o",
+    r |-> 1,
+    norm |-> "d",
+    st |-> "open",
+    tr |-> FALSE,
+    rec |-> "note",
+    via |-> "none" ] }
+/\ ev = [has |-> FALSE, g |-> 0, by |-> "none"]
+/\ round = 1
+/\ grant = 1
+State 3: <Regrant line 315, col 12 to line 315, col 64 of module NormFold>
+/\ raises = 1
+/\ flags = { [ g |-> 1,
+    by |-> "o",
+    r |-> 1,
+    norm |-> "d",
+    st |-> "dispensed",
+    tr |-> FALSE,
+    rec |-> "note",
+    via |-> "none" ] }
+/\ all = { [ g |-> 1,
+    by |-> "o",
+    r |-> 1,
+    norm |-> "d",
+    st |-> "dispensed",
+    tr |-> FALSE,
+    rec |-> "note",
+    via |-> "none" ] }
+/\ ev = [has |-> FALSE, g |-> 0, by |-> "none"]
+/\ round = 2
+/\ grant = 2
+84 states generated, 75 distinct states found, 70 states left on queue.
+The depth of the complete state graph search is 3.
+The average outdegree of the complete state graph is 19 (minimum is 18, the maximum 20 and the 95th percentile is 20).
+Finished in 05s at (2026-12-15 13:31:24)
+→ VIOLATED (expected VIOLATED: as expected)
+
+=== w-lapsed · Mut=none · MaxGrant=4 MaxRaise=2 MaxSkip=1 H=2 · SPECIFICATION Spec · INVARIANT NeverLapsed
+Error: Invariant NeverLapsed is violated.
+Error: The behavior up to this point is:
+State 1: <Initial predicate>
+/\ raises = 0
+/\ flags = {}
+/\ all = {}
+/\ ev = [has |-> FALSE, g |-> 0, by |-> "none"]
+/\ round = 1
+/\ grant = 1
+State 2: <Raise line 279, col 3 to line 285, col 35 of module NormFold>
+/\ raises = 1
+/\ flags = { [ g |-> 1,
+    by |-> "o",
+    r |-> 1,
+    norm |-> "c",
+    st |-> "open",
+    tr |-> FALSE,
+    rec |-> "note",
+    via |-> "none" ] }
+/\ all = { [ g |-> 1,
+    by |-> "o",
+    r |-> 1,
+    norm |-> "c",
+    st |-> "open",
+    tr |-> FALSE,
+    rec |-> "note",
+    via |-> "none" ] }
+/\ ev = [has |-> FALSE, g |-> 0, by |-> "none"]
+/\ round = 1
+/\ grant = 1
+State 3: <Regrant line 315, col 12 to line 315, col 64 of module NormFold>
+/\ raises = 1
+/\ flags = { [ g |-> 1,
+    by |-> "o",
+    r |-> 1,
+    norm |-> "c",
+    st |-> "open",
+    tr |-> FALSE,
+    rec |-> "note",
+    via |-> "none" ] }
+/\ all = { [ g |-> 1,
+    by |-> "o",
+    r |-> 1,
+    norm |-> "c",
+    st |-> "open",
+    tr |-> FALSE,
+    rec |-> "note",
+    via |-> "none" ] }
+/\ ev = [has |-> FALSE, g |-> 0, by |-> "none"]
+/\ round = 2
+/\ grant = 2
+State 4: <Regrant line 315, col 12 to line 315, col 64 of module NormFold>
+/\ raises = 1
+/\ flags = { [ g |-> 1,
+    by |-> "o",
+    r |-> 1,
+    norm |-> "c",
+    st |-> "open",
+    tr |-> FALSE,
+    rec |-> "note",
+    via |-> "none" ] }
+/\ all = { [ g |-> 1,
+    by |-> "o",
+    r |-> 1,
+    norm |-> "c",
+    st |-> "open",
+    tr |-> FALSE,
+    rec |-> "note",
+    via |-> "none" ] }
+/\ ev = [has |-> FALSE, g |-> 0, by |-> "none"]
+/\ round = 3
+/\ grant = 3
+890 states generated, 465 distinct states found, 373 states left on queue.
+The depth of the complete state graph search is 4.
+The average outdegree of the complete state graph is 5 (minimum is 1, the maximum 20 and the 95th percentile is 19).
+Finished in 05s at (2026-12-15 13:31:30)
+→ VIOLATED (expected VIOLATED: as expected)
+
+=== w-dropped · Mut=none · MaxGrant=4 MaxRaise=2 MaxSkip=1 H=2 · SPECIFICATION Spec · INVARIANT NeverDropped
+Error: Invariant NeverDropped is violated.
+Error: The behavior up to this point is:
+State 1: <Initial predicate>
+/\ raises = 0
+/\ flags = {}
+/\ all = {}
+/\ ev = [has |-> FALSE, g |-> 0, by |-> "none"]
+/\ round = 1
+/\ grant = 1
+State 2: <Raise line 279, col 3 to line 285, col 35 of module NormFold>
+/\ raises = 1
+/\ flags = { [ g |-> 1,
+    by |-> "o",
+    r |-> 1,
+    norm |-> "m",
+    st |-> "open",
+    tr |-> FALSE,
+    rec |-> "note",
+    via |-> "none" ] }
+/\ all = { [ g |-> 1,
+    by |-> "o",
+    r |-> 1,
+    norm |-> "m",
+    st |-> "open",
+    tr |-> FALSE,
+    rec |-> "note",
+    via |-> "none" ] }
+/\ ev = [has |-> FALSE, g |-> 0, by |-> "none"]
+/\ round = 1
+/\ grant = 1
+State 3: <Regrant line 315, col 12 to line 315, col 64 of module NormFold>
+/\ raises = 1
+/\ flags = { [ g |-> 1,
+    by |-> "o",
+    r |-> 1,
+    norm |-> "m",
+    st |-> "open",
+    tr |-> FALSE,
+    rec |-> "note",
+    via |-> "none" ] }
+/\ all = { [ g |-> 1,
+    by |-> "o",
+    r |-> 1,
+    norm |-> "m",
+    st |-> "open",
+    tr |-> FALSE,
+    rec |-> "note",
+    via |-> "none" ] }
+/\ ev = [has |-> FALSE, g |-> 0, by |-> "none"]
+/\ round = 2
+/\ grant = 2
+State 4: <Regrant line 315, col 12 to line 315, col 64 of module NormFold>
+/\ raises = 1
+/\ flags = { [ g |-> 1,
+    by |-> "o",
+    r |-> 1,
+    norm |-> "m",
+    st |-> "open",
+    tr |-> FALSE,
+    rec |-> "note",
+    via |-> "none" ] }
+/\ all = { [ g |-> 1,
+    by |-> "o",
+    r |-> 1,
+    norm |-> "m",
+    st |-> "open",
+    tr |-> FALSE,
+    rec |-> "note",
+    via |-> "none" ] }
+/\ ev = [has |-> FALSE, g |-> 0, by |-> "none"]
+/\ round = 3
+/\ grant = 3
+State 5: <Regrant line 315, col 12 to line 315, col 64 of module NormFold>
+/\ raises = 1
+/\ flags = {}
+/\ all = { [ g |-> 1,
+    by |-> "o",
+    r |-> 1,
+    norm |-> "m",
+    st |-> "open",
+    tr |-> FALSE,
+    rec |-> "note",
+    via |-> "none" ] }
+/\ ev = [has |-> FALSE, g |-> 0, by |-> "none"]
+/\ round = 4
+/\ grant = 4
+2915 states generated, 1472 distinct states found, 1145 states left on queue.
+The depth of the complete state graph search is 5.
+The average outdegree of the complete state graph is 4 (minimum is 1, the maximum 20 and the 95th percentile is 19).
+Finished in 05s at (2026-12-15 13:31:35)
+→ VIOLATED (expected VIOLATED: as expected)
+
+=== w-skipped · Mut=none · MaxGrant=4 MaxRaise=2 MaxSkip=2 H=2 · SPECIFICATION Spec · INVARIANT NeverSkipped
+Error: Invariant NeverSkipped is violated.
+Error: The behavior up to this point is:
+State 1: <Initial predicate>
+/\ raises = 0
+/\ flags = {}
+/\ all = {}
+/\ ev = [has |-> FALSE, g |-> 0, by |-> "none"]
+/\ round = 1
+/\ grant = 1
+State 2: <Regrant line 315, col 12 to line 315, col 64 of module NormFold>
+/\ raises = 0
+/\ flags = {}
+/\ all = {}
+/\ ev = [has |-> FALSE, g |-> 0, by |-> "none"]
+/\ round = 3
+/\ grant = 2
+21 states generated, 20 distinct states found, 18 states left on queue.
+The depth of the complete state graph search is 2.
+Finished in 05s at (2026-12-15 13:31:41)
+→ VIOLATED (expected VIOLATED: as expected)
+
+=== w-stale · Mut=none · MaxGrant=4 MaxRaise=2 MaxSkip=1 H=2 · SPECIFICATION Spec · INVARIANT NeverStale
+Error: Invariant NeverStale is violated.
+Error: The behavior up to this point is:
+State 1: <Initial predicate>
+/\ raises = 0
+/\ flags = {}
+/\ all = {}
+/\ ev = [has |-> FALSE, g |-> 0, by |-> "none"]
+/\ round = 1
+/\ grant = 1
+State 2: <Attest line 319, col 3 to line 320, col 51 of module NormFold>
+/\ raises = 0
+/\ flags = {}
+/\ all = {}
+/\ ev = [has |-> TRUE, g |-> 1, by |-> "other"]
+/\ round = 1
+/\ grant = 1
+State 3: <Regrant line 315, col 12 to line 315, col 64 of module NormFold>
+/\ raises = 0
+/\ flags = {}
+/\ all = {}
+/\ ev = [has |-> TRUE, g |-> 1, by |-> "other"]
+/\ round = 2
+/\ grant = 2
+State 4: <Regrant line 315, col 12 to line 315, col 64 of module NormFold>
+/\ raises = 0
+/\ flags = {}
+/\ all = {}
+/\ ev = [has |-> TRUE, g |-> 1, by |-> "other"]
+/\ round = 3
+/\ grant = 3
+2277 states generated, 1194 distinct states found, 984 states left on queue.
+The depth of the complete state graph search is 4.
+The average outdegree of the complete state graph is 6 (minimum is 1, the maximum 20 and the 95th percentile is 19).
+Finished in 05s at (2026-12-15 13:31:47)
+→ VIOLATED (expected VIOLATED: as expected)
+
+=== w-falsely-refused · Mut=none · MaxGrant=4 MaxRaise=2 MaxSkip=1 H=2 · SPECIFICATION Spec · INVARIANT NeverFalselyRefused
+Error: Invariant NeverFalselyRefused is violated.
+Error: The behavior up to this point is:
+State 1: <Initial predicate>
+/\ raises = 0
+/\ flags = {}
+/\ all = {}
+/\ ev = [has |-> FALSE, g |-> 0, by |-> "none"]
+/\ round = 1
+/\ grant = 1
+State 2: <Raise line 279, col 3 to line 285, col 35 of module NormFold>
+/\ raises = 1
+/\ flags = { [ g |-> 1,
+    by |-> "o",
+    r |-> 1,
+    norm |-> "t",
+    st |-> "open",
+    tr |-> FALSE,
+    rec |-> "finding",
+    via |-> "none" ] }
+/\ all = { [ g |-> 1,
+    by |-> "o",
+    r |-> 1,
+    norm |-> "t",
+    st |-> "open",
+    tr |-> FALSE,
+    rec |-> "finding",
+    via |-> "none" ] }
+/\ ev = [has |-> FALSE, g |-> 0, by |-> "none"]
+/\ round = 1
+/\ grant = 1
+State 3: <Attest line 319, col 3 to line 320, col 51 of module NormFold>
+/\ raises = 1
+/\ flags = { [ g |-> 1,
+    by |-> "o",
+    r |-> 1,
+    norm |-> "t",
+    st |-> "open",
+    tr |-> FALSE,
+    rec |-> "finding",
+    via |-> "none" ] }
+/\ all = { [ g |-> 1,
+    by |-> "o",
+    r |-> 1,
+    norm |-> "t",
+    st |-> "open",
+    tr |-> FALSE,
+    rec |-> "finding",
+    via |-> "none" ] }
+/\ ev = [has |-> TRUE, g |-> 1, by |-> "other"]
+/\ round = 1
+/\ grant = 1
+126 states generated, 104 distinct states found, 97 states left on queue.
+The depth of the complete state graph search is 3.
+The average outdegree of the complete state graph is 18 (minimum is 16, the maximum 20 and the 95th percentile is 20).
+Finished in 05s at (2026-12-15 13:31:52)
+→ VIOLATED (expected VIOLATED: as expected)
+
+=== w-barred-with-remedy-open · Mut=none · MaxGrant=4 MaxRaise=2 MaxSkip=1 H=2 · SPECIFICATION Spec · INVARIANT NeverBarredWithRemedyOpen
+Error: Invariant NeverBarredWithRemedyOpen is violated.
+Error: The behavior up to this point is:
+State 1: <Initial predicate>
+/\ raises = 0
+/\ flags = {}
+/\ all = {}
+/\ ev = [has |-> FALSE, g |-> 0, by |-> "none"]
+/\ round = 1
+/\ grant = 1
+State 2: <Raise line 279, col 3 to line 285, col 35 of module NormFold>
+/\ raises = 1
+/\ flags = { [ g |-> 1,
+    by |-> "o",
+    r |-> 1,
+    norm |-> "d",
+    st |-> "open",
+    tr |-> FALSE,
+    rec |-> "note",
+    via |-> "none" ] }
+/\ all = { [ g |-> 1,
+    by |-> "o",
+    r |-> 1,
+    norm |-> "d",
+    st |-> "open",
+    tr |-> FALSE,
+    rec |-> "note",
+    via |-> "none" ] }
+/\ ev = [has |-> FALSE, g |-> 0, by |-> "none"]
+/\ round = 1
+/\ grant = 1
+State 3: <Raise line 279, col 3 to line 285, col 35 of module NormFold>
+/\ raises = 2
+/\ flags = { [ g |-> 1,
+    by |-> "mech",
+    r |-> 1,
+    norm |-> "d",
+    st |-> "open",
+    tr |-> TRUE,
+    rec |-> "fact",
+    via |-> "none" ],
+  [ g |-> 1,
+    by |-> "o",
+    r |-> 1,
+    norm |-> "d",
+    st |-> "open",
+    tr |-> FALSE,
+    rec |-> "note",
+    via |-> "none" ] }
+/\ all = { [ g |-> 1,
+    by |-> "mech",
+    r |-> 1,
+    norm |-> "d",
+    st |-> "open",
+    tr |-> TRUE,
+    rec |-> "fact",
+    via |-> "none" ],
+  [ g |-> 1,
+    by |-> "o",
+    r |-> 1,
+    norm |-> "d",
+    st |-> "open",
+    tr |-> FALSE,
+    rec |-> "note",
+    via |-> "none" ] }
+/\ ev = [has |-> FALSE, g |-> 0, by |-> "none"]
+/\ round = 1
+/\ grant = 1
+State 4: <Attest line 319, col 3 to line 320, col 51 of module NormFold>
+/\ raises = 2
+/\ flags = { [ g |-> 1,
+    by |-> "mech",
+    r |-> 1,
+    norm |-> "d",
+    st |-> "open",
+    tr |-> TRUE,
+    rec |-> "fact",
+    via |-> "none" ],
+  [ g |-> 1,
+    by |-> "o",
+    r |-> 1,
+    norm |-> "d",
+    st |-> "open",
+    tr |-> FALSE,
+    rec |-> "note",
+    via |-> "none" ] }
+/\ all = { [ g |-> 1,
+    by |-> "mech",
+    r |-> 1,
+    norm |-> "d",
+    st |-> "open",
+    tr |-> TRUE,
+    rec |-> "fact",
+    via |-> "none" ],
+  [ g |-> 1,
+    by |-> "o",
+    r |-> 1,
+    norm |-> "d",
+    st |-> "open",
+    tr |-> FALSE,
+    rec |-> "note",
+    via |-> "none" ] }
+/\ ev = [has |-> TRUE, g |-> 1, by |-> "other"]
+/\ round = 1
+/\ grant = 1
+726 states generated, 362 distinct states found, 292 states left on queue.
+The depth of the complete state graph search is 4.
+The average outdegree of the complete state graph is 5 (minimum is 1, the maximum 20 and the 95th percentile is 19).
+Finished in 05s at (2026-12-15 13:31:58)
+→ VIOLATED (expected VIOLATED: as expected)
+
+=== w-escalated-over-a-closed-flag · Mut=none · MaxGrant=4 MaxRaise=2 MaxSkip=1 H=2 · SPECIFICATION Spec · INVARIANT NeverEscalatedOverAClosedFlag
+Error: Invariant NeverEscalatedOverAClosedFlag is violated.
+Error: The behavior up to this point is:
+State 1: <Initial predicate>
+/\ raises = 0
+/\ flags = {}
+/\ all = {}
+/\ ev = [has |-> FALSE, g |-> 0, by |-> "none"]
+/\ round = 1
+/\ grant = 1
+State 2: <Raise line 279, col 3 to line 285, col 35 of module NormFold>
+/\ raises = 1
+/\ flags = { [ g |-> 1,
+    by |-> "o",
+    r |-> 1,
+    norm |-> "d",
+    st |-> "open",
+    tr |-> FALSE,
+    rec |-> "note",
+    via |-> "none" ] }
+/\ all = { [ g |-> 1,
+    by |-> "o",
+    r |-> 1,
+    norm |-> "d",
+    st |-> "open",
+    tr |-> FALSE,
+    rec |-> "note",
+    via |-> "none" ] }
+/\ ev = [has |-> FALSE, g |-> 0, by |-> "none"]
+/\ round = 1
+/\ grant = 1
+State 3: <Attest line 319, col 3 to line 320, col 51 of module NormFold>
+/\ raises = 1
+/\ flags = { [ g |-> 1,
+    by |-> "o",
+    r |-> 1,
+    norm |-> "d",
+    st |-> "open",
+    tr |-> FALSE,
+    rec |-> "note",
+    via |-> "none" ] }
+/\ all = { [ g |-> 1,
+    by |-> "o",
+    r |-> 1,
+    norm |-> "d",
+    st |-> "open",
+    tr |-> FALSE,
+    rec |-> "note",
+    via |-> "none" ] }
+/\ ev = [has |-> TRUE, g |-> 1, by |-> "other"]
+/\ round = 1
+/\ grant = 1
+State 4: <Admit line 295, col 3 to line 298, col 43 of module NormFold>
+/\ raises = 1
+/\ flags = { [ g |-> 1,
+    by |-> "o",
+    r |-> 1,
+    norm |-> "d",
+    st |-> "closed",
+    tr |-> FALSE,
+    rec |-> "note",
+    via |-> "Report" ] }
+/\ all = { [ g |-> 1,
+    by |-> "o",
+    r |-> 1,
+    norm |-> "d",
+    st |-> "closed",
+    tr |-> FALSE,
+    rec |-> "note",
+    via |-> "Report" ] }
+/\ ev = [has |-> TRUE, g |-> 1, by |-> "other"]
+/\ round = 1
+/\ grant = 1
+State 5: <Raise line 279, col 3 to line 285, col 35 of module NormFold>
+/\ raises = 2
+/\ flags = { [ g |-> 1,
+    by |-> "mech",
+    r |-> 1,
+    norm |-> "d",
+    st |-> "open",
+    tr |-> TRUE,
+    rec |-> "fact",
+    via |-> "none" ],
+  [ g |-> 1,
+    by |-> "o",
+    r |-> 1,
+    norm |-> "d",
+    st |-> "closed",
+    tr |-> FALSE,
+    rec |-> "note",
+    via |-> "Report" ] }
+/\ all = { [ g |-> 1,
+    by |-> "mech",
+    r |-> 1,
+    norm |-> "d",
+    st |-> "open",
+    tr |-> TRUE,
+    rec |-> "fact",
+    via |-> "none" ],
+  [ g |-> 1,
+    by |-> "o",
+    r |-> 1,
+    norm |-> "d",
+    st |-> "closed",
+    tr |-> FALSE,
+    rec |-> "note",
+    via |-> "Report" ] }
+/\ ev = [has |-> TRUE, g |-> 1, by |-> "other"]
+/\ round = 1
+/\ grant = 1
+3451 states generated, 1719 distinct states found, 1305 states left on queue.
+The depth of the complete state graph search is 5.
+The average outdegree of the complete state graph is 4 (minimum is 0, the maximum 20 and the 95th percentile is 19).
+Finished in 05s at (2026-12-15 13:32:04)
+→ VIOLATED (expected VIOLATED: as expected)
+
+=== w-opened-again · Mut=none · MaxGrant=4 MaxRaise=2 MaxSkip=1 H=2 · SPECIFICATION Spec · PROPERTY NeverOpenedAgain
+Error: Action property NeverOpenedAgain is violated.
+Error: The behavior up to this point is:
+State 1: <Initial predicate>
+/\ raises = 0
+/\ flags = {}
+/\ all = {}
+/\ ev = [has |-> FALSE, g |-> 0, by |-> "none"]
+/\ round = 1
+/\ grant = 1
+State 2: <Raise line 279, col 3 to line 285, col 35 of module NormFold>
+/\ raises = 1
+/\ flags = { [ g |-> 1,
+    by |-> "o",
+    r |-> 1,
+    norm |-> "d",
+    st |-> "open",
+    tr |-> FALSE,
+    rec |-> "note",
+    via |-> "none" ] }
+/\ all = { [ g |-> 1,
+    by |-> "o",
+    r |-> 1,
+    norm |-> "d",
+    st |-> "open",
+    tr |-> FALSE,
+    rec |-> "note",
+    via |-> "none" ] }
+/\ ev = [has |-> FALSE, g |-> 0, by |-> "none"]
+/\ round = 1
+/\ grant = 1
+State 3: <Attest line 319, col 3 to line 320, col 51 of module NormFold>
+/\ raises = 1
+/\ flags = { [ g |-> 1,
+    by |-> "o",
+    r |-> 1,
+    norm |-> "d",
+    st |-> "open",
+    tr |-> FALSE,
+    rec |-> "note",
+    via |-> "none" ] }
+/\ all = { [ g |-> 1,
+    by |-> "o",
+    r |-> 1,
+    norm |-> "d",
+    st |-> "open",
+    tr |-> FALSE,
+    rec |-> "note",
+    via |-> "none" ] }
+/\ ev = [has |-> TRUE, g |-> 1, by |-> "other"]
+/\ round = 1
+/\ grant = 1
+State 4: <Admit line 295, col 3 to line 298, col 43 of module NormFold>
+/\ raises = 1
+/\ flags = { [ g |-> 1,
+    by |-> "o",
+    r |-> 1,
+    norm |-> "d",
+    st |-> "closed",
+    tr |-> FALSE,
+    rec |-> "note",
+    via |-> "Report" ] }
+/\ all = { [ g |-> 1,
+    by |-> "o",
+    r |-> 1,
+    norm |-> "d",
+    st |-> "closed",
+    tr |-> FALSE,
+    rec |-> "note",
+    via |-> "Report" ] }
+/\ ev = [has |-> TRUE, g |-> 1, by |-> "other"]
+/\ round = 1
+/\ grant = 1
+State 5: <Raise line 279, col 3 to line 285, col 35 of module NormFold>
+/\ raises = 2
+/\ flags = { [ g |-> 1,
+    by |-> "o",
+    r |-> 1,
+    norm |-> "d",
+    st |-> "open",
+    tr |-> FALSE,
+    rec |-> "note",
+    via |-> "none" ] }
+/\ all = { [ g |-> 1,
+    by |-> "o",
+    r |-> 1,
+    norm |-> "d",
+    st |-> "open",
+    tr |-> FALSE,
+    rec |-> "note",
+    via |-> "none" ] }
+/\ ev = [has |-> TRUE, g |-> 1, by |-> "other"]
+/\ round = 1
+/\ grant = 1
+3441 states generated, 1716 distinct states found, 1303 states left on queue.
+The depth of the complete state graph search is 5.
+The average outdegree of the complete state graph is 4 (minimum is 0, the maximum 20 and the 95th percentile is 19).
+Finished in 05s at (2026-12-15 13:32:09)
+→ VIOLATED (expected VIOLATED: as expected)
+
+=== m-roundfield-the-rest · Mut=M_ROUNDFIELD · MaxGrant=4 MaxRaise=2 MaxSkip=2 H=2 · SPECIFICATION Spec · INVARIANT TheRest
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 5.5E-9
+  based on the actual fingerprints:  val = 6.2E-10
+770933 states generated, 169317 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 9.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 22 and the 95th percentile is 4).
+Finished in 01min 36s at (2026-12-15 13:33:47)
+→ HOLDS (expected HOLDS: as expected)
+
+=== m-roundfield-counted-in-grants · Mut=M_ROUNDFIELD · MaxGrant=4 MaxRaise=2 MaxSkip=2 H=2 · SPECIFICATION Spec · INVARIANT CountedInGrants
+Error: Invariant CountedInGrants is violated.
+Error: The behavior up to this point is:
+State 1: <Initial predicate>
+/\ raises = 0
+/\ flags = {}
+/\ all = {}
+/\ ev = [has |-> FALSE, g |-> 0, by |-> "none"]
+/\ round = 1
+/\ grant = 1
+State 2: <Raise line 279, col 3 to line 285, col 35 of module NormFold>
+/\ raises = 1
+/\ flags = { [ g |-> 1,
+    by |-> "o",
+    r |-> 1,
+    norm |-> "c",
+    st |-> "open",
+    tr |-> FALSE,
+    rec |-> "note",
+    via |-> "none" ] }
+/\ all = { [ g |-> 1,
+    by |-> "o",
+    r |-> 1,
+    norm |-> "c",
+    st |-> "open",
+    tr |-> FALSE,
+    rec |-> "note",
+    via |-> "none" ] }
+/\ ev = [has |-> FALSE, g |-> 0, by |-> "none"]
+/\ round = 1
+/\ grant = 1
+State 3: <Regrant line 315, col 12 to line 315, col 64 of module NormFold>
+/\ raises = 1
+/\ flags = { [ g |-> 1,
+    by |-> "o",
+    r |-> 1,
+    norm |-> "c",
+    st |-> "open",
+    tr |-> FALSE,
+    rec |-> "note",
+    via |-> "none" ] }
+/\ all = { [ g |-> 1,
+    by |-> "o",
+    r |-> 1,
+    norm |-> "c",
+    st |-> "open",
+    tr |-> FALSE,
+    rec |-> "note",
+    via |-> "none" ] }
+/\ ev = [has |-> FALSE, g |-> 0, by |-> "none"]
+/\ round = 3
+/\ grant = 2
+111 states generated, 97 distinct states found, 91 states left on queue.
+The depth of the complete state graph search is 3.
+The average outdegree of the complete state graph is 20 (minimum is 19, the maximum 21 and the 95th percentile is 21).
+Finished in 05s at (2026-12-15 13:33:52)
+→ VIOLATED (expected VIOLATED: as expected)
+
+=== m-roundfield-escalation-counts-raised · Mut=M_ROUNDFIELD · MaxGrant=4 MaxRaise=2 MaxSkip=2 H=2 · SPECIFICATION Spec · INVARIANT EscalationCountsRaised
+Error: Invariant EscalationCountsRaised is violated.
+Error: The behavior up to this point is:
+State 1: <Initial predicate>
+/\ raises = 0
+/\ flags = {}
+/\ all = {}
+/\ ev = [has |-> FALSE, g |-> 0, by |-> "none"]
+/\ round = 1
+/\ grant = 1
+State 2: <Raise line 279, col 3 to line 285, col 35 of module NormFold>
+/\ raises = 1
+/\ flags = { [ g |-> 1,
+    by |-> "o",
+    r |-> 1,
+    norm |-> "m",
+    st |-> "open",
+    tr |-> FALSE,
+    rec |-> "note",
+    via |-> "none" ] }
+/\ all = { [ g |-> 1,
+    by |-> "o",
+    r |-> 1,
+    norm |-> "m",
+    st |-> "open",
+    tr |-> FALSE,
+    rec |-> "note",
+    via |-> "none" ] }
+/\ ev = [has |-> FALSE, g |-> 0, by |-> "none"]
+/\ round = 1
+/\ grant = 1
+State 3: <Regrant line 315, col 12 to line 315, col 64 of module NormFold>
+/\ raises = 1
+/\ flags = { [ g |-> 1,
+    by |-> "o",
+    r |-> 1,
+    norm |-> "m",
+    st |-> "open",
+    tr |-> FALSE,
+    rec |-> "note",
+    via |-> "none" ] }
+/\ all = { [ g |-> 1,
+    by |-> "o",
+    r |-> 1,
+    norm |-> "m",
+    st |-> "open",
+    tr |-> FALSE,
+    rec |-> "note",
+    via |-> "none" ] }
+/\ ev = [has |-> FALSE, g |-> 0, by |-> "none"]
+/\ round = 3
+/\ grant = 2
+State 4: <Raise line 279, col 3 to line 285, col 35 of module NormFold>
+/\ raises = 2
+/\ flags = { [ g |-> 1,
+    by |-> "o",
+    r |-> 1,
+    norm |-> "m",
+    st |-> "open",
+    tr |-> FALSE,
+    rec |-> "note",
+    via |-> "none" ],
+  [ g |-> 2,
+    by |-> "o",
+    r |-> 3,
+    norm |-> "m",
+    st |-> "open",
+    tr |-> FALSE,
+    rec |-> "note",
+    via |-> "none" ] }
+/\ all = { [ g |-> 1,
+    by |-> "o",
+    r |-> 1,
+    norm |-> "m",
+    st |-> "open",
+    tr |-> FALSE,
+    rec |-> "note",
+    via |-> "none" ],
+  [ g |-> 2,
+    by |-> "o",
+    r |-> 3,
+    norm |-> "m",
+    st |-> "open",
+    tr |-> FALSE,
+    rec |-> "note",
+    via |-> "none" ] }
+/\ ev = [has |-> FALSE, g |-> 0, by |-> "none"]
+/\ round = 3
+/\ grant = 2
+768 states generated, 439 distinct states found, 378 states left on queue.
+The depth of the complete state graph search is 4.
+The average outdegree of the complete state graph is 7 (minimum is 2, the maximum 21 and the 95th percentile is 20).
+Finished in 05s at (2026-12-15 13:33:58)
+→ VIOLATED (expected VIOLATED: as expected)
+
+=== m-roundfield-a-finding-admitted-stands · Mut=M_ROUNDFIELD · MaxGrant=4 MaxRaise=2 MaxSkip=2 H=2 · SPECIFICATION Spec · PROPERTY AFindingAdmittedStands
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 5.5E-9
+  based on the actual fingerprints:  val = 6.2E-10
+770933 states generated, 169317 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 9.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 22 and the 95th percentile is 4).
+Finished in 12s at (2026-12-15 13:34:11)
+→ HOLDS (expected HOLDS: as expected)
+
+=== m-taboolapse-the-rest · Mut=M_TABOOLAPSE · MaxGrant=4 MaxRaise=2 MaxSkip=1 H=2 · SPECIFICATION Spec · INVARIANT TheRest
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 2.4E-10
+  based on the actual fingerprints:  val = 1.6E-11
+160661 states generated, 35005 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 9.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 20 and the 95th percentile is 3).
+Finished in 25s at (2026-12-15 13:34:37)
+→ HOLDS (expected HOLDS: as expected)
+
+=== m-taboolapse-lapse-only-by-the-row · Mut=M_TABOOLAPSE · MaxGrant=4 MaxRaise=2 MaxSkip=1 H=2 · SPECIFICATION Spec · INVARIANT LapseOnlyByTheRow
+Error: Invariant LapseOnlyByTheRow is violated.
+Error: The behavior up to this point is:
+State 1: <Initial predicate>
+/\ raises = 0
+/\ flags = {}
+/\ all = {}
+/\ ev = [has |-> FALSE, g |-> 0, by |-> "none"]
+/\ round = 1
+/\ grant = 1
+State 2: <Raise line 279, col 3 to line 285, col 35 of module NormFold>
+/\ raises = 1
+/\ flags = { [ g |-> 1,
+    by |-> "o",
+    r |-> 1,
+    norm |-> "t",
+    st |-> "open",
+    tr |-> FALSE,
+    rec |-> "note",
+    via |-> "none" ] }
+/\ all = { [ g |-> 1,
+    by |-> "o",
+    r |-> 1,
+    norm |-> "t",
+    st |-> "open",
+    tr |-> FALSE,
+    rec |-> "note",
+    via |-> "none" ] }
+/\ ev = [has |-> FALSE, g |-> 0, by |-> "none"]
+/\ round = 1
+/\ grant = 1
+State 3: <Regrant line 315, col 12 to line 315, col 64 of module NormFold>
+/\ raises = 1
+/\ flags = { [ g |-> 1,
+    by |-> "o",
+    r |-> 1,
+    norm |-> "t",
+    st |-> "open",
+    tr |-> FALSE,
+    rec |-> "note",
+    via |-> "none" ] }
+/\ all = { [ g |-> 1,
+    by |-> "o",
+    r |-> 1,
+    norm |-> "t",
+    st |-> "open",
+    tr |-> FALSE,
+    rec |-> "note",
+    via |-> "none" ] }
+/\ ev = [has |-> FALSE, g |-> 0, by |-> "none"]
+/\ round = 2
+/\ grant = 2
+State 4: <Regrant line 315, col 12 to line 315, col 64 of module NormFold>
+/\ raises = 1
+/\ flags = { [ g |-> 1,
+    by |-> "o",
+    r |-> 1,
+    norm |-> "t",
+    st |-> "open",
+    tr |-> FALSE,
+    rec |-> "note",
+    via |-> "none" ] }
+/\ all = { [ g |-> 1,
+    by |-> "o",
+    r |-> 1,
+    norm |-> "t",
+    st |-> "open",
+    tr |-> FALSE,
+    rec |-> "note",
+    via |-> "none" ] }
+/\ ev = [has |-> FALSE, g |-> 0, by |-> "none"]
+/\ round = 3
+/\ grant = 3
+516 states generated, 267 distinct states found, 228 states left on queue.
+The depth of the complete state graph search is 4.
+The average outdegree of the complete state graph is 7 (minimum is 1, the maximum 20 and the 95th percentile is 19).
+Finished in 05s at (2026-12-15 13:34:43)
+→ VIOLATED (expected VIOLATED: as expected)
+
+=== m-taboolapse-standing-never-dropped · Mut=M_TABOOLAPSE · MaxGrant=4 MaxRaise=2 MaxSkip=1 H=2 · SPECIFICATION Spec · INVARIANT StandingNeverDropped
+Error: Invariant StandingNeverDropped is violated.
+Error: The behavior up to this point is:
+State 1: <Initial predicate>
+/\ raises = 0
+/\ flags = {}
+/\ all = {}
+/\ ev = [has |-> FALSE, g |-> 0, by |-> "none"]
+/\ round = 1
+/\ grant = 1
+State 2: <Raise line 279, col 3 to line 285, col 35 of module NormFold>
+/\ raises = 1
+/\ flags = { [ g |-> 1,
+    by |-> "o",
+    r |-> 1,
+    norm |-> "t",
+    st |-> "open",
+    tr |-> FALSE,
+    rec |-> "note",
+    via |-> "none" ] }
+/\ all = { [ g |-> 1,
+    by |-> "o",
+    r |-> 1,
+    norm |-> "t",
+    st |-> "open",
+    tr |-> FALSE,
+    rec |-> "note",
+    via |-> "none" ] }
+/\ ev = [has |-> FALSE, g |-> 0, by |-> "none"]
+/\ round = 1
+/\ grant = 1
+State 3: <Regrant line 315, col 12 to line 315, col 64 of module NormFold>
+/\ raises = 1
+/\ flags = { [ g |-> 1,
+    by |-> "o",
+    r |-> 1,
+    norm |-> "t",
+    st |-> "open",
+    tr |-> FALSE,
+    rec |-> "note",
+    via |-> "none" ] }
+/\ all = { [ g |-> 1,
+    by |-> "o",
+    r |-> 1,
+    norm |-> "t",
+    st |-> "open",
+    tr |-> FALSE,
+    rec |-> "note",
+    via |-> "none" ] }
+/\ ev = [has |-> FALSE, g |-> 0, by |-> "none"]
+/\ round = 2
+/\ grant = 2
+State 4: <Regrant line 315, col 12 to line 315, col 64 of module NormFold>
+/\ raises = 1
+/\ flags = { [ g |-> 1,
+    by |-> "o",
+    r |-> 1,
+    norm |-> "t",
+    st |-> "open",
+    tr |-> FALSE,
+    rec |-> "note",
+    via |-> "none" ] }
+/\ all = { [ g |-> 1,
+    by |-> "o",
+    r |-> 1,
+    norm |-> "t",
+    st |-> "open",
+    tr |-> FALSE,
+    rec |-> "note",
+    via |-> "none" ] }
+/\ ev = [has |-> FALSE, g |-> 0, by |-> "none"]
+/\ round = 3
+/\ grant = 3
+State 5: <Regrant line 315, col 12 to line 315, col 64 of module NormFold>
+/\ raises = 1
+/\ flags = {}
+/\ all = { [ g |-> 1,
+    by |-> "o",
+    r |-> 1,
+    norm |-> "t",
+    st |-> "open",
+    tr |-> FALSE,
+    rec |-> "note",
+    via |-> "none" ] }
+/\ ev = [has |-> FALSE, g |-> 0, by |-> "none"]
+/\ round = 4
+/\ grant = 4
+2558 states generated, 1324 distinct states found, 1056 states left on queue.
+The depth of the complete state graph search is 5.
+The average outdegree of the complete state graph is 5 (minimum is 1, the maximum 20 and the 95th percentile is 19).
+Finished in 05s at (2026-12-15 13:34:48)
+→ VIOLATED (expected VIOLATED: as expected)
+
+=== m-taboolapse-taboo-lifted-only-by-seating · Mut=M_TABOOLAPSE · MaxGrant=4 MaxRaise=2 MaxSkip=1 H=2 · SPECIFICATION Spec · INVARIANT TabooLiftedOnlyBySeating
+Error: Invariant TabooLiftedOnlyBySeating is violated.
+Error: The behavior up to this point is:
+State 1: <Initial predicate>
+/\ raises = 0
+/\ flags = {}
+/\ all = {}
+/\ ev = [has |-> FALSE, g |-> 0, by |-> "none"]
+/\ round = 1
+/\ grant = 1
+State 2: <Raise line 279, col 3 to line 285, col 35 of module NormFold>
+/\ raises = 1
+/\ flags = { [ g |-> 1,
+    by |-> "o",
+    r |-> 1,
+    norm |-> "t",
+    st |-> "open",
+    tr |-> FALSE,
+    rec |-> "finding",
+    via |-> "none" ] }
+/\ all = { [ g |-> 1,
+    by |-> "o",
+    r |-> 1,
+    norm |-> "t",
+    st |-> "open",
+    tr |-> FALSE,
+    rec |-> "finding",
+    via |-> "none" ] }
+/\ ev = [has |-> FALSE, g |-> 0, by |-> "none"]
+/\ round = 1
+/\ grant = 1
+State 3: <Regrant line 315, col 12 to line 315, col 64 of module NormFold>
+/\ raises = 1
+/\ flags = { [ g |-> 1,
+    by |-> "o",
+    r |-> 1,
+    norm |-> "t",
+    st |-> "open",
+    tr |-> FALSE,
+    rec |-> "finding",
+    via |-> "none" ] }
+/\ all = { [ g |-> 1,
+    by |-> "o",
+    r |-> 1,
+    norm |-> "t",
+    st |-> "open",
+    tr |-> FALSE,
+    rec |-> "finding",
+    via |-> "none" ] }
+/\ ev = [has |-> FALSE, g |-> 0, by |-> "none"]
+/\ round = 2
+/\ grant = 2
+State 4: <Regrant line 315, col 12 to line 315, col 64 of module NormFold>
+/\ raises = 1
+/\ flags = { [ g |-> 1,
+    by |-> "o",
+    r |-> 1,
+    norm |-> "t",
+    st |-> "open",
+    tr |-> FALSE,
+    rec |-> "finding",
+    via |-> "none" ] }
+/\ all = { [ g |-> 1,
+    by |-> "o",
+    r |-> 1,
+    norm |-> "t",
+    st |-> "open",
+    tr |-> FALSE,
+    rec |-> "finding",
+    via |-> "none" ] }
+/\ ev = [has |-> FALSE, g |-> 0, by |-> "none"]
+/\ round = 3
+/\ grant = 3
+967 states generated, 509 distinct states found, 405 states left on queue.
+The depth of the complete state graph search is 4.
+The average outdegree of the complete state graph is 5 (minimum is 1, the maximum 20 and the 95th percentile is 19).
+Finished in 05s at (2026-12-15 13:34:54)
+→ VIOLATED (expected VIOLATED: as expected)
+
+=== m-taboolapse-a-finding-admitted-stands · Mut=M_TABOOLAPSE · MaxGrant=4 MaxRaise=2 MaxSkip=1 H=2 · SPECIFICATION Spec · PROPERTY AFindingAdmittedStands
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 2.4E-10
+  based on the actual fingerprints:  val = 1.6E-11
+160661 states generated, 35005 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 9.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 20 and the 95th percentile is 3).
+Finished in 07s at (2026-12-15 13:35:02)
+→ HOLDS (expected HOLDS: as expected)
+
+=== m-dropall-the-rest · Mut=M_DROPALL · MaxGrant=4 MaxRaise=2 MaxSkip=1 H=2 · SPECIFICATION Spec · INVARIANT TheRest
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 2.3E-10
+  based on the actual fingerprints:  val = 1.6E-11
+158181 states generated, 34905 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 9.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 20 and the 95th percentile is 3).
+Finished in 23s at (2026-12-15 13:35:26)
+→ HOLDS (expected HOLDS: as expected)
+
+=== m-dropall-standing-never-dropped · Mut=M_DROPALL · MaxGrant=4 MaxRaise=2 MaxSkip=1 H=2 · SPECIFICATION Spec · INVARIANT StandingNeverDropped
+Error: Invariant StandingNeverDropped is violated.
+Error: The behavior up to this point is:
+State 1: <Initial predicate>
+/\ raises = 0
+/\ flags = {}
+/\ all = {}
+/\ ev = [has |-> FALSE, g |-> 0, by |-> "none"]
+/\ round = 1
+/\ grant = 1
+State 2: <Raise line 279, col 3 to line 285, col 35 of module NormFold>
+/\ raises = 1
+/\ flags = { [ g |-> 1,
+    by |-> "o",
+    r |-> 1,
+    norm |-> "t",
+    st |-> "open",
+    tr |-> FALSE,
+    rec |-> "note",
+    via |-> "none" ] }
+/\ all = { [ g |-> 1,
+    by |-> "o",
+    r |-> 1,
+    norm |-> "t",
+    st |-> "open",
+    tr |-> FALSE,
+    rec |-> "note",
+    via |-> "none" ] }
+/\ ev = [has |-> FALSE, g |-> 0, by |-> "none"]
+/\ round = 1
+/\ grant = 1
+State 3: <Regrant line 315, col 12 to line 315, col 64 of module NormFold>
+/\ raises = 1
+/\ flags = { [ g |-> 1,
+    by |-> "o",
+    r |-> 1,
+    norm |-> "t",
+    st |-> "open",
+    tr |-> FALSE,
+    rec |-> "note",
+    via |-> "none" ] }
+/\ all = { [ g |-> 1,
+    by |-> "o",
+    r |-> 1,
+    norm |-> "t",
+    st |-> "open",
+    tr |-> FALSE,
+    rec |-> "note",
+    via |-> "none" ] }
+/\ ev = [has |-> FALSE, g |-> 0, by |-> "none"]
+/\ round = 2
+/\ grant = 2
+State 4: <Regrant line 315, col 12 to line 315, col 64 of module NormFold>
+/\ raises = 1
+/\ flags = { [ g |-> 1,
+    by |-> "o",
+    r |-> 1,
+    norm |-> "t",
+    st |-> "open",
+    tr |-> FALSE,
+    rec |-> "note",
+    via |-> "none" ] }
+/\ all = { [ g |-> 1,
+    by |-> "o",
+    r |-> 1,
+    norm |-> "t",
+    st |-> "open",
+    tr |-> FALSE,
+    rec |-> "note",
+    via |-> "none" ] }
+/\ ev = [has |-> FALSE, g |-> 0, by |-> "none"]
+/\ round = 3
+/\ grant = 3
+State 5: <Regrant line 315, col 12 to line 315, col 64 of module NormFold>
+/\ raises = 1
+/\ flags = {}
+/\ all = { [ g |-> 1,
+    by |-> "o",
+    r |-> 1,
+    norm |-> "t",
+    st |-> "open",
+    tr |-> FALSE,
+    rec |-> "note",
+    via |-> "none" ] }
+/\ ev = [has |-> FALSE, g |-> 0, by |-> "none"]
+/\ round = 4
+/\ grant = 4
+2558 states generated, 1324 distinct states found, 1056 states left on queue.
+The depth of the complete state graph search is 5.
+The average outdegree of the complete state graph is 5 (minimum is 1, the maximum 20 and the 95th percentile is 19).
+Finished in 05s at (2026-12-15 13:35:32)
+→ VIOLATED (expected VIOLATED: as expected)
+
+=== m-dropall-horizon-loses-nothing · Mut=M_DROPALL · MaxGrant=4 MaxRaise=2 MaxSkip=1 H=2 · SPECIFICATION Spec · INVARIANT HorizonLosesNothing
+Error: Invariant HorizonLosesNothing is violated.
+Error: The behavior up to this point is:
+State 1: <Initial predicate>
+/\ raises = 0
+/\ flags = {}
+/\ all = {}
+/\ ev = [has |-> FALSE, g |-> 0, by |-> "none"]
+/\ round = 1
+/\ grant = 1
+State 2: <Raise line 279, col 3 to line 285, col 35 of module NormFold>
+/\ raises = 1
+/\ flags = { [ g |-> 1,
+    by |-> "o",
+    r |-> 1,
+    norm |-> "t",
+    st |-> "open",
+    tr |-> FALSE,
+    rec |-> "finding",
+    via |-> "none" ] }
+/\ all = { [ g |-> 1,
+    by |-> "o",
+    r |-> 1,
+    norm |-> "t",
+    st |-> "open",
+    tr |-> FALSE,
+    rec |-> "finding",
+    via |-> "none" ] }
+/\ ev = [has |-> FALSE, g |-> 0, by |-> "none"]
+/\ round = 1
+/\ grant = 1
+State 3: <Regrant line 315, col 12 to line 315, col 64 of module NormFold>
+/\ raises = 1
+/\ flags = { [ g |-> 1,
+    by |-> "o",
+    r |-> 1,
+    norm |-> "t",
+    st |-> "open",
+    tr |-> FALSE,
+    rec |-> "finding",
+    via |-> "none" ] }
+/\ all = { [ g |-> 1,
+    by |-> "o",
+    r |-> 1,
+    norm |-> "t",
+    st |-> "open",
+    tr |-> FALSE,
+    rec |-> "finding",
+    via |-> "none" ] }
+/\ ev = [has |-> FALSE, g |-> 0, by |-> "none"]
+/\ round = 2
+/\ grant = 2
+State 4: <Regrant line 315, col 12 to line 315, col 64 of module NormFold>
+/\ raises = 1
+/\ flags = { [ g |-> 1,
+    by |-> "o",
+    r |-> 1,
+    norm |-> "t",
+    st |-> "open",
+    tr |-> FALSE,
+    rec |-> "finding",
+    via |-> "none" ] }
+/\ all = { [ g |-> 1,
+    by |-> "o",
+    r |-> 1,
+    norm |-> "t",
+    st |-> "open",
+    tr |-> FALSE,
+    rec |-> "finding",
+    via |-> "none" ] }
+/\ ev = [has |-> FALSE, g |-> 0, by |-> "none"]
+/\ round = 3
+/\ grant = 3
+State 5: <Regrant line 315, col 12 to line 315, col 64 of module NormFold>
+/\ raises = 1
+/\ flags = {}
+/\ all = { [ g |-> 1,
+    by |-> "o",
+    r |-> 1,
+    norm |-> "t",
+    st |-> "open",
+    tr |-> FALSE,
+    rec |-> "finding",
+    via |-> "none" ] }
+/\ ev = [has |-> FALSE, g |-> 0, by |-> "none"]
+/\ round = 4
+/\ grant = 4
+3949 states generated, 1992 distinct states found, 1482 states left on queue.
+The depth of the complete state graph search is 5.
+The average outdegree of the complete state graph is 4 (minimum is 0, the maximum 20 and the 95th percentile is 19).
+Finished in 05s at (2026-12-15 13:35:37)
+→ VIOLATED (expected VIOLATED: as expected)
+
+=== m-dropall-taboo-lifted-only-by-seating · Mut=M_DROPALL · MaxGrant=4 MaxRaise=2 MaxSkip=1 H=2 · SPECIFICATION Spec · INVARIANT TabooLiftedOnlyBySeating
+Error: Invariant TabooLiftedOnlyBySeating is violated.
+Error: The behavior up to this point is:
+State 1: <Initial predicate>
+/\ raises = 0
+/\ flags = {}
+/\ all = {}
+/\ ev = [has |-> FALSE, g |-> 0, by |-> "none"]
+/\ round = 1
+/\ grant = 1
+State 2: <Raise line 279, col 3 to line 285, col 35 of module NormFold>
+/\ raises = 1
+/\ flags = { [ g |-> 1,
+    by |-> "o",
+    r |-> 1,
+    norm |-> "t",
+    st |-> "open",
+    tr |-> FALSE,
+    rec |-> "finding",
+    via |-> "none" ] }
+/\ all = { [ g |-> 1,
+    by |-> "o",
+    r |-> 1,
+    norm |-> "t",
+    st |-> "open",
+    tr |-> FALSE,
+    rec |-> "finding",
+    via |-> "none" ] }
+/\ ev = [has |-> FALSE, g |-> 0, by |-> "none"]
+/\ round = 1
+/\ grant = 1
+State 3: <Regrant line 315, col 12 to line 315, col 64 of module NormFold>
+/\ raises = 1
+/\ flags = { [ g |-> 1,
+    by |-> "o",
+    r |-> 1,
+    norm |-> "t",
+    st |-> "open",
+    tr |-> FALSE,
+    rec |-> "finding",
+    via |-> "none" ] }
+/\ all = { [ g |-> 1,
+    by |-> "o",
+    r |-> 1,
+    norm |-> "t",
+    st |-> "open",
+    tr |-> FALSE,
+    rec |-> "finding",
+    via |-> "none" ] }
+/\ ev = [has |-> FALSE, g |-> 0, by |-> "none"]
+/\ round = 2
+/\ grant = 2
+State 4: <Regrant line 315, col 12 to line 315, col 64 of module NormFold>
+/\ raises = 1
+/\ flags = { [ g |-> 1,
+    by |-> "o",
+    r |-> 1,
+    norm |-> "t",
+    st |-> "open",
+    tr |-> FALSE,
+    rec |-> "finding",
+    via |-> "none" ] }
+/\ all = { [ g |-> 1,
+    by |-> "o",
+    r |-> 1,
+    norm |-> "t",
+    st |-> "open",
+    tr |-> FALSE,
+    rec |-> "finding",
+    via |-> "none" ] }
+/\ ev = [has |-> FALSE, g |-> 0, by |-> "none"]
+/\ round = 3
+/\ grant = 3
+State 5: <Regrant line 315, col 12 to line 315, col 64 of module NormFold>
+/\ raises = 1
+/\ flags = {}
+/\ all = { [ g |-> 1,
+    by |-> "o",
+    r |-> 1,
+    norm |-> "t",
+    st |-> "open",
+    tr |-> FALSE,
+    rec |-> "finding",
+    via |-> "none" ] }
+/\ ev = [has |-> FALSE, g |-> 0, by |-> "none"]
+/\ round = 4
+/\ grant = 4
+3949 states generated, 1992 distinct states found, 1482 states left on queue.
+The depth of the complete state graph search is 5.
+The average outdegree of the complete state graph is 4 (minimum is 0, the maximum 20 and the 95th percentile is 19).
+Finished in 05s at (2026-12-15 13:35:43)
+→ VIOLATED (expected VIOLATED: as expected)
+
+=== m-dropall-a-finding-admitted-stands · Mut=M_DROPALL · MaxGrant=4 MaxRaise=2 MaxSkip=1 H=2 · SPECIFICATION Spec · PROPERTY AFindingAdmittedStands
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 2.3E-10
+  based on the actual fingerprints:  val = 1.6E-11
+158181 states generated, 34905 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 9.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 20 and the 95th percentile is 3).
+Finished in 06s at (2026-12-15 13:35:50)
+→ HOLDS (expected HOLDS: as expected)
+
+=== m-nodrop-the-rest · Mut=M_NODROP · MaxGrant=4 MaxRaise=2 MaxSkip=1 H=2 · SPECIFICATION Spec · INVARIANT TheRest
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 2.3E-10
+  based on the actual fingerprints:  val = 4.3E-11
+156163 states generated, 34845 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 9.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 20 and the 95th percentile is 3).
+Finished in 25s at (2026-12-15 13:36:17)
+→ HOLDS (expected HOLDS: as expected)
+
+=== m-nodrop-history-is-bounded · Mut=M_NODROP · MaxGrant=4 MaxRaise=2 MaxSkip=1 H=2 · SPECIFICATION Spec · INVARIANT HistoryIsBounded
+Error: Invariant HistoryIsBounded is violated.
+Error: The behavior up to this point is:
+State 1: <Initial predicate>
+/\ raises = 0
+/\ flags = {}
+/\ all = {}
+/\ ev = [has |-> FALSE, g |-> 0, by |-> "none"]
+/\ round = 1
+/\ grant = 1
+State 2: <Raise line 279, col 3 to line 285, col 35 of module NormFold>
+/\ raises = 1
+/\ flags = { [ g |-> 1,
+    by |-> "o",
+    r |-> 1,
+    norm |-> "m",
+    st |-> "open",
+    tr |-> FALSE,
+    rec |-> "note",
+    via |-> "none" ] }
+/\ all = { [ g |-> 1,
+    by |-> "o",
+    r |-> 1,
+    norm |-> "m",
+    st |-> "open",
+    tr |-> FALSE,
+    rec |-> "note",
+    via |-> "none" ] }
+/\ ev = [has |-> FALSE, g |-> 0, by |-> "none"]
+/\ round = 1
+/\ grant = 1
+State 3: <Regrant line 315, col 12 to line 315, col 64 of module NormFold>
+/\ raises = 1
+/\ flags = { [ g |-> 1,
+    by |-> "o",
+    r |-> 1,
+    norm |-> "m",
+    st |-> "open",
+    tr |-> FALSE,
+    rec |-> "note",
+    via |-> "none" ] }
+/\ all = { [ g |-> 1,
+    by |-> "o",
+    r |-> 1,
+    norm |-> "m",
+    st |-> "open",
+    tr |-> FALSE,
+    rec |-> "note",
+    via |-> "none" ] }
+/\ ev = [has |-> FALSE, g |-> 0, by |-> "none"]
+/\ round = 2
+/\ grant = 2
+State 4: <Regrant line 315, col 12 to line 315, col 64 of module NormFold>
+/\ raises = 1
+/\ flags = { [ g |-> 1,
+    by |-> "o",
+    r |-> 1,
+    norm |-> "m",
+    st |-> "open",
+    tr |-> FALSE,
+    rec |-> "note",
+    via |-> "none" ] }
+/\ all = { [ g |-> 1,
+    by |-> "o",
+    r |-> 1,
+    norm |-> "m",
+    st |-> "open",
+    tr |-> FALSE,
+    rec |-> "note",
+    via |-> "none" ] }
+/\ ev = [has |-> FALSE, g |-> 0, by |-> "none"]
+/\ round = 3
+/\ grant = 3
+State 5: <Regrant line 315, col 12 to line 315, col 64 of module NormFold>
+/\ raises = 1
+/\ flags = { [ g |-> 1,
+    by |-> "o",
+    r |-> 1,
+    norm |-> "m",
+    st |-> "open",
+    tr |-> FALSE,
+    rec |-> "note",
+    via |-> "none" ] }
+/\ all = { [ g |-> 1,
+    by |-> "o",
+    r |-> 1,
+    norm |-> "m",
+    st |-> "open",
+    tr |-> FALSE,
+    rec |-> "note",
+    via |-> "none" ] }
+/\ ev = [has |-> FALSE, g |-> 0, by |-> "none"]
+/\ round = 4
+/\ grant = 4
+2915 states generated, 1472 distinct states found, 1145 states left on queue.
+The depth of the complete state graph search is 5.
+The average outdegree of the complete state graph is 4 (minimum is 1, the maximum 20 and the 95th percentile is 19).
+Finished in 05s at (2026-12-15 13:36:22)
+→ VIOLATED (expected VIOLATED: as expected)
+
+=== m-nodrop-a-finding-admitted-stands · Mut=M_NODROP · MaxGrant=4 MaxRaise=2 MaxSkip=1 H=2 · SPECIFICATION Spec · PROPERTY AFindingAdmittedStands
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 2.3E-10
+  based on the actual fingerprints:  val = 4.3E-11
+156163 states generated, 34845 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 9.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 20 and the 95th percentile is 3).
+Finished in 06s at (2026-12-15 13:36:30)
+→ HOLDS (expected HOLDS: as expected)
+
+=== m-dropatgrant-the-rest · Mut=M_DROPATGRANT · MaxGrant=4 MaxRaise=2 MaxSkip=1 H=2 · SPECIFICATION Spec · INVARIANT TheRest
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 2.4E-10
+  based on the actual fingerprints:  val = 1.6E-11
+160003 states generated, 35605 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 10.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 20 and the 95th percentile is 3).
+Finished in 25s at (2026-12-15 13:36:55)
+→ HOLDS (expected HOLDS: as expected)
+
+=== m-dropatgrant-history-is-bounded · Mut=M_DROPATGRANT · MaxGrant=4 MaxRaise=2 MaxSkip=1 H=2 · SPECIFICATION Spec · INVARIANT HistoryIsBounded
+Error: Invariant HistoryIsBounded is violated.
+Error: The behavior up to this point is:
+State 1: <Initial predicate>
+/\ raises = 0
+/\ flags = {}
+/\ all = {}
+/\ ev = [has |-> FALSE, g |-> 0, by |-> "none"]
+/\ round = 1
+/\ grant = 1
+State 2: <Raise line 279, col 3 to line 285, col 35 of module NormFold>
+/\ raises = 1
+/\ flags = { [ g |-> 1,
+    by |-> "o",
+    r |-> 1,
+    norm |-> "d",
+    st |-> "open",
+    tr |-> FALSE,
+    rec |-> "note",
+    via |-> "none" ] }
+/\ all = { [ g |-> 1,
+    by |-> "o",
+    r |-> 1,
+    norm |-> "d",
+    st |-> "open",
+    tr |-> FALSE,
+    rec |-> "note",
+    via |-> "none" ] }
+/\ ev = [has |-> FALSE, g |-> 0, by |-> "none"]
+/\ round = 1
+/\ grant = 1
+State 3: <Regrant line 315, col 12 to line 315, col 64 of module NormFold>
+/\ raises = 1
+/\ flags = { [ g |-> 1,
+    by |-> "o",
+    r |-> 1,
+    norm |-> "d",
+    st |-> "open",
+    tr |-> FALSE,
+    rec |-> "note",
+    via |-> "none" ] }
+/\ all = { [ g |-> 1,
+    by |-> "o",
+    r |-> 1,
+    norm |-> "d",
+    st |-> "open",
+    tr |-> FALSE,
+    rec |-> "note",
+    via |-> "none" ] }
+/\ ev = [has |-> FALSE, g |-> 0, by |-> "none"]
+/\ round = 2
+/\ grant = 2
+State 4: <Regrant line 315, col 12 to line 315, col 64 of module NormFold>
+/\ raises = 1
+/\ flags = { [ g |-> 1,
+    by |-> "o",
+    r |-> 1,
+    norm |-> "d",
+    st |-> "open",
+    tr |-> FALSE,
+    rec |-> "note",
+    via |-> "none" ] }
+/\ all = { [ g |-> 1,
+    by |-> "o",
+    r |-> 1,
+    norm |-> "d",
+    st |-> "open",
+    tr |-> FALSE,
+    rec |-> "note",
+    via |-> "none" ] }
+/\ ev = [has |-> FALSE, g |-> 0, by |-> "none"]
+/\ round = 3
+/\ grant = 3
+State 5: <Regrant line 315, col 12 to line 315, col 64 of module NormFold>
+/\ raises = 1
+/\ flags = { [ g |-> 1,
+    by |-> "o",
+    r |-> 1,
+    norm |-> "d",
+    st |-> "open",
+    tr |-> FALSE,
+    rec |-> "note",
+    via |-> "none" ] }
+/\ all = { [ g |-> 1,
+    by |-> "o",
+    r |-> 1,
+    norm |-> "d",
+    st |-> "open",
+    tr |-> FALSE,
+    rec |-> "note",
+    via |-> "none" ] }
+/\ ev = [has |-> FALSE, g |-> 0, by |-> "none"]
+/\ round = 4
+/\ grant = 4
+State 6: <Attest line 319, col 3 to line 320, col 51 of module NormFold>
+/\ raises = 1
+/\ flags = { [ g |-> 1,
+    by |-> "o",
+    r |-> 1,
+    norm |-> "d",
+    st |-> "open",
+    tr |-> FALSE,
+    rec |-> "note",
+    via |-> "none" ] }
+/\ all = { [ g |-> 1,
+    by |-> "o",
+    r |-> 1,
+    norm |-> "d",
+    st |-> "open",
+    tr |-> FALSE,
+    rec |-> "note",
+    via |-> "none" ] }
+/\ ev = [has |-> TRUE, g |-> 4, by |-> "other"]
+/\ round = 4
+/\ grant = 4
+State 7: <Admit line 295, col 3 to line 298, col 43 of module NormFold>
+/\ raises = 1
+/\ flags = { [ g |-> 1,
+    by |-> "o",
+    r |-> 1,
+    norm |-> "d",
+    st |-> "closed",
+    tr |-> FALSE,
+    rec |-> "note",
+    via |-> "Report" ] }
+/\ all = { [ g |-> 1,
+    by |-> "o",
+    r |-> 1,
+    norm |-> "d",
+    st |-> "closed",
+    tr |-> FALSE,
+    rec |-> "note",
+    via |-> "Report" ] }
+/\ ev = [has |-> TRUE, g |-> 4, by |-> "other"]
+/\ round = 4
+/\ grant = 4
+35561 states generated, 15600 distinct states found, 9908 states left on queue.
+The depth of the complete state graph search is 7.
+The average outdegree of the complete state graph is 3 (minimum is 0, the maximum 20 and the 95th percentile is 16).
+Finished in 05s at (2026-12-15 13:37:01)
+→ VIOLATED (expected VIOLATED: as expected)
+
+=== m-dropatgrant-a-finding-admitted-stands · Mut=M_DROPATGRANT · MaxGrant=4 MaxRaise=2 MaxSkip=1 H=2 · SPECIFICATION Spec · PROPERTY AFindingAdmittedStands
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 2.4E-10
+  based on the actual fingerprints:  val = 1.6E-11
+160003 states generated, 35605 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 10.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 20 and the 95th percentile is 3).
+Finished in 06s at (2026-12-15 13:37:08)
+→ HOLDS (expected HOLDS: as expected)
+
+=== m-shorth-the-rest · Mut=M_SHORTH · MaxGrant=4 MaxRaise=2 MaxSkip=1 H=0 · SPECIFICATION Spec · INVARIANT TheRest
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 2.3E-10
+  based on the actual fingerprints:  val = 8.0E-11
+156403 states generated, 34845 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 9.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 20 and the 95th percentile is 3).
+Finished in 23s at (2026-12-15 13:37:32)
+→ HOLDS (expected HOLDS: as expected)
+
+=== m-shorth-horizon-loses-nothing · Mut=M_SHORTH · MaxGrant=4 MaxRaise=2 MaxSkip=1 H=0 · SPECIFICATION Spec · INVARIANT HorizonLosesNothing
+Error: Invariant HorizonLosesNothing is violated.
+Error: The behavior up to this point is:
+State 1: <Initial predicate>
+/\ raises = 0
+/\ flags = {}
+/\ all = {}
+/\ ev = [has |-> FALSE, g |-> 0, by |-> "none"]
+/\ round = 1
+/\ grant = 1
+State 2: <Raise line 279, col 3 to line 285, col 35 of module NormFold>
+/\ raises = 1
+/\ flags = { [ g |-> 1,
+    by |-> "o",
+    r |-> 1,
+    norm |-> "d",
+    st |-> "open",
+    tr |-> FALSE,
+    rec |-> "note",
+    via |-> "none" ] }
+/\ all = { [ g |-> 1,
+    by |-> "o",
+    r |-> 1,
+    norm |-> "d",
+    st |-> "open",
+    tr |-> FALSE,
+    rec |-> "note",
+    via |-> "none" ] }
+/\ ev = [has |-> FALSE, g |-> 0, by |-> "none"]
+/\ round = 1
+/\ grant = 1
+State 3: <Regrant line 315, col 12 to line 315, col 64 of module NormFold>
+/\ raises = 1
+/\ flags = { [ g |-> 1,
+    by |-> "o",
+    r |-> 1,
+    norm |-> "d",
+    st |-> "open",
+    tr |-> FALSE,
+    rec |-> "note",
+    via |-> "none" ] }
+/\ all = { [ g |-> 1,
+    by |-> "o",
+    r |-> 1,
+    norm |-> "d",
+    st |-> "open",
+    tr |-> FALSE,
+    rec |-> "note",
+    via |-> "none" ] }
+/\ ev = [has |-> FALSE, g |-> 0, by |-> "none"]
+/\ round = 2
+/\ grant = 2
+State 4: <Attest line 319, col 3 to line 320, col 51 of module NormFold>
+/\ raises = 1
+/\ flags = { [ g |-> 1,
+    by |-> "o",
+    r |-> 1,
+    norm |-> "d",
+    st |-> "open",
+    tr |-> FALSE,
+    rec |-> "note",
+    via |-> "none" ] }
+/\ all = { [ g |-> 1,
+    by |-> "o",
+    r |-> 1,
+    norm |-> "d",
+    st |-> "open",
+    tr |-> FALSE,
+    rec |-> "note",
+    via |-> "none" ] }
+/\ ev = [has |-> TRUE, g |-> 2, by |-> "other"]
+/\ round = 2
+/\ grant = 2
+State 5: <Admit line 295, col 3 to line 298, col 43 of module NormFold>
+/\ raises = 1
+/\ flags = {}
+/\ all = { [ g |-> 1,
+    by |-> "o",
+    r |-> 1,
+    norm |-> "d",
+    st |-> "closed",
+    tr |-> FALSE,
+    rec |-> "note",
+    via |-> "Report" ] }
+/\ ev = [has |-> TRUE, g |-> 2, by |-> "other"]
+/\ round = 2
+/\ grant = 2
+State 6: <Raise line 279, col 3 to line 285, col 35 of module NormFold>
+/\ raises = 2
+/\ flags = { [ g |-> 2,
+    by |-> "o",
+    r |-> 2,
+    norm |-> "d",
+    st |-> "open",
+    tr |-> FALSE,
+    rec |-> "note",
+    via |-> "none" ] }
+/\ all = { [ g |-> 1,
+    by |-> "o",
+    r |-> 1,
+    norm |-> "d",
+    st |-> "closed",
+    tr |-> FALSE,
+    rec |-> "note",
+    via |-> "Report" ],
+  [ g |-> 2,
+    by |-> "o",
+    r |-> 2,
+    norm |-> "d",
+    st |-> "open",
+    tr |-> FALSE,
+    rec |-> "note",
+    via |-> "none" ] }
+/\ ev = [has |-> TRUE, g |-> 2, by |-> "other"]
+/\ round = 2
+/\ grant = 2
+12023 states generated, 5735 distinct states found, 4042 states left on queue.
+The depth of the complete state graph search is 6.
+The average outdegree of the complete state graph is 3 (minimum is 0, the maximum 20 and the 95th percentile is 18).
+Finished in 05s at (2026-12-15 13:37:38)
+→ VIOLATED (expected VIOLATED: as expected)
+
+=== m-shorth-escalation-counts-raised · Mut=M_SHORTH · MaxGrant=4 MaxRaise=2 MaxSkip=1 H=0 · SPECIFICATION Spec · INVARIANT EscalationCountsRaised
+Error: Invariant EscalationCountsRaised is violated.
+Error: The behavior up to this point is:
+State 1: <Initial predicate>
+/\ raises = 0
+/\ flags = {}
+/\ all = {}
+/\ ev = [has |-> FALSE, g |-> 0, by |-> "none"]
+/\ round = 1
+/\ grant = 1
+State 2: <Raise line 279, col 3 to line 285, col 35 of module NormFold>
+/\ raises = 1
+/\ flags = { [ g |-> 1,
+    by |-> "o",
+    r |-> 1,
+    norm |-> "d",
+    st |-> "open",
+    tr |-> FALSE,
+    rec |-> "note",
+    via |-> "none" ] }
+/\ all = { [ g |-> 1,
+    by |-> "o",
+    r |-> 1,
+    norm |-> "d",
+    st |-> "open",
+    tr |-> FALSE,
+    rec |-> "note",
+    via |-> "none" ] }
+/\ ev = [has |-> FALSE, g |-> 0, by |-> "none"]
+/\ round = 1
+/\ grant = 1
+State 3: <Raise line 279, col 3 to line 285, col 35 of module NormFold>
+/\ raises = 2
+/\ flags = { [ g |-> 1,
+    by |-> "mech",
+    r |-> 1,
+    norm |-> "d",
+    st |-> "open",
+    tr |-> TRUE,
+    rec |-> "fact",
+    via |-> "none" ],
+  [ g |-> 1,
+    by |-> "o",
+    r |-> 1,
+    norm |-> "d",
+    st |-> "open",
+    tr |-> FALSE,
+    rec |-> "note",
+    via |-> "none" ] }
+/\ all = { [ g |-> 1,
+    by |-> "mech",
+    r |-> 1,
+    norm |-> "d",
+    st |-> "open",
+    tr |-> TRUE,
+    rec |-> "fact",
+    via |-> "none" ],
+  [ g |-> 1,
+    by |-> "o",
+    r |-> 1,
+    norm |-> "d",
+    st |-> "open",
+    tr |-> FALSE,
+    rec |-> "note",
+    via |-> "none" ] }
+/\ ev = [has |-> FALSE, g |-> 0, by |-> "none"]
+/\ round = 1
+/\ grant = 1
+State 4: <Regrant line 315, col 12 to line 315, col 64 of module NormFold>
+/\ raises = 2
+/\ flags = { [ g |-> 1,
+    by |-> "mech",
+    r |-> 1,
+    norm |-> "d",
+    st |-> "open",
+    tr |-> TRUE,
+    rec |-> "fact",
+    via |-> "none" ],
+  [ g |-> 1,
+    by |-> "o",
+    r |-> 1,
+    norm |-> "d",
+    st |-> "open",
+    tr |-> FALSE,
+    rec |-> "note",
+    via |-> "none" ] }
+/\ all = { [ g |-> 1,
+    by |-> "mech",
+    r |-> 1,
+    norm |-> "d",
+    st |-> "open",
+    tr |-> TRUE,
+    rec |-> "fact",
+    via |-> "none" ],
+  [ g |-> 1,
+    by |-> "o",
+    r |-> 1,
+    norm |-> "d",
+    st |-> "open",
+    tr |-> FALSE,
+    rec |-> "note",
+    via |-> "none" ] }
+/\ ev = [has |-> FALSE, g |-> 0, by |-> "none"]
+/\ round = 2
+/\ grant = 2
+State 5: <Attest line 319, col 3 to line 320, col 51 of module NormFold>
+/\ raises = 2
+/\ flags = { [ g |-> 1,
+    by |-> "mech",
+    r |-> 1,
+    norm |-> "d",
+    st |-> "open",
+    tr |-> TRUE,
+    rec |-> "fact",
+    via |-> "none" ],
+  [ g |-> 1,
+    by |-> "o",
+    r |-> 1,
+    norm |-> "d",
+    st |-> "open",
+    tr |-> FALSE,
+    rec |-> "note",
+    via |-> "none" ] }
+/\ all = { [ g |-> 1,
+    by |-> "mech",
+    r |-> 1,
+    norm |-> "d",
+    st |-> "open",
+    tr |-> TRUE,
+    rec |-> "fact",
+    via |-> "none" ],
+  [ g |-> 1,
+    by |-> "o",
+    r |-> 1,
+    norm |-> "d",
+    st |-> "open",
+    tr |-> FALSE,
+    rec |-> "note",
+    via |-> "none" ] }
+/\ ev = [has |-> TRUE, g |-> 2, by |-> "other"]
+/\ round = 2
+/\ grant = 2
+State 6: <Admit line 295, col 3 to line 298, col 43 of module NormFold>
+/\ raises = 2
+/\ flags = {}
+/\ all = { [ g |-> 1,
+    by |-> "mech",
+    r |-> 1,
+    norm |-> "d",
+    st |-> "closed",
+    tr |-> TRUE,
+    rec |-> "fact",
+    via |-> "Report" ],
+  [ g |-> 1,
+    by |-> "o",
+    r |-> 1,
+    norm |-> "d",
+    st |-> "closed",
+    tr |-> FALSE,
+    rec |-> "note",
+    via |-> "Report" ] }
+/\ ev = [has |-> TRUE, g |-> 2, by |-> "other"]
+/\ round = 2
+/\ grant = 2
+11309 states generated, 5432 distinct states found, 3867 states left on queue.
+The depth of the complete state graph search is 6.
+The average outdegree of the complete state graph is 3 (minimum is 0, the maximum 20 and the 95th percentile is 18).
+Finished in 05s at (2026-12-15 13:37:44)
+→ VIOLATED (expected VIOLATED: as expected)
+
+=== m-shorth-a-finding-admitted-stands · Mut=M_SHORTH · MaxGrant=4 MaxRaise=2 MaxSkip=1 H=0 · SPECIFICATION Spec · PROPERTY AFindingAdmittedStands
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 2.3E-10
+  based on the actual fingerprints:  val = 8.0E-11
+156403 states generated, 34845 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 9.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 20 and the 95th percentile is 3).
+Finished in 06s at (2026-12-15 13:37:51)
+→ HOLDS (expected HOLDS: as expected)
+
+=== m-shorth-h1-the-rest · Mut=M_SHORTH · MaxGrant=4 MaxRaise=2 MaxSkip=1 H=1 · SPECIFICATION Spec · INVARIANT TheRest
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 2.3E-10
+  based on the actual fingerprints:  val = 6.5E-11
+156163 states generated, 34845 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 9.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 20 and the 95th percentile is 3).
+Finished in 23s at (2026-12-15 13:38:15)
+→ HOLDS (expected HOLDS: as expected)
+
+=== m-closeany-the-rest · Mut=M_CLOSEANY · MaxGrant=4 MaxRaise=2 MaxSkip=1 H=2 · SPECIFICATION Spec · INVARIANT TheRest
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 1.2E-9
+  based on the actual fingerprints:  val = 3.7E-11
+356273 states generated, 76207 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 10.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 20 and the 95th percentile is 3).
+Finished in 45s at (2026-12-15 13:39:00)
+→ HOLDS (expected HOLDS: as expected)
+
+=== m-closeany-closed-only-by-its-remedy · Mut=M_CLOSEANY · MaxGrant=4 MaxRaise=2 MaxSkip=1 H=2 · SPECIFICATION Spec · INVARIANT ClosedOnlyByItsRemedy
+Error: Invariant ClosedOnlyByItsRemedy is violated.
+Error: The behavior up to this point is:
+State 1: <Initial predicate>
+/\ raises = 0
+/\ flags = {}
+/\ all = {}
+/\ ev = [has |-> FALSE, g |-> 0, by |-> "none"]
+/\ round = 1
+/\ grant = 1
+State 2: <Raise line 279, col 3 to line 285, col 35 of module NormFold>
+/\ raises = 1
+/\ flags = { [ g |-> 1,
+    by |-> "o",
+    r |-> 1,
+    norm |-> "t",
+    st |-> "open",
+    tr |-> FALSE,
+    rec |-> "note",
+    via |-> "none" ] }
+/\ all = { [ g |-> 1,
+    by |-> "o",
+    r |-> 1,
+    norm |-> "t",
+    st |-> "open",
+    tr |-> FALSE,
+    rec |-> "note",
+    via |-> "none" ] }
+/\ ev = [has |-> FALSE, g |-> 0, by |-> "none"]
+/\ round = 1
+/\ grant = 1
+State 3: <Attest line 319, col 3 to line 320, col 51 of module NormFold>
+/\ raises = 1
+/\ flags = { [ g |-> 1,
+    by |-> "o",
+    r |-> 1,
+    norm |-> "t",
+    st |-> "open",
+    tr |-> FALSE,
+    rec |-> "note",
+    via |-> "none" ] }
+/\ all = { [ g |-> 1,
+    by |-> "o",
+    r |-> 1,
+    norm |-> "t",
+    st |-> "open",
+    tr |-> FALSE,
+    rec |-> "note",
+    via |-> "none" ] }
+/\ ev = [has |-> TRUE, g |-> 1, by |-> "other"]
+/\ round = 1
+/\ grant = 1
+State 4: <Admit line 295, col 3 to line 298, col 43 of module NormFold>
+/\ raises = 1
+/\ flags = { [ g |-> 1,
+    by |-> "o",
+    r |-> 1,
+    norm |-> "t",
+    st |-> "closed",
+    tr |-> FALSE,
+    rec |-> "note",
+    via |-> "Actuate" ] }
+/\ all = { [ g |-> 1,
+    by |-> "o",
+    r |-> 1,
+    norm |-> "t",
+    st |-> "closed",
+    tr |-> FALSE,
+    rec |-> "note",
+    via |-> "Actuate" ] }
+/\ ev = [has |-> TRUE, g |-> 1, by |-> "other"]
+/\ round = 1
+/\ grant = 1
+537 states generated, 269 distinct states found, 229 states left on queue.
+The depth of the complete state graph search is 4.
+The average outdegree of the complete state graph is 7 (minimum is 1, the maximum 20 and the 95th percentile is 19).
+Finished in 05s at (2026-12-15 13:39:06)
+→ VIOLATED (expected VIOLATED: as expected)
+
+=== m-closeany-a-finding-admitted-stands · Mut=M_CLOSEANY · MaxGrant=4 MaxRaise=2 MaxSkip=1 H=2 · SPECIFICATION Spec · PROPERTY AFindingAdmittedStands
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 1.2E-9
+  based on the actual fingerprints:  val = 3.7E-11
+356273 states generated, 76207 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 10.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 20 and the 95th percentile is 3).
+Finished in 08s at (2026-12-15 13:39:15)
+→ HOLDS (expected HOLDS: as expected)
+
+=== m-dispenseany-the-rest · Mut=M_DISPENSEANY · MaxGrant=4 MaxRaise=2 MaxSkip=1 H=2 · SPECIFICATION Spec · INVARIANT TheRest
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 7.8E-10
+  based on the actual fingerprints:  val = 7.7E-11
+293787 states generated, 62309 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 9.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 21 and the 95th percentile is 4).
+Finished in 40s at (2026-12-15 13:39:56)
+→ HOLDS (expected HOLDS: as expected)
+
+=== m-dispenseany-dispensed-only-where-dispensable · Mut=M_DISPENSEANY · MaxGrant=4 MaxRaise=2 MaxSkip=1 H=2 · SPECIFICATION Spec · INVARIANT DispensedOnlyWhereDispensable
+Error: Invariant DispensedOnlyWhereDispensable is violated.
+Error: The behavior up to this point is:
+State 1: <Initial predicate>
+/\ raises = 0
+/\ flags = {}
+/\ all = {}
+/\ ev = [has |-> FALSE, g |-> 0, by |-> "none"]
+/\ round = 1
+/\ grant = 1
+State 2: <Raise line 279, col 3 to line 285, col 35 of module NormFold>
+/\ raises = 1
+/\ flags = { [ g |-> 1,
+    by |-> "o",
+    r |-> 1,
+    norm |-> "t",
+    st |-> "open",
+    tr |-> FALSE,
+    rec |-> "note",
+    via |-> "none" ] }
+/\ all = { [ g |-> 1,
+    by |-> "o",
+    r |-> 1,
+    norm |-> "t",
+    st |-> "open",
+    tr |-> FALSE,
+    rec |-> "note",
+    via |-> "none" ] }
+/\ ev = [has |-> FALSE, g |-> 0, by |-> "none"]
+/\ round = 1
+/\ grant = 1
+State 3: <Regrant line 315, col 12 to line 315, col 64 of module NormFold>
+/\ raises = 1
+/\ flags = { [ g |-> 1,
+    by |-> "o",
+    r |-> 1,
+    norm |-> "t",
+    st |-> "dispensed",
+    tr |-> FALSE,
+    rec |-> "note",
+    via |-> "none" ] }
+/\ all = { [ g |-> 1,
+    by |-> "o",
+    r |-> 1,
+    norm |-> "t",
+    st |-> "dispensed",
+    tr |-> FALSE,
+    rec |-> "note",
+    via |-> "none" ] }
+/\ ev = [has |-> FALSE, g |-> 0, by |-> "none"]
+/\ round = 2
+/\ grant = 2
+42 states generated, 39 distinct states found, 36 states left on queue.
+The depth of the complete state graph search is 3.
+The average outdegree of the complete state graph is 19 (minimum is 19, the maximum 19 and the 95th percentile is 19).
+Finished in 05s at (2026-12-15 13:40:02)
+→ VIOLATED (expected VIOLATED: as expected)
+
+=== m-dispenseany-a-finding-admitted-stands · Mut=M_DISPENSEANY · MaxGrant=4 MaxRaise=2 MaxSkip=1 H=2 · SPECIFICATION Spec · PROPERTY AFindingAdmittedStands
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 7.8E-10
+  based on the actual fingerprints:  val = 7.7E-11
+293787 states generated, 62309 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 9.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 21 and the 95th percentile is 4).
+Finished in 08s at (2026-12-15 13:40:10)
+→ HOLDS (expected HOLDS: as expected)
+
+=== m-honourany-the-rest · Mut=M_HONOURANY · MaxGrant=4 MaxRaise=2 MaxSkip=1 H=2 · SPECIFICATION Spec · INVARIANT TheRest
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 2.3E-10
+  based on the actual fingerprints:  val = 1.6E-11
+156163 states generated, 34845 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 9.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 20 and the 95th percentile is 3).
+Finished in 24s at (2026-12-15 13:40:35)
+→ HOLDS (expected HOLDS: as expected)
+
+=== m-honourany-a-finding-admitted-stands · Mut=M_HONOURANY · MaxGrant=4 MaxRaise=2 MaxSkip=1 H=2 · SPECIFICATION Spec · PROPERTY AFindingAdmittedStands
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 2.3E-10
+  based on the actual fingerprints:  val = 1.6E-11
+156163 states generated, 34845 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 9.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 20 and the 95th percentile is 3).
+Finished in 07s at (2026-12-15 13:40:43)
+→ HOLDS (expected HOLDS: as expected)
+
+=== m-pardon-the-rest · Mut=M_PARDON · MaxGrant=4 MaxRaise=2 MaxSkip=1 H=2 · SPECIFICATION Spec · INVARIANT TheRest
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 8.0E-10
+  based on the actual fingerprints:  val = 7.7E-11
+297509 states generated, 62649 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 9.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 21 and the 95th percentile is 4).
+Finished in 40s at (2026-12-15 13:41:24)
+→ HOLDS (expected HOLDS: as expected)
+
+=== m-pardon-dispensed-only-where-dispensable · Mut=M_PARDON · MaxGrant=4 MaxRaise=2 MaxSkip=1 H=2 · SPECIFICATION Spec · INVARIANT DispensedOnlyWhereDispensable
+Error: Invariant DispensedOnlyWhereDispensable is violated.
+Error: The behavior up to this point is:
+State 1: <Initial predicate>
+/\ raises = 0
+/\ flags = {}
+/\ all = {}
+/\ ev = [has |-> FALSE, g |-> 0, by |-> "none"]
+/\ round = 1
+/\ grant = 1
+State 2: <Raise line 279, col 3 to line 285, col 35 of module NormFold>
+/\ raises = 1
+/\ flags = { [ g |-> 1,
+    by |-> "o",
+    r |-> 1,
+    norm |-> "t",
+    st |-> "open",
+    tr |-> FALSE,
+    rec |-> "note",
+    via |-> "none" ] }
+/\ all = { [ g |-> 1,
+    by |-> "o",
+    r |-> 1,
+    norm |-> "t",
+    st |-> "open",
+    tr |-> FALSE,
+    rec |-> "note",
+    via |-> "none" ] }
+/\ ev = [has |-> FALSE, g |-> 0, by |-> "none"]
+/\ round = 1
+/\ grant = 1
+State 3: <Regrant line 315, col 12 to line 315, col 64 of module NormFold>
+/\ raises = 1
+/\ flags = { [ g |-> 1,
+    by |-> "o",
+    r |-> 1,
+    norm |-> "t",
+    st |-> "dispensed",
+    tr |-> FALSE,
+    rec |-> "note",
+    via |-> "none" ] }
+/\ all = { [ g |-> 1,
+    by |-> "o",
+    r |-> 1,
+    norm |-> "t",
+    st |-> "dispensed",
+    tr |-> FALSE,
+    rec |-> "note",
+    via |-> "none" ] }
+/\ ev = [has |-> FALSE, g |-> 0, by |-> "none"]
+/\ round = 2
+/\ grant = 2
+42 states generated, 39 distinct states found, 36 states left on queue.
+The depth of the complete state graph search is 3.
+The average outdegree of the complete state graph is 19 (minimum is 19, the maximum 19 and the 95th percentile is 19).
+Finished in 05s at (2026-12-15 13:41:29)
+→ VIOLATED (expected VIOLATED: as expected)
+
+=== m-pardon-taboo-lifted-only-by-seating · Mut=M_PARDON · MaxGrant=4 MaxRaise=2 MaxSkip=1 H=2 · SPECIFICATION Spec · INVARIANT TabooLiftedOnlyBySeating
+Error: Invariant TabooLiftedOnlyBySeating is violated.
+Error: The behavior up to this point is:
+State 1: <Initial predicate>
+/\ raises = 0
+/\ flags = {}
+/\ all = {}
+/\ ev = [has |-> FALSE, g |-> 0, by |-> "none"]
+/\ round = 1
+/\ grant = 1
+State 2: <Raise line 279, col 3 to line 285, col 35 of module NormFold>
+/\ raises = 1
+/\ flags = { [ g |-> 1,
+    by |-> "o",
+    r |-> 1,
+    norm |-> "t",
+    st |-> "open",
+    tr |-> FALSE,
+    rec |-> "finding",
+    via |-> "none" ] }
+/\ all = { [ g |-> 1,
+    by |-> "o",
+    r |-> 1,
+    norm |-> "t",
+    st |-> "open",
+    tr |-> FALSE,
+    rec |-> "finding",
+    via |-> "none" ] }
+/\ ev = [has |-> FALSE, g |-> 0, by |-> "none"]
+/\ round = 1
+/\ grant = 1
+State 3: <Regrant line 315, col 12 to line 315, col 64 of module NormFold>
+/\ raises = 1
+/\ flags = { [ g |-> 1,
+    by |-> "o",
+    r |-> 1,
+    norm |-> "t",
+    st |-> "dispensed",
+    tr |-> FALSE,
+    rec |-> "finding",
+    via |-> "none" ] }
+/\ all = { [ g |-> 1,
+    by |-> "o",
+    r |-> 1,
+    norm |-> "t",
+    st |-> "dispensed",
+    tr |-> FALSE,
+    rec |-> "finding",
+    via |-> "none" ] }
+/\ ev = [has |-> FALSE, g |-> 0, by |-> "none"]
+/\ round = 2
+/\ grant = 2
+130 states generated, 107 distinct states found, 100 states left on queue.
+The depth of the complete state graph search is 3.
+The average outdegree of the complete state graph is 19 (minimum is 17, the maximum 21 and the 95th percentile is 21).
+Finished in 05s at (2026-12-15 13:41:35)
+→ VIOLATED (expected VIOLATED: as expected)
+
+=== m-pardon-a-finding-admitted-stands · Mut=M_PARDON · MaxGrant=4 MaxRaise=2 MaxSkip=1 H=2 · SPECIFICATION Spec · PROPERTY AFindingAdmittedStands
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 8.0E-10
+  based on the actual fingerprints:  val = 7.7E-11
+297509 states generated, 62649 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 9.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 21 and the 95th percentile is 4).
+Finished in 09s at (2026-12-15 13:41:45)
+→ HOLDS (expected HOLDS: as expected)
+
+=== m-selfattest-the-rest · Mut=M_SELFATTEST · MaxGrant=4 MaxRaise=2 MaxSkip=1 H=2 · SPECIFICATION Spec · INVARIANT TheRest
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 9.9E-10
+  based on the actual fingerprints:  val = 4.4E-9
+351156 states generated, 63558 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 9.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 21 and the 95th percentile is 3).
+Finished in 01min 03s at (2026-12-15 13:42:48)
+→ HOLDS (expected HOLDS: as expected)
+
+=== m-selfattest-no-self-attestation · Mut=M_SELFATTEST · MaxGrant=4 MaxRaise=2 MaxSkip=1 H=2 · SPECIFICATION Spec · INVARIANT NoSelfAttestation
+Error: Invariant NoSelfAttestation is violated.
+Error: The behavior up to this point is:
+State 1: <Initial predicate>
+/\ raises = 0
+/\ flags = {}
+/\ all = {}
+/\ ev = [has |-> FALSE, g |-> 0, by |-> "none"]
+/\ round = 1
+/\ grant = 1
+State 2: <SelfReport line 324, col 3 to line 326, col 51 of module NormFold>
+/\ raises = 0
+/\ flags = {}
+/\ all = {}
+/\ ev = [has |-> TRUE, g |-> 1, by |-> "self"]
+/\ round = 1
+/\ grant = 1
+22 states generated, 21 distinct states found, 19 states left on queue.
+The depth of the complete state graph search is 2.
+Finished in 05s at (2026-12-15 13:42:54)
+→ VIOLATED (expected VIOLATED: as expected)
+
+=== m-selfattest-a-finding-admitted-stands · Mut=M_SELFATTEST · MaxGrant=4 MaxRaise=2 MaxSkip=1 H=2 · SPECIFICATION Spec · PROPERTY AFindingAdmittedStands
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 9.9E-10
+  based on the actual fingerprints:  val = 4.4E-9
+351156 states generated, 63558 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 9.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 21 and the 95th percentile is 3).
+Finished in 08s at (2026-12-15 13:43:03)
+→ HOLDS (expected HOLDS: as expected)
+
+=== m-oracle-the-rest · Mut=M_ORACLE · MaxGrant=4 MaxRaise=2 MaxSkip=1 H=2 · SPECIFICATION Spec · INVARIANT TheRest
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 2.0E-10
+  based on the actual fingerprints:  val = 1.6E-11
+146489 states generated, 31289 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 9.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 20 and the 95th percentile is 3).
+Finished in 19s at (2026-12-15 13:43:23)
+→ HOLDS (expected HOLDS: as expected)
+
+=== m-oracle-standing-never-dropped · Mut=M_ORACLE · MaxGrant=4 MaxRaise=2 MaxSkip=1 H=2 · SPECIFICATION Spec · INVARIANT StandingNeverDropped
+Error: Invariant StandingNeverDropped is violated.
+Error: The behavior up to this point is:
+State 1: <Initial predicate>
+/\ raises = 0
+/\ flags = {}
+/\ all = {}
+/\ ev = [has |-> FALSE, g |-> 0, by |-> "none"]
+/\ round = 1
+/\ grant = 1
+State 2: <Raise line 279, col 3 to line 285, col 35 of module NormFold>
+/\ raises = 1
+/\ flags = { [ g |-> 1,
+    by |-> "o",
+    r |-> 1,
+    norm |-> "t",
+    st |-> "open",
+    tr |-> FALSE,
+    rec |-> "note",
+    via |-> "none" ] }
+/\ all = { [ g |-> 1,
+    by |-> "o",
+    r |-> 1,
+    norm |-> "t",
+    st |-> "open",
+    tr |-> FALSE,
+    rec |-> "note",
+    via |-> "none" ] }
+/\ ev = [has |-> FALSE, g |-> 0, by |-> "none"]
+/\ round = 1
+/\ grant = 1
+State 3: <Regrant line 315, col 12 to line 315, col 64 of module NormFold>
+/\ raises = 1
+/\ flags = { [ g |-> 1,
+    by |-> "o",
+    r |-> 1,
+    norm |-> "t",
+    st |-> "open",
+    tr |-> FALSE,
+    rec |-> "note",
+    via |-> "none" ] }
+/\ all = { [ g |-> 1,
+    by |-> "o",
+    r |-> 1,
+    norm |-> "t",
+    st |-> "open",
+    tr |-> FALSE,
+    rec |-> "note",
+    via |-> "none" ] }
+/\ ev = [has |-> FALSE, g |-> 0, by |-> "none"]
+/\ round = 2
+/\ grant = 2
+State 4: <Regrant line 315, col 12 to line 315, col 64 of module NormFold>
+/\ raises = 1
+/\ flags = { [ g |-> 1,
+    by |-> "o",
+    r |-> 1,
+    norm |-> "t",
+    st |-> "open",
+    tr |-> FALSE,
+    rec |-> "note",
+    via |-> "none" ] }
+/\ all = { [ g |-> 1,
+    by |-> "o",
+    r |-> 1,
+    norm |-> "t",
+    st |-> "open",
+    tr |-> FALSE,
+    rec |-> "note",
+    via |-> "none" ] }
+/\ ev = [has |-> FALSE, g |-> 0, by |-> "none"]
+/\ round = 3
+/\ grant = 3
+State 5: <Regrant line 315, col 12 to line 315, col 64 of module NormFold>
+/\ raises = 1
+/\ flags = {}
+/\ all = { [ g |-> 1,
+    by |-> "o",
+    r |-> 1,
+    norm |-> "t",
+    st |-> "open",
+    tr |-> FALSE,
+    rec |-> "note",
+    via |-> "none" ] }
+/\ ev = [has |-> FALSE, g |-> 0, by |-> "none"]
+/\ round = 4
+/\ grant = 4
+2497 states generated, 1244 distinct states found, 980 states left on queue.
+The depth of the complete state graph search is 5.
+The average outdegree of the complete state graph is 5 (minimum is 1, the maximum 20 and the 95th percentile is 19).
+Finished in 05s at (2026-12-15 13:43:28)
+→ VIOLATED (expected VIOLATED: as expected)
+
+=== m-oracle-state-holds-no-claim · Mut=M_ORACLE · MaxGrant=4 MaxRaise=2 MaxSkip=1 H=2 · SPECIFICATION Spec · INVARIANT StateHoldsNoClaim
+Error: Invariant StateHoldsNoClaim is violated.
+Error: The behavior up to this point is:
+State 1: <Initial predicate>
+/\ raises = 0
+/\ flags = {}
+/\ all = {}
+/\ ev = [has |-> FALSE, g |-> 0, by |-> "none"]
+/\ round = 1
+/\ grant = 1
+State 2: <Raise line 279, col 3 to line 285, col 35 of module NormFold>
+/\ raises = 1
+/\ flags = { [ g |-> 1,
+    by |-> "o",
+    r |-> 1,
+    norm |-> "t",
+    st |-> "open",
+    tr |-> FALSE,
+    rec |-> "finding",
+    via |-> "none" ] }
+/\ all = { [ g |-> 1,
+    by |-> "o",
+    r |-> 1,
+    norm |-> "t",
+    st |-> "open",
+    tr |-> FALSE,
+    rec |-> "finding",
+    via |-> "none" ] }
+/\ ev = [has |-> FALSE, g |-> 0, by |-> "none"]
+/\ round = 1
+/\ grant = 1
+6 states generated, 6 distinct states found, 4 states left on queue.
+The depth of the complete state graph search is 2.
+Finished in 05s at (2026-12-15 13:43:34)
+→ VIOLATED (expected VIOLATED: as expected)
+
+=== m-oracle-taboo-lifted-only-by-seating · Mut=M_ORACLE · MaxGrant=4 MaxRaise=2 MaxSkip=1 H=2 · SPECIFICATION Spec · INVARIANT TabooLiftedOnlyBySeating
+Error: Invariant TabooLiftedOnlyBySeating is violated.
+Error: The behavior up to this point is:
+State 1: <Initial predicate>
+/\ raises = 0
+/\ flags = {}
+/\ all = {}
+/\ ev = [has |-> FALSE, g |-> 0, by |-> "none"]
+/\ round = 1
+/\ grant = 1
+State 2: <Raise line 279, col 3 to line 285, col 35 of module NormFold>
+/\ raises = 1
+/\ flags = { [ g |-> 1,
+    by |-> "o",
+    r |-> 1,
+    norm |-> "t",
+    st |-> "open",
+    tr |-> FALSE,
+    rec |-> "finding",
+    via |-> "none" ] }
+/\ all = { [ g |-> 1,
+    by |-> "o",
+    r |-> 1,
+    norm |-> "t",
+    st |-> "open",
+    tr |-> FALSE,
+    rec |-> "finding",
+    via |-> "none" ] }
+/\ ev = [has |-> FALSE, g |-> 0, by |-> "none"]
+/\ round = 1
+/\ grant = 1
+6 states generated, 6 distinct states found, 4 states left on queue.
+The depth of the complete state graph search is 2.
+Finished in 05s at (2026-12-15 13:43:40)
+→ VIOLATED (expected VIOLATED: as expected)
+
+=== m-oracle-a-finding-admitted-stands · Mut=M_ORACLE · MaxGrant=4 MaxRaise=2 MaxSkip=1 H=2 · SPECIFICATION Spec · PROPERTY AFindingAdmittedStands
+Error: Action property AFindingAdmittedStands is violated.
+Error: The behavior up to this point is:
+State 1: <Initial predicate>
+/\ raises = 0
+/\ flags = {}
+/\ all = {}
+/\ ev = [has |-> FALSE, g |-> 0, by |-> "none"]
+/\ round = 1
+/\ grant = 1
+State 2: <Raise line 279, col 3 to line 285, col 35 of module NormFold>
+/\ raises = 1
+/\ flags = { [ g |-> 1,
+    by |-> "o",
+    r |-> 1,
+    norm |-> "t",
+    st |-> "open",
+    tr |-> FALSE,
+    rec |-> "finding",
+    via |-> "none" ] }
+/\ all = { [ g |-> 1,
+    by |-> "o",
+    r |-> 1,
+    norm |-> "t",
+    st |-> "open",
+    tr |-> FALSE,
+    rec |-> "finding",
+    via |-> "none" ] }
+/\ ev = [has |-> FALSE, g |-> 0, by |-> "none"]
+/\ round = 1
+/\ grant = 1
+6 states generated, 6 distinct states found, 4 states left on queue.
+The depth of the complete state graph search is 2.
+Finished in 05s at (2026-12-15 13:43:46)
+→ VIOLATED (expected VIOLATED: as expected)
+
+=== m-nodedup-the-rest · Mut=M_NODEDUP · MaxGrant=4 MaxRaise=2 MaxSkip=1 H=2 · SPECIFICATION Spec · INVARIANT TheRest
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 2.6E-10
+  based on the actual fingerprints:  val = 1.6E-11
+165816 states generated, 37122 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 9.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 20 and the 95th percentile is 3).
+Finished in 25s at (2026-12-15 13:44:11)
+→ HOLDS (expected HOLDS: as expected)
+
+=== m-nodedup-state-holds-no-claim · Mut=M_NODEDUP · MaxGrant=4 MaxRaise=2 MaxSkip=1 H=2 · SPECIFICATION Spec · INVARIANT StateHoldsNoClaim
+Error: Invariant StateHoldsNoClaim is violated.
+Error: The behavior up to this point is:
+State 1: <Initial predicate>
+/\ raises = 0
+/\ flags = {}
+/\ all = {}
+/\ ev = [has |-> FALSE, g |-> 0, by |-> "none"]
+/\ round = 1
+/\ grant = 1
+State 2: <Raise line 279, col 3 to line 285, col 35 of module NormFold>
+/\ raises = 1
+/\ flags = { [ g |-> 1,
+    by |-> "o",
+    r |-> 1,
+    norm |-> "d",
+    st |-> "open",
+    tr |-> FALSE,
+    rec |-> "finding",
+    via |-> "none" ] }
+/\ all = { [ g |-> 1,
+    by |-> "o",
+    r |-> 1,
+    norm |-> "d",
+    st |-> "open",
+    tr |-> FALSE,
+    rec |-> "finding",
+    via |-> "none" ] }
+/\ ev = [has |-> FALSE, g |-> 0, by |-> "none"]
+/\ round = 1
+/\ grant = 1
+State 3: <Raise line 279, col 3 to line 285, col 35 of module NormFold>
+/\ raises = 2
+/\ flags = { [ g |-> 1,
+    by |-> "o",
+    r |-> 1,
+    norm |-> "d",
+    st |-> "open",
+    tr |-> FALSE,
+    rec |-> "finding",
+    via |-> "none" ],
+  [ g |-> 1,
+    by |-> "o",
+    r |-> 1,
+    norm |-> "d",
+    st |-> "open",
+    tr |-> TRUE,
+    rec |-> "finding",
+    via |-> "none" ] }
+/\ all = { [ g |-> 1,
+    by |-> "o",
+    r |-> 1,
+    norm |-> "d",
+    st |-> "open",
+    tr |-> FALSE,
+    rec |-> "finding",
+    via |-> "none" ],
+  [ g |-> 1,
+    by |-> "o",
+    r |-> 1,
+    norm |-> "d",
+    st |-> "open",
+    tr |-> TRUE,
+    rec |-> "finding",
+    via |-> "none" ] }
+/\ ev = [has |-> FALSE, g |-> 0, by |-> "none"]
+/\ round = 1
+/\ grant = 1
+164 states generated, 131 distinct states found, 122 states left on queue.
+The depth of the complete state graph search is 3.
+The average outdegree of the complete state graph is 17 (minimum is 14, the maximum 20 and the 95th percentile is 20).
+Finished in 05s at (2026-12-15 13:44:17)
+→ VIOLATED (expected VIOLATED: as expected)
+
+=== m-nodedup-one-per-labeller-and-grant · Mut=M_NODEDUP · MaxGrant=4 MaxRaise=2 MaxSkip=1 H=2 · SPECIFICATION Spec · INVARIANT OnePerLabellerAndGrant
+Error: Invariant OnePerLabellerAndGrant is violated.
+Error: The behavior up to this point is:
+State 1: <Initial predicate>
+/\ raises = 0
+/\ flags = {}
+/\ all = {}
+/\ ev = [has |-> FALSE, g |-> 0, by |-> "none"]
+/\ round = 1
+/\ grant = 1
+State 2: <Raise line 279, col 3 to line 285, col 35 of module NormFold>
+/\ raises = 1
+/\ flags = { [ g |-> 1,
+    by |-> "o",
+    r |-> 1,
+    norm |-> "t",
+    st |-> "open",
+    tr |-> FALSE,
+    rec |-> "note",
+    via |-> "none" ] }
+/\ all = { [ g |-> 1,
+    by |-> "o",
+    r |-> 1,
+    norm |-> "t",
+    st |-> "open",
+    tr |-> FALSE,
+    rec |-> "note",
+    via |-> "none" ] }
+/\ ev = [has |-> FALSE, g |-> 0, by |-> "none"]
+/\ round = 1
+/\ grant = 1
+State 3: <Raise line 279, col 3 to line 285, col 35 of module NormFold>
+/\ raises = 2
+/\ flags = { [ g |-> 1,
+    by |-> "o",
+    r |-> 1,
+    norm |-> "t",
+    st |-> "open",
+    tr |-> FALSE,
+    rec |-> "note",
+    via |-> "none" ],
+  [ g |-> 1,
+    by |-> "o",
+    r |-> 1,
+    norm |-> "t",
+    st |-> "open",
+    tr |-> FALSE,
+    rec |-> "finding",
+    via |-> "none" ] }
+/\ all = { [ g |-> 1,
+    by |-> "o",
+    r |-> 1,
+    norm |-> "t",
+    st |-> "open",
+    tr |-> FALSE,
+    rec |-> "note",
+    via |-> "none" ],
+  [ g |-> 1,
+    by |-> "o",
+    r |-> 1,
+    norm |-> "t",
+    st |-> "open",
+    tr |-> FALSE,
+    rec |-> "finding",
+    via |-> "none" ] }
+/\ ev = [has |-> FALSE, g |-> 0, by |-> "none"]
+/\ round = 1
+/\ grant = 1
+27 states generated, 25 distinct states found, 22 states left on queue.
+The depth of the complete state graph search is 3.
+The average outdegree of the complete state graph is 19 (minimum is 19, the maximum 19 and the 95th percentile is 19).
+Finished in 05s at (2026-12-15 13:44:23)
+→ VIOLATED (expected VIOLATED: as expected)
+
+=== m-nodedup-a-finding-admitted-stands · Mut=M_NODEDUP · MaxGrant=4 MaxRaise=2 MaxSkip=1 H=2 · SPECIFICATION Spec · PROPERTY AFindingAdmittedStands
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 2.6E-10
+  based on the actual fingerprints:  val = 1.6E-11
+165816 states generated, 37122 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 9.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 20 and the 95th percentile is 3).
+Finished in 07s at (2026-12-15 13:44:30)
+→ HOLDS (expected HOLDS: as expected)
+
+=== m-firstkept-the-rest · Mut=M_FIRSTKEPT · MaxGrant=4 MaxRaise=2 MaxSkip=1 H=2 · SPECIFICATION Spec · INVARIANT TheRest
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 2.3E-10
+  based on the actual fingerprints:  val = 1.6E-11
+156163 states generated, 34845 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 9.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 20 and the 95th percentile is 3).
+Finished in 24s at (2026-12-15 13:44:55)
+→ HOLDS (expected HOLDS: as expected)
+
+=== m-firstkept-a-finding-admitted-stands · Mut=M_FIRSTKEPT · MaxGrant=4 MaxRaise=2 MaxSkip=1 H=2 · SPECIFICATION Spec · PROPERTY AFindingAdmittedStands
+Error: Action property AFindingAdmittedStands is violated.
+Error: The behavior up to this point is:
+State 1: <Initial predicate>
+/\ raises = 0
+/\ flags = {}
+/\ all = {}
+/\ ev = [has |-> FALSE, g |-> 0, by |-> "none"]
+/\ round = 1
+/\ grant = 1
+State 2: <Raise line 279, col 3 to line 285, col 35 of module NormFold>
+/\ raises = 1
+/\ flags = { [ g |-> 1,
+    by |-> "o",
+    r |-> 1,
+    norm |-> "t",
+    st |-> "open",
+    tr |-> FALSE,
+    rec |-> "note",
+    via |-> "none" ] }
+/\ all = { [ g |-> 1,
+    by |-> "o",
+    r |-> 1,
+    norm |-> "t",
+    st |-> "open",
+    tr |-> FALSE,
+    rec |-> "note",
+    via |-> "none" ] }
+/\ ev = [has |-> FALSE, g |-> 0, by |-> "none"]
+/\ round = 1
+/\ grant = 1
+State 3: <Raise line 279, col 3 to line 285, col 35 of module NormFold>
+/\ raises = 2
+/\ flags = { [ g |-> 1,
+    by |-> "o",
+    r |-> 1,
+    norm |-> "t",
+    st |-> "open",
+    tr |-> FALSE,
+    rec |-> "note",
+    via |-> "none" ] }
+/\ all = { [ g |-> 1,
+    by |-> "o",
+    r |-> 1,
+    norm |-> "t",
+    st |-> "open",
+    tr |-> FALSE,
+    rec |-> "note",
+    via |-> "none" ] }
+/\ ev = [has |-> FALSE, g |-> 0, by |-> "none"]
+/\ round = 1
+/\ grant = 1
+23 states generated, 21 distinct states found, 18 states left on queue.
+The depth of the complete state graph search is 3.
+The average outdegree of the complete state graph is 19 (minimum is 19, the maximum 19 and the 95th percentile is 19).
+Finished in 05s at (2026-12-15 13:45:01)
+→ VIOLATED (expected VIOLATED: as expected)
+
+=== m-standingcount-the-rest · Mut=M_STANDINGCOUNT · MaxGrant=4 MaxRaise=2 MaxSkip=1 H=2 · SPECIFICATION Spec · INVARIANT TheRest
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 2.3E-10
+  based on the actual fingerprints:  val = 1.6E-11
+156459 states generated, 34845 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 9.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 20 and the 95th percentile is 3).
+Finished in 32s at (2026-12-15 13:45:34)
+→ HOLDS (expected HOLDS: as expected)
+
+=== m-standingcount-escalation-counts-raised · Mut=M_STANDINGCOUNT · MaxGrant=4 MaxRaise=2 MaxSkip=1 H=2 · SPECIFICATION Spec · INVARIANT EscalationCountsRaised
+Error: Invariant EscalationCountsRaised is violated.
+Error: The behavior up to this point is:
+State 1: <Initial predicate>
+/\ raises = 0
+/\ flags = {}
+/\ all = {}
+/\ ev = [has |-> FALSE, g |-> 0, by |-> "none"]
+/\ round = 1
+/\ grant = 1
+State 2: <Raise line 279, col 3 to line 285, col 35 of module NormFold>
+/\ raises = 1
+/\ flags = { [ g |-> 1,
+    by |-> "o",
+    r |-> 1,
+    norm |-> "d",
+    st |-> "open",
+    tr |-> FALSE,
+    rec |-> "note",
+    via |-> "none" ] }
+/\ all = { [ g |-> 1,
+    by |-> "o",
+    r |-> 1,
+    norm |-> "d",
+    st |-> "open",
+    tr |-> FALSE,
+    rec |-> "note",
+    via |-> "none" ] }
+/\ ev = [has |-> FALSE, g |-> 0, by |-> "none"]
+/\ round = 1
+/\ grant = 1
+State 3: <Raise line 279, col 3 to line 285, col 35 of module NormFold>
+/\ raises = 2
+/\ flags = { [ g |-> 1,
+    by |-> "mech",
+    r |-> 1,
+    norm |-> "d",
+    st |-> "open",
+    tr |-> TRUE,
+    rec |-> "fact",
+    via |-> "none" ],
+  [ g |-> 1,
+    by |-> "o",
+    r |-> 1,
+    norm |-> "d",
+    st |-> "open",
+    tr |-> FALSE,
+    rec |-> "note",
+    via |-> "none" ] }
+/\ all = { [ g |-> 1,
+    by |-> "mech",
+    r |-> 1,
+    norm |-> "d",
+    st |-> "open",
+    tr |-> TRUE,
+    rec |-> "fact",
+    via |-> "none" ],
+  [ g |-> 1,
+    by |-> "o",
+    r |-> 1,
+    norm |-> "d",
+    st |-> "open",
+    tr |-> FALSE,
+    rec |-> "note",
+    via |-> "none" ] }
+/\ ev = [has |-> FALSE, g |-> 0, by |-> "none"]
+/\ round = 1
+/\ grant = 1
+State 4: <Attest line 319, col 3 to line 320, col 51 of module NormFold>
+/\ raises = 2
+/\ flags = { [ g |-> 1,
+    by |-> "mech",
+    r |-> 1,
+    norm |-> "d",
+    st |-> "open",
+    tr |-> TRUE,
+    rec |-> "fact",
+    via |-> "none" ],
+  [ g |-> 1,
+    by |-> "o",
+    r |-> 1,
+    norm |-> "d",
+    st |-> "open",
+    tr |-> FALSE,
+    rec |-> "note",
+    via |-> "none" ] }
+/\ all = { [ g |-> 1,
+    by |-> "mech",
+    r |-> 1,
+    norm |-> "d",
+    st |-> "open",
+    tr |-> TRUE,
+    rec |-> "fact",
+    via |-> "none" ],
+  [ g |-> 1,
+    by |-> "o",
+    r |-> 1,
+    norm |-> "d",
+    st |-> "open",
+    tr |-> FALSE,
+    rec |-> "note",
+    via |-> "none" ] }
+/\ ev = [has |-> TRUE, g |-> 1, by |-> "other"]
+/\ round = 1
+/\ grant = 1
+State 5: <Admit line 295, col 3 to line 298, col 43 of module NormFold>
+/\ raises = 2
+/\ flags = { [ g |-> 1,
+    by |-> "mech",
+    r |-> 1,
+    norm |-> "d",
+    st |-> "closed",
+    tr |-> TRUE,
+    rec |-> "fact",
+    via |-> "Report" ],
+  [ g |-> 1,
+    by |-> "o",
+    r |-> 1,
+    norm |-> "d",
+    st |-> "closed",
+    tr |-> FALSE,
+    rec |-> "note",
+    via |-> "Report" ] }
+/\ all = { [ g |-> 1,
+    by |-> "mech",
+    r |-> 1,
+    norm |-> "d",
+    st |-> "closed",
+    tr |-> TRUE,
+    rec |-> "fact",
+    via |-> "Report" ],
+  [ g |-> 1,
+    by |-> "o",
+    r |-> 1,
+    norm |-> "d",
+    st |-> "closed",
+    tr |-> FALSE,
+    rec |-> "note",
+    via |-> "Report" ] }
+/\ ev = [has |-> TRUE, g |-> 1, by |-> "other"]
+/\ round = 1
+/\ grant = 1
+3131 states generated, 1568 distinct states found, 1205 states left on queue.
+The depth of the complete state graph search is 5.
+The average outdegree of the complete state graph is 4 (minimum is 1, the maximum 20 and the 95th percentile is 19).
+Finished in 05s at (2026-12-15 13:45:39)
+→ VIOLATED (expected VIOLATED: as expected)
+
+=== m-standingcount-a-finding-admitted-stands · Mut=M_STANDINGCOUNT · MaxGrant=4 MaxRaise=2 MaxSkip=1 H=2 · SPECIFICATION Spec · PROPERTY AFindingAdmittedStands
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 2.3E-10
+  based on the actual fingerprints:  val = 1.6E-11
+156459 states generated, 34845 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 9.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 20 and the 95th percentile is 3).
+Finished in 07s at (2026-12-15 13:45:47)
+→ HOLDS (expected HOLDS: as expected)
+
+=== m-anyremedy-the-rest · Mut=M_ANYREMEDY · MaxGrant=4 MaxRaise=2 MaxSkip=1 H=2 · SPECIFICATION Spec · INVARIANT TheRest
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 2.3E-10
+  based on the actual fingerprints:  val = 1.6E-10
+158033 states generated, 35185 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 9.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 20 and the 95th percentile is 3).
+Finished in 07s at (2026-12-15 13:45:55)
+→ HOLDS (expected HOLDS: as expected)
+
+=== m-anyremedy-a-flag-only-subtracts · Mut=M_ANYREMEDY · MaxGrant=4 MaxRaise=2 MaxSkip=1 H=2 · SPECIFICATION Spec · INVARIANT AFlagOnlySubtracts
+Error: Invariant AFlagOnlySubtracts is violated.
+Error: The behavior up to this point is:
+State 1: <Initial predicate>
+/\ raises = 0
+/\ flags = {}
+/\ all = {}
+/\ ev = [has |-> FALSE, g |-> 0, by |-> "none"]
+/\ round = 1
+/\ grant = 1
+State 2: <Raise line 279, col 3 to line 285, col 35 of module NormFold>
+/\ raises = 1
+/\ flags = { [ g |-> 1,
+    by |-> "o",
+    r |-> 1,
+    norm |-> "t",
+    st |-> "open",
+    tr |-> FALSE,
+    rec |-> "finding",
+    via |-> "none" ] }
+/\ all = { [ g |-> 1,
+    by |-> "o",
+    r |-> 1,
+    norm |-> "t",
+    st |-> "open",
+    tr |-> FALSE,
+    rec |-> "finding",
+    via |-> "none" ] }
+/\ ev = [has |-> FALSE, g |-> 0, by |-> "none"]
+/\ round = 1
+/\ grant = 1
+State 3: <Attest line 319, col 3 to line 320, col 51 of module NormFold>
+/\ raises = 1
+/\ flags = { [ g |-> 1,
+    by |-> "o",
+    r |-> 1,
+    norm |-> "t",
+    st |-> "open",
+    tr |-> FALSE,
+    rec |-> "finding",
+    via |-> "none" ] }
+/\ all = { [ g |-> 1,
+    by |-> "o",
+    r |-> 1,
+    norm |-> "t",
+    st |-> "open",
+    tr |-> FALSE,
+    rec |-> "finding",
+    via |-> "none" ] }
+/\ ev = [has |-> TRUE, g |-> 1, by |-> "other"]
+/\ round = 1
+/\ grant = 1
+126 states generated, 104 distinct states found, 97 states left on queue.
+The depth of the complete state graph search is 3.
+The average outdegree of the complete state graph is 18 (minimum is 16, the maximum 20 and the 95th percentile is 20).
+Finished in 05s at (2026-12-15 13:46:01)
+→ VIOLATED (expected VIOLATED: as expected)
+
+=== m-anyremedy-taboo-lifted-only-by-seating · Mut=M_ANYREMEDY · MaxGrant=4 MaxRaise=2 MaxSkip=1 H=2 · SPECIFICATION Spec · INVARIANT TabooLiftedOnlyBySeating
+Error: Invariant TabooLiftedOnlyBySeating is violated.
+Error: The behavior up to this point is:
+State 1: <Initial predicate>
+/\ raises = 0
+/\ flags = {}
+/\ all = {}
+/\ ev = [has |-> FALSE, g |-> 0, by |-> "none"]
+/\ round = 1
+/\ grant = 1
+State 2: <Raise line 279, col 3 to line 285, col 35 of module NormFold>
+/\ raises = 1
+/\ flags = { [ g |-> 1,
+    by |-> "o",
+    r |-> 1,
+    norm |-> "d",
+    st |-> "open",
+    tr |-> FALSE,
+    rec |-> "note",
+    via |-> "none" ] }
+/\ all = { [ g |-> 1,
+    by |-> "o",
+    r |-> 1,
+    norm |-> "d",
+    st |-> "open",
+    tr |-> FALSE,
+    rec |-> "note",
+    via |-> "none" ] }
+/\ ev = [has |-> FALSE, g |-> 0, by |-> "none"]
+/\ round = 1
+/\ grant = 1
+State 3: <Raise line 279, col 3 to line 285, col 35 of module NormFold>
+/\ raises = 2
+/\ flags = { [ g |-> 1,
+    by |-> "o",
+    r |-> 1,
+    norm |-> "t",
+    st |-> "open",
+    tr |-> FALSE,
+    rec |-> "finding",
+    via |-> "none" ],
+  [ g |-> 1,
+    by |-> "o",
+    r |-> 1,
+    norm |-> "d",
+    st |-> "open",
+    tr |-> FALSE,
+    rec |-> "note",
+    via |-> "none" ] }
+/\ all = { [ g |-> 1,
+    by |-> "o",
+    r |-> 1,
+    norm |-> "t",
+    st |-> "open",
+    tr |-> FALSE,
+    rec |-> "finding",
+    via |-> "none" ],
+  [ g |-> 1,
+    by |-> "o",
+    r |-> 1,
+    norm |-> "d",
+    st |-> "open",
+    tr |-> FALSE,
+    rec |-> "note",
+    via |-> "none" ] }
+/\ ev = [has |-> FALSE, g |-> 0, by |-> "none"]
+/\ round = 1
+/\ grant = 1
+State 4: <Attest line 319, col 3 to line 320, col 51 of module NormFold>
+/\ raises = 2
+/\ flags = { [ g |-> 1,
+    by |-> "o",
+    r |-> 1,
+    norm |-> "t",
+    st |-> "open",
+    tr |-> FALSE,
+    rec |-> "finding",
+    via |-> "none" ],
+  [ g |-> 1,
+    by |-> "o",
+    r |-> 1,
+    norm |-> "d",
+    st |-> "open",
+    tr |-> FALSE,
+    rec |-> "note",
+    via |-> "none" ] }
+/\ all = { [ g |-> 1,
+    by |-> "o",
+    r |-> 1,
+    norm |-> "t",
+    st |-> "open",
+    tr |-> FALSE,
+    rec |-> "finding",
+    via |-> "none" ],
+  [ g |-> 1,
+    by |-> "o",
+    r |-> 1,
+    norm |-> "d",
+    st |-> "open",
+    tr |-> FALSE,
+    rec |-> "note",
+    via |-> "none" ] }
+/\ ev = [has |-> TRUE, g |-> 1, by |-> "other"]
+/\ round = 1
+/\ grant = 1
+686 states generated, 337 distinct states found, 275 states left on queue.
+The depth of the complete state graph search is 4.
+The average outdegree of the complete state graph is 6 (minimum is 1, the maximum 20 and the 95th percentile is 19).
+Finished in 05s at (2026-12-15 13:46:06)
+→ VIOLATED (expected VIOLATED: as expected)
+
+=== m-anyremedy-a-finding-admitted-stands · Mut=M_ANYREMEDY · MaxGrant=4 MaxRaise=2 MaxSkip=1 H=2 · SPECIFICATION Spec · PROPERTY AFindingAdmittedStands
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 2.3E-10
+  based on the actual fingerprints:  val = 1.6E-10
+158033 states generated, 35185 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 9.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 20 and the 95th percentile is 3).
+Finished in 07s at (2026-12-15 13:46:14)
+→ HOLDS (expected HOLDS: as expected)
+
+=== m-refuseall-the-rest · Mut=M_REFUSEALL · MaxGrant=4 MaxRaise=2 MaxSkip=1 H=2 · SPECIFICATION Spec · INVARIANT TheRest
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 2.3E-10
+  based on the actual fingerprints:  val = 1.6E-11
+154969 states generated, 34672 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 10.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 20 and the 95th percentile is 3).
+Finished in 28s at (2026-12-15 13:46:42)
+→ HOLDS (expected HOLDS: as expected)
+
+=== m-refuseall-remedy-stays-open · Mut=M_REFUSEALL · MaxGrant=4 MaxRaise=2 MaxSkip=1 H=2 · SPECIFICATION Spec · INVARIANT RemedyStaysOpen
+Error: Invariant RemedyStaysOpen is violated.
+Error: The behavior up to this point is:
+State 1: <Initial predicate>
+/\ raises = 0
+/\ flags = {}
+/\ all = {}
+/\ ev = [has |-> FALSE, g |-> 0, by |-> "none"]
+/\ round = 1
+/\ grant = 1
+State 2: <Raise line 279, col 3 to line 285, col 35 of module NormFold>
+/\ raises = 1
+/\ flags = { [ g |-> 1,
+    by |-> "o",
+    r |-> 1,
+    norm |-> "d",
+    st |-> "open",
+    tr |-> FALSE,
+    rec |-> "note",
+    via |-> "none" ] }
+/\ all = { [ g |-> 1,
+    by |-> "o",
+    r |-> 1,
+    norm |-> "d",
+    st |-> "open",
+    tr |-> FALSE,
+    rec |-> "note",
+    via |-> "none" ] }
+/\ ev = [has |-> FALSE, g |-> 0, by |-> "none"]
+/\ round = 1
+/\ grant = 1
+State 3: <Raise line 279, col 3 to line 285, col 35 of module NormFold>
+/\ raises = 2
+/\ flags = { [ g |-> 1,
+    by |-> "mech",
+    r |-> 1,
+    norm |-> "d",
+    st |-> "open",
+    tr |-> TRUE,
+    rec |-> "fact",
+    via |-> "none" ],
+  [ g |-> 1,
+    by |-> "o",
+    r |-> 1,
+    norm |-> "d",
+    st |-> "open",
+    tr |-> FALSE,
+    rec |-> "note",
+    via |-> "none" ] }
+/\ all = { [ g |-> 1,
+    by |-> "mech",
+    r |-> 1,
+    norm |-> "d",
+    st |-> "open",
+    tr |-> TRUE,
+    rec |-> "fact",
+    via |-> "none" ],
+  [ g |-> 1,
+    by |-> "o",
+    r |-> 1,
+    norm |-> "d",
+    st |-> "open",
+    tr |-> FALSE,
+    rec |-> "note",
+    via |-> "none" ] }
+/\ ev = [has |-> FALSE, g |-> 0, by |-> "none"]
+/\ round = 1
+/\ grant = 1
+State 4: <Attest line 319, col 3 to line 320, col 51 of module NormFold>
+/\ raises = 2
+/\ flags = { [ g |-> 1,
+    by |-> "mech",
+    r |-> 1,
+    norm |-> "d",
+    st |-> "open",
+    tr |-> TRUE,
+    rec |-> "fact",
+    via |-> "none" ],
+  [ g |-> 1,
+    by |-> "o",
+    r |-> 1,
+    norm |-> "d",
+    st |-> "open",
+    tr |-> FALSE,
+    rec |-> "note",
+    via |-> "none" ] }
+/\ all = { [ g |-> 1,
+    by |-> "mech",
+    r |-> 1,
+    norm |-> "d",
+    st |-> "open",
+    tr |-> TRUE,
+    rec |-> "fact",
+    via |-> "none" ],
+  [ g |-> 1,
+    by |-> "o",
+    r |-> 1,
+    norm |-> "d",
+    st |-> "open",
+    tr |-> FALSE,
+    rec |-> "note",
+    via |-> "none" ] }
+/\ ev = [has |-> TRUE, g |-> 1, by |-> "other"]
+/\ round = 1
+/\ grant = 1
+726 states generated, 362 distinct states found, 292 states left on queue.
+The depth of the complete state graph search is 4.
+The average outdegree of the complete state graph is 5 (minimum is 1, the maximum 20 and the 95th percentile is 19).
+Finished in 05s at (2026-12-15 13:46:48)
+→ VIOLATED (expected VIOLATED: as expected)
+
+=== m-refuseall-a-finding-admitted-stands · Mut=M_REFUSEALL · MaxGrant=4 MaxRaise=2 MaxSkip=1 H=2 · SPECIFICATION Spec · PROPERTY AFindingAdmittedStands
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 2.3E-10
+  based on the actual fingerprints:  val = 1.6E-11
+154969 states generated, 34672 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 10.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 20 and the 95th percentile is 3).
+Finished in 06s at (2026-12-15 13:46:55)
+→ HOLDS (expected HOLDS: as expected)
+
+Rows: 76 · as expected: 76 · not as expected: none · ERROR: none

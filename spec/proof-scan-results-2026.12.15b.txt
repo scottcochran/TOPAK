@@ -1,0 +1,617 @@
+TOPAK — the prover's unsound cases (proof-certification.md §8) looked for: the untranslated operators in spec/*.tla; in each proof module's certified run, the queries that hold an opaque constant under a binder and the obligations Zenon or Isabelle closed; the names the run gives abstracted terms, against a run over renamed sources; in the obligations as tlapm prints them, the bound variables that capture a name; and the CASE expressions whose guards may hold together, with a run that leaves the choice between their arms open
+Runner: proof-scan.sh (sha256 9ab9e2019300ee40) · tlapm 7824dab (binary sha256 e150fb793fb28592) · smt-checked (sha256 d949be509c5e44d6) · cvc5 (sha256 a4ce24a176532209) · ethos (sha256 4eb41c1f1f9fce88) · tla2tools.jar (sha256 936a262061c91469) · one thread · backend timeouts x1
+An opaque constant under a binder is sound when the term it stands for mentions no variable bound around it (a step's primed goal, the prime of a variable-tuple definition); it is the binder case when the term does (an ENABLED, a \cdot or a temporal formula over the bound variable). The listings say where; the step at each line says which. A difference under renaming is two terms that shared a name in one run; a capture is a bound variable tlapm's printer renames (x_1) over the name it would capture, which the print tlapm hashes shows as another term. A CASE listed in section 5 is sound where its opened run proves what the run proved.
+
+1. Sources
+  Alone.tla (sha256 9e7e04adb2ab5161): 4 lines (1 [][A]_v, the box of an action)
+    246: ENABLED · (lstate = "live" /\ hears /\ used < Count /\ "l1" \in alphabet) => ENABLED Permit("l1")
+    248: ENABLED · TerminalNeverWaits == lstate = "ended" => ENABLED Recover(Seated)
+    264: ENABLED · ~(lstate = "live" /\ hears /\ used < Count /\ "o1" \in alphabet /\ ~ENABLED Permit("o1"))
+  Alone_proof.tla (sha256 635342d360ec2f86): 14 lines (10 Spec => []P, P a bare name)
+    309: ENABLED · PROVE  ~ENABLED Permit("l1")
+    314: ENABLED · PROVE  ~ENABLED Permit("l1")
+    319: ENABLED · PROVE  ~ENABLED Permit("l1")
+    324: ENABLED · PROVE  ~ENABLED Recover(Seated)
+  Anchor.tla (sha256 a70187ef43058848): 1 lines (1 [][A]_v, the box of an action)
+  Anchor_proof.tla (sha256 8a482305f19d8bbd): 2 lines (2 Spec => []P, P a bare name)
+  BreakGlass.tla (sha256 2c3c3d75aba2a599): 1 lines (1 [][A]_v, the box of an action)
+  BreakGlass_A1.tla (sha256 b586a6afa4fd5136): 1 lines (1 [][A]_v, the box of an action)
+  BreakGlass_A1_proof.tla (sha256 6bf26fc5a91638b7): 1 lines (1 Spec => []P, P a bare name)
+  BreakGlass_proof.tla (sha256 d6d49a5329a27e1c): 1 lines (1 Spec => []P, P a bare name)
+  Confinement.tla (sha256 d0dcf21ce9774885): 4 lines (3 [] between CASE arms; 1 [][A]_v, the box of an action)
+  Confinement_A1.tla (sha256 715b1c291771c527): 4 lines (3 [] between CASE arms; 1 [][A]_v, the box of an action)
+  Confinement_A1_proof.tla (sha256 63c7d90a7fc2ccf8): 9 lines (9 Spec => []P, P a bare name)
+  Confinement_proof.tla (sha256 2f4b4bb96d1f83f3): 9 lines (9 Spec => []P, P a bare name)
+  Correlator.tla (sha256 351b4159e0e298d9): 2 lines (1 [][A]_v, the box of an action)
+    302: ENABLED · LagNeverGates == \A t \in Thinkers : \A x \in Stores : ~Blocked(t) => ENABLED Touch(t, x)
+  Correlator_proof.tla (sha256 5dc0e337ead963dd): 23 lines (22 Spec => []P, P a bare name)
+    517: ENABLED · PROVE  ENABLED Report(c, s)
+  Coupling.tla (sha256 6d1e7a07f3d102ef): 1 lines (1 [][A]_v, the box of an action)
+  Coupling_live.tla (sha256 d65189d3c71b30b4): 14 lines (2 [][A]_v, the box of an action)
+    123: WF_ · ObserverRegranted == WF_vars(GrantO)
+    124: SF_ · ObserverKeepsUp   == SF_vars(KeepUp)
+    128: SF_ · ThinkerAsks == SF_vars(Admit)
+    129: WF_ · GrantsMade  == WF_vars(GrantT)
+    140: WF_ · SpecWFKeepUp  == SpecL /\ ObserverRegranted /\ WF_vars(KeepUp) /\ ThinkerAsks /\ GrantsMade
+    142: SF_ · /\ SF_vars(\E r \in Rounds, w \in 0..R : HeartbeatL(r, w))
+    143: WF_ · SpecWFAdmit   == SpecA12 /\ WF_vars(Admit) /\ GrantsMade
+    149: ENABLED ~> · AdmitStallEnds == (tLive /\ seq < R) ~> (~tLive \/ ENABLED Admit)
+    152: ENABLED ~> · GrantStallEnds == (~tLive /\ round < MaxRound) ~> ENABLED GrantT
+    155: ~> · AdmitsResume     == \A n \in 0..R : (tLive /\ seq = n /\ n < R) ~> (~tLive \/ seq > n)
+    156: ~> · NextRoundGranted == \A r \in 0..MaxRound : (~tLive /\ round = r /\ r < MaxRound) ~> (round > r)
+    172: <> · NoBehaviour == <>FALSE
+  Coupling_live_proof.tla (sha256 9efafeccf705dde2): 7 lines (7 Spec => []P, P a bare name)
+  Coupling_proof.tla (sha256 9c37a36c2e607d54): 8 lines (7 Spec => []P, P a bare name)
+    268: ENABLED · PROVE  ENABLED GrantT
+  DualCoupling.tla (sha256 3b51275979b6134b): 5 lines (2 [] between CASE arms; 1 [][A]_v, the box of an action)
+    175: ENABLED · (tLive /\ seq < R /\ \A o \in Declared : LiveO(o)) => ENABLED Effect
+    184: ENABLED · NeverEnabledWithCorrsDown == ~(ENABLED Effect /\ \A c \in Corrs : ~cUp[c])   \* an effect is enabled with both correlators down
+  DualCoupling_proof.tla (sha256 2b0f40819552d091): 10 lines (9 Spec => []P, P a bare name)
+    390: ENABLED · PROVE  ENABLED Effect
+  Emergency.tla (sha256 1abae9beb82b00fa): 1 lines (1 [][A]_v, the box of an action)
+  Emergency_live.tla (sha256 9685c67b42910b85): 3 lines (1 [][A]_v, the box of an action)
+    80: ENABLED · EmergencyNeverCoupled == \A t \in Tools : (em.live /\ t \in em.envelope) => ENABLED EmAdmit(t)
+    82: ENABLED · EmergencyCallsWithoutObserver == (em.live /\ ~obsLive) => \E t \in Tools : ENABLED EmAdmit(t)
+  Emergency_live_proof.tla (sha256 63c8ec703e6097d9): 24 lines (22 Spec => []P, P a bare name)
+    288: ENABLED · PROVE  ~ENABLED EmAdmit(t)
+    294: ENABLED · PROVE  ~ENABLED EmAdmit(t)
+  Emergency_proof.tla (sha256 a1e5a82ad625496b): 23 lines (23 Spec => []P, P a bare name)
+  Federation.tla (sha256 03e0bbb28b5e9a1d): 1 lines (1 [][A]_v, the box of an action)
+  Federation_proof.tla (sha256 cb0264730a865d32): 12 lines (12 Spec => []P, P a bare name)
+  FloorComposition.tla (sha256 3d30a058d8f8d9d1): 3 lines (2 [] between CASE arms; 1 [][A]_v, the box of an action)
+  FloorComposition_proof.tla (sha256 17a6c22eb9e7f30c): 13 lines (11 Spec => []P, P a bare name; 2 [] between CASE arms)
+  FloorRouting.tla (sha256 9d4c0f5e03defc1e): 1 lines (1 [][A]_v, the box of an action)
+  FloorRouting_proof.tla (sha256 df536eefdb805f08): 3 lines (3 Spec => []P, P a bare name)
+  Intent.tla (sha256 0c90ea5004c4f127): 1 lines (1 [][A]_v, the box of an action)
+  Intent_proof.tla (sha256 0b81c0025abb588c): 9 lines (9 Spec => []P, P a bare name)
+  Labels.tla (sha256 cc124f5c406aedac): 5 lines (3 [] between CASE arms; 2 [][A]_v, the box of an action)
+  Labels_proof.tla (sha256 877d9361051a9fbb): 34 lines (33 Spec => []P, P a bare name)
+    564: [] · THEOREM BaseAlways == Spec => [](TypeOK /\ IdsUsed /\ GuestIn)
+  Lease.tla (sha256 7636c6c3364bca9c): 3 lines (2 [] between CASE arms; 1 [][A]_v, the box of an action)
+  Lease_A1.tla (sha256 0b5eac7a7309be2f): 4 lines (3 [] between CASE arms; 1 [][A]_v, the box of an action)
+  Lease_A1_proof.tla (sha256 6f39c7711252c8de): 10 lines (9 Spec => []P, P a bare name)
+    300: ENABLED · PROVE  ENABLED Grant(p)
+  Mechanism.tla (sha256 e29dbaf0936dbae1): 40 lines (39 [] between CASE arms; 1 [][A]_v, the box of an action)
+  Membership.tla (sha256 bcf3c5d151488133): 1 lines (1 [][A]_v, the box of an action)
+  Membership_proof.tla (sha256 c88b8ed201aa5448): 10 lines (10 Spec => []P, P a bare name)
+  Mesh.tla (sha256 a5bc64953c38c9a9): 9 lines (7 [] between CASE arms; 1 [][A]_v, the box of an action)
+    115: <> · /\ acts = <<>>
+  Mesh_proof.tla (sha256 1d4bd5ad924b6ab6): 34 lines (15 Spec => []P, P a bare name)
+    70: <> · BeforePromotion == ~promoted => acts = <<>> /\ wf = "running"
+    346: <> · <1>1. /\ Append(<<>>, x) \in Seq(ActRec)
+    347: <> · /\ Len(Append(<<>>, x)) = 0 + 1
+    348: <> · /\ Append(<<>>, x)[0 + 1] = x
+    349: <> · <2>1. <<>> \in Seq(ActRec) /\ Len(<<>>) = 0
+    353: <> · <1>2. <<x>> = Append(<<>>, x)
+    354: <> · <2>1. <<>> \in Seq(ActRec) /\ <<x>> \in [1..1 -> ActRec]
+    360: <> · <2>4. Len(Append(<<>>, x)) = 1 /\ Append(<<>>, x) \in Seq(ActRec) /\ Append(<<>>, x)[1] = x
+    362: <> · <2>5. \A k \in 1..Len(<<x>>) : <<x>>[k] = Append(<<>>, x)[k]
+    498: <> · <1>1. acts = <<>> /\ <<>> \in Seq(ActRec) /\ Len(<<>>) = 0
+    650: <> · <3> SUFFICES ASSUME ~promoted' PROVE acts' = <<>> /\ wf' = "running"
+    654: <> · <3>1. acts = <<>> /\ wf = "running"
+    664: <> · <3>6. ASSUME NEW e \in Chosen, Decide(e) PROVE acts' = <<>> /\ wf' = "running"
+    672: <> · <3> SUFFICES ASSUME ~promoted' PROVE acts' = <<>> /\ wf' = "running"
+    676: <> · <3>2. acts = <<>> /\ wf = "running"
+    1463: <> · <2>1. acts = <<>> /\ Len(<<>>) = 0
+    1548: <> · <3>1. acts # <<>>
+    1551: <> · <4>2. Len(<<>>) = 0
+    1653: <> · <2>1. acts = <<>> /\ Len(<<>>) = 0
+  NonComposition.tla (sha256 119f9a7e878f8929): 3 lines (2 [] between CASE arms; 1 [][A]_v, the box of an action)
+  NonComposition_A1.tla (sha256 d1e9113480d016bb): 4 lines (3 [] between CASE arms; 1 [][A]_v, the box of an action)
+  NonComposition_A1_proof.tla (sha256 11033360d0998c95): 5 lines (5 Spec => []P, P a bare name)
+  NonComposition_proof.tla (sha256 6ce6aee98a43d40e): 5 lines (5 Spec => []P, P a bare name)
+  NormFold.tla (sha256 83f00af1f1b5eac1): 27 lines (24 [] between CASE arms; 3 [][A]_v, the box of an action)
+  NormFoldNorms.tla (sha256 69944641bb43bcb4): 3 lines (3 [][A]_v, the box of an action)
+  NormFoldNorms_proof.tla (sha256 e01f7915c2109343): 26 lines (2 [][A]_v, the box of an action)
+    198: [] · LEMMA NormShapeAlways == NormSpec => []Shape
+    762: [] · THEOREM NormTypeOKAlways == NormSpec => []NormTypeOK
+    772: [] · PROVE  NormSpec => []Safe
+    780: [] · THEOREM MechanismRowsNeedNoWatcherAlways == NormSpec => []MechanismRowsNeedNoWatcher
+    812: [] · PROVE  NormSpec => []TableKept
+    822: [] · PROVE  NormSpec => []UntestedKept
+    834: [] · PROVE  NormSpec => []EveryBreachIsFlagged
+    842: [] · PROVE  NormSpec => []ATabooBreachBarsTheSeat
+    851: [] · PROVE  NormSpec => [](Shape /\ Founded)
+    862: [] · PROVE  NormSpec => []EveryFlagIsFounded
+    870: [] · PROVE  NormSpec => []NoRefusalWithoutABreach
+    878: [] · PROVE  NormSpec => []NothingToFold
+    889: [] · PROVE  NormSpec => []EveryBreachIsFlagged
+    905: [] · PROVE  NormSpec => []ATabooBreachBarsTheSeat
+    937: [] · PROVE  NormSpec => []NormSafe
+    939: [] · <1>1. NormSpec => []NormTypeOK
+    941: [] · <1>2. NormSpec => []TableKept
+    943: [] · <1>3. NormSpec => []UntestedKept
+    945: [] · <1>4. NormSpec => []EveryFlagIsFounded
+    947: [] · <1>5. NormSpec => []EveryBreachIsFlagged
+    949: [] · <1>6. NormSpec => []NoRefusalWithoutABreach
+    951: [] · <1>7. NormSpec => []ATabooBreachBarsTheSeat
+    953: [] · <1>8. NormSpec => []MechanismRowsNeedNoWatcher
+    955: [] · <1>9. NormSpec => []NothingToFold
+  NormFold_proof.tla (sha256 b3cd778d2bd941c2): 37 lines (33 Spec => []P, P a bare name; 1 [][A]_v, the box of an action)
+    797: [] · PROVE  Spec => [](Shape /\ RelB)
+    1508: [] · <1>1. Spec => [](Shape /\ RelB)
+    1590: [] · <1>1. Spec => [](Shape /\ RelB)
+  Observers.tla (sha256 96b0792ce948ec80): 1 lines (1 [][A]_v, the box of an action)
+  Observers_proof.tla (sha256 f70c3246962b1837): 5 lines (5 Spec => []P, P a bare name)
+  Operators.tla (sha256 a465d7af62becd03): 2 lines (1 [][A]_v, the box of an action)
+    249: ENABLED · \A o \in Ops : (inForce[o] /\ vouched[o]) => \A p \in Principals : inForce[p] => ENABLED Revoke(o, p)
+  Operators_proof.tla (sha256 226230ef1e56b413): 32 lines (31 Spec => []P, P a bare name)
+    498: ENABLED · PROVE  ENABLED FenceEpoch(o)
+  Outstanding.tla (sha256 8ecb0b147c7748ac): 1 lines (1 [][A]_v, the box of an action)
+  Outstanding_proof.tla (sha256 f118d16087ce08d2): 11 lines (11 Spec => []P, P a bare name)
+  Paxos.tla (sha256 ac26b35f368beeb8): 9 lines (8 [] between CASE arms; 1 [][A]_v, the box of an action)
+  PaxosTrace.tla (sha256 63a086605dca3cad): 7 lines (6 [] between CASE arms; 1 [][A]_v, the box of an action)
+  Peer.tla (sha256 5ee3528164cd1a35): 1 lines (1 [][A]_v, the box of an action)
+  Peer_proof.tla (sha256 3c661ef57179a03c): 10 lines (10 Spec => []P, P a bare name)
+  PlaneClock.tla (sha256 7d7ced23419c1df2): 1 lines (1 [][A]_v, the box of an action)
+  PlaneClock_proof.tla (sha256 bbfe21580db67b9d): 12 lines (12 Spec => []P, P a bare name)
+  Planting.tla (sha256 203bd0f669bb51b8): 6 lines (2 [] between CASE arms; 1 [][A]_v, the box of an action)
+    95: <> · /\ reading  = [o \in W |-> <<>>]
+    250: ENABLED · (tLive /\ acts < R /\ fresh /\ seq - At(1, mark[1]) < K /\ ~blocked) => ENABLED Effect
+    267: ENABLED · NeverEnabledNamed   == ~(Named(1) /\ ENABLED Effect)             \* an effect is enabled with the Observer named
+  Planting_proof.tla (sha256 4983de1f09c2cd08): 32 lines (30 Spec => []P, P a bare name)
+    153: <> · <1>1. \A o \in W : reading[o] = <<>> /\ Len(reading[o]) = 0
+    973: ENABLED · PROVE  ENABLED Effect
+  Release.tla (sha256 7a8a212d3f07956b): 2 lines (1 [][A]_v, the box of an action)
+    291: ENABLED · ReleaseNeverCoupled == (relLive /\ contact /\ nextId <= MaxActs) => ENABLED AdmitRelease
+  Release_proof.tla (sha256 ac1cb37282c19f5a): 17 lines (17 Spec => []P, P a bare name)
+  RulesFloorBase.tla (sha256 cf2351de2b39cccf): 5 lines (5 [] between CASE arms)
+  RulesFloorNV.tla (sha256 1468d8bab89bb076): 6 lines (5 [] between CASE arms; 1 [][A]_v, the box of an action)
+  RulesFloorNV_rev5.tla (sha256 3034df144d75ec3a): 5 lines (4 [] between CASE arms; 1 [][A]_v, the box of an action)
+  RulesFloorNV_rev5_proof.tla (sha256 8ecd73b3451018c5): 13 lines (13 Spec => []P, P a bare name)
+  RunConfinement.tla (sha256 d0c4aa37934b78b5): 5 lines (4 [] between CASE arms; 1 [][A]_v, the box of an action)
+  RunConfinement_proof.tla (sha256 e8612bf4111c7599): 5 lines (5 Spec => []P, P a bare name)
+  RunCoupling.tla (sha256 781fdbc135f37491): 2 lines (1 [][A]_v, the box of an action)
+    162: ENABLED · ConsultNeverCoupled == (tLive /\ acts < R) => ENABLED Consult
+  RunCoupling_proof.tla (sha256 493b5b19b5e5ae05): 14 lines (11 Spec => []P, P a bare name)
+    336: ENABLED · PROVE  ENABLED Consult
+    384: ENABLED · PROVE  ENABLED GrantT
+    394: ENABLED · PROVE  ENABLED Consult
+  RunSeats.tla (sha256 1bb49475ab59f6de): 2 lines (1 [] between CASE arms; 1 [][A]_v, the box of an action)
+  RunSeats_proof.tla (sha256 1356d403035e3357): 7 lines (7 Spec => []P, P a bare name)
+  Seats.tla (sha256 903a1db686968df0): 3 lines (2 [] between CASE arms; 1 [][A]_v, the box of an action)
+  Seats_proof.tla (sha256 e5a0fa0b5e17b2c9): 5 lines (5 Spec => []P, P a bare name)
+  ToolList.tla (sha256 7c0a18b897e6cb98): 1 lines (1 [][A]_v, the box of an action)
+  ToolList_proof.tla (sha256 c6b7ac1be332dfd6): 18 lines (18 Spec => []P, P a bare name)
+  Workflow.tla (sha256 a72973b5878e9468): 12 lines (11 [] between CASE arms; 1 [][A]_v, the box of an action)
+  Workflow_A1.tla (sha256 a2718d6b4044c849): 13 lines (11 [] between CASE arms; 1 [][A]_v, the box of an action)
+    378: ENABLED · FenceFailsWorkflow == epoch # PE /\ wf = "running" /\ status[Sink] # "ended" => ENABLED Settle
+  Workflow_A1_proof.tla (sha256 b2de1af8e3e9b4f3): 23 lines (23 Spec => []P, P a bare name)
+  Workflow_proof.tla (sha256 5dc68f94eeacda28): 21 lines (21 Spec => []P, P a bare name)
+  lines with an untranslated operator, outside comments: 784, of which listed in full: 91
+
+2. Runs
+== Alone_proof.tla (sha256 635342d360ec2f86): 263 obligations (trivial 173 · SMT 78 · Zenon 0 · Isabelle 6 · LS4 6 · not proved 0) · 2 results reused · tlapm exit 0 · this run certifies
+   SMT queries with an opaque constant under a binder: 3
+     line 110 · q-173efee4f89ed0c3 · content 66b78ec62b681a61 · h15bf9
+     line 183 · q-264961d2a35f9d3e · content fb67d3078199cf6b · ha4556
+     line 230 · q-ae2d16fb348c1d24 · content 0d497e6de403a7fb · h144b6
+   Obligations Zenon or Isabelle closed: 6
+     line 248 · isabelle
+     line 261 · isabelle
+     line 310 · isabelle
+     line 315 · isabelle
+     line 320 · isabelle
+     line 325 · isabelle
+== Anchor_proof.tla (sha256 8a482305f19d8bbd): 40 obligations (trivial 23 · SMT 15 · Zenon 0 · Isabelle 0 · LS4 2 · not proved 0) · 0 results reused · tlapm exit 0 · this run certifies
+   SMT queries with an opaque constant under a binder: 0
+   Obligations Zenon or Isabelle closed: 0
+== BreakGlass_A1_proof.tla (sha256 6bf26fc5a91638b7): 45 obligations (trivial 26 · SMT 18 · Zenon 0 · Isabelle 0 · LS4 1 · not proved 0) · 0 results reused · tlapm exit 0 · this run certifies
+   SMT queries with an opaque constant under a binder: 0
+   Obligations Zenon or Isabelle closed: 0
+== BreakGlass_proof.tla (sha256 d6d49a5329a27e1c): 37 obligations (trivial 22 · SMT 14 · Zenon 0 · Isabelle 0 · LS4 1 · not proved 0) · 0 results reused · tlapm exit 0 · this run certifies
+   SMT queries with an opaque constant under a binder: 0
+   Obligations Zenon or Isabelle closed: 0
+== Confinement_A1_proof.tla (sha256 63c7d90a7fc2ccf8): 503 obligations (trivial 338 · SMT 156 · Zenon 0 · Isabelle 0 · LS4 5 · not proved 4) · 1 results reused · tlapm exit 10 · this run does not certify: 4 obligation(s) not proved
+   SMT queries with an opaque constant under a binder: 5
+     line 111 · q-8a755aa41d5dbb52 · content 3cce2dda320c6c18 · h15bf9
+     line 299 · q-9f5c5c48daba7ccd · content f2fff429ba000ebb · h66e32
+     line 373 · q-a79faf229da9212d · content 37467512fb7bd9b3 · h3d501
+     line 446 · q-14aedba15068fede · content da2e85a0ed5ad5b0 · h4ebdf
+     line 512 · q-5f62a98e7d1d975c · content 059d0799611d5448 · h4a299
+   Obligations Zenon or Isabelle closed: 0
+== Confinement_proof.tla (sha256 2f4b4bb96d1f83f3): 502 obligations (trivial 337 · SMT 156 · Zenon 0 · Isabelle 0 · LS4 5 · not proved 4) · 1 results reused · tlapm exit 10 · this run does not certify: 4 obligation(s) not proved
+   SMT queries with an opaque constant under a binder: 5
+     line 108 · q-4ef268141c836919 · content 3cce2dda320c6c18 · h15bf9
+     line 296 · q-2158d49c64db943f · content f2fff429ba000ebb · h66e32
+     line 370 · q-e1a78d09c454cf86 · content e2b4ca83c280f6ba · h3d501
+     line 443 · q-bf02ca9e46456303 · content 33e433ee1d2b4923 · h4ebdf
+     line 509 · q-48fe5c8c4cb5afeb · content acbf889a53461b1f · h4a299
+   Obligations Zenon or Isabelle closed: 0
+== Correlator_proof.tla (sha256 5dc0e337ead963dd): 455 obligations (trivial 286 · SMT 158 · Zenon 1 · Isabelle 0 · LS4 10 · not proved 0) · 0 results reused · tlapm exit 0 · this run certifies
+   SMT queries with an opaque constant under a binder: 0
+   Obligations Zenon or Isabelle closed: 1
+     line 518 · zenon
+== Coupling_live_proof.tla (sha256 9efafeccf705dde2): 31 obligations (trivial 17 · SMT 12 · Zenon 0 · Isabelle 0 · LS4 2 · not proved 0) · 0 results reused · tlapm exit 0 · this run certifies
+   SMT queries with an opaque constant under a binder: 0
+   Obligations Zenon or Isabelle closed: 0
+== Coupling_proof.tla (sha256 9c37a36c2e607d54): 320 obligations (trivial 249 · SMT 67 · Zenon 0 · Isabelle 0 · LS4 4 · not proved 0) · 0 results reused · tlapm exit 0 · this run certifies
+   SMT queries with an opaque constant under a binder: 2
+     line 106 · q-b94bfe38e7b6f55e · content 37f24a56f0f8205b · h815c3
+     line 168 · q-ee2bb320ee69451e · content 1fdb206d293e078f · h9c871
+   Obligations Zenon or Isabelle closed: 0
+== DualCoupling_proof.tla (sha256 2b0f40819552d091): 424 obligations (trivial 290 · SMT 129 · Zenon 0 · Isabelle 0 · LS4 5 · not proved 0) · 3 results reused · tlapm exit 0 · this run certifies
+   SMT queries with an opaque constant under a binder: 2
+     line 175 · q-17afe0fc00f7dd5a · content 571f3f0c0cff20ff · h815c3
+     line 310 · q-f9c611869cbcfca3 · content 2b6bad9ecb53eeb1 · h9c871
+   Obligations Zenon or Isabelle closed: 0
+== Emergency_live_proof.tla (sha256 63c8ec703e6097d9): 160 obligations (trivial 97 · SMT 56 · Zenon 0 · Isabelle 2 · LS4 5 · not proved 0) · 3 results reused · tlapm exit 0 · this run certifies
+   SMT queries with an opaque constant under a binder: 0
+   Obligations Zenon or Isabelle closed: 2
+     line 209 · isabelle
+     line 266 · isabelle
+== Emergency_proof.tla (sha256 a1e5a82ad625496b): 373 obligations (trivial 234 · SMT 130 · Zenon 0 · Isabelle 0 · LS4 9 · not proved 0) · 7 results reused · tlapm exit 0 · this run certifies
+   SMT queries with an opaque constant under a binder: 1
+     line 66 · q-4e06a88622b1deef · content 1141a81bcfe1080d · h15bf9
+   Obligations Zenon or Isabelle closed: 0
+== Federation_proof.tla (sha256 cb0264730a865d32): 892 obligations (trivial 602 · SMT 283 · Zenon 0 · Isabelle 0 · LS4 7 · not proved 0) · 23 results reused · tlapm exit 0 · this run certifies
+   SMT queries with an opaque constant under a binder: 6
+     line 158 · q-7460ef057f0f7b8f · content c3f2edba4d1209f8 · h15bf9
+     line 280 · q-eee5658e7c0ce6ac · content 8e10908cfe00a0ea · h815c3
+     line 285 · q-eef47acaf1696769 · content c675c843fd73c113 · h815c3
+     line 535 · q-f18373f5c90510d0 · content ad8bc8731be3514c · h87fba
+     line 768 · q-f2c13cc1cbd7076c · content a37dc74fe0fad987 · hbbf90
+     line 770 · q-f4f2d362883e24fd · content cf22cdfe52e9c768 · hbbf90
+   Obligations Zenon or Isabelle closed: 0
+== FloorComposition_proof.tla (sha256 17a6c22eb9e7f30c): 171 obligations (trivial 101 · SMT 64 · Zenon 0 · Isabelle 0 · LS4 6 · not proved 0) · 3 results reused · tlapm exit 0 · this run certifies
+   SMT queries with an opaque constant under a binder: 2
+     line 77 · q-b289d85bd8377fe5 · content 0abe59a5409b9bea · h15bf9
+     line 176 · q-f93d1a286013b64b · content 5fa805f5b652c568 · h47e68
+   Obligations Zenon or Isabelle closed: 0
+== FloorRouting_proof.tla (sha256 df536eefdb805f08): 36 obligations (trivial 21 · SMT 12 · Zenon 0 · Isabelle 0 · LS4 3 · not proved 0) · 0 results reused · tlapm exit 0 · this run certifies
+   SMT queries with an opaque constant under a binder: 1
+     line 49 · q-5101427b622120eb · content 80d67bb7332d12cb · hf8d40
+   Obligations Zenon or Isabelle closed: 0
+== Intent_proof.tla (sha256 0b81c0025abb588c): 677 obligations (trivial 444 · SMT 228 · Zenon 0 · Isabelle 0 · LS4 5 · not proved 0) · 7 results reused · tlapm exit 0 · this run certifies
+   SMT queries with an opaque constant under a binder: 5
+     line 161 · q-e39321ccf061170c · content b3fcb248a549ab13 · h15bf9
+     line 342 · q-e089009fa56ff4da · content 526f472acaa15667 · h81ba2
+     line 544 · q-f7c6b8331a22e401 · content 0e6070ad98eef516 · h17c6a
+     line 631 · q-19b65bf482303bc4 · content 8aa7d69975a036d1 · hd3d9d
+     line 674 · q-7f569a27f9a38130 · content 4393b8ad55018157 · h7bf53
+   Obligations Zenon or Isabelle closed: 0
+== Labels_proof.tla (sha256 877d9361051a9fbb): 651 obligations (trivial 421 · SMT 216 · Zenon 0 · Isabelle 0 · LS4 14 · not proved 0) · 9 results reused · tlapm exit 0 · this run certifies
+   SMT queries with an opaque constant under a binder: 11
+     line 142 · q-ad8ff74dcafafd66 · content 4966703509788418 · h15bf9
+     line 165 · q-0fbd450c679bcb48 · content b0b5f3fe8c3fd12d · hf2551
+     line 198 · q-ca0affe29f698cdb · content a36f8c63a2c2440c · hdc158
+     line 214 · q-d0f641a39133762b · content 3ab58925913add9f · hf1b27
+     line 242 · q-11f9017ff4cb7b9e · content 97214c2f7b758a43 · h424ec
+     line 283 · q-3e799fd6ad32a92d · content d91b79eeb40ec29b · h12c3d
+     line 334 · q-f598756d5969fbc2 · content dea33aff45b1eec6 · h247ac
+     line 383 · q-b4361dbf4c946c74 · content 842acd119fec956f · hab4e7
+     line 480 · q-cba599d4dce997db · content 5456ed63e7483bb5 · hf3bb3
+     line 517 · q-ee1b53ca264a24cb · content 1eb00f972e6a44bb · h777ba
+     line 555 · q-aad34c5dda092026 · content 3161d7713ae8daf2 · hf461d
+   Obligations Zenon or Isabelle closed: 0
+== Lease_A1_proof.tla (sha256 6f39c7711252c8de): 200 obligations (trivial 121 · SMT 73 · Zenon 0 · Isabelle 1 · LS4 5 · not proved 0) · 2 results reused · tlapm exit 0 · this run certifies
+   SMT queries with an opaque constant under a binder: 4
+     line 76 · q-f6ee0a6db04e1757 · content 08fdb9bb8c952cca · h15bf9
+     line 130 · q-76bd0112e9aa4025 · content a6d54977bb9ff77e · h8bee6
+     line 172 · q-34491510a8452804 · content 252d4a967004302c · hb07aa
+     line 235 · q-f2978ad634746148 · content 18dcf3d4aae0966b · h808f1
+   Obligations Zenon or Isabelle closed: 1
+     line 301 · isabelle
+== Membership_proof.tla (sha256 c88b8ed201aa5448): 495 obligations (trivial 306 · SMT 182 · Zenon 1 · Isabelle 0 · LS4 6 · not proved 0) · 0 results reused · tlapm exit 0 · this run certifies
+   SMT queries with an opaque constant under a binder: 1
+     line 508 · q-74430dc343fe9fbc · content 0c67cb583c780a09 · hcabd6
+   Obligations Zenon or Isabelle closed: 1
+     line 408 · zenon
+== Mesh_proof.tla (sha256 1d4bd5ad924b6ab6): 1470 obligations (trivial 982 · SMT 480 · Zenon 0 · Isabelle 0 · LS4 8 · not proved 0) · 14 results reused · tlapm exit 0 · this run certifies
+   SMT queries with an opaque constant under a binder: 15
+     line 458 · q-424949a0df61f3d4 · content 6a36d0dd653be9f4 · ha1c5a hd1f92
+     line 630 · q-470153617acb9347 · content a3ae06ecaef8c12f · h15bf9
+     line 653 · q-2ec6e99427fc53a9 · content 68e03ebac762a7f8 · h36041 ha1c5a hd1f92
+     line 687 · q-3c683cfd7d03164b · content 13a5001cf219f68c · hda355
+     line 917 · q-4d73966690f1a9df · content b7ceaabc469dc786 · h05069
+     line 963 · q-35b344551e7d9e6c · content 50a80784e1228e6b · h36041 hd1f92
+     line 967 · q-bfe0b3666d1df14b · content 432799384f7908b3 · heee49
+     line 1032 · q-cbf5a914355efc03 · content 1cdc37385c6184e9 · h0dc1d
+     line 1054 · q-ce2a769a673a975b · content 61a3512c9ea86216 · h36041 ha1c5a hd1f92
+     line 1097 · q-df9184d7756c192c · content 43317495904b819d · ha1c5a hd1f92
+     line 1101 · q-8bfa16d605555326 · content e12c361297997fdf · h6f8b8
+     line 1276 · q-84b2b5531d69bfa5 · content 99421d6395cd19c2 · h94cc9
+     line 1456 · q-3b29eecd4dd4f883 · content 08c9a8cfaff1c474 · hb099c
+     line 1505 · q-9306e979e2b21e05 · content ab8cb282395d6256 · h36041 ha1c5a hd1f92
+     line 1644 · q-0171e1e9817780e7 · content 45e7ce9a4c0eb3c0 · h509d1
+   Obligations Zenon or Isabelle closed: 0
+== NonComposition_A1_proof.tla (sha256 11033360d0998c95): 96 obligations (trivial 57 · SMT 36 · Zenon 0 · Isabelle 0 · LS4 3 · not proved 0) · 1 results reused · tlapm exit 0 · this run certifies
+   SMT queries with an opaque constant under a binder: 1
+     line 107 · q-99e88404c0a88d02 · content 6951657252ce3aa5 · hdb2fe
+   Obligations Zenon or Isabelle closed: 0
+== NonComposition_proof.tla (sha256 6ce6aee98a43d40e): 58 obligations (trivial 34 · SMT 21 · Zenon 0 · Isabelle 0 · LS4 3 · not proved 0) · 1 results reused · tlapm exit 0 · this run certifies
+   SMT queries with an opaque constant under a binder: 1
+     line 80 · q-e96d011f5bf3bc63 · content 789f617fae6c8bd4 · hdb2fe
+   Obligations Zenon or Isabelle closed: 0
+== NormFoldNorms_proof.tla (sha256 e01f7915c2109343): 688 obligations (trivial 442 · SMT 227 · Zenon 0 · Isabelle 0 · LS4 19 · not proved 0) · 3 results reused · tlapm exit 0 · this run certifies
+   SMT queries with an opaque constant under a binder: 8
+     line 185 · q-f4768f472d0eee50 · content 98b78b1dce684ed7 · h6fbaa
+     line 386 · q-83591004b772dbfc · content 8f26e7299c90c763 · hdf556
+     line 402 · q-d6a140b83438d93c · content 8818dcf4331b41e3 · hda9bc
+     line 434 · q-782dacd6114d7d7a · content 5b26684f0c53ed3b · h1f6ec
+     line 511 · q-fb2f7e961afb9f21 · content 536e7401e1b0d722 · h51153 hc65ae
+     line 574 · q-f7ef68c86e175de2 · content 89aade8aafd59c8e · h03588
+     line 656 · q-fc2328ed52da25e0 · content 5dc2e5c8594347ef · hd029d
+     line 717 · q-91ad33fc99719d9a · content 27b4e3a761375490 · h798aa
+   Obligations Zenon or Isabelle closed: 0
+== NormFold_proof.tla (sha256 b3cd778d2bd941c2): 1283 obligations (trivial 818 · SMT 436 · Zenon 1 · Isabelle 9 · LS4 19 · not proved 0) · 1 results reused · tlapm exit 0 · this run certifies
+   SMT queries with an opaque constant under a binder: 12
+     line 281 · q-ede1e42fe4d28893 · content 5240d0098c7c807d · h15bf9
+     line 471 · q-36576448266388d6 · content 74541fbdb89f5df0 · h727f8
+     line 563 · q-1ba9d5690497e2c1 · content 0c63f657bcb20a3e · ha88ac
+     line 613 · q-c3b1c0facfc58993 · content c40f28b1efef7dc8 · hfdc58
+     line 660 · q-fa595d0d500f8abb · content fe53ed5ee675cf03 · h1097c
+     line 793 · q-b243940661a46468 · content 161dfd380cf1d92d · h7c4c5
+     line 853 · q-37dce32f7c5bcf2e · content 14c4f6d85494e3de · hd9094
+     line 1183 · q-0c89c5323e07478d · content 070ed84d81057f4f · h16807
+     line 1255 · q-a6c7ee9ae3709c93 · content 596d1b449a820219 · hd914f
+     line 1277 · q-728063815072dee8 · content 016be7ffc6fcdfc8 · h63d3f
+     line 1349 · q-40fda9cc0a5bed26 · content dafa71ec2aa5ade3 · h302bf
+     line 1409 · q-5e1057e31c28c0b3 · content fa752cb2d7e25ef1 · h311ce
+   Obligations Zenon or Isabelle closed: 10
+     line 398 · isabelle
+     line 403 · isabelle
+     line 427 · isabelle
+     line 436 · isabelle
+     line 454 · isabelle
+     line 890 · zenon
+     line 1059 · isabelle
+     line 1095 · isabelle
+     line 1107 · isabelle
+     line 1215 · isabelle
+== Observers_proof.tla (sha256 f70c3246962b1837): 65 obligations (trivial 39 · SMT 23 · Zenon 0 · Isabelle 0 · LS4 3 · not proved 0) · 0 results reused · tlapm exit 0 · this run certifies
+   SMT queries with an opaque constant under a binder: 2
+     line 41 · q-67678ed0ccf84497 · content 483686896c7b9a48 · h63729
+     line 71 · q-c3160830134bfc74 · content 687e40762d292667 · h61238
+   Obligations Zenon or Isabelle closed: 0
+== Operators_proof.tla (sha256 226230ef1e56b413): 354 obligations (trivial 215 · SMT 122 · Zenon 2 · Isabelle 0 · LS4 15 · not proved 0) · 2 results reused · tlapm exit 0 · this run certifies
+   SMT queries with an opaque constant under a binder: 1
+     line 94 · q-0a1dc8c50af84881 · content 21e8d8736bde3483 · h15bf9
+   Obligations Zenon or Isabelle closed: 2
+     line 303 · zenon
+     line 499 · zenon
+== Outstanding_proof.tla (sha256 f118d16087ce08d2): 1871 obligations (trivial 1257 · SMT 608 · Zenon 0 · Isabelle 0 · LS4 6 · not proved 0) · 127 results reused · tlapm exit 0 · this run certifies
+   SMT queries with an opaque constant under a binder: 5
+     line 407 · q-58a9a957a3f588a0 · content f3c3c221175c4694 · h815c3
+     line 562 · q-abdb7e53fc93ef1d · content d0e864feee99dbf7 · hf3c7d
+     line 958 · q-4f08bc20f55e8264 · content fbbb62d7f6943a65 · h2eca4
+     line 1392 · q-1cf668dcdc1c6c56 · content 6f27b44eec0c4568 · h5f94e
+     line 1696 · q-0dc53093f56883c2 · content cefa23371727cf06 · h9c871
+   Obligations Zenon or Isabelle closed: 0
+== Peer_proof.tla (sha256 3c661ef57179a03c): 254 obligations (trivial 151 · SMT 97 · Zenon 0 · Isabelle 0 · LS4 6 · not proved 0) · 9 results reused · tlapm exit 0 · this run certifies
+   SMT queries with an opaque constant under a binder: 1
+     line 132 · q-d7a654213a18f39b · content 280fb77090ed0485 · h15bf9
+   Obligations Zenon or Isabelle closed: 0
+== PlaneClock_proof.tla (sha256 bbfe21580db67b9d): 535 obligations (trivial 334 · SMT 195 · Zenon 0 · Isabelle 0 · LS4 6 · not proved 0) · 7 results reused · tlapm exit 0 · this run certifies
+   SMT queries with an opaque constant under a binder: 4
+     line 208 · q-eb040e023dc8af2a · content 5014526f0f784c3b · h15bf9
+     line 315 · q-bccdafd230f30513 · content 92b58c95d0d85e40 · h815c3
+     line 457 · q-852329902e353fff · content 8596582dc9de0fbc · h13012
+     line 524 · q-75cf89ec817c761f · content 5a10c92e7a7bc0f3 · h724af
+   Obligations Zenon or Isabelle closed: 0
+== Planting_proof.tla (sha256 4983de1f09c2cd08): 829 obligations (trivial 519 · SMT 290 · Zenon 0 · Isabelle 2 · LS4 18 · not proved 0) · 4 results reused · tlapm exit 0 · this run certifies
+   SMT queries with an opaque constant under a binder: 5
+     line 307 · q-67ff77e6910de956 · content 07da217a29d5761f · h815c3
+     line 328 · q-f68da0037b1250cd · content 2fe13bce7218d38e · h986a1
+     line 349 · q-955790d08f904f18 · content f11df8e5a1c777ba · h214c2
+     line 370 · q-3a6af81f29d15b33 · content 315132f89e2ba92d · h9a805
+     line 391 · q-a30481ba27ae0132 · content 428492c4ea11c716 · h9049e
+   Obligations Zenon or Isabelle closed: 2
+     line 196 · isabelle
+     line 224 · isabelle
+== Release_proof.tla (sha256 ac1cb37282c19f5a): 613 obligations (trivial 391 · SMT 211 · Zenon 0 · Isabelle 1 · LS4 10 · not proved 0) · 1 results reused · tlapm exit 0 · this run certifies
+   SMT queries with an opaque constant under a binder: 3
+     line 308 · q-1aa63cd062c675ec · content ec4fda62cd92c59b · h815c3
+     line 310 · q-d12c228ecd34144d · content fd5c2c30f9a12de9 · h815c3
+     line 531 · q-c79eb9d3eaddf773 · content 6b45391a08205eaf · h5ca48
+   Obligations Zenon or Isabelle closed: 1
+     line 685 · isabelle
+== RulesFloorNV_rev5_proof.tla (sha256 8ecd73b3451018c5): 262 obligations (trivial 165 · SMT 84 · Zenon 5 · Isabelle 1 · LS4 7 · not proved 0) · 0 results reused · tlapm exit 0 · this run does not certify: Isabelle accepted 0 of Zenon's 5 proofs (tlapm reports 1 refused)
+   SMT queries with an opaque constant under a binder: 2
+     line 128 · q-14b76d7015cc61a2 · content c99c46744b31de98 · h38e16
+     line 274 · q-712d768c18620778 · content 25008e59e620eb7a · h3b770
+   Obligations Zenon or Isabelle closed: 6, of which Isabelle did not accept 5 of Zenon's proofs
+     line 115 · zenon · NOT ACCEPTED by Isabelle
+     line 120 · zenon · NOT ACCEPTED by Isabelle
+     line 122 · zenon · NOT ACCEPTED by Isabelle
+     line 124 · zenon · NOT ACCEPTED by Isabelle
+     line 126 · zenon · NOT ACCEPTED by Isabelle
+     line 160 · isabelle
+== RunConfinement_proof.tla (sha256 e8612bf4111c7599): 116 obligations (trivial 71 · SMT 42 · Zenon 0 · Isabelle 0 · LS4 3 · not proved 0) · 0 results reused · tlapm exit 0 · this run certifies
+   SMT queries with an opaque constant under a binder: 2
+     line 103 · q-367ad0bac4f29324 · content 9c93d1cbd437ca82 · h9c8c5
+     line 130 · q-fa82f5032f2ef228 · content 8709a15a71c589b8 · haf55e
+   Obligations Zenon or Isabelle closed: 0
+== RunCoupling_proof.tla (sha256 493b5b19b5e5ae05): 469 obligations (trivial 364 · SMT 99 · Zenon 0 · Isabelle 0 · LS4 6 · not proved 0) · 0 results reused · tlapm exit 0 · this run certifies
+   SMT queries with an opaque constant under a binder: 5
+     line 117 · q-c1bb099405b99ab8 · content 906445d8d5a8dce7 · h815c3
+     line 162 · q-46dd3502acade043 · content 6e2a679dcb3d52f2 · h4ebdf
+     line 246 · q-7c01f3879a50c373 · content 0c510dc2f3bed284 · h9c871
+     line 286 · q-ec24948cd12a743a · content c314cb3d87ca2792 · h9be82 hfac6f
+     line 316 · q-673a61bb94c75499 · content f562fb5f2dbc5054 · h9be82 hff064
+   Obligations Zenon or Isabelle closed: 0
+== RunSeats_proof.tla (sha256 1356d403035e3357): 147 obligations (trivial 89 · SMT 54 · Zenon 0 · Isabelle 0 · LS4 4 · not proved 0) · 2 results reused · tlapm exit 0 · this run certifies
+   SMT queries with an opaque constant under a binder: 4
+     line 72 · q-0f05ed947649575f · content 697bf8c0865a3201 · h15bf9
+     line 123 · q-4f43f91eef02c727 · content de2ef7f33d96842a · hfa2d1
+     line 143 · q-06c09031d0c61aa0 · content 6aad0ae7761b1f57 · ha27c3
+     line 163 · q-e577ac06816be5d5 · content cb60d0b2c667cecd · h026b0
+   Obligations Zenon or Isabelle closed: 0
+== Seats_proof.tla (sha256 e5a0fa0b5e17b2c9): 110 obligations (trivial 67 · SMT 38 · Zenon 2 · Isabelle 0 · LS4 3 · not proved 0) · 0 results reused · tlapm exit 0 · this run certifies
+   SMT queries with an opaque constant under a binder: 3
+     line 55 · q-d1c195ccb9ac2fbd · content ea6446f84c207a25 · h15bf9
+     line 94 · q-4ab21d0ccde2c738 · content 2085c41755185d9a · h456b4
+     line 138 · q-fc46df6d967a8005 · content 744e2b761701626d · h4ebdf
+   Obligations Zenon or Isabelle closed: 2
+     line 73 · zenon
+     line 173 · zenon
+== ToolList_proof.tla (sha256 c6b7ac1be332dfd6): 215 obligations (trivial 133 · SMT 75 · Zenon 0 · Isabelle 0 · LS4 7 · not proved 0) · 4 results reused · tlapm exit 0 · this run certifies
+   SMT queries with an opaque constant under a binder: 1
+     line 57 · q-b642dbe1ed94acd9 · content fd41552b2ccdc9ee · h15bf9
+   Obligations Zenon or Isabelle closed: 0
+== Workflow_A1_proof.tla (sha256 b2de1af8e3e9b4f3): 1169 obligations (trivial 768 · SMT 388 · Zenon 0 · Isabelle 1 · LS4 12 · not proved 0) · 4 results reused · tlapm exit 0 · this run certifies
+   SMT queries with an opaque constant under a binder: 24
+     line 284 · q-20c3ee423debc543 · content 6011605a19fef0fe · h15bf9
+     line 369 · q-0eeef678f0bba73b · content e08e7ec892056161 · h5dbc3 h765ed hb8e84
+     line 396 · q-239ab6a86c5282a7 · content 9ec7233b983b8238 · h34820 h5dbc3 hb8e84 hd3d0b
+     line 526 · q-0e5e621f6e0f8ad1 · content 6c57bef4f0778d27 · h46f60 ha8a99 hda355
+     line 552 · q-43ac8ec58bb85a7f · content 087b0f5f18e88695 · hdf7a9
+     line 582 · q-b98cae6393b68395 · content db5e1c897d6c34c6 · h5dbc3 h765ed hb8e84 hd3d0b
+     line 617 · q-e6594cacc08a4f49 · content 16683f1ae247dc25 · h7eac7
+     line 708 · q-cb489c4f00c61435 · content 63121533c758ab97 · h5dbc3 h765ed hb8e84
+     line 713 · q-74c05c92a4b128fd · content b8fb13e3e8a6c65e · h87797
+     line 778 · q-ece372258359c7a5 · content a52068246c1d3192 · had913
+     line 811 · q-a63eca32c6f0c253 · content ccbed7b12ef62ff3 · h34820 h765ed hb8e84 hd3d0b
+     line 866 · q-e41b7e8ac040711d · content 9ae8fa6c661ea2e5 · ha5c86
+     line 891 · q-adba8429237d63bb · content 19f91d64b7219d07 · h5dbc3 h765ed hb8e84 hd3d0b
+     line 981 · q-2d12701d7025be74 · content 1da418e3cb658804 · h765ed hb8e84 hd3d0b
+     line 1041 · q-65a552124bd8872c · content 0f4611eb0439525d · hcb4ad
+     line 1084 · q-7fa1c4299b9e9292 · content b3d9b6166b0ec44b · h34820 h765ed hb8e84 hd3d0b
+     line 1089 · q-918ae59644fa9c2a · content 1855f11fd92408bf · h997e7
+     line 1116 · q-a66199fcfc3a5aca · content 9e041c85c37a9bc3 · h34820 h5dbc3 h765ed hd3d0b
+     line 1120 · q-0c3a1ed252488a2d · content 3f38839ffe6da314 · h960e0
+     line 1150 · q-d1de7fc4ee708586 · content 31d569dd780dcfa2 · h34820 h5dbc3 h765ed hd3d0b
+     line 1226 · q-556da297a53845e3 · content 363b4449017cac5d · h765ed hb8e84 hd3d0b
+     line 1230 · q-156af5b8aceda027 · content 129e71a0d19a3931 · heee49
+     line 1262 · q-3f6935c8eb900bcc · content a1f29be81e4eb968 · h34820 h5dbc3 h765ed hd3d0b
+     line 1268 · q-3540b5bdba1bf0ab · content c318be36ea225230 · h13a55
+   Obligations Zenon or Isabelle closed: 1
+     line 1274 · isabelle
+== Workflow_proof.tla (sha256 5dc68f94eeacda28): 1136 obligations (trivial 748 · SMT 377 · Zenon 0 · Isabelle 0 · LS4 11 · not proved 0) · 4 results reused · tlapm exit 0 · this run certifies
+   SMT queries with an opaque constant under a binder: 22
+     line 270 · q-65f7fcd441aa7f2c · content 4464246481fccf68 · h15bf9
+     line 355 · q-860950a018845eda · content 176858f708b41d6e · h5dbc3 h765ed hb8e84
+     line 382 · q-ebd782446a33d743 · content 844c031b05bcde16 · h34820 h5dbc3 hb8e84 hd3d0b
+     line 512 · q-3e138ece248be2df · content 8ba5704a596cc4f4 · h46f60 ha8a99 hda355
+     line 538 · q-05ec33128033cd72 · content 558ca5f413c88a01 · hdf7a9
+     line 568 · q-331ad79e22387cb0 · content f9fc5016fb1a6653 · h5dbc3 h765ed hb8e84 hd3d0b
+     line 603 · q-7a21c4cb52d886e7 · content 57e285126d963148 · h7eac7
+     line 694 · q-e76956f94bb894ce · content 72d0291f88e4990f · h5dbc3 h765ed hb8e84
+     line 699 · q-93bb314e2271a10f · content 7a1646c19f00ec18 · h87797
+     line 764 · q-94bb8c73c32a0a49 · content 70c84c5eee93a2d4 · had913
+     line 797 · q-1e8fb230c05b4d8d · content 6c92a0b46da3a1c5 · h34820 h765ed hb8e84 hd3d0b
+     line 852 · q-6ff121c227153227 · content b1c128423730a384 · ha5c86
+     line 877 · q-f7eac898174e15d4 · content 47617a2376ae59d5 · h5dbc3 h765ed hb8e84 hd3d0b
+     line 967 · q-89c58a6b5ab645a7 · content 81de12f85a6f886f · h765ed hb8e84 hd3d0b
+     line 1027 · q-19f36867543edf1e · content cc6c8fb7df27e779 · hcb4ad
+     line 1070 · q-10379bb1a96dacc9 · content 2edbef61b255ad63 · h34820 h765ed hb8e84 hd3d0b
+     line 1075 · q-41eb2853d763cc9d · content 0f1f8729b698ca7b · h997e7
+     line 1102 · q-a2ca8b977817ee40 · content 93e1adc2319e190c · h34820 h5dbc3 h765ed hd3d0b
+     line 1106 · q-0796c42b6c7bf779 · content 4505b06dfca0659b · h960e0
+     line 1136 · q-a2120cdc998e8728 · content 1dcf09e168275cf4 · h34820 h5dbc3 h765ed hd3d0b
+     line 1212 · q-073639d86705bb51 · content bbbaee646ed10071 · h765ed hb8e84 hd3d0b
+     line 1216 · q-03be549706850641 · content 1f5ae671e96231b4 · heee49
+   Obligations Zenon or Isabelle closed: 0
+
+Modules run: 39, of which this run certifies: 36 · SMT queries with an opaque constant under a binder: 169 · obligations Zenon or Isabelle closed: 35
+
+3. Names
+  renamed copy: 85 modules copied; 2616 identifiers renamed, each to a name of the same length; 550 keyword, standard and module names kept
+== Alone_proof.tla: SMT 76 (16 with two or more names, at most 2, 16 pairs) · Zenon 0 · Isabelle 6 · LS4 6 (6 with two or more names, at most 8, 77 pairs) · renamed run: each of 263 obligations by the same route, no difference
+== Anchor_proof.tla: SMT 15 (4 with two or more names, at most 2, 4 pairs) · Zenon 0 · Isabelle 0 · LS4 2 (2 with two or more names, at most 5, 16 pairs) · renamed run: each of 40 obligations by the same route, no difference
+== BreakGlass_A1_proof.tla: SMT 18 (2 with two or more names, at most 2, 2 pairs) · Zenon 0 · Isabelle 0 · LS4 1 (1 with two or more names, at most 8, 28 pairs) · renamed run: each of 45 obligations by the same route, no difference
+== BreakGlass_proof.tla: SMT 14 (2 with two or more names, at most 2, 2 pairs) · Zenon 0 · Isabelle 0 · LS4 1 (1 with two or more names, at most 6, 15 pairs) · renamed run: each of 37 obligations by the same route, no difference
+== Confinement_A1_proof.tla: SMT 159 (49 with two or more names, at most 8, 178 pairs) · Zenon 4 · Isabelle 4 · LS4 5 (5 with two or more names, at most 10, 111 pairs) · renamed run: each of 503 obligations by the same route, no difference
+== Confinement_proof.tla: SMT 159 (49 with two or more names, at most 8, 178 pairs) · Zenon 4 · Isabelle 4 · LS4 5 (5 with two or more names, at most 10, 111 pairs) · renamed run: each of 502 obligations by the same route, no difference
+== Correlator_proof.tla: SMT 159 (8 with two or more names, at most 4, 17 pairs) · Zenon 1 · Isabelle 0 · LS4 10 (10 with two or more names, at most 10, 176 pairs) · renamed run: each of 455 obligations by the same route, no difference
+== Coupling_live_proof.tla: SMT 12 · Zenon 0 · Isabelle 0 · LS4 2 (2 with two or more names, at most 5, 16 pairs) · renamed run: each of 31 obligations by the same route, no difference
+== Coupling_proof.tla: SMT 67 (24 with two or more names, at most 4, 76 pairs) · Zenon 0 · Isabelle 0 · LS4 4 (4 with two or more names, at most 11, 139 pairs) · renamed run: each of 320 obligations by the same route, no difference
+== DualCoupling_proof.tla: SMT 126 (37 with two or more names, at most 5, 101 pairs) · Zenon 0 · Isabelle 0 · LS4 5 (5 with two or more names, at most 8, 83 pairs) · renamed run: each of 424 obligations by the same route, no difference
+== Emergency_live_proof.tla: SMT 53 (1 with two or more names, at most 2, 1 pairs) · Zenon 0 · Isabelle 2 · LS4 5 (5 with two or more names, at most 8, 57 pairs) · renamed run: each of 160 obligations by the same route, no difference
+== Emergency_proof.tla: SMT 123 (9 with two or more names, at most 2, 9 pairs) · Zenon 0 · Isabelle 0 · LS4 9 (9 with two or more names, at most 8, 147 pairs) · renamed run: each of 373 obligations by the same route, no difference
+== Federation_proof.tla: SMT 260 (70 with two or more names, at most 6, 208 pairs) · Zenon 0 · Isabelle 0 · LS4 7 (7 with two or more names, at most 7, 103 pairs) · renamed run: each of 892 obligations by the same route, no difference
+== FloorComposition_proof.tla: SMT 61 (19 with two or more names, at most 3, 33 pairs) · Zenon 0 · Isabelle 0 · LS4 6 (6 with two or more names, at most 8, 121 pairs) · renamed run: each of 171 obligations by the same route, no difference
+== FloorRouting_proof.tla: SMT 12 (2 with two or more names, at most 2, 2 pairs) · Zenon 0 · Isabelle 0 · LS4 3 (3 with two or more names, at most 5, 22 pairs) · renamed run: each of 36 obligations by the same route, no difference
+== Intent_proof.tla: SMT 221 (65 with two or more names, at most 5, 138 pairs) · Zenon 0 · Isabelle 0 · LS4 5 (5 with two or more names, at most 6, 70 pairs) · renamed run: each of 677 obligations by the same route, no difference
+== Labels_proof.tla: SMT 208 (24 with two or more names, at most 4, 29 pairs) · Zenon 0 · Isabelle 0 · LS4 13 (13 with two or more names, at most 11, 368 pairs) · renamed run: each of 651 obligations by the same route, no difference
+== Lease_A1_proof.tla: SMT 72 (8 with two or more names, at most 3, 12 pairs) · Zenon 1 · Isabelle 1 · LS4 5 (5 with two or more names, at most 8, 71 pairs) · renamed run: each of 200 obligations by the same route, no difference
+== Membership_proof.tla: SMT 183 (39 with two or more names, at most 6, 107 pairs) · Zenon 1 · Isabelle 0 · LS4 6 (6 with two or more names, at most 8, 84 pairs) · renamed run: each of 495 obligations by the same route, no difference
+== Mesh_proof.tla: SMT 467 (83 with two or more names, at most 5, 209 pairs) · Zenon 0 · Isabelle 0 · LS4 7 (7 with two or more names, at most 9, 146 pairs) · renamed run: each of 1470 obligations by the same route, no difference
+== NonComposition_A1_proof.tla: SMT 35 (5 with two or more names, at most 5, 23 pairs) · Zenon 0 · Isabelle 0 · LS4 3 (3 with two or more names, at most 8, 58 pairs) · renamed run: each of 96 obligations by the same route, no difference
+== NonComposition_proof.tla: SMT 20 (4 with two or more names, at most 5, 13 pairs) · Zenon 0 · Isabelle 0 · LS4 3 (3 with two or more names, at most 7, 41 pairs) · renamed run: each of 58 obligations by the same route, no difference
+== NormFoldNorms_proof.tla: SMT 226 (62 with two or more names, at most 8, 206 pairs) · Zenon 0 · Isabelle 0 · LS4 17 (17 with two or more names, at most 14, 347 pairs) · renamed run: each of 688 obligations by the same route, no difference
+== NormFold_proof.tla: SMT 441 (23 with two or more names, at most 8, 164 pairs) · Zenon 6 · Isabelle 9 · LS4 19 (19 with two or more names, at most 17, 325 pairs) · renamed run: each of 1283 obligations by the same route, no difference
+== Observers_proof.tla: SMT 23 (4 with two or more names, at most 2, 4 pairs) · Zenon 0 · Isabelle 0 · LS4 3 (3 with two or more names, at most 5, 26 pairs) · renamed run: each of 65 obligations by the same route, no difference
+== Operators_proof.tla: SMT 122 (13 with two or more names, at most 3, 15 pairs) · Zenon 2 · Isabelle 0 · LS4 15 (15 with two or more names, at most 14, 250 pairs) · renamed run: each of 354 obligations by the same route, no difference
+== Outstanding_proof.tla: SMT 481 (164 with two or more names, at most 5, 301 pairs) · Zenon 0 · Isabelle 0 · LS4 6 (6 with two or more names, at most 10, 163 pairs) · renamed run: each of 1871 obligations by the same route, no difference
+== Peer_proof.tla: SMT 89 (5 with two or more names, at most 2, 5 pairs) · Zenon 0 · Isabelle 0 · LS4 5 (5 with two or more names, at most 6, 44 pairs) · renamed run: each of 254 obligations by the same route, no difference
+== PlaneClock_proof.tla: SMT 188 (40 with two or more names, at most 5, 103 pairs) · Zenon 0 · Isabelle 0 · LS4 6 (6 with two or more names, at most 9, 87 pairs) · renamed run: each of 535 obligations by the same route, no difference
+== Planting_proof.tla: SMT 288 (56 with two or more names, at most 6, 166 pairs) · Zenon 2 · Isabelle 2 · LS4 18 (18 with two or more names, at most 14, 394 pairs) · renamed run: each of 829 obligations by the same route, no difference
+== Release_proof.tla: SMT 210 (49 with two or more names, at most 5, 101 pairs) · Zenon 0 · Isabelle 1 · LS4 10 (10 with two or more names, at most 10, 143 pairs) · renamed run: each of 613 obligations by the same route, no difference
+== RulesFloorNV_rev5_proof.tla: SMT 90 (15 with two or more names, at most 3, 27 pairs) · Zenon 6 · Isabelle 1 · LS4 7 (7 with two or more names, at most 9, 139 pairs) · renamed run: each of 262 obligations by the same route, no difference
+== RunConfinement_proof.tla: SMT 42 (6 with two or more names, at most 2, 6 pairs) · Zenon 0 · Isabelle 0 · LS4 3 (3 with two or more names, at most 7, 37 pairs) · renamed run: each of 116 obligations by the same route, no difference
+== RunCoupling_proof.tla: SMT 99 (52 with two or more names, at most 7, 246 pairs) · Zenon 0 · Isabelle 0 · LS4 6 (6 with two or more names, at most 12, 223 pairs) · renamed run: each of 469 obligations by the same route, no difference
+== RunSeats_proof.tla: SMT 52 (10 with two or more names, at most 3, 16 pairs) · Zenon 0 · Isabelle 0 · LS4 4 (4 with two or more names, at most 7, 61 pairs) · renamed run: each of 147 obligations by the same route, no difference
+== Seats_proof.tla: SMT 40 (12 with two or more names, at most 3, 14 pairs) · Zenon 2 · Isabelle 0 · LS4 3 (3 with two or more names, at most 6, 36 pairs) · renamed run: each of 110 obligations by the same route, no difference
+== ToolList_proof.tla: SMT 72 (6 with two or more names, at most 3, 8 pairs) · Zenon 0 · Isabelle 0 · LS4 6 (6 with two or more names, at most 7, 99 pairs) · renamed run: each of 215 obligations by the same route, no difference
+== Workflow_A1_proof.tla: SMT 384 (160 with two or more names, at most 7, 651 pairs) · Zenon 0 · Isabelle 1 · LS4 12 (12 with two or more names, at most 13, 269 pairs) · renamed run: each of 1169 obligations by the same route, no difference
+== Workflow_proof.tla: SMT 373 (154 with two or more names, at most 7, 624 pairs) · Zenon 0 · Isabelle 0 · LS4 11 (11 with two or more names, at most 12, 242 pairs) · renamed run: each of 1136 obligations by the same route, no difference
+
+Modules run: 39 · backend inputs: 6064, of which hold two or more names: 1615 · pairs of names within an input: 8960, so 0.0085 collisions to expect by accident · modules whose renamed run differs: 0
+
+4. Capture
+== Alone_proof.tla: 88 obligations printed normalized, of the 88 sent to a backend · no capture · SANY: parses
+== Anchor_proof.tla: 17 obligations printed normalized, of the 17 sent to a backend · no capture · SANY: parses
+== BreakGlass_A1_proof.tla: 19 obligations printed normalized, of the 19 sent to a backend · no capture · SANY: parses
+== BreakGlass_proof.tla: 15 obligations printed normalized, of the 15 sent to a backend · no capture · SANY: parses
+== Confinement_A1_proof.tla: 164 obligations printed normalized, of the 164 sent to a backend · no capture · SANY: parses
+== Confinement_proof.tla: 164 obligations printed normalized, of the 164 sent to a backend · no capture · SANY: parses
+== Correlator_proof.tla: 169 obligations printed normalized, of the 169 sent to a backend · no capture · SANY: parses
+== Coupling_live_proof.tla: 14 obligations printed normalized, of the 14 sent to a backend · no capture · SANY: parses
+== Coupling_proof.tla: 71 obligations printed normalized, of the 71 sent to a backend · no capture · SANY: parses
+== DualCoupling_proof.tla: 131 obligations printed normalized, of the 131 sent to a backend · no capture · SANY: parses
+== Emergency_live_proof.tla: 60 obligations printed normalized, of the 60 sent to a backend · no capture · SANY: parses
+== Emergency_proof.tla: 132 obligations printed normalized, of the 132 sent to a backend · no capture · SANY: parses
+== Federation_proof.tla: 267 obligations printed normalized, of the 267 sent to a backend · no capture · SANY: parses
+== FloorComposition_proof.tla: 67 obligations printed normalized, of the 67 sent to a backend · no capture · SANY: parses
+== FloorRouting_proof.tla: 15 obligations printed normalized, of the 15 sent to a backend · no capture · SANY: parses
+== Intent_proof.tla: 226 obligations printed normalized, of the 226 sent to a backend · no capture · SANY: parses
+== Labels_proof.tla: 221 obligations printed normalized, of the 221 sent to a backend · no capture · SANY: parses
+== Lease_A1_proof.tla: 77 obligations printed normalized, of the 77 sent to a backend · no capture · SANY: parses
+== Membership_proof.tla: 189 obligations printed normalized, of the 189 sent to a backend · no capture · SANY: parses
+== Mesh_proof.tla: 474 obligations printed normalized, of the 474 sent to a backend · no capture · SANY: parses
+== NonComposition_A1_proof.tla: 38 obligations printed normalized, of the 38 sent to a backend · no capture · SANY: parses
+== NonComposition_proof.tla: 23 obligations printed normalized, of the 23 sent to a backend · no capture · SANY: parses
+== NormFoldNorms_proof.tla: 243 obligations printed normalized, of the 243 sent to a backend · no capture · SANY: parses
+== NormFold_proof.tla: 464 obligations printed normalized, of the 464 sent to a backend · no capture · SANY: parses
+== Observers_proof.tla: 26 obligations printed normalized, of the 26 sent to a backend · no capture · SANY: parses
+== Operators_proof.tla: 137 obligations printed normalized, of the 137 sent to a backend · no capture · SANY: parses
+== Outstanding_proof.tla: 487 obligations printed normalized, of the 487 sent to a backend · no capture · SANY: parses
+== Peer_proof.tla: 94 obligations printed normalized, of the 94 sent to a backend · no capture · SANY: parses
+== PlaneClock_proof.tla: 194 obligations printed normalized, of the 194 sent to a backend · no capture · SANY: parses
+== Planting_proof.tla: 306 obligations printed normalized, of the 306 sent to a backend · no capture · SANY: parses
+== Release_proof.tla: 221 obligations printed normalized, of the 221 sent to a backend · no capture · SANY: parses
+== RulesFloorNV_rev5_proof.tla: 97 obligations printed normalized, of the 97 sent to a backend · no capture · SANY: parses
+== RunConfinement_proof.tla: 45 obligations printed normalized, of the 45 sent to a backend · no capture · SANY: parses
+== RunCoupling_proof.tla: 105 obligations printed normalized, of the 105 sent to a backend · no capture · SANY: parses
+== RunSeats_proof.tla: 56 obligations printed normalized, of the 56 sent to a backend · no capture · SANY: parses
+== Seats_proof.tla: 43 obligations printed normalized, of the 43 sent to a backend · no capture · SANY: parses
+== ToolList_proof.tla: 78 obligations printed normalized, of the 78 sent to a backend · no capture · SANY: parses
+== Workflow_A1_proof.tla: 397 obligations printed normalized, of the 397 sent to a backend · no capture · SANY: parses
+== Workflow_proof.tla: 384 obligations printed normalized, of the 384 sent to a backend · no capture · SANY: parses
+
+Modules: 39 · obligations sent to a backend: 6018, printed normalized: 6018 · captures: 0 · modules SANY parses: 39 of 39
+
+5. Arms
+  Mesh.tla, line 241: 5 guards and OTHER; not shown exclusive: 1 and 2, 1 and 3, 1 and 4, 1 and 5, 2 and 3, 2 and 4, 2 and 5, 3 and 4, 3 and 5, 4 and 5
+    1: ~live
+    2: wf # "running"
+    3: tgt \notin OpenEv
+    4: acts[tgt].found
+    5: ~Unfound(acts, tgt)
+  Workflow.tla, line 179: 4 guards and OTHER; not shown exclusive: 1 and 2, 1 and 3, 1 and 4, 2 and 3, 2 and 4, 3 and 4
+    1: ~orchLive \/ epoch # r.ep
+    2: wf # "running"
+    3: consumed
+    4: ~Unfound(r.edge)
+  Workflow_A1.tla, line 203: 4 guards and OTHER; not shown exclusive: 1 and 2, 1 and 3, 1 and 4, 2 and 3, 2 and 4, 3 and 4
+    1: ~orchLive \/ epoch # r.ep
+    2: wf # "running"
+    3: consumed
+    4: ~Unfound(r.edge)
+  CASE expressions read: 49 in 25 modules, of which every two guards are exclusive: 46, and not shown so: 3
+== Mesh_proof.tla: reaches the CASE listed in Mesh · opened run: 1470 of 1470 obligations proved · no difference
+== Workflow_A1_proof.tla: reaches the CASE listed in Workflow_A1 · opened run: 1169 of 1169 obligations proved · no difference
+== Workflow_proof.tla: reaches the CASE listed in Workflow · opened run: 1136 of 1136 obligations proved · no difference
+
+Modules: 39 · reaching no CASE listed here: 36 · run over the opened copy: 3, of which differ: 0
