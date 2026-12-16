@@ -83,7 +83,7 @@ own key takes that key as its id: a record (`H2-adr-map-2026.10.05.svg#ADR-0057`
 the sources' own names, so a link stays good when a layout changes.
 
 **The pins.** Every link out opens `github.com/scottcochran/TOPAK/blob/<commit>/…` at a commit, never a branch:
-`PIN_LINKS` in [`topak/src/lib.py`](topak/src/lib.py) (`7cd68c8`, 2026.12.15, a commit of pull request #176, on main once it merges by a merge commit), or
+`PIN_LINKS` in [`topak/src/lib.py`](topak/src/lib.py) (`717d78b`, 2026.12.16, a commit of the pull request from branch `diagrams-pin-2026.12.16`, on main once it merges by a merge commit), or
 `PIN_G12` for H9, which reads its files there; the Theory of Operation at its revision's tag (`PIN_TOO_REV14`
 to `16`). Lines are found in the file at that commit with git ([`topak/src/sources.py`](topak/src/sources.py)), not in
 the tree, so a link lands on the line it was made for after the file moves on. A heading of a Markdown file is opened
@@ -658,6 +658,22 @@ of `a24267c`. Before the tag, at `b81dbac`, the family was generated again with 
 the committed bytes, `check-links.py` reported 29,320 links, all landing, and `check-heading-anchors.py` reported 94
 files, 762 headings linked and no file failing. G1, H1 and H6 as amended had not been looked at, as the release's
 message says.
+
+**Amended 2026.12.16** for 35 ledger rows (H1, H12, H13); **pin moved; not yet released.** Pull requests #110, #178, #179
+and #180, all merged on 2026.12.16, enter FL-1013 to FL-1047 in the findings ledger from five derived documents, and
+#110 adds three lines to `findings/not-entered.tsv`. `PIN_LINKS` moved from `7cd68c8` to `717d78b`, which also takes in
+pull request #181 and the paragraphs of `findings/README.md` that #179 and #180 had merged without. **Amended:** H12
+and H13, whose ledger holds 1,047 rows, the 35 new ones open and with no carrier, proposal or disposition. H12's list of
+High and Medium-High rows still owed gains FL-1020 and FL-1024, and is 25; its card for `not-entered.tsv` says that the
+file is no longer at the digest ADR-0078 cites, and the list's source column is wider, for a longer path. H1, whose
+ledger card counts 198 rows from sixteen later documents. What the two ledger diagrams expect of the new rows is
+recorded once, in `topak/src/findings.py` (`ENTRIES_1216`). The three carry a new footer, `AMENDED_1216`. **Not
+changed:** every other diagram's drawing and text. 81 changed in their links or the pin's hash alone, and H9, which
+reads at `PIN_G12`, did not change. The family is still 85 diagrams. Checked: they build with no error or warning under
+Python 3.9, and runs with `PYTHONHASHSEED` `0` and `1` give the same bytes. `check-links.py`, the copy whose sha256
+`diagrams.yml` names, reports 85 outputs and 29,340 links, all landing. `check-heading-anchors.py`, run at the pin,
+reports 94 files, 762 headings linked and no file failing. The new rows and cards of H1, H12 and H13 were looked at in
+the light theme.
 
 | Id | Diagram | What it shows |
 |---|---|---|

@@ -42,11 +42,17 @@ either record was ratified. §7 now binds the next cut. The footer carries lib.A
 
 Brought on 2026.12.15 to the pin `7cd68c8`, where the ledger holds one more row, entered after the last pass: FL-1012,
 found in a session (`SESSION_1215`), a tenth entry and the new last line of the running totals. The footer carries
-lib.AMENDED_1215B."""
+lib.AMENDED_1215B.
+
+Brought on 2026.12.16 to the pin `717d78b`, where the ledger holds 35 more rows, entered after the last pass: FL-1013 to
+FL-1047, from five derived documents, on `main` with pull requests #110, #178, #179 and #180 (`findings.ENTRIES_1216`):
+an eleventh to a fourteenth entry, and the new last line of the running totals. The first of them gives 2026.12.09 as its
+date, when its branch entered it, and stands after the row of 2026.12.15 because entries are in the order of the rows.
+The footer carries lib.AMENDED_1216."""
 import re
 
 import findings as F
-from lib import AMENDED_1215B, Canvas, STATE_1202, linked, poster_link
+from lib import AMENDED_1216, Canvas, STATE_1202, linked, poster_link
 
 ID, SLUG = "H13", "findings-ledger-moves"
 
@@ -61,12 +67,12 @@ CUT = ("SHA256SUMS-G12", "2026.11.16", "0a1bc8d")
 SEEDED = ("ee92b93", "2026.11.29", 938, "30ba0f44906dc756")
 SEED_ROWS, LATER_ROWS = 829, 109
 SEED_STATES = {"open": 805, "partly addressed": 58, "appears addressed": 51, "superseded": 7, "cannot tell": 17}
-PIN_ROWS, PIN_DIGEST = 1012, "f2ea215eb186acdf"
-PIN_STATES = {"open": 844, "partly addressed": 56, "appears addressed": 88, "superseded": 7, "cannot tell": 17}
-PIN_DISP = {"applied": 87, "declined": 25, "carried": 162, F.NONE: 738}
-PIN_COUNTED = {"applied": 87, "declined": 25, "carried": 168, F.NONE: 732}
+PIN_ROWS, PIN_DIGEST = 1047, "7182490031c86440"
+PIN_STATES = {"open": 879, "partly addressed": 56, "appears addressed": 88, "superseded": 7, "cannot tell": 17}
+PIN_DISP = {"applied": 87, "declined": 25, "carried": 162, F.NONE: 773}
+PIN_COUNTED = {"applied": 87, "declined": 25, "carried": 168, F.NONE: 767}
 STALE = 869
-SERIOUS_OWED = 23
+SERIOUS_OWED = 25
 # dispositions written before the presenter existed (ADR-0079 Context and §7 BF-1): the `disposed` cell, kind, rows
 SESSION = [('2026.11.29, the custodian\'s instruction in session: "accept all carried"', "carried", 115),
            ('2026.11.29, the custodian\'s instruction in session: "accept all declined"', "declined", 22)]
@@ -97,12 +103,16 @@ ENTRIES = [(939, 942, "2026.12.01", "by hand"),
            (1003, 1008, "2026.12.11", "from one derived document"),
            (1009, 1010, "2026.12.13", "from one derived document"),
            (1011, 1011, "2026.12.13", "from one derived document"),
-           (1012, 1012, "2026.12.15", "in a session, with no document")]
+           (1012, 1012, "2026.12.15", "in a session, with no document"),
+           (1013, 1017, "2026.12.09", "from two derived documents"),
+           (1018, 1033, "2026.12.16", "from one derived document"),
+           (1034, 1039, "2026.12.16", "from one derived document"),
+           (1040, 1047, "2026.12.16", "from one derived document")]
 ENTERED = ENTRIES[0]
-ENTERED_ALL = 74
+ENTERED_ALL = 109
 # the entries no pass has presented a ledger holding: they close the running totals, after the last pass
 AFTER_LAST_PASS = [ENTRIES[1], ENTRIES[2], ENTRIES[3], ENTRIES[4], ENTRIES[5], ENTRIES[6], ENTRIES[7], ENTRIES[8],
-                   ENTRIES[9]]
+                   ENTRIES[9], ENTRIES[10], ENTRIES[11], ENTRIES[12], ENTRIES[13]]
 # the row found in session on 2026.12.06: its source and source_id, the commit it is graded at, how it stands (kind,
 # severity, state, carrier, disposition, disposed, ref, same_as), and the README's lead for it
 IN_SESSION = ("session 2026.12.06", "line 1", "28a6b03")
@@ -367,6 +377,9 @@ def read_all():
     F.need(bool(s15) and bool(s15[0]["proposed"]), F.LEDGER, f"{F.fl(ENTRIES[9][0])} has no proposal: amend H13")
     F.need(_fold(SESSION_1215_README) in _fold(F.read(F.README)), F.README,
            f"its paragraph on {F.fl(ENTRIES[9][0])} is not the one H13 quotes: re-read it, and amend H13")
+    F.check_entries_1216(rows, "H13")
+    _expect([e["rows"] + (e["entered"],) for e in F.ENTRIES_1216], [e[:3] for e in ENTRIES[10:]],
+            "the entries of the pull requests of 2026.12.16", "H13's literals")
     stated = [r for r in batch if r["source_id"] == DAMAGE_STATED[0]]
     F.need(len(stated) == 1 and stated[0]["statement"].startswith(DAMAGE_STATED[1]), F.LEDGER,
            f"the row for {DAMAGE_STATED[0]} of {BATCH[0]} no longer states the damaged pass as H13 quotes it: "
@@ -467,7 +480,7 @@ def build():
                "ledger at two commits, the running totals and \"if it were cut at the pin\" are the diagram's own "
                "computation; no record or checkpoint makes them.",
                state=STATE_1202)
-    c.note = AMENDED_1215B
+    c.note = AMENDED_1216
     X0, X1 = c.x0, c.x1
     WW = X1 - X0
     y = c.y
@@ -533,7 +546,7 @@ def build():
             + " and " + after_dates[-1] + " came after the last pass, and no pass has presented "
             "them.",
         ]),
-        ("The pin · 2026.12.15", "teal", {}, [
+        ("The pin · 2026.12.16", "teal", {}, [
             f"**{PIN_ROWS} rows** (`{PIN_DIGEST}`): {PIN_DISP['applied']} applied, {PIN_DISP['declined']} declined, "
             f"{PIN_DISP['carried']} carried and still owed, {PIN_DISP[F.NONE]} with no disposition.",
             "**By state now**: " + " · ".join(f"{k} {v}" for k, v in PIN_STATES.items()) + ".",
@@ -604,7 +617,7 @@ def build():
                 "ledger as it reached `main`, the two instructions and each pass's result line, in the order of the "
                 "dates in `disposed` and of the passes' names, and the last has to equal the ledger at the pin. The "
                 "rows entered on 2026.12.01 are placed before the first pass that presented a ledger holding them; "
-                "the rows entered on 2026.12.02, 2026.12.06, 2026.12.08, 2026.12.09, 2026.12.11, 2026.12.13 and 2026.12.15 are placed last, since no pass "
+                "the rows entered on 2026.12.02, 2026.12.06, 2026.12.08, 2026.12.09, 2026.12.11, 2026.12.13, 2026.12.15 and 2026.12.16 are placed last, since no pass "
                 "has presented a ledger "
                 "holding them. "
                 "Entering rows is no pass and decides nothing: the bar grows by rows with no disposition. "
@@ -830,6 +843,15 @@ def build():
     for r in s15:
         erows.append([r["id"], r["statement"], f"{r['state']} at `{r['checked_at'][:7]}`",
                       r["disposition"] or "none"])
+    said = {110: "five of the eight leads of two derived documents of 2026.11.27",
+            178: "MD-1 to MD-9 and the seven items of §6 of", 179: "WV-1 to WV-6 of",
+            180: "the eight suggested entries of §7 of"}
+    for e, (a_, b_, date, how) in zip(F.ENTRIES_1216, ENTRIES[10:]):
+        erows.append({"group": f"{F.fl(a_)} to {F.fl(b_)} · {b_ - a_ + 1} rows · entered {date} · {how}",
+                      "accent": "teal"})
+        erows.append([f"{b_ - a_ + 1} rows", said[e["pr"]] + (": " if e["pr"] == 110 else " ")
+                      + ", ".join(f"`{s[2]}`" for s in e["spans"]),
+                      "every one open at " + " or ".join(f"`{s[6]}`" for s in e["spans"]), "none"])
     t3 = c.table(x3, y + 32, [("Row", 100, {"bold": True}), ("Statement, in the source's words", w3 - 480),
                               ("State", 220), ("Disposition", 160)], erows, size=S, accent="grey")
     b3 = y + 32 + t3 + 14
@@ -868,6 +890,11 @@ def build():
         f"`{SESSION_1215_CELLS[0]}`, `{SESSION_1215_CELLS[2]}` at `{SESSION_1215[2]}`, carried by ADR-0046 A4 and "
         "ADR-0045 A7, [[amber|both pending]], with a proposal by the assistant and no disposition. Also **entered, and "
         "no pass**.",
+        f"**{F.fl(ENTRIES[10][0])} to {F.fl(ENTRIES[13][1])}** came to `main` on 2026.12.16 with pull requests #110, #178, "
+        "#179 and #180: 35 rows of five documents, every one `open`, with carrier `none`, no proposal and no disposition. "
+        "Before the merges all four began at FL-1013; three were renumbered. FL-1013 to FL-1017 were entered "
+        "on their branch on 2026.12.09. MD-3 and MD-7, FL-1020 and FL-1024, are graded Medium-High, so C-3's list grows "
+        "by two. Also **entered, and no pass**.",
         f"**{F.fl(SEED_ROWS + 1)} to {F.fl(SEEDED[2])}**, the {LATER_ROWS} rows from the derived documents dated "
         f"after 2026.11.11, were entered on {SEEDED[1]}, the day of the seed, and were already in the ledger at "
         f"`{SEEDED[0]}` (" + linked(poster_link("H12", "by-source"), "H12, by source") + ").",

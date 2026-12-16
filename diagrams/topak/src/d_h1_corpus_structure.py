@@ -53,7 +53,12 @@ the ledger moved. The footer carries lib.AMENDED_1214B. Nothing else is changed.
 
 Brought on 2026.12.15 to the pin `7cd68c8`, where the ledger holds one more row, FL-1012, found in a session
 (`IN_SESSION` now names two spans, and four sessions). The card's sentence on the passes, which still called ADR-0079
-Proposed, says Accepted, as the rest of the diagram has since Batch 42. The footer carries lib.AMENDED_1215B."""
+Proposed, says Accepted, as the rest of the diagram has since Batch 42. The footer carries lib.AMENDED_1215B.
+
+Brought on 2026.12.16 to the pin `717d78b`, where the ledger holds 35 more rows, FL-1013 to FL-1047, from five more
+later derived documents (`LEDGER_PARTS`' later documents are now 198 rows of sixteen), and `findings/not-entered.tsv`
+three more lines. The pin also takes in pull request #181, which adds no top-level name. The footer carries
+lib.AMENDED_1216. Nothing else is changed."""
 import re
 
 import lib
@@ -82,17 +87,18 @@ FINDINGS_TOP = ("README.md", "ledger.tsv", "not-entered.tsv", "passes")
 PASS_FILES = ("pass.txt", "presentation.md", "selection.txt", "sheet.tsv")
 PASSES = ("2026.11.29-1", "2026.11.30-1", "2026.11.30-2", "2026.11.30-3", "2026.12.01-1", "2026.12.01-2",
           "2026.12.01-3", "2026.12.02-1", "2026.12.02-2")
-LEDGER = {"rows": 1012, "first": "FL-0001", "last": "FL-1012", "applied": 87, "declined": 25, "carried": 162,
-          "undecided": 738}
-LEDGER_PARTS = {"seed": 829, "later documents": 163, "by hand": 4, "in session": 16}     # findings/README.md: the seed; rows after it
+LEDGER = {"rows": 1047, "first": "FL-0001", "last": "FL-1047", "applied": 87, "declined": 25, "carried": 162,
+          "undecided": 773}
+LEDGER_PARTS = {"seed": 829, "later documents": 198, "by hand": 4, "in session": 16}     # findings/README.md: the seed; rows after it
 # the rows entered by hand, and their sources; every other row after the seed is from a later derived document
 BY_HAND = ("FL-0939", "FL-0942", ("derived/topak-ai-control-reading-qwen-3.8-reasoning-2026.12.01.md",
                                   "derived/topak-ai-control-reading-qwen-3.8-reasoning-agentic-2026.12.01.md"))
-LATER_SOURCES = 11     # six listed in the README's table, and one each of five later paragraphs (2026.12.02, two of 2026.12.11, two of 2026.12.13)
+LATER_SOURCES = 16     # six listed in the README's table, one each of five later paragraphs (2026.12.02, two of 2026.12.11,
+#                        two of 2026.12.13), and five of the four paragraphs of 2026.12.16 (the first names two)
 # the rows found in session, with no document (findings/README.md, "What gets a row"), and their source
 IN_SESSION = ((("FL-0984", "FL-0998"), ("FL-1012", "FL-1012")),
               ("session 2026.12.06", "session 2026.12.08", "session 2026.12.09", "session 2026.12.15"))
-NOT_ENTERED = 6                                                          # lines under the header
+NOT_ENTERED = 9                                                          # lines under the header
 # sentences drawn in quotation marks, each to be found in its file (bold marks and line breaks aside)
 QUOTES = {
     "findings/README.md": (
@@ -269,7 +275,7 @@ def build():
                ".github/workflows/checks.yml. Amended 2026.12.04 from: editor/README.md; ADR-0082 (Proposed) Status "
                "line; the tree's top level at " + lib.PIN_LINKS[:7] + ". Brought 2026.12.08, 2026.12.09, 2026.12.11, 2026.12.13 and 2026.12.15 from: findings/ledger.tsv "
                "and findings/README.md at " + lib.PIN_LINKS[:7])
-    c.note = lib.AMENDED_1215B
+    c.note = lib.AMENDED_1216
     X0, X1 = c.x0, c.x1
     W = X1 - X0
     y = c.y
@@ -802,7 +808,7 @@ def beside_the_layers(c, X0, y, W):
     """The 2026.12.02 amendment, and the `editor/` card of 2026.12.04: what the tree's top level holds that the four
     layers above do not show. Returns the row's bottom."""
     n = LEDGER
-    LATER_NAMED = {11: "eleven"}[LATER_SOURCES]
+    LATER_NAMED = {16: "sixteen"}[LATER_SOURCES]
     items = [
         (0.31, "`findings/`: the findings ledger", [
             "`findings/ledger.tsv`: \"the one list of findings made against this repository: what was found, how "
