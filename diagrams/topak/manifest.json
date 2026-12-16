@@ -2308,7 +2308,7 @@
  },
  "H12": {
   "file": "H12-findings-ledger-2026.10.05.svg",
-  "title": "The findings ledger at the pin: 1012 rows of eighteen columns in three parts. 87 applied, 25 declined, 162 carried and still owed, 738 with no disposition, each decided before the rule was ratified on 2026.12.14",
+  "title": "The findings ledger at the pin: 1047 rows of eighteen columns in three parts. 87 applied, 25 declined, 162 carried and still owed, 773 with no disposition, each decided before the rule was ratified on 2026.12.14",
   "records": [
    "ADR-0078"
   ],
@@ -2368,12 +2368,12 @@
    "statement"
   ],
   "links": 120,
-  "links_out": 46,
-  "links_ext": 222
+  "links_out": 47,
+  "links_ext": 236
  },
  "H13": {
   "file": "H13-findings-ledger-moves-2026.10.05.svg",
-  "title": "What moved in the findings ledger since it was seeded: two instructions in session and 9 passes wrote 274 dispositions, 74 rows were entered and 34 regraded, between 2026.11.29 and the pin. No checkpoint has measured the ledger yet",
+  "title": "What moved in the findings ledger since it was seeded: two instructions in session and 9 passes wrote 274 dispositions, 109 rows were entered and 34 regraded, between 2026.11.29 and the pin. No checkpoint has measured the ledger yet",
   "records": [],
   "anchors": [
    "ba7fefd",
@@ -2390,7 +2390,7 @@
   ],
   "links": 0,
   "links_out": 32,
-  "links_ext": 104
+  "links_ext": 109
  },
  "H14": {
   "file": "H14-disposition-loop-2026.10.05.svg",

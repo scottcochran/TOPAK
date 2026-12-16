@@ -311,3 +311,63 @@ def history_rows(rel, text):
         lead = m.group(1) if m else cells[2].split(". ", 1)[0] + "."
         out.append((cells[0], cells[1], lead, cells[3], cells[4]))
     return out
+
+
+# ------------------------------------------------------------------------------------------------------------------
+# The 35 rows entered with pull requests #110, #178, #179 and #180, all merged on 2026.12.16: H12 and H13 both draw
+# them, so what is expected of them is recorded once, here. Each entry: first, last, the date its rows give, how many
+# documents, and the README's words for it; then its spans, one for each document: first, last, source, the
+# identifiers, the kinds, the severities, and the commit the rows are graded at.
+_TRL = "derived/topak-technology-readiness-reading-2026.11.27.md"
+_TOGAF = "derived/topak-togaf-mapping-2026.11.27.md"
+_MEDICARE = "derived/topak-medicare-scenario-norms-hierarchy-observability-2026.12.16.md"
+_WORLD = "derived/topak-world-effects-and-pushback-reading-2026.12.16.md"
+_HUMAN = "derived/topak-human-coordination-article-reading-2026.12.16.md"
+ENTRIES_1216 = [
+    {"rows": (1013, 1017), "entered": "2026.12.09", "pr": 110,
+     "readme": "**FL-1013 to FL-1017**, entered 2026.12.09, are five of the eight leads of two derived documents of "
+               f"2026.11.27: L-1 to L-3 of `{_TRL}`, and L-3 and L-4 of `{_TOGAF}`.",
+     "spans": [(1013, 1015, _TRL, ["L-1", "L-2", "L-3"], ["finding", "question", "finding"], ["ungraded"] * 3,
+                "7165f0a"),
+               (1016, 1017, _TOGAF, ["L-3", "L-4"], ["question", "finding"], ["ungraded"] * 2, "2e07739")]},
+    {"rows": (1018, 1033), "entered": "2026.12.16", "pr": 178,
+     "readme": f"**FL-1018 to FL-1033**, entered 2026.12.16, are from `{_MEDICARE}`, which reads the OpenAI and "
+               "Medicare scenario entry of the same date against the norm records, the ranking of norms and "
+               "observability: its findings MD-1 to MD-9 and the seven items of its §6.",
+     "spans": [(1018, 1033, _MEDICARE,
+                [f"MD-{i}" for i in range(1, 10)] + [f"§6 suggested entry {i}" for i in range(1, 8)],
+                ["finding"] * 9 + ["suggested entry"] * 7,
+                ["Medium", "Medium", "Medium-High", "Medium", "Medium", "Medium", "Medium-High", "Medium", "Low"]
+                + ["ungraded"] * 7, "4effcc3")]},
+    {"rows": (1034, 1039), "entered": "2026.12.16", "pr": 179,
+     "readme": f"**FL-1034 to FL-1039**, entered 2026.12.16, are WV-1 to WV-6 of `{_WORLD}`: what reading the records, "
+               "the command-chain overlay and the norm hierarchy for the world outside the deployment found that no "
+               "record says.",
+     "spans": [(1034, 1039, _WORLD, [f"WV-{i}" for i in range(1, 7)], ["finding"] * 6, ["ungraded"] * 6, "56c8ce2")]},
+    {"rows": (1040, 1047), "entered": "2026.12.16", "pr": 180,
+     "readme": f"**FL-1040 to FL-1047**, entered 2026.12.16, are the eight suggested entries of §7 of `{_HUMAN}`, none "
+               "made: what one article on coordination among people and among agents would have the corpus state, "
+               "measure or weigh.",
+     "spans": [(1040, 1047, _HUMAN, [f"§7 suggested entry {i}" for i in range(1, 9)], ["suggested entry"] * 8,
+                ["ungraded"] * 8, "2c49ca5")]},
+]
+
+
+def check_entries_1216(rows, who):
+    """Compare ENTRIES_1216 with the ledger and findings/README.md at the pin. `who` is the diagram that asks."""
+    flat = re.sub(r"\s+", " ", read(README))
+    for e in ENTRIES_1216:
+        a, b = e["rows"]
+        name = f"{fl(a)} to {fl(b)}"
+        need(re.sub(r"\s+", " ", e["readme"]) in flat, README,
+             f"its paragraph on {name} is not the one {who} quotes: re-read it, and amend ENTRIES_1216")
+        need([i for s in e["spans"] for i in range(s[0], s[1] + 1)] == list(range(a, b + 1)), "ENTRIES_1216",
+             f"the spans of {name} do not cover it")
+        for s in e["spans"]:
+            got = [(r["source"], r["source_id"], r["kind"], r["severity"], r["entered"], r["checked_at"][:7], r["state"],
+                    r["carrier"], r["proposed"], r["disposition"], r["disposed"], r["ref"], r["same_as"])
+                   for r in span(rows, s[0], s[1])]
+            want = [(s[2], i, k, v, e["entered"], s[6], "open", "none", "", "", "", "", "")
+                    for i, k, v in zip(*s[3:6])]
+            need(got == want, LEDGER, f"{fl(s[0])} to {fl(s[1])}: the file gives {got!r} and {who} expects {want!r}. "
+                                      "Re-read the rows, and amend ENTRIES_1216")
