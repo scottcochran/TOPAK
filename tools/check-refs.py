@@ -17,6 +17,11 @@ KNOWN = {
     ("derived/topak-vs-nvidia-open-agent-safety-platform-2026.09.28.md", "2026-09-10"),  # an external release date, quoted
     ("derived/topak-contain-wrapper-design-2026.10.02.md", "mechanism/README"),  # mechanism/README.md, in a frozen file A7 cites by digest
 }
+# The 2026.12.16 scenario entry: its schema (copied from 2026.11.12) requires ISO 8601 in `date`, `at` and `verified`,
+# and its sources' URLs carry dates. The 2026.11.12 entries are the same and stand as debt.
+KNOWN |= {("derived/scenarios-2026.12.16/2026-AIA-OPENAI-MEDICARE-STATISTICS-PORTAL.md", d) for d in (
+    "2026-06-18", "2026-08-11", "2026-09-10", "2026-09-11", "2026-09-15", "2026-09-20", "2026-09-24", "2026-09-26",
+    "2026-09-29", "2026-12-16")}
 # Files exempt as a whole: they describe paths rather than cite them.
 KNOWN_FILES = {"derived/topak-repo-reorganization-proposal-2026.09.30.md", "checkpoints/README.md"}  # the proposal and the layout map name old paths on purpose
 MOVED = {"checkpoints/topak-theory-of-operation-": "narrative/", "SHA256SUMS": "manifests/", "FOLD-LOG": "process/", "FREEZE-AND": "process/",
