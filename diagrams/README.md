@@ -82,7 +82,7 @@ own key takes that key as its id: a record (`H2-adr-map-2026.10.05.svg#ADR-0057`
 the sources' own names, so a link stays good when a layout changes.
 
 **The pins.** Every link out opens `github.com/scottcochran/TOPAK/blob/<commit>/…` at a commit, never a branch:
-`PIN_LINKS` in [`topak/src/lib.py`](topak/src/lib.py) (`18dbbcb`, 2026.12.16, a commit of pull request #189, on main since its merge), or
+`PIN_LINKS` in [`topak/src/lib.py`](topak/src/lib.py) (`adba111`, 2026.12.17, on main once the pull request that carries it merges), or
 `PIN_G12` for H9, which reads its files there; the Theory of Operation at its revision's tag (`PIN_TOO_REV14`
 to `17`). Lines are found in the file at that commit with git ([`topak/src/sources.py`](topak/src/sources.py)), not in
 the tree, so a link lands on the line it was made for after the file moves on. A heading of a Markdown file is opened
@@ -740,6 +740,17 @@ with `pins.json` and `SHA256SUMS`. Checked after the release, on 2026.12.16: all
 SVG is byte for byte the tree's at the tag, `pins.json` names the tag, `PIN_LINKS` `18dbbcb` and `PIN_TOO_REV17`
 `d883a16`, and the Pages site names the tag, serves the same `pins.json` and serves 85 diagrams, each of them byte for
 byte the release's.
+
+**Amended 2026.12.17** for the fifth packaged skill (H1); **pin moved; release owed.** Pull request #195 adds
+`skills/checking-code-against-tla-specs`, and the root `README.md`'s row for `skills/`, which H1 reads, now names it.
+`PIN_LINKS` moved from `18dbbcb` to `adba111`, the commit of that row. **Amended**, one: H1 says five skills on its
+`skills/` card and in section 4, and that G13's 133 entries are the first four's. Its `_check` now compares the skills at the pin, and
+the names in that row, with a list. The footer carries the note `AMENDED_1217`. **Not changed:** every other diagram's
+drawing and text. 83 changed in their links or the pin's hash alone, and H9, which reads at `PIN_G12`, did not change.
+The family is still 85 diagrams. Checked: they build with no error or warning under Python 3.9, and runs with
+`PYTHONHASHSEED` `0` and `1` give the same bytes. `check-links.py`, the copy whose sha256 `diagrams.yml` names, reports
+85 outputs and 29,369 links, all landing. `check-heading-anchors.py`, run at the pin, reports 97 files, 799 headings
+linked and no file failing. H1 was looked at in the light theme, where it changed.
 
 | Id | Diagram | What it shows |
 |---|---|---|
