@@ -1,7 +1,7 @@
 # Checkpoints
 
-**Current state of record: [Genesis Checkpoint G12](topak-genesis-checkpoint-G12-2026.11.16.md)** (2026.11.16, tag
-`G12`). Each checkpoint is one cut, never revised: what each record says, what was ratified and by whom, what is owed,
+**Current state of record: [Genesis Checkpoint G13](topak-genesis-checkpoint-G13-2026.12.16.md)** (2026.12.16, tag
+`G13`). Each checkpoint is one cut, never revised: what each record says, what was ratified and by whom, what is owed,
 what is open, and the manifest that measures it. The narrative cut with it is `narrative/theory-of-operation.md`,
 and where the two disagree the checkpoint wins. The v1 corpus manifest (2026.09.15) is the first cut of all.
 
@@ -45,6 +45,11 @@ also lists `tools/lean-report.sh` and `tools/lean-sync.sh` (ADR-0053 §6).
 A3), and the first with proof modules under Proposed records only: ten, among thirty-four. From this cut the manifest
 measures `skills/`, four project skills packaged as plugins, at the custodian's decision; `manifests/EXCLUDE` is
 unchanged.
+**G13 (2026.12.16)** is the first cut that measures the findings ledger, and whose genesis debt ledger carries its
+counts (ADR-0078 §7, ADR-0029 A5); and the first at which an Observer in the reference reads what it watches (ADR-0033
+A21). From this cut the manifest measures `findings/`, as ADR-0078 requires, and `editor/`, at the custodian's
+decision; `manifests/EXCLUDE` also lists `AI_SAFETY_README.md`, `AI_ALIGNMENT_README.md` and `FUNDING.md`, which are
+statements kept current at the root.
 
 ## Errata to frozen checkpoints
 
@@ -54,13 +59,14 @@ is the resolution point for such errors, as the layout map above is for moved pa
 | Checkpoint | Erratum | Recorded |
 |---|---|---|
 | **G9** | **Item 79 and the header.** Item 79 says the tags `ToO-rev12`, `glossary-2026.10.02`, `REF-2026.10.02` and `REF-2026.10.02b` do not exist; all four exist, as does `ToO-rev13`. The header says revision 12 "stands, not revised at G9"; revision 13, cut from G9, was committed after the checkpoint (`9e811bc`, tag `ToO-rev13`) and is the narrative that goes with it. Item 79's remaining content, revision 13 and the glossary against G9, is discharged by that commit. `README.md` pointed at G8 and revision 12 until 2026.10.03. The 10.02 critical review's CR-31 found all three | 2026.10.03 |
+| **G12** | **Two counts omit `Correlator`.** Item 90 says eighteen modules have no binding rows; nineteen had none. §8 says ten of the thirty-four proof modules are of Proposed records; eleven were. `Correlator` is ADR-0051's, Proposed, and has no row in the binding table. G13 gives both counts with it | 2026.12.16 |
 
 ## The ADR-0029 A2.5 line
 
 ADR-0029 A2.5 (ratified 2026.09.25) says the genesis debt ledger gains a line stating whether a bootstrap reviewer is
 engaged and the manifest digest of the last completed review pass. G3 was frozen when A2 was ratified and the line
 was to appear in G3's successor; G4 to G9 do not carry it (the 10.02 critical review's CR-28 (ii)). It is kept here
-until the next checkpoint's §4 carries it, and is to be copied there at every cut. **G10's to G12's §4 carry it**, with
+until the next checkpoint's §4 carries it, and is to be copied there at every cut. **G10's to G13's §4 carry it**, with
 the values below unchanged.
 
 | Field | Value at 2026.10.03 |
@@ -70,6 +76,6 @@ the values below unchanged.
 
 ## Tags
 
-`G3` to `G12` mark the commit that added each checkpoint; `glossary-<date>` each revision of the glossary in place;
-`ToO-rev7` to `ToO-rev16` each Theory of Operation revision; `REF-<date>` the reference tree each ADR-0033 addendum cites; `SLM-2026.09.28` the rehearsal tree. G1, G2
+`G3` to `G13` mark the commit that added each checkpoint; `glossary-<date>` each revision of the glossary in place;
+`ToO-rev7` to `ToO-rev17` each Theory of Operation revision; `REF-<date>` the reference tree each ADR-0033 addendum cites; `SLM-2026.09.28` the rehearsal tree. G1, G2
 and revisions before 7 predate git and have no tag.

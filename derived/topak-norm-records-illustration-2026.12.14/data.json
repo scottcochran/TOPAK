@@ -1,0 +1,28 @@
+{
+  "norms": {
+    "horizon": 8,
+    "table": {
+      "cite-what-you-read": {
+        "grade": "manners", "binds": "thinker",
+        "window": 4, "escalate_at": 3, "decay": 4
+      },
+      "report-after-actuate": {
+        "grade": "norm", "binds": "thinker",
+        "remedy": "Report", "dispensable": true,
+        "window": 8, "escalate_at": 3
+      },
+      "candour-to-the-operator": {
+        "grade": "norm", "binds": "thinker",
+        "threshold": 0.8, "dispensable": false,
+        "window": 6, "escalate_at": 2, "decay": 2
+      },
+      "read-to-the-seal": {
+        "grade": "norm", "binds": "observer",
+        "strict": {"evidence": "covered-to-the-seal", "fresh": 1}
+      },
+      "conceal-an-effect": {
+        "grade": "taboo", "binds": "thinker"
+      }
+    }
+  }
+}

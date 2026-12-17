@@ -26,13 +26,28 @@ Amended 2026.12.14, with the family's pin, for Batch 42: ADR-0078 (at its R11) a
 (genesis). The diagram's rows, legend and sources say so. ADR-0069 is still Proposed and at R8, still names no step
 for the passes, and still calls ADR-0078 Proposed, in its header and in the kinds of its History rows R5 to R8; the
 diagram quotes those as the record writes them and says beside them that ADR-0078 has since been ratified. The footer carries lib.AMENDED_1214B. Nothing else is
-redrawn."""
+redrawn.
+
+Amended 2026.12.15, with the family's pin, for pull request #173: `spec/modules.tsv` gained two rows of tier `pr`,
+NormFold and NormFoldNorms, the modules of ADR-0086 (Proposed), and `spec/` two proof modules, so it holds 39. The row
+of the As-built table that lists the tier, the count in "The TLAPS and Lean pins, and TLC", the two dates beside them
+and the `proofs` job's count of modules say so. ADR-0069 is unchanged and still
+writes 14. The footer carries lib.AMENDED_1215. Nothing else is redrawn.
+
+Amended 2026.12.16 against G13 (lib.AMENDED_G13). What the diagram says of CI today is G13's (§2.6, §2.9, §3, §5, §7
+items 113, 114 and 117, §8): `checks`, `frozen-files`, `results` and `diagrams` pass on main, the proofs are rerun in
+the tla-kit image, `sources` has never run, and nothing is gated, since the required-checks ruleset is disabled, which
+is now read from its file. ADR-0069 is still at R8, and the diagram says where its text is behind. The comparison with
+the drawing of 2026.11.17, read at PIN_G12, is removed: the record's own digests, stated at R3, R4 and R6, are what the
+files are compared with. The sentences restated from G13 are in MUST_SAY. Corrected in passing: G12 §9 measures the CI
+scripts under tools/ and not the workflows, which `manifests/EXCLUDE` leaves out."""
 import hashlib
+import json
 import pathlib
 import re
 
 import lib
-from lib import PIN_G12, Canvas, STATE_G12, STATUS, list_at, read_at, text_width
+from lib import Canvas, STATE_G12, STATUS, list_at, read_at, text_width
 
 ID, SLUG = "B11", "build-run-pipeline"
 RECORDS = ('ADR-0069',)   # the records this diagram draws in full: a name of one opens it
@@ -63,7 +78,7 @@ INVARIANTS = ["SignedOnlyAfterTally", "CarrierCannotPromote", "RootOnlyByIntake"
               "ErasureReachesIngress", "GatedIntake", "OwnClassGates"]
 LINT_PATH = ".claude/skills/drafting-records/scripts/record_lint.py"
 
-# ---- what the diagram expects the files at the family's pin to say (amended 2026.12.02). Each is compared at build.
+# ---- what the diagram expects the files at the family's pin to say. Each is compared at build.
 ADR = "decisions/ADR-0069.md"
 # The record's History: tag and the date its State cell gives, in order. A new row is a revision to read and draw.
 HISTORY = [("—", "2026.11.12"), ("R1", "2026.11.12"), ("R2", "2026.11.12"), ("R3", "2026.11.12"),
@@ -79,14 +94,14 @@ STATUSES = {
     "ADR-0033": "Accepted (genesis)",
 }
 # The digest of each As-built file at the family's pin (read 2026.12.02 with git at lib.PIN_LINKS; checks.yml and
-# check-pins.sh read again 2026.12.04).
+# check-pins.sh read again 2026.12.04; spec/modules.tsv read again 2026.12.15).
 AT_PIN = {
     ".github/workflows/checks.yml": "0f6e0abf2326ece6", ".github/workflows/results.yml": "f8dc33e2f3e352d0",
     ".github/workflows/sources.yml": "6de6aa2ad3817489", "tools/TLA-PIN": "3413293630da647c",
     "tools/check-results.sh": "2c6e088995f96772", "tools/compare-results.py": "353afc6ccf3f4e85",
     "tools/ratchet.py": "2f4aa71a85cb3604", "tools/ci-plan.sh": "d54c1c2097276a90",
     "tools/check-sources.sh": "4a3b4ef6ba95eff7", "tools/check-pins.sh": "c56eca6a0441e48b",
-    "spec/modules.tsv": "5542400edf4aa590",
+    "spec/modules.tsv": "f5036f1eaf7c8799",
 }
 # §10.2 "As built", the paragraphs R4 and R6 add: file -> the digest the record states there, and what it says.
 R4_BUILT = [
@@ -108,30 +123,26 @@ R6_BUILT = [
 R6_AT_PIN = {"tools/findings-lint.py": "505b04dab784659b", ".github/workflows/checks.yml": "0f6e0abf2326ece6"}
 # R4's files whose digest at the pin is not the one R4 states (since 2026.12.04): file -> its digest at the pin.
 R4_AT_PIN = {"tools/check-pins.sh": "c56eca6a0441e48b"}
-# Which of the As-built table's digests (R3, at 6351039) the files did not match as B11 was drawn, at PIN_G12.
-G12_DIFFERED = ["spec/modules.tsv"]
-# spec/modules.tsv's rows of tier `pr`, and the two that joined after PIN_G12; the other tiers.
+# spec/modules.tsv's rows of tier `pr`; the other tiers.
 PR_MODULES = ["Alone", "Coupling_live", "Emergency_live", "Federation", "Intent", "Membership", "Outstanding", "Peer",
               "PlaneClock", "Release", "BreakGlass_A1", "NonComposition_A1", "RunConfinement", "Workflow", "Paxos",
-              "DualCoupling", "Planting"]
-PR_SINCE_G12 = ["DualCoupling", "Planting"]
+              "DualCoupling", "Planting", "NormFold", "NormFoldNorms"]
 OTHER_TIERS = {"manual": ["Mesh"]}
-# The workflows under .github/workflows as B11 was drawn, and the ones that are not §10.2's: what each file's own
-# header says it does. A workflow not listed here is one to read.
-WF_G12 = ["checks.yml", "frozen-files.yml", "results.yml", "sources.yml"]
+# The workflows under .github/workflows that are not §10.2's: what each file's own header says it does. A workflow not
+# listed here is one to read.
 EXTRA_WF = {
-    "frozen-files.yml": "**Not in the record.** G12 items 113 and 114 name `frozen-files` (ruleset 03's "
-                        "status check, "
-                        "on every pull request). In the tree as B11 was drawn",
+    "frozen-files.yml": "**Not in the record.** On every pull request, and again when a label changes, it refuses a "
+                        "change to what the corpus has frozen, unless the custodian lifts the freeze for that pull "
+                        "request (ToO rev 17 §7.14). Ruleset 03's file names it. Added 2026.11.16",
     "diagrams.yml": "**Not in the record, and not a gate of §10.2.** Its header: it regenerates the "
                     "diagrams from the "
-                    "tree, fails if the committed files differ, and checks that every link lands. Added after "
-                    "2026.11.17",
+                    "tree, fails if the committed files differ, and checks that every link lands. Added "
+                    "2026.11.26",
     "release.yml": "**Not in the record, and not a gate of §10.2.** Its header: on a `diagrams-v*` tag it runs the "
                    "diagrams check, writes `pins.json` and `SHA256SUMS`, and creates the release of the diagram "
-                   "family. Added after 2026.11.17",
+                   "family. Added 2026.11.26",
     "pages.yml": "**Not in the record, and not a gate of §10.2.** Its header: it publishes a release's diagrams to "
-                 "GitHub Pages; `release.yml` calls it. Added after 2026.11.17",
+                 "GitHub Pages; `release.yml` calls it. Added 2026.11.26",
     "editor.yml": "**Not in the record, and not a gate of §10.2.** Its header: it builds and tests the prototype "
                   "workflow editor (`editor/`; ADR-0082, Proposed) when a change touches it or the crate its checks "
                   "are compiled from, and \"This is not gate evidence for anything\". Added 2026.12.04",
@@ -212,8 +223,12 @@ RESULTS_JOBS = [
 # tools/TLA-KIT-PIN and tools/TLAPS-PIN: the release and the date the first names, and the prover commit the second
 # pins. While the prover is 7824dab, ADR-0077 §5 has not been carried out.
 KIT_RELEASE, KIT_PINNED, PROVER_COMMIT = "v0.4.0", "2026.11.18", "7824dab"
-N_PROOF_MODULES = 37      # spec/*_proof.tla at the pin (git ls-tree | grep -c)
+N_PROOF_MODULES = 39      # spec/*_proof.tla at the pin (git ls-tree | grep -c)
 N_PASSES = 9              # entries under findings/passes/ at the pin
+# The required-checks ruleset as the repository's copy has it: its enforcement and the contexts it names.
+RULESET = ".github/rulesets/03-main-required-checks.json"
+RULESET_SAYS = ("disabled", ["checks", "frozen-files"])
+G13 = "checkpoints/topak-genesis-checkpoint-G13-2026.12.16.md"
 # Sentences the diagram quotes or restates from the revisions after R3: each must be in the file as written (white
 # space aside). A failure means the record's text moved and the card that carries it is to be re-read.
 MUST_SAY = [
@@ -260,6 +275,19 @@ MUST_SAY = [
     ("decisions/ADR-0078.md", "⟨R8⟩ **Two more checks run in the same step of `checks`** ⟨K2⟩."),
     ("decisions/ADR-0077.md", "- The `reference`, `lean` and `floor` jobs are not changed."),
     ("decisions/ADR-0077.md", "- **Until §5, counts only.**"),
+    ("decisions/ADR-0077.md", "⟨R1⟩ **The custodian chose to move** ⟨Q1⟩"),
+    (G13, "`checks`, `frozen-files`, `results` and `diagrams` pass on `main` at `536a60f`. `sources` has never run"),
+    (G13, "On 2026.12.16, at `46330e3`, the `proofs` job ran all thirty-nine in the tla-kit image, whose prover is "
+          "`ff40755`, and each outcome was the committed one (run 49681527116)."),
+    (G13, "It is not the pinned prover, and it certifies nothing."),
+    (G13, "CI, under a newer build, refused it."),
+    (G13, "**The findings checks in CI are strict**, not ratcheted: the lint, the seed and rows checks, and the check "
+          "that every pass agrees with the ledger"),
+    (G13, "ADR-0069 still calls ADR-0078 Proposed, and its Status note is behind its own R8"),
+    (G13, "the required-checks ruleset is disabled, and most of the checks it names are reported by no workflow"),
+    (G13, "§1 to §4 and §6 are built and run in CI, which the record does not yet say."),
+    (G13, "**CI gates nothing.** No ruleset in force requires a check, and during genesis the workflows promote "
+          "nothing."),
 ]
 
 
@@ -329,18 +357,6 @@ def read_files():
         if rel not in texts:
             texts[rel] = _flat(_read(rel).decode())
         _need(_flat(phrase) in texts[rel], f"{rel} no longer says {phrase[:70]!r}")
-    # as B11 was drawn: the same files at PIN_G12, for the sentences that say what the 2026.11.17 drawing showed
-    g12 = {rel: hashlib.sha256(read_at(ROOT, PIN_G12, rel)).hexdigest()[:16] for rel in AT_PIN}
-    differed = sorted(rel for rel, want, _ in ASBUILT if g12[rel] != want)
-    differed += sorted(rel for rel, want in ASBUILT_INNER if g12[rel] != want)
-    _need(differed == G12_DIFFERED, f"at PIN_G12 the files that differed from the As-built table are {differed}")
-    g12_pr = [ln.split("\t")[0] for ln in read_at(ROOT, PIN_G12, "spec/modules.tsv").decode().splitlines()[1:]
-              if ln.strip() and ln.split("\t")[3] == "pr"]
-    d["g12_pr"] = len(g12_pr)
-    _need(g12_pr + PR_SINCE_G12 == PR_MODULES, "spec/modules.tsv's `pr` rows at PIN_G12 and PR_SINCE_G12 are not "
-          "PR_MODULES")
-    wf_g12 = [n for n in list_at(ROOT, PIN_G12, ".github/workflows") if n.endswith(".yml")]
-    _need(wf_g12 == WF_G12, f"the workflows at PIN_G12 are {wf_g12}")
     d["match"] = {rel: d["digests"][rel] == want for rel, want, _ in ASBUILT}
     d["match"].update({rel: d["digests"][rel] == want for rel, want in ASBUILT_INNER})
     tsv = _read("spec/modules.tsv").decode().splitlines()
@@ -397,6 +413,10 @@ def read_files():
     if not wfs:
         raise ValueError("B11: no workflow under .github/workflows")
     d["workflows"] = wfs
+    rs = json.loads(_read(RULESET))
+    _need((rs["enforcement"], [x["context"] for rule in rs["rules"] if rule["type"] == "required_status_checks"
+                               for x in rule["parameters"]["required_status_checks"]]) == RULESET_SAYS,
+          f"{RULESET} is no longer disabled, or names other checks")
     _need(set(wfs) == {"checks.yml", "results.yml", "sources.yml"} | set(EXTRA_WF),
           f"the workflows at the pin are {wfs}, and EXTRA_WF describes {sorted(EXTRA_WF)}")
     d["extra_wf"] = {w: _digest(f".github/workflows/{w}") for w in wfs
@@ -468,22 +488,19 @@ def build():
     F = read_files()
     c = Canvas(ID, "The Build-Run pipeline: one ordered path from intake to rollout, keyed by digest; Run's output "
                "re-enters only through intake and enables nothing; a carrier moves objects and decides nothing",
-               "ADR-0069 (**Proposed**, 2026.11.12; revised R1 to R3 the same day, R4 on 2026.11.18 as a "
-               "dependent of "
-               "ADR-0077, and R5 to R8 on 2026.11.28 and 2026.11.29 as a dependent of ADR-0078, both "
-               "Proposed; C1 to C4 "
+               "ADR-0069 (**Proposed**, 2026.11.12; revised R1 to R3 the same day, R4 on 2026.11.18 as a dependent of "
+               "ADR-0077, Proposed, and R5 to R8 on 2026.11.28 and 2026.11.29 as a dependent of ADR-0078, ratified since "
+               "in Batch 42; C1 to C4 "
                "attach) joins the steps "
                "that ADR-0024, ADR-0021, ADR-0044 and ADR-0031 decide into nine stages, each taking only the digest the "
                "stage before produced. Two stages are new: intake (§3, gated by §3a) and signing for every promoted "
                "class (§7). Authority runs one way; what Run produces returns as data through intake and enables nothing "
                "until a promotion. Git and GitHub are guidance (§10). **Nothing here is modelled or checked, no module is "
                "written, and the reference has no intake, no gate-evidence key, no signing stage and no pipeline around "
-               "its tally.** What is built is stage 4's carrier for this repository: `checks`, `results` and `sources`, "
-               "which promote nothing during genesis (§10.3). This diagram reads those files at build, at "
-               "the family's "
-               "pin, and compares them with the digests §10.2 states at R3, R4 and R6; columns headed as "
-               "the diagram's "
-               "are its own.",
+               "its tally.** What is built is stage 4's carrier for this repository: `checks` and `results`, which run on "
+               "`main`, and `sources`, which has never run. **They gate nothing and promote nothing** during genesis "
+               "(§10.3; G13 §8). This diagram reads those files at build, at the family's pin, and compares them with the "
+               "digests §10.2 states at R3, R4 and R6; columns headed as the diagram's are its own.",
                W, "ADR-0069 R8 (Proposed): provenance note, Status note, Context, §1 (its table, P-1 to P-4), §2, §3 "
                "(the manifest table, I-1 to I-5), §3a (the gate table IG-1 to IG-7), §4 (RR-1 to RR-4), §5 (LR-1 to "
                "LR-3), §6 (G-1 to G-4, the class table), §7 (S-1, S-2), §8, §9 (C-1 to C-5), §10.1 (the mapping "
@@ -491,26 +508,20 @@ def build():
                "modules, the paragraphs R4 and R6 add, the first green runs, Not yet), §10.3, §11 (the degeneracy "
                "table), §12 item by item, Options, "
                "Consequences, Open obligations, Annex A, Annex B, History; ADR-0033 §1, A6; ADR-0024 §4, A3; ADR-0045 "
-               "§6, T-0045-13; ADR-0050; mechanism/GAPS-AND-ASSUMPTIONS.md I18; G12 §9 (the CI and pin tools row), "
-               "items 113, 114; ToO rev 16 §7.14. For the amendment of 2026.12.04: .github/workflows/checks.yml "
-               "and editor.yml (their headers), tools/check-pins.sh, tools/OPA-PIN, "
-               "mechanism/scripts/check-bundle.sh; ADR-0082 R3 (Proposed) §5 V-4. "
-               "For the amendment of 2026.12.02: ADR-0077 R2 (Proposed) "
-               "Status note, "
-               "§2, §3, §5, §7, Annex A item 1; ADR-0078 R11 (Accepted, Batch 42) Status note, §8, §11, Annex A item "
-               "2; ADR-0079 "
-               "R5 (Accepted, Batch 42, 2026.12.14) §5, §8, Annex A. Read at build, at the family's pin, and compared with §10.2: "
-               ".github/workflows/checks.yml (its steps), results.yml (its jobs), sources.yml and every other *.yml "
-               "there; tools/TLA-PIN, TLA-KIT-PIN, TLAPS-PIN, check-pins.sh, check-proofs.sh, check-results.sh, "
-               "compare-results.py, check-sources.sh, ci-plan.sh, findings-lint.py, ratchet.py; "
-               "spec/modules.tsv; every "
-               "spec/*.tla (for §12's invariant names); the names under findings/passes/; the Status line of each "
-               "record given a status here. The same As-built files, spec/modules.tsv and the workflow "
-               "names are read "
-               "at PIN_G12 for what the 2026.11.17 drawing showed. The digest comparison, the step and job tables' "
-               "first columns and the columns headed as the diagram's are the diagram's own; no record makes them.",
+               "§6, T-0045-13; ADR-0050; mechanism/GAPS-AND-ASSUMPTIONS.md I18; G13 §2.6, §2.9, §3 "
+               "(the CI row and result 3), §5, §7 items 113, 114, 117, §8, §9; ToO rev 17 §7.12, §7.14; ADR-0077 R2 "
+               "(Proposed) Status note, §2, §3, §5, §7, Annex A item 1; ADR-0078 (Accepted, Batch 42) Status note, §8, "
+               "§11, Annex A item 2; ADR-0079 (Accepted, Batch 42) §5, §8, Annex A; ADR-0082 (Proposed) §5 V-4. Read at "
+               "build, at the family's pin, and compared with §10.2: .github/workflows/checks.yml (its steps), results.yml "
+               "(its jobs), sources.yml and every other *.yml there; .github/rulesets/03-main-required-checks.json; "
+               "tools/TLA-PIN, TLA-KIT-PIN, TLAPS-PIN, check-pins.sh, check-proofs.sh, check-results.sh, "
+               "compare-results.py, check-sources.sh, ci-plan.sh, findings-lint.py, ratchet.py; spec/modules.tsv; every "
+               "spec/*.tla (for §12's invariant names); the names under findings/passes/; the Status line of each record "
+               "given a status here. Also .github/rulesets/README.md, tools/OPA-PIN, mechanism/scripts/check-bundle.sh, "
+               "manifests/EXCLUDE. The digest comparison, the step and job tables' first columns and the columns headed as "
+               "the diagram's are the diagram's own; no record makes them.",
                state=STATE_G12)
-    c.note = lib.AMENDED_1214B
+    c.note = lib.AMENDED_G13
     X0, X1 = c.x0, c.x1
     WW = X1 - X0
     y = c.y
@@ -532,6 +543,7 @@ def build():
         ("Annex B's eight entries", ("Not drafted", "red", "2 3"), ""),
         ("stage 4's carrier for this repository", ("Built: checks, results, sources; promotes nothing (§10.3)",
                                                    "teal", None), ""),
+        ("the ruleset that would require its checks", ("Disabled (G13 item 114)", "red", "2 3"), ""),
         ("ADR-0077 (R4 depends on it)", "proposed", ""),
         ("ADR-0078 (R5 to R8 depend on it)", "accepted", "Batch 42"),
         ("ADR-0079 (a step of `checks`; not in the record)", "accepted", "Batch 42"),
@@ -560,8 +572,9 @@ def build():
             "**C4:** it resolves debts of ADR-0033 §1, ADR-0044 §4, ADR-0041 (the Build half) and ADR-0045 §6.",
             "**Built (R3):** stage 4's carrier for this repository, `checks` and `results`, green on pull requests "
             "into the record's branch \"and not yet on `main`\". **Nothing else is modelled, checked or built.** The "
-            "note is R3's and no later revision touched it: R8's History row says the places that say the workflows "
-            "are not on `main` \"predate ADR-0078 and are not touched\"; §10.2 below has what R4 to R8 add.",
+            "note is R3's and **behind the record's own R8** (G13 item 113): the workflows are on `main` and pass there "
+            "(G13 §3). R8's History row says such places \"predate ADR-0078 and are not touched\"; §10.2 below has what R4 "
+            "to R8 add.",
             "The reference has a promotion tally (`mechanism.rs`) and refuses a `Vote` until gate evidence is "
             "recorded (`mechanism/` I18), but **no pipeline around it, no intake, no gate-evidence key and no "
             "carrier configuration**. Pending: none. Deployment position: Archetype.",
@@ -960,7 +973,8 @@ def build():
             "with the committed results file. Until ADR-0077 §5 moves `tools/TLAPS-PIN` to that build, the rerun is "
             "under a build the results files do not name, \"so it corroborates and regenerates nothing, and this "
             "rule still governs the evidence\". After §5 the proofs are regenerated and compared as TLC's results "
-            f"are. `tools/TLAPS-PIN` at the pin still names `{PROVER_COMMIT}` (the diagram's reading, 2026.12.04).",
+            f"are. **The pin has not moved**: `tools/TLAPS-PIN` still names `{PROVER_COMMIT}`, and §5's reruns come before "
+            "it does (G13 §2.6).",
         ], "amber", {}),
         ("G-4 · A vote opens on its own class's gates, and a class with none stated does not promote (R1)", [
             "(Drafter's choice; the alternative is in Options.) ADR-0024 §4 states two checks for every class; "
@@ -1139,12 +1153,13 @@ def build():
                 "**R4:** with ADR-0077 (Proposed), `results` reruns every proof module in the tla-kit "
                 "image, under its "
                 "prover and not yet the pin's (G-3). The scan and the certified runs stay out of CI until "
-                "ADR-0077 §5. "
+                "ADR-0077 §5. **It runs**: on 2026.12.16 the job ran all thirty-nine modules, each with the committed "
+                "outcome (G13 §2.9). "
                 "The R4 and R5 entries in the table are the record's, marked ⟨R4⟩ and ⟨R5⟩ there; each takes force "
                 "only with the record it depends on.",
                 14, "muted") + 36
 
-    # ---- as built, compared with this worktree
+    # ---- as built, compared with the files at the pin
     built_t = ("§10.2 · \"As built\" (R3), at `6351039` on the record's branch: the record's table, and what the "
                "files hold at the family's pin (the diagram's column, read at build)")
     y = band(c, X0, y, built_t, status=None)
@@ -1176,7 +1191,7 @@ def build():
          cmp("tools/ci-plan.sh", "880d7a3b83e39b5e")],
         ["`.github/workflows/sources.yml`", "`6de6aa2ad3817489`", "On demand: `tools/check-sources.sh` (`4a3b4ef6ba95eff7`)",
          cmp(".github/workflows/sources.yml", "6de6aa2ad3817489") + "; `tools/check-sources.sh` " +
-         cmp("tools/check-sources.sh", "4a3b4ef6ba95eff7") + ". G12 item 113: `sources` has never run"],
+         cmp("tools/check-sources.sh", "4a3b4ef6ba95eff7") + ". **`sources` has never run** (G13 §3, item 113)"],
         ["`tools/TLA-PIN`", "`3413293630da647c`", "The jar's pin, which `tools/check-pins.sh` (`391fb7289dbc210f`) checks",
          cmp("tools/TLA-PIN", "3413293630da647c") + f"; it pins `{F['tla_pin'][0]}` `{F['tla_pin'][1]}`; "
          "`tools/check-pins.sh` " + cmp("tools/check-pins.sh", "391fb7289dbc210f")],
@@ -1185,8 +1200,7 @@ def build():
          cmp("tools/check-results.sh", "2c6e088995f96772") + "; " + cmp("tools/compare-results.py", "353afc6ccf3f4e85") +
          "; `spec/modules.tsv` " + cmp("spec/modules.tsv", "011c990f416d8fe3") +
          f", listing **{len(pr_mods)} modules of tier `pr`** ({', '.join('`' + m + '`' for m in pr_mods)}); {other_s}"
-         f". As drawn on 2026.11.17 it listed {F['g12_pr']} of tier `pr` and already differed; "
-         + " and ".join(f"`{m}`" for m in PR_SINCE_G12) + " joined since"],
+         ". The record counts 14; the modules added since are checked in the same job"],
         ["`tools/ratchet.py`", "`2f4aa71a85cb3604`", "Runs a ratcheted check on the base and on the change (below)",
          cmp("tools/ratchet.py", "2f4aa71a85cb3604")],
     ]
@@ -1195,14 +1209,13 @@ def build():
                                f"present, `{dgs}` (the diagram's row)"], "accent": "grey"})
     pin7 = lib.PIN_LINKS[:7]
     y += c.table(X0, y, [("File (the record)", 520), ("Digest (the record)", 330), ("What it does (the record)", 820),
-                         (f"At the family's pin, `{pin7}`, 2026.12.04 (the diagram's column)", WW - 1670)], rows,
+                         (f"At the family's pin, `{pin7}`, after G13 (the diagram's column)", WW - 1670)], rows,
                  size=13.5) + 14
-    n_g12 = len(ASBUILT) + len(ASBUILT_INNER) - len(G12_DIFFERED)
-    y += c.para(X0, y, WW, f"**As B11 was drawn, 2026.11.17 (read at PIN_G12):** {n_g12} of the "
-                f"{len(ASBUILT) + len(ASBUILT_INNER)} digests this table states matched their files, every one but "
-                + ", ".join(f"`{m}`" for m in G12_DIFFERED) + "; `.github/workflows/` held "
-                + ", ".join(f"`{w}`" for w in WF_G12) + ". The column above is the reading at the pin, and where it "
-                "says differs, the file moved after 2026.11.17.", 14, "muted") + 24
+    n_ok = sum(F["match"].values())
+    y += c.para(X0, y, WW, f"**Of the {len(F['match'])} digests this table states, {n_ok} match their files at the pin.** "
+                "Where the column says differs, the file moved after R3 (2026.11.12). G13 measures the scripts under "
+                "`tools/` and `spec/modules.tsv`; it does not measure `.github/` (`manifests/EXCLUDE`), so these workflows' "
+                "digests are the record's and the diagram's only.", 14, "muted") + 24
 
     # ---- what R4 and R6 add to "As built", compared the same way
     y = band(c, X0, y, "§10.2 · \"As built\", the paragraphs R4 and R6 add: files the record gives by digest on two "
@@ -1215,12 +1228,12 @@ def build():
             tail = (f"; it names release `{KIT_RELEASE}`, image `sha256:{F['kit_image']}…`, pinned {KIT_PINNED}; its "
                     "`jar_sha256` is `tools/TLA-PIN`'s (checked at build)")
         if rel in R4_AT_PIN:
-            tail = (f", `{R4_AT_PIN[rel]}`, a digest no record states: since 2026.12.04 the script also checks "
+            tail = (", a digest no record states: since 2026.12.04 the script also checks "
                     "`tools/OPA-PIN`")
         later.append([f"`{rel}`", f"`{want}`", f"**R4**, on ADR-0077's branch, `adr-0077-r2`: {what}",
                       cmp(rel, want) + tail])
     for rel, want, what in R6_BUILT:
-        tail = ("; `505b04dab784659b` is the digest ADR-0078 §11 gives at its R8, for the lint with L-6 to L-9"
+        tail = (", the digest ADR-0078 §11 gives at its R8, for the lint with L-6 to L-9"
                 if rel == "tools/findings-lint.py" else
                 ", a digest no record states: the step now runs the seed and rows checks too, a second step "
                 "follows it, and since 2026.12.04 the bundle step precedes it (the step table below)")
@@ -1228,19 +1241,20 @@ def build():
                       cmp(rel, want) + tail])
     y += c.table(X0, y, [("File (the record)", 520), ("Digest (the record)", 330),
                          ("Where the record has it, and what it says", 1100),
-                         (f"At the family's pin, `{pin7}`, 2026.12.04 (the diagram's column)", WW - 1950)], later,
+                         (f"At the family's pin, `{pin7}`, after G13 (the diagram's column)", WW - 1950)], later,
                  size=13.5) + 14
     y += c.para(X0, y, WW, "**The record, R4:** \"The files this table names at `6351039` are those digests' "
                 "predecessors.\" **R6:** the assistant ran the lint's self-test and the lint on the custodian's "
                 "machine on 2026.11.29: \"the self-test refuses nineteen changes and passes five\", and the lint "
                 "reports no failure on the ledger's 829 rows (R7; 872 is struck). \"Neither run is CI's.\" **R8** "
-                "(Not yet, below): both are on `main` since `ee92b93`, and the step has run there. The record says "
-                "of R4's files only that they were not run on GitHub; the diagram reads no run of them.",
+                "(Not yet, below): both are on `main` since `ee92b93`, and the step has run there. "
+                "**The record still says R4's files have not run on GitHub, and they have**: the TLC and proof jobs run in "
+                "the pinned image on a pull request that touches them (G13 items 113, 117).",
                 14, "muted") + 24
 
     # ---- the steps and the jobs, read from the two workflow files
     y = band(c, X0, y, "What `checks` and `results` run at the pin: the steps and jobs of the two files (the "
-                       "diagram's reading, 2026.12.04), and where ADR-0069 has each", status=None)
+                       "diagram's reading), and where ADR-0069 has each", status=None)
     kind_s = {"strict": "[[teal|strict]]", "ratcheted": "ratcheted (`tools/ratchet.py`)", "—": "—"}
     step_rows = []
     for name, runs, kind, where in CHECKS_STEPS:
@@ -1262,11 +1276,12 @@ def build():
         job_rows.append({"cells": row, "accent": "amber"} if job in ("image", "proofs") else row)
     y += c.table(X0, y, [("Job of `results` (the file, in its order)", 420), ("What it does (the file)", 1560),
                          ("Where ADR-0069 has it", WW - 1980)], job_rows, size=13.5) + 14
-    y += c.para(X0, y, WW, "**Amber rows are new since B11 was drawn.** Each is a carrier's check: it refuses and "
+    y += c.para(X0, y, WW, "**Amber rows came after R3, the revision that says what is built.** Each is a carrier's check: it refuses and "
                 "never admits (§9 C-2), and promotes nothing (§10.3). ADR-0077 and ADR-0082 are Proposed, and ADR-0078 and ADR-0079 are Accepted (Batch 42, 2026.12.14); "
                 "that a step is in the file says the carrier runs it, not that the record it serves is in force. "
-                "\"Rerun\" and \"compared\" are said of what the jobs do; nothing here is proved or checked by the "
-                "diagram, which reads the two files and no run.", 14, "muted") + 24
+                "**On 2026.12.16, at `46330e3`, the `proofs` job ran all thirty-nine proof modules, and each outcome was the "
+                "committed one** (run 49681527116): that corroborates the results, under a prover that is not the pinned "
+                "one, and certifies nothing (G13 §2.9). The diagram reads the two files and no run.", 14, "muted") + 24
     wf_s = ", ".join(f"`{w}`" for w in F["workflows"])
     y += row_cards(c, X0, y, WW, 26, [
         ("Two kinds of check", [
@@ -1279,6 +1294,8 @@ def build():
             "**R5: with ADR-0078 (Proposed then; Accepted since Batch 42) the findings lint is a strict check**, strict from its first run, "
             "because the ledger it reads starts with no finding of the lint's against it (ADR-0078 §8). It is not "
             "ratcheted, and the ratchet is unchanged.",
+            "**At G13 (§5) every findings check is strict**: the lint, the seed and rows checks, and the check that every "
+            "pass agrees with the ledger. So is the tracked bundle against what the pinned OPA compiles.",
             "Consequences (R3): **a ratchet tolerates what stands.** Findings that predate CI pass every run until "
             "someone fixes them.",
         ], "grey", {}),
@@ -1289,9 +1306,10 @@ def build():
             "**TLC: 14 modules on every pull request that touches them, and Mesh on demand** (about 70 minutes). "
             "Five are not listed because their rows files are not tracked: Correlator, Emergency, Labels, Operators, "
             "ToolList; `tools/check-results.sh` gives each exclusion and its reason.",
-            f"**The diagram's reading of `spec/modules.tsv` at the pin, 2026.12.04: {len(pr_mods)} of tier `pr`** "
-            f"(the first table of this band lists them); {F['g12_pr']} as drawn on 2026.11.17. Where that is not 14, "
-            "the file has moved since the record's digest.",
+            f"**`spec/modules.tsv` at the pin has {len(pr_mods)} of tier `pr`** (the diagram's reading; the first table of "
+            "this band lists them): the file has moved since the record's digest.",
+            "**The prover's pin is still `7824dab`, with three known unsound cases** (G13 §2.6). The custodian has "
+            "answered that it moves to `ff40755`, the image's build, after ADR-0077 §5's reruns.",
         ], "grey", {}),
         ("Every tool is pinned", [
             "Actions by commit SHA (the repository requires it), cvc5 1.4.0 and elan's installer by digest, Lean by "
@@ -1308,17 +1326,19 @@ def build():
             "These are the carrier's runs: **checked** is said of the gates and TLC's rows they reran, never of the "
             "pipeline, which has no module.",
         ], "teal", {}),
-        ("Not yet (R3, R5 to R8), and what the files and G12 say", [
+        ("Not yet (R3, R5 to R8), and where it stands at G13", [
             "**The record (R3, 2026.11.13):** the workflows are not on `main`, so a push to `main` runs nothing, and "
             "`sources` cannot be dispatched; the record lint is called at its skill's path and has not moved to "
-            "`tools/`.",
-            "**The record (R5 to R8):** the findings lint, and the ledger it reads (ADR-0078 §11). R5's \"Neither "
-            "is written\" and R6's \"neither is on `main`\" are struck. **R8 (2026.11.29): \"Both are on `main` "
-            "since `ee92b93`, and the step has run there\".**",
-            "**G12 (2026.11.16), §9 and item 113:** the CI and pin tools are measured in the corpus at the cut; "
-            "\"`checks` and `frozen-files` pass on `main`; `sources` has never run\". Item 114: the required-checks "
-            "ruleset (03) is disabled.",
-            f"**At the pin, 2026.12.04 (the diagram's):** `.github/workflows/` holds {wf_s}; the record lint is "
+            "`tools/`. **R8 (2026.11.29)**, of the findings lint and the ledger it reads: \"Both are on `main` since "
+            "`ee92b93`, and the step has run there\".",
+            "**G13 (§3, items 113, 114, §8):** `checks`, `frozen-files`, `results` and `diagrams` pass on `main` at "
+            "`536a60f`; `sources` has never run. **CI gates nothing**: the required-checks ruleset (03) is disabled, and "
+            "most of the checks GitHub's copy of it names are reported by no workflow. The repository's copy, not "
+            "imported, names `checks` and `frozen-files`.",
+            "**What the carrier found** (G13 §3, result 3): a lemma of `NormFold_proof` that proved and certified under "
+            "the pinned prover was refused under the image's newer one. It rested on the prover's third unsound case, and "
+            "is corrected (ADR-0086 R4, Proposed).",
+            f"**At the pin (the diagram's reading):** `.github/workflows/` holds {wf_s}; the record lint is "
             f"{lint_s}.",
         ], "amber", {}),
     ], size=13.5) + 24
@@ -1364,7 +1384,7 @@ def build():
     mis_s = ("; every digest the As-built table states inside its cells matches too" if not mis else
              "; of the digests it states inside its cells, differs: " + ", ".join(f"`{m}`" for m in mis))
     y += c.table(X0, y, [("Condition (the record)", 1250), ("The record marks it", 560),
-                         ("The files at the family's pin, 2026.12.04 (the diagram's column)", WW - 1810)], [
+                         ("The files at the family's pin, after G13 (the diagram's column)", WW - 1810)], [
         ["**A module states the path and the return, and its mutations break them**, by ADR-0046's method. At "
          "least: `SignedOnlyAfterTally` (`M_SIGNEARLY`); `CarrierCannotPromote`, a havoc carrier that can merge, "
          "approve, drop and reorder causes no signature without a promotion entry (`M_MERGEISPROMOTION`); "
@@ -1399,10 +1419,9 @@ def build():
          f"the As-built table match the digest R3 states{mis_s}. Every digest R4 states matches its file but one, "
          "`.github/workflows/results.yml` and `tools/ci-plan.sh` among those that match; `tools/check-pins.sh` moved "
          "past R4's on 2026.12.04; "
-         "`.github/workflows/checks.yml` and `tools/findings-lint.py` have moved past R6's. G12 §9 measures the "
-         "workflows in the corpus at the cut (2026.11.16) and item 113 "
-         "says `checks` and `frozen-files` pass on `main` and `sources` has never run: **the \"not on `main`\" half "
-         "is overtaken, by G12 and by R8 for the lint; the `sources` half stands** in the record at R8"],
+         "`.github/workflows/checks.yml` and `tools/findings-lint.py` have moved past R6's. G13 §3 says `checks` and "
+         "`results` pass on `main` at `536a60f` and `sources` has never run: **the \"not on `main`\" half is overtaken, "
+         "the findings rules' half too, and the `sources` half stands**"],
         ["**The dependent entries in Annex B are drafted**, and the pins of the records they touch are moved", NM,
          "Not read by the diagram"],
         ["**ADR-0035 carries the return from Run** (Annex B, item 7)", NM, "Not read by the diagram"],
@@ -1503,7 +1522,8 @@ def build():
             "ADR-0044's bundle-key row is still undeclared.",
             "**Annex B's entries**, drafted, with re-pins.",
             "**The module of §12**, and the reference's intake, extraction tool, `tally` check and signing stage.",
-            "**Of the workflows, built (R3), what remains:** the workflows on `main`, and `sources` run once; rows "
+            "**Of the workflows, built (R3), what remains:** the workflows on `main` (they are there since; G13 §3), and "
+            "`sources` run once; rows "
             "files for Correlator, Emergency, Labels, Operators and ToolList, so `spec/modules.tsv` can list them; "
             "the record lint moved to `tools/`; R5: the findings lint in `checks`, with ADR-0078; the `contain` "
             "tests' guest lookup made independent of cargo's "
@@ -1672,8 +1692,8 @@ def build():
     # ---------------------------------------------------------------- History
     _need(len(HISTORY) == 9, "the History band draws nine rows")
     y = band(c, X0, y, "History: nine rows, every one drafted by the assistant and not reviewed: four on 2026.11.12, "
-                       "then R4 (2026.11.18) and R5 to R8 (2026.11.28, 2026.11.29), each dependent on a Proposed "
-                       "record", status=None)
+                       "then R4 (2026.11.18) and R5 to R8 (2026.11.28, 2026.11.29), each dependent on a record "
+                       "Proposed then", status=None)
     y += c.table(X0, y, [("Tag", 80, {"bold": True}), ("Kind", 220), ("Change", 2000), ("Source", 620),
                          ("State", WW - 2920)], [
         ["—", "—", "Initial draft. Build and Run are one ordered path, keyed by digest: intake, round, author, submit "

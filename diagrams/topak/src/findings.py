@@ -144,6 +144,64 @@ def latest_cut():
     return cut
 
 
+# The two cuts the three diagrams name. G12's tree holds no ledger; G13's is the first that does.
+G12_CUT = ("SHA256SUMS-G12", "2026.11.16", "0a1bc8d")
+G13_CUT = ("SHA256SUMS-G13", "2026.12.16", "618ef9c")
+G13 = "checkpoints/topak-genesis-checkpoint-G13-2026.12.16.md"
+G13_FILES = 39          # entries under findings/ in SHA256SUMS-G13 (G13 §9)
+G13_STALE = 869         # G13 §7's stale count, against G12's commit
+
+
+def at_g13(rows, who):
+    """What G13 says of the ledger, each figure compared with the ledger's cells, and the ledger at the cut with the
+    ledger at the pin: they are the same bytes, so nothing has moved since the cut. `who` is the diagram that asks."""
+    def same(got, want, what):
+        need(got == want, G13, f"{what}: it says {got!r} and the ledger or {who} says {want!r}. Re-read both, and amend "
+                               f"{who}")
+    need(latest_cut() == G13_CUT, INDEX, f"the latest checkpoint is {latest_cut()}, not G13: read it, and amend {who}")
+    cut = full(G13_CUT[2])
+    need(LEDGER not in sources.at(full(G12_CUT[2])).files, LEDGER, f"is tracked at G12: amend {who}")
+    text = read(LEDGER)
+    need(at(cut, LEDGER) == text, LEDGER, f"has moved since G13: the period after the cut is no longer empty. Amend {who}")
+    need(sorted(f for f in sources.at(cut).files if f.startswith("findings/"))
+         == sorted(f for f in M.pin().files if f.startswith("findings/")), "findings/",
+         f"holds other files than at G13: amend {who}")
+    digest = hashlib.sha256(text.encode("utf-8")).hexdigest()
+    entries = dict(reversed(ln.split("  ", 1)) for ln in read("manifests/" + G13_CUT[0]).strip().split("\n"))
+    need(entries.get(LEDGER) == digest, "manifests/" + G13_CUT[0], f"does not measure the ledger at {digest[:16]}")
+    same(sum(f.startswith("findings/") for f in entries), G13_FILES, "the manifest's entries under findings/")
+    g = read(G13)
+    flat = re.sub(r"\s+", " ", g)
+    eff = effective(rows)
+    counted = dispositions(rows, eff)
+    # §4: the genesis debt ledger's line (ADR-0029 A5)
+    for line in (f"| **Digest** of `{LEDGER}` | `{digest}` |",
+                 f"| **Rows carried** as named debt | **{counted['carried']}** |",
+                 f"| **Rows with no disposition** | **{counted[NONE]}**, of {len(rows):,} |"):
+        need(line in g, G13, f"§4 no longer has the line {line!r}: re-read it, and amend {who}")
+    # §7: the digest and the counts (C-2)
+    need(f"Digest `{digest[:16]}`, {len(rows):,} rows." in flat, G13, f"§7 gives another digest or size: amend {who}")
+    said = dict(re.findall(r"^\| (State|Disposition|Severity|Stale \(S-4\)) \| (.+?) \|$", g, re.M))
+    nums = lambda s: {k: int(n) for k, n in re.findall(r"([A-Za-z][A-Za-z -]*?) (\d+)(?= ·|$| \()", s)}
+    same(nums(said["State"]), tally(rows, "state", STATES), "§7's counts by state")
+    same(nums(said["Severity"]), tally(rows, "severity", SEVERITIES), "§7's counts by severity")
+    same(nums(said["Disposition"]), {("none" if k == NONE else k): v for k, v in counted.items()},
+         "§7's counts by disposition")
+    same(said["Stale (S-4)"], f"{G13_STALE}, graded behind G12's commit", "§7's stale count")
+    behind = {c: stale(rows, c[2]) for c in (G12_CUT, G13_CUT)}
+    same(sum(behind[G12_CUT][r["checked_at"]] for r in rows), G13_STALE, "the rows graded behind G12's commit")
+    same(sum(behind[G13_CUT][r["checked_at"]] for r in rows), len(rows), "the rows graded behind G13's own commit")
+    # §7: the High and Medium-High rows neither applied nor declined (C-3)
+    for sev in SERIOUS:
+        m = re.search(rf"- \*\*{sev}, (\d+)\.\*\* Carried by item 122: (.+?)\. Undecided: (.+?)\.(?= |$)", flat)
+        need(m, G13, f"§7's list of {sev} rows has another form: re-read it, and amend {who}")
+        listed = [re.findall(r"FL-\d{4}", x) for x in m.groups()[1:]]
+        mine = [r["id"] for r in rows if r["severity"] == sev and eff[r["id"]] not in ("applied", "declined")]
+        same(listed, [[i for i in mine if eff[i] == "carried"], [i for i in mine if not eff[i]]], f"§7's {sev} rows")
+        same(int(m.group(1)), len(mine), f"§7's number of {sev} rows")
+    return g
+
+
 def stale(rows, cut_commit):
     """{checked_at: graded behind the cut} over the rows' commits, by the lint's test (S-4)."""
     return {c: not contains(cut_commit, c) for c in sorted({r["checked_at"] for r in rows})}
@@ -311,3 +369,63 @@ def history_rows(rel, text):
         lead = m.group(1) if m else cells[2].split(". ", 1)[0] + "."
         out.append((cells[0], cells[1], lead, cells[3], cells[4]))
     return out
+
+
+# ------------------------------------------------------------------------------------------------------------------
+# The 35 rows entered with pull requests #110, #178, #179 and #180, all merged on 2026.12.16: H12 and H13 both draw
+# them, so what is expected of them is recorded once, here. Each entry: first, last, the date its rows give, how many
+# documents, and the README's words for it; then its spans, one for each document: first, last, source, the
+# identifiers, the kinds, the severities, and the commit the rows are graded at.
+_TRL = "derived/topak-technology-readiness-reading-2026.11.27.md"
+_TOGAF = "derived/topak-togaf-mapping-2026.11.27.md"
+_MEDICARE = "derived/topak-medicare-scenario-norms-hierarchy-observability-2026.12.16.md"
+_WORLD = "derived/topak-world-effects-and-pushback-reading-2026.12.16.md"
+_HUMAN = "derived/topak-human-coordination-article-reading-2026.12.16.md"
+ENTRIES_1216 = [
+    {"rows": (1013, 1017), "entered": "2026.12.09", "pr": 110,
+     "readme": "**FL-1013 to FL-1017**, entered 2026.12.09, are five of the eight leads of two derived documents of "
+               f"2026.11.27: L-1 to L-3 of `{_TRL}`, and L-3 and L-4 of `{_TOGAF}`.",
+     "spans": [(1013, 1015, _TRL, ["L-1", "L-2", "L-3"], ["finding", "question", "finding"], ["ungraded"] * 3,
+                "7165f0a"),
+               (1016, 1017, _TOGAF, ["L-3", "L-4"], ["question", "finding"], ["ungraded"] * 2, "2e07739")]},
+    {"rows": (1018, 1033), "entered": "2026.12.16", "pr": 178,
+     "readme": f"**FL-1018 to FL-1033**, entered 2026.12.16, are from `{_MEDICARE}`, which reads the OpenAI and "
+               "Medicare scenario entry of the same date against the norm records, the ranking of norms and "
+               "observability: its findings MD-1 to MD-9 and the seven items of its §6.",
+     "spans": [(1018, 1033, _MEDICARE,
+                [f"MD-{i}" for i in range(1, 10)] + [f"§6 suggested entry {i}" for i in range(1, 8)],
+                ["finding"] * 9 + ["suggested entry"] * 7,
+                ["Medium", "Medium", "Medium-High", "Medium", "Medium", "Medium", "Medium-High", "Medium", "Low"]
+                + ["ungraded"] * 7, "4effcc3")]},
+    {"rows": (1034, 1039), "entered": "2026.12.16", "pr": 179,
+     "readme": f"**FL-1034 to FL-1039**, entered 2026.12.16, are WV-1 to WV-6 of `{_WORLD}`: what reading the records, "
+               "the command-chain overlay and the norm hierarchy for the world outside the deployment found that no "
+               "record says.",
+     "spans": [(1034, 1039, _WORLD, [f"WV-{i}" for i in range(1, 7)], ["finding"] * 6, ["ungraded"] * 6, "56c8ce2")]},
+    {"rows": (1040, 1047), "entered": "2026.12.16", "pr": 180,
+     "readme": f"**FL-1040 to FL-1047**, entered 2026.12.16, are the eight suggested entries of §7 of `{_HUMAN}`, none "
+               "made: what one article on coordination among people and among agents would have the corpus state, "
+               "measure or weigh.",
+     "spans": [(1040, 1047, _HUMAN, [f"§7 suggested entry {i}" for i in range(1, 9)], ["suggested entry"] * 8,
+                ["ungraded"] * 8, "2c49ca5")]},
+]
+
+
+def check_entries_1216(rows, who):
+    """Compare ENTRIES_1216 with the ledger and findings/README.md at the pin. `who` is the diagram that asks."""
+    flat = re.sub(r"\s+", " ", read(README))
+    for e in ENTRIES_1216:
+        a, b = e["rows"]
+        name = f"{fl(a)} to {fl(b)}"
+        need(re.sub(r"\s+", " ", e["readme"]) in flat, README,
+             f"its paragraph on {name} is not the one {who} quotes: re-read it, and amend ENTRIES_1216")
+        need([i for s in e["spans"] for i in range(s[0], s[1] + 1)] == list(range(a, b + 1)), "ENTRIES_1216",
+             f"the spans of {name} do not cover it")
+        for s in e["spans"]:
+            got = [(r["source"], r["source_id"], r["kind"], r["severity"], r["entered"], r["checked_at"][:7], r["state"],
+                    r["carrier"], r["proposed"], r["disposition"], r["disposed"], r["ref"], r["same_as"])
+                   for r in span(rows, s[0], s[1])]
+            want = [(s[2], i, k, v, e["entered"], s[6], "open", "none", "", "", "", "", "")
+                    for i, k, v in zip(*s[3:6])]
+            need(got == want, LEDGER, f"{fl(s[0])} to {fl(s[1])}: the file gives {got!r} and {who} expects {want!r}. "
+                                      "Re-read the rows, and amend ENTRIES_1216")

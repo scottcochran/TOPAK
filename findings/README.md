@@ -238,3 +238,40 @@ commit that added the document, and by no second reader. Its `evidence` names th
 document's annex also bears on FL-1010: with the pinned OPA binary and no capabilities file a rule that reads the
 clock compiles, and with one it does not. FL-1010 is not regraded. The assistant entered the row with the document,
 unasked.
+
+**FL-1012**, entered 2026.12.15, was found in a session, so the row is its statement: the pinned prover has a third
+unsound case, a `CASE` with two true guards, which no record in force names. The repository's `proofs` check found it
+on pull request 173, by refusing under a newer build a step the pinned build had certified. Upstream had it already.
+The row is checked at the commit before the amendment that would record it (ADR-0046 A4, pending) was drafted, and its
+proposed disposition is the assistant's. The assistant entered it at the custodian's direction.
+
+**FL-1013 to FL-1017**, entered 2026.12.09, are five of the eight leads of two derived documents of 2026.11.27:
+L-1 to L-3 of `derived/topak-technology-readiness-reading-2026.11.27.md`, and L-3 and L-4 of
+`derived/topak-togaf-mapping-2026.11.27.md`.
+
+- **`tools/findings-rows.py --rows` built them, and the assistant chose which to enter.** Each is graded as its
+  source states it, at the last commit that changed the source, and by no second reader.
+- **Two are entered as `question`** where the script gave `finding`: each asks whether the corpus should state
+  something at all, which is the custodian's to say. Each row's `note` says so.
+- **The other three leads have lines in `not-entered.tsv`.** Each says what its own document did not read or did
+  not confirm, which is a limit of the document and not a finding against the tree.
+- **The choice is the assistant's.** It was made to meet the coverage check after the two documents were written,
+  and not at the custodian's instruction.
+
+**FL-1018 to FL-1033**, entered 2026.12.16, are from `derived/topak-medicare-scenario-norms-hierarchy-observability-2026.12.16.md`, which reads the OpenAI and Medicare scenario entry of the same date against the norm records, the ranking of norms and observability: its findings MD-1 to MD-9 and the seven items of its §6. `tools/findings-rows.py --rows` built them from the document. The findings are graded as the source states them, at the commit the document was read against, and by no second reader; their `evidence` names the lines the assistant opened. The suggested entries are ungraded. The drafter of the document also wrote the scenario entry, so neither reads the other independently. The assistant entered the rows with the document, at the custodian's direction.
+
+**FL-1034 to FL-1039**, entered 2026.12.16, are WV-1 to WV-6 of
+`derived/topak-world-effects-and-pushback-reading-2026.12.16.md`: what reading the records, the command-chain overlay
+and the norm hierarchy for the world outside the deployment found that no record says. The statements are the ones
+`tools/findings-rows.py --rows` gives for the document, and each row is graded as its source states it, at the commit
+the document was read against, and by no second reader. The `evidence` of each names lines of the records. The
+assistant entered them with the document.
+
+**FL-1040 to FL-1047**, entered 2026.12.16, are the eight suggested entries of §7 of
+`derived/topak-human-coordination-article-reading-2026.12.16.md`, none made: what one article on coordination among
+people and among agents would have the corpus state, measure or weigh. `tools/findings-rows.py --rows` built them from
+the document, at the commit that added it, and no second reader has graded them. The assistant entered them with the
+document.
+
+These two paragraphs were written after their pull requests (#179 and #180) merged without them. The rows of #178,
+#179 and #180 were renumbered as the four pull requests of 2026.12.16 merged, since each had begun at FL-1013.

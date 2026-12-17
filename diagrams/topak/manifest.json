@@ -38,12 +38,12 @@
  },
  "A4": {
   "file": "A4-orientation-monotonicity-2026.10.05.svg",
-  "title": "One orientation, eighteen layers: toward more authority is consensus, toward less is local",
+  "title": "One orientation, twenty layers: toward more authority is consensus, toward less is local",
   "records": [],
   "anchors": [],
   "links": 0,
-  "links_out": 26,
-  "links_ext": 96
+  "links_out": 36,
+  "links_ext": 113
  },
  "A5": {
   "file": "A5-command-chain-overlay-2026.10.05.svg",
@@ -246,7 +246,7 @@
  },
  "B7": {
   "file": "B7-genesis-to-bootstrap-2026.10.05.svg",
-  "title": "From genesis to bootstrap: where the corpus stands at G12, with Batch 40",
+  "title": "From genesis to bootstrap: where the corpus stands at G13",
   "records": [
    "ADR-0029"
   ],
@@ -286,9 +286,9 @@
    "Promotion",
    "RulesFloor"
   ],
-  "links": 35,
-  "links_out": 42,
-  "links_ext": 229
+  "links": 31,
+  "links_out": 39,
+  "links_ext": 228
  },
  "B8": {
   "file": "B8-floor-stages-2026.10.05.svg",
@@ -468,9 +468,9 @@
    "sources",
    "tlc"
   ],
-  "links": 110,
-  "links_out": 141,
-  "links_ext": 699
+  "links": 114,
+  "links_out": 138,
+  "links_ext": 708
  },
  "C1": {
   "file": "C1-principal-seat-cell-2026.10.05.svg",
@@ -1610,9 +1610,9 @@
    "annex-a",
    "annex-b"
   ],
-  "links": 131,
-  "links_out": 63,
-  "links_ext": 423
+  "links": 132,
+  "links_out": 68,
+  "links_ext": 427
  },
  "G2": {
   "file": "G2-deployment-lattice-2026.10.05.svg",
@@ -1808,13 +1808,13 @@
    "install-tlaps.sh",
    "tlapm"
   ],
-  "links": 14,
-  "links_out": 40,
-  "links_ext": 372
+  "links": 12,
+  "links_out": 46,
+  "links_ext": 398
  },
  "H2": {
   "file": "H2-adr-map-2026.10.05.svg",
-  "title": "The decision records, ADR-0001 to ADR-0083, by area",
+  "title": "The decision records, ADR-0001 to ADR-0086, by area",
   "records": [],
   "anchors": [
    "ADR-0001",
@@ -1899,11 +1899,14 @@
    "ADR-0080",
    "ADR-0081",
    "ADR-0082",
-   "ADR-0083"
+   "ADR-0083",
+   "ADR-0084",
+   "ADR-0085",
+   "ADR-0086"
   ],
-  "links": 233,
-  "links_out": 52,
-  "links_ext": 219
+  "links": 245,
+  "links_out": 54,
+  "links_ext": 243
  },
  "H3": {
   "file": "H3-verification-map-2026.10.05.svg",
@@ -2080,8 +2083,8 @@
    "Workflow_proof"
   ],
   "links": 25,
-  "links_out": 38,
-  "links_ext": 306
+  "links_out": 43,
+  "links_ext": 314
  },
  "H7": {
   "file": "H7-lean-route-2026.10.05.svg",
@@ -2305,7 +2308,7 @@
  },
  "H12": {
   "file": "H12-findings-ledger-2026.10.05.svg",
-  "title": "The findings ledger at the pin: 1011 rows of eighteen columns in three parts. 87 applied, 25 declined, 162 carried and still owed, 737 with no disposition, each decided before the rule was ratified on 2026.12.14",
+  "title": "The findings ledger at the pin: 1047 rows of eighteen columns in three parts. 87 applied, 25 declined, 162 carried and still owed, 773 with no disposition, each decided before the rule was ratified on 2026.12.14",
   "records": [
    "ADR-0078"
   ],
@@ -2317,6 +2320,7 @@
    "ba7fefd",
    "bbda621",
    "by-source",
+   "c1d59c5",
    "c60e431",
    "carried",
    "carrier",
@@ -2363,13 +2367,13 @@
    "state",
    "statement"
   ],
-  "links": 119,
-  "links_out": 46,
-  "links_ext": 217
+  "links": 120,
+  "links_out": 43,
+  "links_ext": 250
  },
  "H13": {
   "file": "H13-findings-ledger-moves-2026.10.05.svg",
-  "title": "What moved in the findings ledger since it was seeded: two instructions in session and 9 passes wrote 274 dispositions, 73 rows were entered and 34 regraded, between 2026.11.29 and the pin. No checkpoint has measured the ledger yet",
+  "title": "What moved in the findings ledger from its seeding to Genesis Checkpoint G13: two instructions in session and 9 passes wrote 274 dispositions, 109 rows were entered and 34 regraded. G13 is the first checkpoint that measures the ledger, and nothing has moved since",
   "records": [],
   "anchors": [
    "ba7fefd",
@@ -2382,11 +2386,12 @@
    "pass-2026.12.01-3",
    "pass-2026.12.02-1",
    "pass-2026.12.02-2",
-   "passes"
+   "passes",
+   "section-7"
   ],
   "links": 0,
-  "links_out": 32,
-  "links_ext": 95
+  "links_out": 29,
+  "links_ext": 127
  },
  "H14": {
   "file": "H14-disposition-loop-2026.10.05.svg",
@@ -2406,8 +2411,8 @@
    "who-may"
   ],
   "links": 10,
-  "links_out": 39,
-  "links_ext": 119
+  "links_out": 33,
+  "links_ext": 123
  },
  "I1": {
   "file": "I1-seats-2026.10.05.svg",
@@ -3825,7 +3830,7 @@
   ],
   "links": 139,
   "links_out": 62,
-  "links_ext": 220,
+  "links_ext": 222,
   "module": [
    "spec/Emergency_live.tla",
    "spec/Emergency_live_proof.tla"

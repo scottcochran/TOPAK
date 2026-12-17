@@ -1,0 +1,69 @@
+Results of the fold in this directory, against the corrected module.
+2026.12.15 · derived/topak-norm-fold-2026.12.14/ · run by the assistant in the session
+
+Why this file exists: spec/NormFold.tla was corrected at ADR-0086 R4. Its Absorb had a CASE two of whose guards could
+hold together, for a closed note that takes a finding, and TLA+ does not say which arm is then meant. The guards now
+exclude each other. results-2026.12.14.txt compared the fold with the module before that (sha256 715633aff41ac52a).
+This is the comparison again with the module as corrected. Nothing here is a result about the reference: nothing loads
+fold.py, and it is not under mechanism/.
+
+Nothing in this directory changed: fold.py (sha256 5e1dea9821c5949a) · conform.py (sha256 6405c131f98d64c1) ·
+broken.py (sha256 3bde850800febbc4) · policy.py (sha256 7f74c350f71c9f47) · ask.rego (sha256 a44b4262de7d9312) ·
+module-table.json (sha256 6a4183fca2e0e6f3). The tools are those results-2026.12.14.txt names. The fold's own tests
+(its section 2) read no module and were not run again.
+
+What it shows: the same states and the same steps at the three sets of bounds, with the counts of 2026.12.14, and the
+same difference for each of the six broken copies. TLC took the first arm whose guard held, which is the arm meant.
+
+== 1. The fold and the policy against the module ==
+
+$ python3 conform.py --jar tools/tla2tools.jar
+NormFold.tla (sha256 83f00af1f1b5eac1) · fold.py (sha256 5e1dea9821c5949a) · norms.rego (sha256 2ce6bcc3bd7d3275) · module-table.json (sha256 6a4183fca2e0e6f3)
+the module, MaxGrant=4 MaxRaise=2 MaxSkip=1 H=2 · Mut=none · TLC Version 2.19 of 08 August 2024 (jar sha256 936a262061c91469): 34845 distinct states and 156162 steps; with the ghosts and the round number dropped, 8785 states and 26952 steps that change one (9 s)
+the program, MaxGrant=4 MaxRaise=2: 8785 states and 26952 steps that change one, of 49796 taken; 8785 questions asked of the policy (7 s)
+states in the module and not the program: 0 · in the program and not the module: 0
+steps in the module and not the program: 0 · in the program and not the module: 0
+→ THE SAME STATES AND STEPS
+exit 0
+
+$ python3 conform.py --jar tools/tla2tools.jar MaxSkip=2
+NormFold.tla (sha256 83f00af1f1b5eac1) · fold.py (sha256 5e1dea9821c5949a) · norms.rego (sha256 2ce6bcc3bd7d3275) · module-table.json (sha256 6a4183fca2e0e6f3)
+the module, MaxGrant=4 MaxRaise=2 MaxSkip=2 H=2 · Mut=none · TLC Version 2.19 of 08 August 2024 (jar sha256 936a262061c91469): 169107 distinct states and 765043 steps; with the ghosts and the round number dropped, 8785 states and 26952 steps that change one (23 s)
+the program, MaxGrant=4 MaxRaise=2: 8785 states and 26952 steps that change one, of 49796 taken; 8785 questions asked of the policy (7 s)
+states in the module and not the program: 0 · in the program and not the module: 0
+steps in the module and not the program: 0 · in the program and not the module: 0
+→ THE SAME STATES AND STEPS
+exit 0
+
+$ python3 conform.py --jar tools/tla2tools.jar MaxGrant=3 MaxRaise=3
+NormFold.tla (sha256 83f00af1f1b5eac1) · fold.py (sha256 5e1dea9821c5949a) · norms.rego (sha256 2ce6bcc3bd7d3275) · module-table.json (sha256 6a4183fca2e0e6f3)
+the module, MaxGrant=3 MaxRaise=3 MaxSkip=1 H=2 · Mut=none · TLC Version 2.19 of 08 August 2024 (jar sha256 936a262061c91469): 223664 distinct states and 1016793 steps; with the ghosts and the round number dropped, 41253 states and 125039 steps that change one (40 s)
+the program, MaxGrant=3 MaxRaise=3: 41253 states and 125039 steps that change one, of 228436 taken; 41253 questions asked of the policy (39 s)
+states in the module and not the program: 0 · in the program and not the module: 0
+steps in the module and not the program: 0 · in the program and not the module: 0
+→ THE SAME STATES AND STEPS
+exit 0
+
+== 2. Six broken copies of the fold ==
+
+$ python3 broken.py --jar tools/tla2tools.jar
+firstkept    ADR-0086 §2 at R1: a further record under an entry's norm label, labeller and grant is dropped.
+             states in the module and not the program: 0 · in the program and not the module: 0 · steps in the module and not the program: 91 · in the program and not the module: 21
+             → NOT THE SAME
+dropatgrant  The horizon is applied only at a grant.
+             states in the module and not the program: 0 · in the program and not the module: 220 · steps in the module and not the program: 190 · in the program and not the module: 592
+             → NOT THE SAME
+closeany     Any effect closes every open flag.
+             states in the module and not the program: 243 · in the program and not the module: 3170 · steps in the module and not the program: 1179 · in the program and not the module: 10681
+             → NOT THE SAME
+selfattest   The bound seat's own report is recorded as evidence.
+             states in the module and not the program: 0 · in the program and not the module: 0 · steps in the module and not the program: 0 · in the program and not the module: 6440
+             → NOT THE SAME
+dispenseany  A Regrant may dispense a standing flag of any row.
+             states in the module and not the program: 0 · in the program and not the module: 5070 · steps in the module and not the program: 0 · in the program and not the module: 17303
+             → NOT THE SAME
+dropall      Every entry older than the horizon is dropped, standing or not.
+             states in the module and not the program: 942 · in the program and not the module: 0 · steps in the module and not the program: 2942 · in the program and not the module: 425
+             → NOT THE SAME
+6 of 6 broken copies are not the same as the module
+exit 0

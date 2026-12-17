@@ -8,6 +8,7 @@ half of the second.
 ## Contents
 
 - [Running the prover](#running-the-prover)
+- [Long runs: never under nohup](#long-runs-never-under-nohup)
 - [Parse and front-end habits](#parse-and-front-end-habits)
 - [Steps that fail for want of scope](#steps-that-fail-for-want-of-scope)
 - [Temporal steps](#temporal-steps)
@@ -42,6 +43,43 @@ tlapm --cleanfp --strict <Module>_proof.tla
 - `--toolbox 0 0` prints each obligation with the backend that closed it;
   use it to find which route a step takes when certification is in
   question.
+
+## Long runs: never under nohup
+
+**Symptom.** During a long run, Isabelle (`poly`), Zenon or SMT processes
+build up and memory runs out. The prover looks as if it is blowing up, but
+its own process stays small.
+
+**Cause.** tlapm stops a backend that has reached its time limit by sending
+it SIGHUP (`unix_kill` in its `src/system.ml`; still so on upstream's
+`main` as read on 2026.12.15). `nohup` starts a program with SIGHUP
+ignored, and every child inherits that. The time limit passes, tlapm moves
+on, and the backend keeps running. In one run over a whole project, eight
+obligations that time out in Isabelle, each run twice, left 16 `poly`
+processes holding 22.7 GB on a 24 GB machine, which ran out of memory and
+restarted.
+
+**Fix.** Start a long run in a way that leaves SIGHUP alone: the background
+mode of the tool that runs your commands, a `tmux` or `screen` session, or,
+in bash, `<command> > run.log 2>&1 & disown`. This covers every script that
+calls tlapm, the bundled ones included: they kill the prover's whole
+process group when a run ends, which does nothing for what builds up
+during it.
+
+- **Check before a long run**, from the shell or script that will start it.
+  `SIG_DFL` is right; `SIG_IGN` means timed-out backends will not stop:
+
+  ```sh
+  python3 -c 'import signal; print(signal.getsignal(signal.SIGHUP))'
+  ```
+
+- **Look for leftovers** during a run and after one that was stopped:
+  `pgrep -fl 'poly|zenon|cvc5|z3'`. A few that come and go are the run at
+  work. A count that only grows, or a process much older than the time
+  limit, is this fault. Stop the run, then the leftovers by process id,
+  after checking that each belongs to your run.
+- **Run no TLC beside a long proof run.** Each Isabelle process can hold
+  more than a gigabyte, and TLC takes a large heap of its own.
 
 ## Parse and front-end habits
 

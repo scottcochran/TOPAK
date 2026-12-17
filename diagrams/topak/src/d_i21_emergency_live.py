@@ -10,12 +10,16 @@ will be. ADR-0052 is ratified provisional, and ADR-0039 A2 rests on it.
 
 Built on modpage.py's bands (family I), on modules.py's `live_rows` and `live_results`, and on I20's helpers
 (d_i20_coupling_live). Every row's verdict, the file's expected line and the records' sentences, figures and digests
-are compared with the files at build time."""
+are compared with the files at build time.
+
+Amended 2026.12.16 against ToO rev 17, whose §5.5 says that modules other than this one prove invariants of this shape too,
+three of them since G12: the sentence drawn from §5.5 is now "none of them is a leads-to", where rev 16 counted five. The
+quotation of G12 §8 that counted the same five stays, as G12's."""
 import re
 
 import modules as M
 import modpage as P
-from lib import Canvas, STATE_1202, linked, poster_link
+from lib import AMENDED_G13, Canvas, STATE_1202, linked, poster_link
 from d_i20_coupling_live import KINDS, all_rows_table, cell, flat, header_entries, live_evidence, quoted
 
 ID, SLUG = "I21", "emergency-live"
@@ -84,7 +88,7 @@ SAYS = {
            "every tool in its envelope can be admitted, whatever any Observer is doing; and with no live Observer, "
            "some call can still be admitted. Both are proved, through Isabelle, and proved in Lean of the encoding "
            "(§5.5).",
-    "too55": "An invariant over `ENABLED` says an action can be taken, not that it will be: none of the five is a "
+    "too55": "An invariant over `ENABLED` says an action can be taken, not that it will be: none of them is a "
              "leads-to.",
     "g12": "Five `ENABLED` invariants are proved: two for the emergency call, and three in the overlay, under "
            "Proposed records.",
@@ -307,7 +311,7 @@ def build():
                f"spec/README.md (the module table; TLAPS proofs); spec/proof-method.md; {P.PREMISES}. Every file "
                f"read "
                f"at the pin its links open, and checked equal to the tree",
-               state=STATE_1202)
+               state=STATE_1202, note=AMENDED_G13)
     X0, X1 = c.x0, c.x1
     WW = X1 - X0
     y = c.y

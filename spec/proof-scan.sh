@@ -1,12 +1,13 @@
 #!/bin/bash
-# The unsound cases of proof-certification.md §8 (ADR-0046 A2, pending), looked for. tlapm 7824dab has two. The binder
+# The unsound cases of proof-certification.md §8 (ADR-0046 A2; A4, pending), looked for: three of tlapm 7824dab's. The binder
 # case: it hands SMT, Zenon and Isabelle a term it does not translate (an ENABLED it has not expanded, a \cdot, a
 # temporal formula) as a nullary constant, and under a binder that constant drops the variable bound around it. The
 # names case: it names each term it abstracts, and each atom it hands LS4, by 20 bits of the MD5 of the term as it
 # prints it, does not check that two terms of one obligation get two names, and prints a bound variable as it prints
 # a constant of its name, so that a definition expanded at an argument naming one of its bound variables prints, and
-# is named, as another term. A backend's input keeps only the name, not what it stood for, so this looks from four
-# ends and prints, for a reader to classify:
+# is named, as another term. The arms case: it hands SMT a CASE as nested IFs, the first true arm taken, where TLA+
+# makes the value a choice among the arms whose guards hold and gives the arms no order. A backend's input keeps only
+# the name, not what it stood for, or only the IFs, so this looks from five ends and prints, for a reader to classify:
 # 1. Sources: every occurrence, outside comments, of ENABLED, \cdot, [], <>, ~>, WF_, SF_, \EE and \AA in spec/*.tla
 #    (the recorded traces, Trace_*.tla, aside), by module and line. An obligation can hold such a term only by stating
 #    it or by expanding a definition that does. Three shapes are counted rather than listed: [][A]_v, the box of an
@@ -36,11 +37,21 @@
 #    to name terms does not. So a renamed name x_N whose scope holds x is a term the hashed print shows as another, a
 #    capture, whatever the source wrote: an expansion, a TAKE or a WITNESS. And each proof module must parse under
 #    SANY, which refuses the shadowing tlapm accepts.
+# 5. Arms: every CASE expression of spec/*.tla (the traces aside) and of the library modules they extend, as SANY
+#    parses it, with each pair of guards shown exclusive or not. Two guards are shown exclusive only by what they say
+#    as written: one term compared with different literals, or a formula and its negation. The others are listed. Then
+#    each module whose sources reach a listed CASE is run again over a copy of spec/*.tla in which that choice is left
+#    open: guard i, but for the last, gains /\ (C(i, guards, values) \/ ~(a later guard)), C a declared constant
+#    operator. Some arm whose guard holds is still taken, OTHER is taken when it was, and which of two true arms is
+#    taken turns on C, of which nothing is known; TLA+'s own choice is one such C. So an obligation the opened run
+#    proves holds whichever true arm is meant, and one it does not prove may rest on the order, for a reader to say.
+#    TLC takes the first true arm too, so a row of a module listed here was checked at that reading only.
 #   usage: proof-scan.sh [<Module>_proof ...] > proof-scan-results-<date>.txt     (from spec/; default: every *_proof.tla)
 # Needs what proof-cert.sh needs. STRETCH= multiplies the backend timeouts, as there (default 1; the records of
 # RulesFloorNV_rev5, Confinement and Confinement_A1 ran at 10). Exits non-zero if a named module does not exist, a
-# module's run produced no obligations, its renamed run differs, an obligation holds a capture, or a module does not
-# parse under SANY; a run that does not certify is reported, and is not a failure of the scan.
+# module's run produced no obligations, its renamed run differs, an obligation holds a capture, a module does not
+# parse under SANY, a CASE cannot be read or a library module's is listed, or an opened run does not prove what the run
+# proved; a run that does not certify is reported, and is not a failure of the scan. A listed CASE is not one either.
 set -u
 here=$(cd "$(dirname "$0")" && pwd)
 root=$(cd "$here/.." && pwd)
@@ -58,9 +69,9 @@ jar="$root/tools/tla2tools.jar"
 d16() { shasum -a 256 "$1" | cut -c1-16; }
 tmp=$(mktemp -d "${TMPDIR:-/tmp}/topak-scan.XXXXXX") || exit 2
 trap 'rm -rf "$tmp"' EXIT
-echo "TOPAK — the prover's unsound cases (proof-certification.md §8) looked for: the untranslated operators in spec/*.tla; in each proof module's certified run, the queries that hold an opaque constant under a binder and the obligations Zenon or Isabelle closed; the names the run gives abstracted terms, against a run over renamed sources; and, in the obligations as tlapm prints them, the bound variables that capture a name"
+echo "TOPAK — the prover's unsound cases (proof-certification.md §8) looked for: the untranslated operators in spec/*.tla; in each proof module's certified run, the queries that hold an opaque constant under a binder and the obligations Zenon or Isabelle closed; the names the run gives abstracted terms, against a run over renamed sources; in the obligations as tlapm prints them, the bound variables that capture a name; and the CASE expressions whose guards may hold together, with a run that leaves the choice between their arms open"
 echo "Runner: proof-scan.sh (sha256 $(d16 "$here/proof-scan.sh")) · tlapm $("$tlapm" --version) (binary sha256 $(d16 "$bin")) · smt-checked (sha256 $(d16 "$here/smt-checked")) · cvc5 (sha256 $(d16 "$TOPAK_CVC5")) · ethos (sha256 $(d16 "$TOPAK_ETHOS")) · tla2tools.jar (sha256 $(d16 "$jar")) · one thread · backend timeouts x${STRETCH:-1}"
-echo "An opaque constant under a binder is sound when the term it stands for mentions no variable bound around it (a step's primed goal, the prime of a variable-tuple definition); it is the binder case when the term does (an ENABLED, a \\cdot or a temporal formula over the bound variable). The listings say where; the step at each line says which. A difference under renaming is two terms that shared a name in one run; a capture is a bound variable tlapm's printer renames (x_1) over the name it would capture, which the print tlapm hashes shows as another term."
+echo "An opaque constant under a binder is sound when the term it stands for mentions no variable bound around it (a step's primed goal, the prime of a variable-tuple definition); it is the binder case when the term does (an ENABLED, a \\cdot or a temporal formula over the bound variable). The listings say where; the step at each line says which. A difference under renaming is two terms that shared a name in one run; a capture is a bound variable tlapm's printer renames (x_1) over the name it would capture, which the print tlapm hashes shows as another term. A CASE listed in section 5 is sound where its opened run proves what the run proved."
 echo
 echo "1. Sources"
 python3 - "$here" <<'PY'
@@ -455,6 +466,188 @@ print(f"\nModules: {len(mods)} · obligations sent to a backend: {tot['ids']}, p
       + (f" · names the sources end in _N, not taken for renamings: {', '.join(sorted(suffixed))}" if suffixed else ""))
 sys.exit(1 if bad else 0)
 PY
+# Section 5: the CASE expressions, read by SANY (its XML export gives each guard its place and its syntax tree), and the
+# copy of the sources that leaves the choice between the true arms of a listed one open.
+cat > "$tmp/case.py" <<'PY'
+import collections, glob, hashlib, os, re, subprocess, sys
+import xml.etree.ElementTree as ET
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from tla import all_tokens
+here, out, lib, jar, table = sys.argv[1:6]
+Case = collections.namedtuple("Case", "mod begin end arms other over")   # arms: (guard region, value region)
+def region(n):
+    c, l = n.find("location/column"), n.find("location/line")
+    return (int(l.find("begin").text), int(c.find("begin").text)), (int(l.find("end").text), int(c.find("end").text))
+def canon(n):
+    """A node as nested tuples, without its place: two terms of one CASE that give the same tuple are one term."""
+    return (n.tag, (n.text or "").strip()) + tuple(canon(c) for c in n if c.tag not in ("location", "level"))
+def cases(mod):
+    """Every CASE expression SANY reads in <mod>.tla and the modules it extends, and the names of those modules."""
+    r = subprocess.run(["java", "-cp", jar, "tla2sany.xml.XMLExporter", "-I", lib, "-o", mod + ".tla"], cwd=here, capture_output=True, text=True)
+    if r.returncode or not r.stdout.startswith("<?xml"):
+        return None, None
+    root = ET.fromstring(r.stdout)
+    name = {}
+    for e in root.find("context"):
+        u = e[1].find("uniquename")
+        name[e.find("UID").text] = (e[1].tag, u.text if u is not None else "")
+    def op(n):
+        if n.tag != "OpApplNode": return None
+        kind, nm = name[n.find("operator")[0].find("UID").text]
+        return nm if kind == "BuiltInKind" or nm in ("\\in", "=", "/=", "\\notin") else None
+    args = lambda n: list(n.find("operands"))
+    def literal(n):
+        if n.tag == "StringNode": return ("string", n.find("StringValue").text or "")
+        if n.tag == "NumeralNode": return ("number", int(n.find("IntValue").text))
+        return None
+    def facts(g, pos=True):
+        """What a guard says when it holds (pos), as far as this reads it: (term, in, literals), (term, out, literals)
+        or (formula, is, truth). Nothing is guessed: a form not read here gives only itself as a formula."""
+        o = op(g)
+        if pos and o in ("\\land", "$ConjList"): return [f for a in args(g) for f in facts(a)]
+        if not pos and o in ("\\lor", "$DisjList"): return [f for a in args(g) for f in facts(a, False)]
+        if o == "\\lnot": return facts(args(g)[0], not pos)
+        res = [(canon(g), "is", pos)]
+        if o in ("=", "/="):
+            a, b = args(g)
+            for t, l in ((a, literal(b)), (b, literal(a))):
+                if l is not None: res.append((canon(t), "in" if (o == "=") == pos else "out", frozenset([l])))
+        if o in ("\\in", "\\notin"):
+            a, b = args(g)
+            if op(b) == "$SetEnumerate" and all(literal(x) for x in args(b)):
+                res.append((canon(a), "in" if (o == "\\in") == pos else "out", frozenset(literal(x) for x in args(b))))
+        return res
+    def exclusive(g, h):
+        for t, k, v in facts(g):
+            for u, m, w in facts(h):
+                if t != u: continue
+                if k == m == "is" and v != w: return True
+                if k == m == "in" and not v & w and len({x[0] for x in v | w}) <= 1: return True   # "a" = 1 is not known false
+                if k == "in" and m == "out" and v <= w or k == "out" and m == "in" and w <= v: return True
+        return False
+    found = {}
+    for n in root.iter("OpApplNode"):
+        if op(n) != "$Case": continue
+        pairs = [args(p) for p in args(n)]
+        is_other = lambda g: g.tag == "StringNode" and (g.text or "").strip() == "$Other"   # a string in the source has a StringValue
+        arms = [(g, v) for g, v in pairs if not is_other(g)]
+        over = [(i, j) for i in range(len(arms)) for j in range(i + 1, len(arms)) if not exclusive(arms[i][0], arms[j][0])]
+        m = n.find("location/filename").text
+        b, e = region(n)
+        found[(m, b)] = Case(m, b, e, [(region(g), region(v)) for g, v in arms], len(arms) < len(pairs), over)
+    return found, {m for k, m in name.values() if k == "ModuleNode"}
+def in_text(text):
+    """The CASE expressions of a module by its tokens: a CASE with an arrow before its brackets close and before a
+    proof step. A CASE that opens a proof step has none."""
+    toks = [t for t in all_tokens(text) if t[0] not in ("ws", "comment")]
+    n = 0
+    for i, (k, s, _) in enumerate(toks):
+        if (k, s) != ("id", "CASE"): continue
+        d = 0
+        for k2, s2, _ in toks[i + 1:]:
+            if s2 in ("(", "[", "{", "<<"): d += 1
+            elif s2 in (")", "]", "}", ">>"):
+                d -= 1
+                if d < 0: break
+            elif d == 0 and s2 == "->": n += 1; break
+            elif d == 0 and (k2 == "label" or s2 in ("BY", "OBVIOUS", "OMITTED", "PROOF", "==", "CASE")): break
+    return n
+mods = sorted(os.path.basename(p)[:-4] for p in glob.glob(os.path.join(here, "*.tla")) if not os.path.basename(p).startswith("Trace_"))
+every, chain, failed = {}, {}, []
+for m in mods:
+    if m in chain: continue
+    f, c = cases(m)
+    if f is None: failed.append(m); continue
+    every.update(f); chain[m] = c
+text = {m: open(os.path.join(here, m + ".tla"), encoding="utf-8").read() for m in mods}
+bad = False
+count = collections.Counter(m for m, _ in every)
+for m in mods:
+    if m in failed: continue
+    if in_text(text[m]) != count[m]:
+        bad = True; print(f"  {m}.tla: {in_text(text[m])} CASE expressions in the text and {count[m]} in SANY's parse: NOT READ")
+for m in failed:
+    bad = True; print(f"  {m}.tla: SANY does not export it: NOT READ")
+flagged = {k: c for k, c in every.items() if c.over}
+def cut(lines, r):
+    (l1, c1), (l2, c2) = r
+    return [lines[l1 - 1][c1 - 1:c2]] if l1 == l2 else [lines[l1 - 1][c1 - 1:]] + lines[l1:l2 - 1] + [lines[l2 - 1][:c2]]
+for (m, b), c in sorted(flagged.items()):
+    where = f"{m}.tla" if m in text else f"{m} (a library module, NOT OPENED in the copy)"
+    bad = bad or m not in text
+    print(f"  {where}, line {b[0]}: {len(c.arms)} guards{' and OTHER' if c.other else ''}; not shown exclusive: "
+          + ", ".join(f"{i + 1} and {j + 1}" for i, j in c.over))
+    if m in text:
+        for i in sorted({x for p in c.over for x in p}):
+            print(f"    {i + 1}: {' '.join(' '.join(cut(text[m].split(chr(10)), c.arms[i][0])).split())[:110]}")
+print(f"  CASE expressions read: {len(every)} in {len(count)} modules, of which every two guards are exclusive: {len(every) - len(flagged)}, and not shown so: {len(flagged)}")
+# The copy. A guard g_i before the last becomes g_i /\ (C(i, guards, values) \/ ~(g_i+1 \/ ... \/ g_n)), C a declared
+# constant operator. Each piece of the source stays at its own column, so that no bulleted list moves.
+os.makedirs(out, exist_ok=True)
+def opened(m):
+    lines = text[m].split("\n")
+    mine = sorted((c for (f, _), c in flagged.items() if f == m), key=lambda c: c.begin)
+    for a, b in zip(mine, mine[1:]):
+        if b.begin <= a.end: raise SystemExit(f"{m}.tla: a CASE not shown exclusive inside another, at line {b.begin[0]}: not handled")
+    edits, consts = [], []
+    for k, c in enumerate(mine, 1):
+        name = f"CaseChoice_{m}_{k}"
+        n = len(c.arms)
+        consts.append(f"CONSTANT {name}({', '.join('_' * (2 * n + 1))})")
+        for i, (g, _) in enumerate(c.arms[:-1]):
+            pad = " " * (g[0][1] - 1)
+            def piece(r): return [pad + "("] + [" " * (r[0][1] - 1) + cut(lines, r)[0]] + cut(lines, r)[1:] + [pad + ")"]
+            new = [pad + "("] + piece(g) + [pad + f"/\\ ({name}({i + 1}"]
+            for r in [x for x, _ in c.arms] + [v for _, v in c.arms]: new += [pad + ","] + piece(r)
+            new += [pad + ") \\/ ~("]
+            for j, (h, _) in enumerate(c.arms[i + 1:]): new += ([pad + "\\/"] if j else []) + piece(h)
+            new += [pad + ")))"]
+            edits.append((g, new))
+    for ((l1, c1), (l2, c2)), new in sorted(edits, reverse=True):
+        lines[l1 - 1:l2] = [lines[l1 - 1][:c1 - 1]] + new + [" " * c2 + lines[l2 - 1][c2:]]
+    src = "\n".join(lines)
+    toks = [t for t in all_tokens(src) if t[0] not in ("ws", "comment")]
+    i = next((i for i, t in enumerate(toks) if t[1] == "EXTENDS"), None)
+    if i is None:
+        at = src.index("\n", toks[next(j for j, t in enumerate(toks) if t[1] == "MODULE") + 1][2])
+    else:
+        i += 1
+        while toks[i + 1][1] == ",": i += 2
+        at = toks[i][2] + len(toks[i][1])
+    return src[:at] + "\n" + "\n".join(consts) + "\n" + src[at:]
+for m in mods:
+    src = opened(m) if any(f == m for f, _ in flagged) else text[m]
+    open(os.path.join(out, m + ".tla"), "w", encoding="utf-8").write(src)
+with open(table, "w") as f:
+    for m in mods:
+        if m in chain:
+            hit = sorted({k for k, _ in flagged if k in chain[m] | {m}})
+            f.write(m + " " + (",".join(hit) or "-") + "\n")
+sys.exit(1 if bad else 0)
+PY
+# The comparison of section 5, for one module: every obligation the run proves, the run over the opened copy must.
+cat > "$tmp/arms.py" <<'PY'
+import os, re, sys
+mod, tba, tbb, reach, out = sys.argv[1:6]
+def final(tb):
+    res, text = {}, open(tb, encoding="utf-8", errors="replace").read()
+    for blk in text.split("@!!BEGIN"):
+        f = dict(re.findall(r"@!!(\w+):(.*)", blk))
+        if f.get("type") == "obligation" and "id" in f and f.get("status") in ("proved", "trivial", "failed", "interrupted", "omitted", "missing"):
+            res[f["id"]] = (f["loc"].split(":")[0] if "loc" in f else "?", f["status"], f.get("prover", "-"))
+    return res, text
+(a, _), (b, text) = final(tba), final(tbb)
+ok = lambda x: x is not None and x[1] in ("proved", "trivial")
+lost = [i for i in sorted(a, key=int) if ok(a[i]) and not ok(b.get(i))]
+moved = [i for i in a if ok(a[i]) and ok(b.get(i)) and a[i][1:] != b[i][1:]]
+diffs = [f"line {a[i][0]} · {a[i][1]} by {a[i][2]} in the run, " + (f"{b[i][1]} in the opened run (last {b[i][2]})" if i in b else "not reported in the opened run") for i in lost]
+if len(a) != len(b): diffs.append(f"{len(a)} obligations, {len(b)} in the opened run" + ("" if b else f": {' '.join(text.split())[-200:]}"))
+print(f"== {mod}.tla: reaches the CASE listed in {reach.replace(',', ', ')} · opened run: {sum(ok(x) for x in b.values())} of {len(b)} obligations proved"
+      + (f", {len(moved)} by another route" if moved else "") + " · " + ("no difference" if not diffs else f"{len(diffs)} DIFFERENCES"))
+for d in diffs: print(f"     {d}")
+open(out, "a").write(f"{len(a)} {len(diffs)}\n")
+sys.exit(1 if diffs else 0)
+PY
 mkdir -p "$tmp/renamed"
 renamed=$(python3 "$tmp/rename.py" "$here" "$tmp/renamed" "$jar" "$lib") || { echo "renaming failed: $renamed"; exit 2; }
 run() {   # run <dir> <module> <evidence dir> <cache dir>: a certified run as proof-cert.sh makes it, on one thread
@@ -587,4 +780,21 @@ PY
 echo
 echo "4. Capture"
 python3 "$tmp/capture.py" "$here" "$tmp" "$lib" "$jar" "$(echo $mods | sed 's/\.tla//g')" || status=1
+echo
+echo "5. Arms"
+python3 "$tmp/case.py" "$here" "$tmp/opened" "$lib" "$jar" "$tmp/reach.txt" || status=1
+[ -f "$tmp/reach.txt" ] || { echo "  the opened copy was not made: no opened run"; exit 1; }
+: > "$tmp/acounts"; none=0
+for mod in $mods; do
+  mod=${mod%.tla}
+  [ -f "$tmp/$mod.cache/toolbox.txt" ] || continue
+  reach=$(sed -n "s/^$mod //p" "$tmp/reach.txt")
+  [ -n "$reach" ] || { echo "== $mod.tla: NOT READ"; status=1; continue; }
+  [ "$reach" = "-" ] && { none=$((none + 1)); continue; }
+  evo="$tmp/$mod.ev-o"; cacheo="$tmp/$mod.cache-o"; mkdir -p "$evo" "$cacheo"
+  run "$tmp/opened" "$mod" "$evo" "$cacheo"
+  python3 "$tmp/arms.py" "$mod" "$tmp/$mod.cache/toolbox.txt" "$cacheo/toolbox.txt" "$reach" "$tmp/acounts" || status=1
+done
+echo
+echo "Modules: $(echo $mods | wc -w | tr -d ' ') · reaching no CASE listed here: $none · run over the opened copy: $(wc -l < "$tmp/acounts" | tr -d ' '), of which differ: $(awk '$2 > 0' "$tmp/acounts" | wc -l | tr -d ' ')"
 exit $status

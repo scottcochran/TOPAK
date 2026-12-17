@@ -17,8 +17,7 @@ Three workflows, adapted from gov-tla's, which adapted them from riemann-diagram
   that a diagram reads fails this check until the diagram is amended. A diagram whose files have moved on since it
   was drawn reads them with git at a pin in [`topak/src/lib.py`](topak/src/lib.py) instead: H9 reads its files
   at `PIN_G12`, the merge of PR #86 (2026.11.17), and moving a pin is an amendment of that diagram. B11 read its
-  files there until 2026.12.02, when it was amended to the family's pin; it still reads at `PIN_G12` to check what it
-  says of how it was first drawn.
+  files there until 2026.12.02, when it was amended to the family's pin.
 - **`release.yml`** runs when the custodian pushes an annotated `diagrams-vMAJOR.MINOR.PATCH` tag on `main`. The
   prefix keeps it apart from the corpus's own tags (`G<n>`, `REF-`, `ToO-rev`, `glossary-`). It runs
   `diagrams.yml` on the tag, then creates a GitHub release. The release holds the SVGs and `pins.json`, which
@@ -83,9 +82,9 @@ own key takes that key as its id: a record (`H2-adr-map-2026.10.05.svg#ADR-0057`
 the sources' own names, so a link stays good when a layout changes.
 
 **The pins.** Every link out opens `github.com/scottcochran/TOPAK/blob/<commit>/…` at a commit, never a branch:
-`PIN_LINKS` in [`topak/src/lib.py`](topak/src/lib.py) (`042f700`, 2026.12.14, the commit of Batch 42, on main once the pull request of branch `batch-42` merges by a merge commit), or
+`PIN_LINKS` in [`topak/src/lib.py`](topak/src/lib.py) (`18dbbcb`, 2026.12.16, a commit of pull request #189, on main since its merge), or
 `PIN_G12` for H9, which reads its files there; the Theory of Operation at its revision's tag (`PIN_TOO_REV14`
-to `16`). Lines are found in the file at that commit with git ([`topak/src/sources.py`](topak/src/sources.py)), not in
+to `17`). Lines are found in the file at that commit with git ([`topak/src/sources.py`](topak/src/sources.py)), not in
 the tree, so a link lands on the line it was made for after the file moves on. A heading of a Markdown file is opened
 in the rendered file, at the anchor GitHub gives it (`…G12-2026.11.16.md#22-the-policy-floor`), so a section is read
 as the record shows it. The rendered file anchors headings only, so a History row, a table row, an item or a finding
@@ -591,7 +590,7 @@ for byte the tree's at the tag and byte for byte as in `diagrams-v0.14.0`, `pins
 diagrams". A run of `pages` by hand on `3f36a67` before the tag, 49352750935, was given `v0.14.0` for the tag,
 which is not the form the workflow takes, and failed at its first step; it changed nothing on the site.
 
-**Amended 2026.12.14** for Batch 42 (B7, B11, H1, H2, H12, H13, H14); **pin moved; not yet released.** Batch 42
+**Amended 2026.12.14** for Batch 42 (B7, B11, H1, H2, H12, H13, H14); **pin moved; released as `diagrams-v0.15.0`.** Batch 42
 ratified ADR-0078 (the findings ledger, at its R11) and ADR-0079 (the disposition mechanism, at its R5) together, with
 ADR-0029 A5 applied inline, and no confirmation criterion. `PIN_LINKS` moved from `e2d171e` to `042f700`, the batch's
 commit. Seven diagrams are redrawn where they said otherwise. H14 and H12 draw the two records as in force, with each
@@ -605,13 +604,150 @@ is unchanged. H1 and B11 change the status they give the two records. ADR-0069 s
 quotes it as written and says so. The other 77 diagrams change only in the commit their links name; H9 reads its files
 at `PIN_G12` and does not change. No row of the findings ledger moved.
 
+The release is the tag `diagrams-v0.15.0` on `fcea5cd`, the merge of pull request #172, from run 49418476983:
+85 SVGs with `pins.json` and `SHA256SUMS`. It holds this move alone. Checked only on 2026.12.15, after the next
+release, when this paragraph was written: all 86 lines of `SHA256SUMS` verify, every SVG is byte for byte the tree's
+at the tag, and `pins.json` names the tag and `PIN_LINKS` `042f700`. What the Pages site served between the two
+releases was not checked; it now serves `diagrams-v0.16.0`. The `diagrams/` tree at `fcea5cd` is that of `2647d52`,
+at which `check-links.py` was run before the tag.
+
+**Amended 2026.12.15** for the norm hierarchy (B11, H2); **pin moved; released as `diagrams-v0.16.0`.** Pull request #173 drafts
+ADR-0084, ADR-0085 and ADR-0086 (all Proposed), adds `spec/NormFold.tla` and `spec/NormFoldNorms.tla` with their
+results and proofs, and two derived directories. `PIN_LINKS` moved from `042f700` to `c7d3cff`, by way of `7a8a76c`,
+the commit that added the proofs: the fold's module had a fault that the repository's own check of the proofs found,
+and `c7d3cff` corrects it (ADR-0086 R4). The move stopped two diagrams, each on a file it reads, and each was re-read
+against the new text. **Amended:** H2, which now reaches ADR-0086, with the three records as a band of their own, each
+one's header in a table beside it, and the counts at the pin beside those Batch 42 left: 85 files, 49 Accepted, 34
+Proposed and 26 amendments pending. Its counts after Batch 42 are now read with git at that batch's commit, `PIN_B42`
+in [`topak/src/lib.py`](topak/src/lib.py), and stay as drawn. B11, whose reading of `spec/modules.tsv` gains two
+modules of tier `pr`, so 19, and which counts 39 proof modules in `spec/`; ADR-0069 is unchanged and still writes 14.
+The two carry a new footer, `AMENDED_1215`. **Not changed:** every other diagram's drawing and text. No diagram draws
+the two modules or the records' rules beyond what H2 says of them, and H3's table of modules is G12's. Of the other
+83, 78 changed in their links alone, three (I18, I22, I23) also in H2's title where they name it, and H1 where it
+prints the pin's hash. H9, which reads at `PIN_G12`, did not change. The family is still 85 diagrams. Checked: 85
+diagrams build with no error or warning under Python 3.9, and runs with `PYTHONHASHSEED` unset, `0` and `1` give the
+same bytes. `check-links.py`, the copy whose sha256 `diagrams.yml` names, reports 85 outputs and 29,278 links, all
+landing. `check-heading-anchors.py`, run at the pin, reports 94 files, 762 headings linked and no file failing. The
+new band of H2 was looked at in both themes, and B11's table in the dark one.
+
+**Amended 2026.12.15** for the prover's third unsound case (G1, H1, H2, H6, H12, H13); **pin moved; released as `diagrams-v0.16.0`.**
+Pull request #176, stacked on #173, drafts ADR-0046 A4 and ADR-0045 A7 (both pending), takes ADR-0086 to R5, enters
+FL-1012 in the findings ledger, and adds the case to `spec/proof-certification.md`, `spec/defects/` and
+`spec/proof-scan.sh`. `PIN_LINKS` moved from `c7d3cff` to `7cd68c8`. H12, H13, H1 and H2 record counts or
+entries that the move changed, and each was re-read. Nothing G1 or H6 checks moved; they were amended because they
+describe the prover's known cases. **Amended:** H12 and H13, whose ledger holds 1,012 rows, the new one open and with no disposition. H1, whose
+ledger card counts 16 rows found in a session; its sentence on the passes, which still called ADR-0079 Proposed, is
+corrected. H2, whose tiles for ADR-0045 and ADR-0046 mark the two entries pending, and whose card of counts says that
+they are not among the 26, which depend on a Proposed record; ADR-0086 is at R5. G1 and H6, which say what the pending
+entries would add, marked as pending. The six carry a new footer, `AMENDED_1215B`. **Not changed:** every other
+diagram's drawing and text, and the ones that say the prover is unsound in two ways, which is what the records in force
+say. H11 still gives `spec/proof-scan.sh` the digest ADR-0077 cites, which is no longer the file's. The other 78 of the
+84 that changed did so in their links or the pin's hash alone; H9, which reads at `PIN_G12`, did not change. The family is still 85
+diagrams. Checked: they build with no error or warning under Python 3.9, and runs with `PYTHONHASHSEED` unset, `0` and
+`1` give the same bytes. `check-links.py`, the copy whose sha256 `diagrams.yml` names, reports 85 outputs and 29,320
+links, all landing. The new rows of H12 and H13 and the changed tiles and card of H2 were looked at in the light theme.
+
+The release is the tag `diagrams-v0.16.0` on `b81dbac`, the merge of pull request #173, from run 49701984061:
+85 SVGs with `pins.json` and `SHA256SUMS`. Pull request #176 had been merged into #173's branch, so the release holds
+the two moves above, from `042f700` to `c7d3cff` and from there to `7cd68c8`; the first was not released alone. Checked
+after the release, on 2026.12.15: all 86 lines of `SHA256SUMS` verify, every SVG is byte for byte the tree's at the
+tag, `pins.json` names the tag and `PIN_LINKS` `7cd68c8`, and the Pages site names the tag, serves the same
+`pins.json` and lists 85 diagrams, each of them byte for byte the release's. The `diagrams/` tree at `b81dbac` is that
+of `a24267c`. Before the tag, at `b81dbac`, the family was generated again with `PYTHONHASHSEED` `0` and `1` and gave
+the committed bytes, `check-links.py` reported 29,320 links, all landing, and `check-heading-anchors.py` reported 94
+files, 762 headings linked and no file failing. G1, H1 and H6 as amended had not been looked at, as the release's
+message says.
+
+**Amended 2026.12.16** for 35 ledger rows (H1, H12, H13); **pin moved; released as `diagrams-v0.17.0`.** Pull requests #110, #178, #179
+and #180, all merged on 2026.12.16, enter FL-1013 to FL-1047 in the findings ledger from five derived documents, and
+#110 adds three lines to `findings/not-entered.tsv`. `PIN_LINKS` moved from `7cd68c8` to `717d78b`, which also takes in
+pull request #181 and the paragraphs of `findings/README.md` that #179 and #180 had merged without. **Amended:** H12
+and H13, whose ledger holds 1,047 rows, the 35 new ones open and with no carrier, proposal or disposition. H12's list of
+High and Medium-High rows still owed gains FL-1020 and FL-1024, and is 25; its card for `not-entered.tsv` says that the
+file is no longer at the digest ADR-0078 cites, and the list's source column is wider, for a longer path. H1, whose
+ledger card counts 198 rows from sixteen later documents. What the two ledger diagrams expect of the new rows is
+recorded once, in `topak/src/findings.py` (`ENTRIES_1216`). The three carry a new footer, `AMENDED_1216`. **Not
+changed:** every other diagram's drawing and text. 81 changed in their links or the pin's hash alone, and H9, which
+reads at `PIN_G12`, did not change. The family is still 85 diagrams. Checked: they build with no error or warning under
+Python 3.9, and runs with `PYTHONHASHSEED` `0` and `1` give the same bytes. `check-links.py`, the copy whose sha256
+`diagrams.yml` names, reports 85 outputs and 29,340 links, all landing. `check-heading-anchors.py`, run at the pin,
+reports 94 files, 762 headings linked and no file failing. The new rows and cards of H1, H12 and H13 were looked at in
+the light theme.
+
+The release is the tag `diagrams-v0.17.0` on `59a9f38`, the merge of pull request #182, from run 49932983646: 85 SVGs
+with `pins.json` and `SHA256SUMS`. Checked after the release, on 2026.12.16: all 86 lines of `SHA256SUMS` verify, every
+SVG is byte for byte the tree's at the tag, `pins.json` names the tag and `PIN_LINKS` `717d78b`, and the Pages site names
+the tag, serves the same `pins.json` and serves 85 diagrams, each of them byte for byte the release's. The tree at
+`59a9f38` is that of `d254482`, on which the checks above were run. H1, H12 and H13 as amended were not looked at in the
+dark theme, as the release's message says.
+
+**Amended 2026.12.16 again** for ADR-0033 A23 (H2); **pin moved; released as `diagrams-v0.18.0`.** The addendum, drafted that day and
+pending, measures the reference at `72fbdda` by `SHA256SUMS-REF-2026.12.16`, ahead of the cut of G13. `PIN_LINKS` moved
+from `717d78b` to `b93099d`. **Amended:** H2, whose tile for ADR-0033 marks A23 pending and whose counts card names it
+with the other two entries that wait on no Proposed record. The count of pending amendments, which is of those that
+depend on one, is unchanged. ADR-0033 now names Batch 42, as the cause of another record's pin move, and H2 records
+that one sentence (`BATCH_42_NAMED`) where it had expected none. H2 carries a new footer, `AMENDED_1216B`. **Not
+changed:** every other diagram's drawing and text. 83 changed in their links or the pin's hash alone, and H9, which
+reads at `PIN_G12`, did not change. The family is still 85 diagrams. Checked: they build with no error or warning under
+Python 3.9, and runs with `PYTHONHASHSEED` `0` and `1` give the same bytes. `check-links.py`, the copy whose sha256
+`diagrams.yml` names, reports 85 outputs and 29,347 links, all landing. `check-heading-anchors.py`, run at the pin,
+reports 94 files, 763 headings linked and no file failing. H2's tile and part of its counts card were looked at in the
+light theme, and not in the dark.
+
+The release is the tag `diagrams-v0.18.0` on `009b969`, the merge of pull request #184, from run 49939210720: 85 SVGs
+with `pins.json` and `SHA256SUMS`. Checked after the release, on 2026.12.16: all 86 lines of `SHA256SUMS` verify, every
+SVG is byte for byte the tree's at the tag, `pins.json` names the tag and `PIN_LINKS` `b93099d`, and the Pages site
+names the tag, serves the same `pins.json` and serves 85 diagrams, each of them byte for byte the release's.
+
+**Amended 2026.12.16, a third time,** for Batch 43 (H2); **pin moved; released as
+`diagrams-v0.19.0`.** The batch ratified ADR-0033 A23,
+alone, and applied it inline. `PIN_LINKS` moved from `b93099d` to `b9f971f`. **Amended:** H2, whose tile for ADR-0033
+gives A23 its batch, whose table of batches since G11 gains a row, and whose counts card names ADR-0046 A4 and ADR-0045 A7
+alone as pending on no Proposed record. Its check now holds that no other record names the batch (`BATCH_43`). H2 carries
+a new footer, `AMENDED_1216C`. **Not changed:** every other diagram's drawing and text. 83 changed in their links or the
+pin's hash alone, and H9, which reads at `PIN_G12`, did not change. The family is still 85 diagrams. Checked: they build
+with no error or warning under Python 3.9, and runs with `PYTHONHASHSEED` `0` and `1` give the same bytes.
+`check-links.py`, the copy whose sha256 `diagrams.yml` names, reports 85 outputs and 29,355 links, all landing.
+`check-heading-anchors.py`, run at the pin, reports 94 files, 763 headings linked and no file failing. H2's new row and
+the paragraph under it were looked at in the light theme, and not in the dark.
+
+The release is the tag `diagrams-v0.19.0` on `536a60f`, the merge of pull request #185, from run 49953961104: 85 SVGs
+with `pins.json` and `SHA256SUMS`. Checked after the release, on 2026.12.16: all 86 lines of `SHA256SUMS` verify, every
+SVG is byte for byte the tree's at the tag, `pins.json` names the tag and `PIN_LINKS` `b9f971f`, and the Pages site
+names the tag, serves the same `pins.json` and serves 85 diagrams, each of them byte for byte the release's.
+
+**Amended 2026.12.16, a fourth time, against Genesis Checkpoint G13; pin moved; released as `diagrams-v0.20.0`.**
+`PIN_LINKS` moved from `b9f971f` to `18dbbcb`, where G13 is cut, the Theory of Operation is at revision 17 (a new pin,
+`PIN_TOO_REV17`), and the glossary, the architecture description and the reviewer's guide are against G13. **Amended**,
+nine: A4, with the two layers revision 17 adds to its §7.8, and every row now compared with that table; B7, with Batches
+40 to 43 and the findings ledger's line in the debt ledger; B11, with what G13 says of CI, and without its comparison
+with the drawing of 2026.11.17; H1, with G13 and revision 17 in the chains, and `findings/` and `editor/` as measured;
+H2, with G13's counts in place of four dated counts cards, and what each of the twenty-eight pending amendments waits
+on; H12, with the stale count against both cuts; H13, reframed from the seed to G13, with ADR-0078 §7's five clauses
+read against what G13 carries; H14, with what its records' ratification overtook; and I21, for one sentence of §5.5 that
+revision 17 rewords. They carry the note `AMENDED_G13`, and H12 to H14 a new state, `STATE_G13_LEDGER`, since the old
+one called their records Proposed. `PIN_1202` and `PIN_B42`, which only H2 read, are removed. **Not changed:** every
+other diagram's drawing and text. 74 changed in their links or the pin's hash alone, I6 in B7's title where it names it,
+and H9, which reads at `PIN_G12`, did not change. **Behind G13, and left so:** the diagrams whose footer names an
+earlier state, H3, H4, H6, G1 and G3 among them; each says what it was drawn against. The family is still 85 diagrams.
+Checked: they build with no error or warning under Python 3.9, and runs with `PYTHONHASHSEED` `0` and `1` give the same
+bytes. `check-links.py`, the copy whose sha256 `diagrams.yml` names, reports 85 outputs and 29,365 links, all landing.
+`check-heading-anchors.py`, run at the pin, reports 97 files, 799 headings linked and no file failing. The nine were
+looked at in the light theme, where they changed, and B7 in the dark.
+
+The release is the tag `diagrams-v0.20.0` on `b3775c7`, the merge of pull request #190, from run 49963576235: 85 SVGs
+with `pins.json` and `SHA256SUMS`. Checked after the release, on 2026.12.16: all 86 lines of `SHA256SUMS` verify, every
+SVG is byte for byte the tree's at the tag, `pins.json` names the tag, `PIN_LINKS` `18dbbcb` and `PIN_TOO_REV17`
+`d883a16`, and the Pages site names the tag, serves the same `pins.json` and serves 85 diagrams, each of them byte for
+byte the release's.
+
 | Id | Diagram | What it shows |
 |---|---|---|
 | **A · Orientation** | | |
 | A1 | [Roles map](topak/A1-roles-map-2026.10.05.svg) | T, O, P, A, K as roles with obligations; the reference's instruments at G11 (the Lean route, the `workflow` stage, the orchestrator, 155 tests) and what it does not claim |
 | A2 | [Two domains, one membrane](topak/A2-two-domains-one-membrane-2026.10.05.svg) | `Build(Contain) → Run(Contain)`: the gate, both alphabets and each domain's ingress (Run's four labelled items, handles, the tool list), the people-only `operator` and `emergency` seats (provisional), and promotion, which now seats, as the only crossing |
 | A3 | [Boundary register map](topak/A3-boundary-register-map-2026.10.05.svg) | B1–B14 placed on one system picture; the full register, and what has changed since it was written, restated at G10 |
-| A4 | [Orientation and monotonicity](topak/A4-orientation-monotonicity-2026.10.05.svg) | The orientation rule across eighteen layers, Ingress and Operation added at rev 14, and Workflow and the evidence of proof at G11 (two rows on Proposed records), with where it is not yet whole |
+| A4 | [Orientation and monotonicity](topak/A4-orientation-monotonicity-2026.10.05.svg) | The orientation rule across twenty layers, every row of ToO rev 17 §7.8 in its words; Detection, tested, and Norm added at rev 17 (four rows on Proposed records), with where it is not yet whole |
 | A5 | [The command-chain overlay](topak/A5-command-chain-overlay-2026.10.05.svg) | ADR-0059 to ADR-0068 (Proposed): the tree from the root plane through commanded planes and the intent boundary to the autonomous plane and vehicles, each element tagged by its record; the ten records and their evidence; postures by effect; what each record reports upstream and what the archetype would owe; ADR-0068 §4's ten things given up |
 | A6 | [Lifecycle boundaries](topak/A6-lifecycle-boundaries-2026.10.05.svg) | ADR-0070 (Proposed): the six phases with every boundary B1–B29 placed on one, what each declares (sides, what crosses, instant, interval, if unavailable), the common rule, the drills, the owed rows and every ratification item not met |
 | **B · Authority** | | |
@@ -621,11 +757,11 @@ at `PIN_G12` and does not change. No row of the findings ledger moved.
 | B4 | [Rules floor](topak/B4-rules-floor-2026.10.05.svg) | R1–R9 at G10 (R6 and R7 restated, R8 withdrawn), the issued things (a)–(h), parametricity, the non-vacuity runs, the proofs, and the `_A1` successors |
 | B5 | [Promotion quorum](topak/B5-promotion-quorum-2026.10.05.svg) | Promotion as a round: gates, seats, recusal, tally, stalls; and since ADR-0024 A3 (provisional) a promotion seats: the first lease on the tally, an operator's successor grants, the first operators at bootstrap; BOOTSTRAP at the reference |
 | B6 | [Anchor custody](topak/B6-anchor-custody-2026.10.05.svg) | The havoc issuer and what it issues at G10 (a provider's key, the two lists); the issuer now seats; the custody axis; who is at the gate |
-| B7 | [Genesis to bootstrap](topak/B7-genesis-to-bootstrap-2026.10.05.svg) | Ratification to G11, the 29 confirmation-required records (ADR-0053 C4 added; two provisional), the A2.5 line at G11, the trigger and the ceremony with the first operators and floor fitness |
+| B7 | [Genesis to bootstrap](topak/B7-genesis-to-bootstrap-2026.10.05.svg) | Ratification at G13: Batches 40 to 43, the 29 confirmation-required records (two provisional), the findings ledger's line in the debt ledger (ADR-0029 A5), the A2.5 line, the trigger and the ceremony with the first operators and floor fitness |
 | B8 | [The policy floor in force](topak/B8-floor-stages-2026.10.05.svg) | How `build.py` makes the floor in force from the genesis draft: the `labels`, `control` and `emergency` stages with each one's entries, schema changes, cases, digests and citing records; every gate per stage; the genesis-provisional status, the wrong opening comment, and all 28 policies; and a fourth stage, `workflow` (Proposed, 30 policies, 123 cases), which the reference links and which is not in force |
 | B9 | [Planes and charters](topak/B9-planes-and-charters-2026.10.05.svg) | ADR-0059 and ADR-0061 (Proposed): a chain under charters narrowed field by field, the budget debit and R1's capture finding, commit certificates, the plane fence; seven replicas, PBFT's two conditions (recalled), the shrink schedule with R1's one-vote rule and the split vote; `Federation` and `Membership` (five replicas, not seven) |
 | B10 | [Rules of engagement and the `federation` stage](topak/B10-federation-floor-stage-2026.10.05.svg) | ADR-0067 (Proposed): standing rules in the one Cedar floor, a mission's rules in a promoted Wasm bundle, judgments nowhere in the admit path; FD1–FD14, none written, with the diagram's own cross-reference to module properties; the two relaxations; "in force" as a precondition no record here meets |
-| B11 | [The Build-Run pipeline](topak/B11-build-run-pipeline-2026.10.05.svg) | ADR-0069 (Proposed): intake to rollout keyed by digests, K1–K7, the R1 intake gates and the per-class gates, the return path, the repurposed CI workflows with an "as built" band read from the tree at build time, Annex A and B |
+| B11 | [The Build-Run pipeline](topak/B11-build-run-pipeline-2026.10.05.svg) | ADR-0069 (Proposed): intake to rollout keyed by digests, K1–K7, the R1 intake gates and the per-class gates, the return path, the repurposed CI workflows with an "as built" band read at the pin and what G13 says of their runs, Annex A and B |
 | **C · Principals and the membrane** | | |
 | C1 | [Principal, seat, cell](topak/C1-principal-seat-cell-2026.10.05.svg) | Deployment → domain → cell → seat and stage → principal → lease; the five seat kinds, including the people-only `operator` and `emergency` kinds (provisional); seatings; the per-seat declared rung; the orchestrator (Proposed) |
 | C2 | [Alphabets by seat](topak/C2-alphabets-by-seat-2026.10.05.svg) | Build's six variants, Run's three and the operator's control alphabet of six against five seat kinds, and the orchestrator's `Route(edge)` (a sixth, Proposed); the floor in force in full; channel fidelity in force |
@@ -663,8 +799,8 @@ at `PIN_G12` and does not change. No row of the findings ledger moved.
 | G3 | [Theorem–premise DAG](topak/G3-theorem-premise-dag-2026.10.05.svg) | The binding table's gap at G11 (nine proof modules with no row, and `Workflow` and `Mesh` unproved), all 43 rows as chains, an incidence matrix and the full table, with proof and certification columns and the verdicts the records have overtaken; the Lean routes and derived premises merged at B36, and why no premise moves |
 | G4 | [The overlay's threat model](topak/G4-overlay-threat-model-2026.10.05.svg) | ADR-0068 (Proposed; not revised): fourteen adversaries placed on the structure, with the diagram's own column of module properties; twelve trusted-base rows by class, four meeting neither half of ADR-0045's test; ten assumptions of use; what is given up |
 | **H · Corpus and implementation** | | |
-| H1 | [Corpus structure](topak/H1-corpus-structure-2026.10.05.svg) | Layers, precedence, the checkpoint chain to G11 beside the narrative revisions to rev 15, how a change moves, and what measures each part; the REF manifests; the three `lean/` directories and the Lean pin and tools (ADR-0053, B36) |
-| H2 | [ADR map](topak/H2-adr-map-2026.10.05.svg) | Every record, ADR-0001 to ADR-0055, by area, with status at G11 (provisional included; ADR-0054 and 0055 Proposed, in a Workflows region), markers, amendments (twelve pending) and dependencies |
+| H1 | [Corpus structure](topak/H1-corpus-structure-2026.10.05.svg) | Layers, precedence, the checkpoint chain to G13 beside the narrative revisions to rev 17, how a change moves, and what measures each part; the REF manifests; `findings/` and `editor/`, first measured at G13; the tools and their pins |
+| H2 | [ADR map](topak/H2-adr-map-2026.10.05.svg) | Every record, ADR-0001 to ADR-0086, by area, with its status (provisional included), confirmation marker and amendments, the pending ones in amber; G13's counts and what each of the twenty-eight pending amendments waits on; the batches since G11; the records drafted since G12 in bands of their own; and dependencies |
 | H3 | [Verification map](topak/H3-verification-map-2026.10.05.svg) | Every check and proof at G11: TLC on 31 modules, 24 proofs (5,416 obligations, 21 certified), floor gates on the genesis floor and the four stages (`workflow` Proposed), 155 tests, trace validation (82 traces), what must fail, and what none of it claims; the Lean route as a sixth chain, a Lean note on each module it covers, and what is stale |
 | H4 | [Reference deployment](topak/H4-reference-deployment-2026.10.05.svg) | The reference as deployed in development, rebuilt in five stages on 2026.10.05 and two since (REF-2026.10.08 and 10.09, pending): processes, the workflow engine and orchestrator, the signed operator path and the BOOTSTRAP socket, the emergency activation, configuration, wire formats, and what is not built |
 | H5 | [Proof anatomy](topak/H5-proof-anatomy-2026.10.05.svg) | How a proof is built and kept in step: one proof module part by part, the shapes its invariants took, what the newest proofs added, and the sync loop with the certified run beside it (ADR-0046; `spec/proof-method.md`); the same loop for a Lean re-encoding, row by row against the TLAPS loop |
@@ -675,7 +811,7 @@ at `PIN_G12` and does not change. No row of the findings ledger moved.
 | H10 | [User documentation is a derived layer](topak/H10-documentation-layer-2026.10.05.svg) | ADR-0071 to ADR-0073 (Proposed): the corpus's revisions as the source, the gates and the store, the document set for every role (43 documents, the diagram's count), the service as a rebuildable projection, the reader over the public API alone; nothing built |
 | H11 | [TLA+ checks in the tla-kit image](topak/H11-tla-kit-image-2026.10.05.svg) | ADR-0077 (Proposed): the image as a pin by published digest, the proofs job, the prover pin's move by its own pull request; what the tree holds today (the jar and TLAPS pins, the CI workflows) beside what the record proposes, every §7 item but one not met |
 | H12 | [The findings ledger](topak/H12-findings-ledger-2026.10.05.svg) | ADR-0078 (Accepted, Batch 42): `findings/ledger.tsv` at the pin, its eighteen columns and who writes each, the rows by source, kind, severity, state and disposition in both counting conventions, what the lint holds a disposition to, the High and Medium-High rows still owed, and the record clause by clause |
-| H13 | [What moved in the findings ledger](topak/H13-findings-ledger-moves-2026.10.05.svg) | Everything that has moved in the ledger since it was seeded on 2026.11.29: the instructions in session, each pass in order, the rows entered, the regrades and the running totals; there is no earlier cut to compare with, and what the next cut owes under ADR-0078 §7 |
+| H13 | [What moved in the findings ledger](topak/H13-findings-ledger-moves-2026.10.05.svg) | Everything that moved in the ledger from its seeding on 2026.11.29 to G13, the first cut that measures it: the instructions in session, each pass in order, the rows entered, the regrades and the running totals; ADR-0078 §7's five clauses against what G13 carries; nothing has moved since |
 | H14 | [The disposition loop](topak/H14-disposition-loop-2026.10.05.svg) | ADR-0079 (Accepted, Batch 42): select, present, decide, check, write, commit, coloured by who may do each; the twelve checks and whether each refuses or warns; what a pass leaves and is held to; the five programs |
 | I1 | [`Seats.tla`](topak/I1-seats-2026.10.05.svg) | ADR-0037 §9's module, drawn whole, opening with its mechanism and read at build time: the machine, `OnlyThinkersAuthor` (§4) and `OneSeatPerPrincipal` (§1), `M_KIND` and `M_SEAT` by property, three witnesses, every statement of `Seats_proof.tla` (110 obligations, certified with 3 on LS4), the Lean encoding, mirror and graph check, the binding's premises, `SeatsModel.lean`, and the kinds and acts of §4 the frozen module does not model |
 | I2 | [`RunSeats.tla`](topak/I2-run-seats-2026.10.05.svg) | ADR-0043 §8's module: four seats in two domains, `OnlyThinkersActuate`, `ObserversConsultAndReport` (ADR-0043 §2) and `NoNameCrossesDomains` (ADR-0040 §2), `M_KIND`, `M_DOMAIN` and the provisional column `M_OBSEMIT` by property, three witnesses, every statement of `RunSeats_proof.tla` (147 obligations, certified with 4 on LS4), the Lean encoding, and each seat's alphabet against ADR-0043 §2's table |

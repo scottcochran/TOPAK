@@ -1,4 +1,4 @@
-"""B7 — From genesis to bootstrap: the state of record at G12 with Batch 40 (ADR-0029 with A1 to A4).
+"""B7 — From genesis to bootstrap: the state of record at G13 (ADR-0029 with A1 to A5).
 
 Amended 2026.11.17 against G12 and Batch 40 (the footer then; lib.AMENDED_G12).
 
@@ -13,7 +13,18 @@ Amended 2026.12.14, with the family's pin, for Batch 42, which ratified ADR-0078
 under the debt ledger now says that A5 is ratified and applied, that §7's list has four lines, and that no criterion
 attaches by the custodian's decision. No checkpoint has been cut since, so the ledger drawn above, G12's, is
 unchanged. ADR-0029's Pending line names no pending amendment. The footer carries lib.AMENDED_1214B. Nothing else is
-changed."""
+changed.
+
+Amended 2026.12.16 against G13 (lib.AMENDED_G13), the first cut whose debt ledger carries A5's line. The title, the
+counts, the pending amendments, the A2.5 line, the modules' state and the debts are G13's; the batch table holds
+Batches 40 to 43 in place of 38 to 40; the rows Batches 41 and 42 moved are the ones highlighted; and the card on A5
+becomes the line itself, with its values. _check_state() compares the counts, the confirmation-required set, the
+pending amendments by what they wait on, the findings ledger at the cut (G13_CUT) and the bootstrap modules present
+with the files."""
+import collections
+import csv
+import hashlib
+import io
 import re
 
 import lib
@@ -23,11 +34,11 @@ from lib import Canvas, text_width
 ID, SLUG = "B7", "genesis-to-bootstrap"
 RECORDS = ('ADR-0029',)   # the records this diagram draws in full: a name of one opens it
 
-# The 29 confirmation-required records at G12, as at G11: G9's 22, G10's ADR-0005, 0047, 0048, 0049 and the two
-# provisional records, and G11's ADR-0053 (G10 §1.1, §4; G11 §1.1, §4, §6; G12 §1.1, §4, §6; ToO rev 16 §9; each
-# record's Status line and note). No record joined the set at G12; MOVED names the rows Batch 39 changed.
-NEW = ("ADR-0053",)
-MOVED = ("ADR-0045", "ADR-0046")
+# The 29 confirmation-required records at G13, as at G11 and G12: G9's 22, G10's ADR-0005, 0047, 0048, 0049 and the two
+# provisional records, and G11's ADR-0053 (G10 §1.1, §4; G11 §1.1, §4, §6; G12 §4; G13 §1.1, §4, §6; ToO rev 17 §9;
+# each record's Status line and note). No record joined the set at G12 or G13; MOVED names the rows Batches 41 and 42
+# changed.
+MOVED = ("ADR-0029", "ADR-0037")
 PROV = ("ADR-0050", "ADR-0052")
 CONF = [
     ("ADR-0003", "Topic per principal per round, sealed on emit, as the unit of erasure", "C1 · **A2 only**",
@@ -55,8 +66,9 @@ CONF = [
     ("ADR-0028", "The forensic floor: authority facts survive erasure and break-glass", "C1", "09.23 · B4",
      "Proof obligation over privileged paths; four open obligations carried into confirmation"),
     ("ADR-0029", "The design process is genesis; unilateral ratification; bootstrap on a drafted TLA+ spec",
-     "C3 · **A2 and A4 only**", "09.15; A2 09.25; A3, A4 B34", "A2 reverses two clauses (the full-corpus review); "
-     "**A4** adds a way to ratify the phase did not have: provisional, and floor fitness at bootstrap"),
+     "C3 · **A2 and A4 only**", "09.15; A2 09.25; A3, A4 B34; A5 B42", "A2 reverses two clauses (the full-corpus "
+     "review); **A4** adds a way to ratify the phase did not have: provisional, and floor fitness at bootstrap. "
+     "**A5 (B42, no criterion)**: §7's ledger gains the line for the findings ledger, below"),
     ("ADR-0030", "Bundles cannot add authority by construction; the floor runs on a verified evaluator", "C1",
      "09.25 · B6; A1 B24; A2, A3 B34", "Floor exceptions and forensic classes in the floor language; A1 the checker; "
      "**A2** label attributes in S and the allowlist's load checks; **A3** the floor genesis-provisional"),
@@ -66,9 +78,9 @@ CONF = [
     ("ADR-0034", "Confinement is attested at lease grant; the archetype rung is a confidential VM", "C2, C4",
      "09.28 · B10; A3 B29; A2 B30", "A confinement claim; resolves ADR-0031's attestation-rung debt. **A2, the Run "
      "profile** (with ADR-0042 §6) and **A3**, four choices of the reference, now ratified (G10 §4)"),
-    ("ADR-0037", "The LTRO decomposes into principals: seats and stages", "C3, C4", "09.29 · B12; A2–A4 B34",
+    ("ADR-0037", "The LTRO decomposes into principals: seats and stages", "C3, C4", "09.29 · B12; A2–A4 B34; A7 B41",
      "§3 reverses in effect ADR-0018's Reader scope correction. A2–A4: the Listener labels and delivers the list; the "
-     "kinds `emergency` and `operator`"),
+     "kinds `emergency` and `operator`. **A7 (B41, no criterion)**: §9's Reader-facts step is met; retention remains"),
     ("ADR-0038", "Observers are per cell, the shared group becomes the correlator", "C3, C4", "09.29 · B13",
      "Supersedes ADR-0008; discharges ADR-0023's carried scope for that supersession"),
     ("ADR-0039", "Observer liveness is progress, not presence", "C4", "09.29 · B14; A2 B34",
@@ -88,15 +100,15 @@ CONF = [
     ("ADR-0045", "The trusted base is declared row by row", "C2, C4", "10.01 · B22; A1, A2 B34; A3, E1 B37; A4 B39",
      "Annex A claims to enumerate what the theorems assume; **thirty-seven rows**, five added at B34, T-0045-37 at "
      "B36; **A3, E1 (B37, C2 on A3)**: T-0045-31's residual names two known unsound cases. **A4 (B39)**: both cases "
-     "reported upstream, tlapm #309 and #310; the pin moved and the premise routes were renewed. A5 is pending, with "
-     "ADR-0057 (Proposed)"),
+     "reported upstream, tlapm #309 and #310. Three entries are pending: A5 with ADR-0057 and A6 with ADR-0080 (both "
+     "Proposed), and A7 with ADR-0046 A4"),
     ("ADR-0046", "The formal layer's method is declared: TLC checks, TLAPS proves, the prover is a trusted-base row",
      "C2, C4 · **C4 on A3**", "10.02 · B25; E1 B26; E2, A1 B28; A2, E3, E4 B37; A3 B39", "§4 claims every invariant is "
-     "proved (exhaustiveness). A1: the certified configuration, twenty-one of twenty-four modules. **A2 (B37, C2)**: two "
-     "known unsound cases in the prover's translation, and that no cited result rests on either. **A3 (B39, C4)**: the "
-     "upstream report is made, 2026.10.18, neither case fixed as of 11.03; upstream has since fixed #309 and the "
-     "collision half of #310 in `ff40755`, which only ADR-0077 (Proposed) records, and **the pin still has both** "
-     "(G12 §2.6, item 117)"),
+     "proved (exhaustiveness). A1: the certified configuration, twenty-one of twenty-four modules then, thirty-six of "
+     "thirty-nine at G13. **A2 (B37, C2)**: two known unsound cases in the prover's translation, and that no cited "
+     "result rests on either. **A3 (B39, C4)**: the upstream report is made, 2026.10.18. **A4, a third case, is pending "
+     "and deferred to an expert review**: upstream #304 and #309 are closed and #310 is open, read 2026.12.16, and **the "
+     "pin has all three** (G13 §2.6, item 127)"),
     ("ADR-0047", "The Listener labels what it delivers: a label on every item, a handle for what is suppressed",
      "C4 · C2 for §3", "10.05 · B34", "Decides the sentence ADR-0037 §2 left open; CR-6, CR-32 in part. §3: a "
      "suppressed item's bytes do not enter the guest. **New at G10**"),
@@ -119,8 +131,8 @@ CONF = [
 ]
 
 # ------------------------------------------------------------------------------------------------------------------
-# The 2026.12.02 amendment, as amended on 2026.12.14 for Batch 42: what the diagram expects ADR-0029 to say of A5,
-# compared both ways in _check().
+# What the diagram expects ADR-0029 to say of A5 (since 2026.12.02; as ratified, since 2026.12.14), compared both ways
+# in _check().
 PENDING_0029 = ()                                           # the Pending line's pending amendments, all of them
 RATIFIED_0029 = ("A1", "A2", "A3", "A4", "A5")              # the amendments in force; A5 since Batch 42
 A5_PENDING_LINE = "§7's debt ledger gains a line for the findings ledger"
@@ -129,7 +141,6 @@ QUOTES_0029 = (                                             # drawn in quotation
     "the digest of the findings ledger at the cut (ADR-0078 §1), the number of its rows that are carried, and the "
     "number that have no disposition",
     "No other line of §7 changes, and no words of A2 change.",
-    "Ratified 2026.12.14 (Batch 42), with ADR-0078, as drafted, and applied in the list above.",
     "The custodian decided at ratification that no criterion attaches",
     "carried as named debt into the genesis debt ledger",
     "which is the custodian's to read at ratification",
@@ -138,6 +149,35 @@ LEDGER_LINES_0029 = ("the confirmation-required count;", "the records in that se
                      "whether the bootstrap specification exists.",
                      "⟨A5⟩ ⟨B42⟩ the digest of the findings ledger at the cut (ADR-0078 §1), the number of its rows "
                      "that are carried,")   # §7's list as in force; the fourth item runs on to a second line
+
+# The state at G13, compared with the files in _check_state(). Pending amendments by what they wait on (G13 §1.1).
+G13 = "checkpoints/topak-genesis-checkpoint-G13-2026.12.16.md"
+G13_CUT = "618ef9caffdc8a7b66c3f18460d6e644bc90646e"       # the commit that cut G13: the findings ledger is read there
+N_RECORDS, N_ACCEPTED, N_PROPOSED = 85, 49, 34
+PENDING = {"ADR-0054": 12, "ADR-0057": 3, "ADR-0080": 5, "ADR-0081": 6, "ADR-0046 A4": 1, None: 1}
+PENDING_IN_LEDGER, PENDING_IN_BOOTSTRAP = 21, 2            # by the record each lands in
+BOOTSTRAP_SET = ("ADR-0024", "ADR-0025", "ADR-0026", "ADR-0027")
+LEDGER = {"rows": 1047, "applied": 87, "declined": 25, "carried": 168, "": 767}   # a row with a same_as counted as the
+#                                                                    row it names is (ADR-0078 §8)
+LEDGER_SHA = "7182490031c86440070dfd18eebc68bca3516c421b44d54886054ed301c1e985"
+MODULES_PRESENT = {"Genesis": False, "Anchor": True, "RulesFloor": False, "Promotion": False, "BreakGlass": True}
+OBLIGATIONS = {"Anchor-proof-results-2026.10.02.txt": 40, "BreakGlass-proof-results-2026.10.02.txt": 37,
+               "BreakGlass_A1-proof-results-2026.10.05.txt": 45}
+N_PROOFS = 39                                              # proof modules at G13 (§2.9)
+QUOTES_G13 = (                                             # what the diagram restates or quotes from the checkpoint
+    "85 record files, numbered to 0086; nine added since G12.",
+    "Twenty-eight amendments are pending, up from sixteen.",
+    "Confirmation-required count: 29 records, as at G12",
+    "No criterion was attached in Batches 40 to 43, the custodian's decision each time.",
+    "Bootstrap specification: partial, as at G12.",
+    "None. No confirmation pass has been run and no review attestation exists. The nine disposition passes under",
+    "nor do two readings by a model of another lineage (2026.12.01), which were not checked against their sources",
+    "seven Proposed records, thirteen pending amendments, five proof modules, a ledger of the drafter's findings "
+    "against the drafter's work and a scripted Observer are one hand's",
+    "Three findings in four have no decision.",
+    "No rule of the archetype changed.",
+    "There are 39 proof modules, 18,015 obligations, every one proved, 36 certified",
+)
 
 
 def _need(cond, what):
@@ -176,31 +216,75 @@ def _check():
                     re.M), "ADR-0078: its Status line is not Accepted (genesis) · 2026.12.14 ⟨B42⟩")
 
 
+def _check_state():
+    """The counts, the marked set, the pending amendments, the findings ledger at the cut and the bootstrap modules."""
+    recs = {n[:-3]: M.text(f"decisions/{n}") for n in lib.list_at(M.ROOT, lib.PIN_LINKS, "decisions")
+            if re.fullmatch(r"ADR-\d{4}\.md", n)}
+    status = {k: re.search(r"^\*\*Status:\*\* (.*)$", t, re.M).group(1) for k, t in recs.items()}
+    kinds = collections.Counter(re.match(r"[A-Z][a-z]+", s).group(0) for s in status.values())
+    want = {"Accepted": N_ACCEPTED, "Proposed": N_PROPOSED, "Superseded": 1, "Tombstone": 1}
+    _need(len(recs) == N_RECORDS and kinds == want, f"decisions/ holds {len(recs)} records, {dict(kinds)}")
+    marked = {k for k, s in status.items() if "confirmation required" in s} | {"ADR-0029"}   # its Status note's
+    _need(re.search(r"^\*\*Status note:\*\* Confirmation required: \*\*for A2 only \(C3\)\*\*", recs["ADR-0029"], re.M),
+          "ADR-0029: the Status note no longer carries the marker")
+    _need(marked == {row[0] for row in CONF}, f"the marked records differ from CONF: {marked ^ {r[0] for r in CONF}}")
+    _need({k for k, s in status.items() if "· provisional" in s} == set(PROV), "the provisional records moved")
+    waits, where = collections.Counter(), collections.Counter()
+    for k, t in recs.items():
+        m = re.search(r"^\*\*Pending:\*\*(.*?)(?=^\*\*[A-Z][^*]*:\*\*|^---)", t, re.M | re.S)
+        for tail in re.findall(r"\*\*A\d+\*\*, drafted ([^*]*)", m.group(1)) if m else ():
+            on = re.search(r"^[^:]*?dependent on (ADR-0046 A4|ADR-\d{4})", tail)
+            waits[on.group(1) if on else None] += 1
+            where["ledger" if k in marked else "bootstrap" if k in BOOTSTRAP_SET else "other"] += 1
+    _need(waits == PENDING, f"the pending amendments wait on {dict(waits)}")
+    _need((where["ledger"], where["bootstrap"]) == (PENDING_IN_LEDGER, PENDING_IN_BOOTSTRAP),
+          f"the pending amendments land in {dict(where)}")
+    raw = lib.read_at(M.ROOT, G13_CUT, "findings/ledger.tsv")
+    rows = list(csv.DictReader(io.StringIO(raw.decode("utf-8")), delimiter="\t", quoting=csv.QUOTE_NONE))
+    by = {x["id"]: x["disposition"] for x in rows}
+    got = collections.Counter(by[x["same_as"]] if x["same_as"] else x["disposition"] for x in rows)
+    got["rows"] = len(rows)
+    _need(got == LEDGER, f"findings/ledger.tsv at G13's cut counts {dict(got)}")
+    _need(hashlib.sha256(raw).hexdigest() == LEDGER_SHA, "findings/ledger.tsv at G13's cut has another digest")
+    cp = M.text(G13)
+    for cell in (f"`{LEDGER_SHA}`", f"| **{LEDGER['carried']}** |", f"| **{LEDGER['']}**, of 1,047 |"):
+        _need(cell in cp, f"{G13}: §4 does not carry {cell}")
+    flat = re.sub(r"\s+", " ", cp.replace("**", "").replace("|", " "))
+    for q in QUOTES_G13:
+        _need(q in flat, f"{G13} no longer says {q!r}")
+    spec = lib.list_at(M.ROOT, lib.PIN_LINKS, "spec")
+    _need({m: f"{m}.tla" in spec for m in MODULES_PRESENT} == MODULES_PRESENT, "the bootstrap modules present moved")
+    _need(sum(n.endswith("_proof.tla") for n in spec) == N_PROOFS, "spec/ does not hold the recorded proof modules")
+    for f, n in OBLIGATIONS.items():
+        _need(M.proof_results(f"spec/{f}")["obligations"] == n, f"spec/{f}: not {n} obligations")
+    _need("bgScope" in M.text("spec/RulesFloorBase.tla"), "RulesFloorBase.tla no longer carries bgScope")
+
+
 def build():
     _check()
-    c = Canvas(ID, "From genesis to bootstrap: where the corpus stands at G12, with Batch 40",
+    _check_state()
+    c = Canvas(ID, "From genesis to bootstrap: where the corpus stands at G13",
                "The design process is genesis, not a degeneracy (ADR-0029): one custodian ratifies, the risky part is "
                "tracked as debt, and the anchor may bootstrap once a drafted TLA+ specification exists and the whole "
                "corpus has been independently reviewed. Since Batch 34 a record may be ratified **provisional**, and "
-               "the ceremony gains two steps: seating the first operators, and floor fitness. This is the G12 state "
-               "(2026.11.16) with Batch 40 (2026.11.17), ADR-0033 A19 and A20; `diagrams/g1-to-bootstrap-2026.09.18.svg` "
-               "shows the earlier G1 state.",
-               3200, "ADR-0029 §1–§7, A1, A2 (A2.1–A2.5), A3, A4, B25, B34, Options, Consequences; ADR-0024 §6, A3, "
-               "E1, B38, Pending line; ADR-0025 Annex A-0025, A3; ADR-0026 §2 R2, R5, §6 finding 5, §7 finding 3, W1, "
-               "A2; ADR-0027 §2, §4; ADR-0030 A3; ADR-0033 §7 finding 9, A19, R14, A20, B40, Status line, Pending line; "
-               "ADR-0050 §1, §2, §6, §10; ADR-0052 §9; ADR-0035 Status note; ADR-0045 Annex A, Annex B T-0045-31, A4, "
-               "B39; ADR-0046 §4, A1, E1, A2, E3, E4, A3, B39, Status note; ADR-0053 B36, E1, A1 (pending); ADR-0054 R7, "
-               "ADR-0055 R3, ADR-0057 R1, ADR-0077 (Proposed); every listed record's Status line and Status note; "
-               "decisions/README.md; manifests/index.tsv; G10 header, §1, §1.2, §4, §6; G11 §1.1, §4, §6, §7 items 85, "
-               "100, 101; G12 header, §1, §1.1, §1.2, §2.1, §2.6, §2.9, §3, §4, §5, §6, §7 items 2, 66, 87, 88, 90, 92, "
-               "104, 109, 117, 120, §8, §9; ToO rev 16 §0, §7.1, §7.10, §9; checkpoints/README.md (the A2.5 line); "
-               "glossary (Bootstrap reviewer, Headcount); spec/README.md; "
-               "spec/bootstrap-results-2026.09.23.txt; spec/Anchor-proof-results-2026.10.02.txt, "
-               "spec/BreakGlass-proof-results-2026.10.02.txt, spec/Anchor- and BreakGlass-proof-cert-results-"
-               "2026.10.04.txt, spec/BreakGlass_A1-results-2026.10.05.txt; spec/RulesFloorBase.tla. Amended "
-               "2026.12.02 and 2026.12.14 from: ADR-0029 Pending line, §7, the note under §7 and History rows A5 and "
-               "B42; ADR-0078 (Accepted, Batch 42) Status line")
-    c.note = lib.AMENDED_1214B
+               "the ceremony gains two steps: seating the first operators, and floor fitness. This is the G13 state "
+               "(2026.12.16), after Batches 40 to 43; `diagrams/g1-to-bootstrap-2026.09.18.svg` shows the earlier G1 "
+               "state.",
+               3200, "ADR-0029 §1–§7, A1, A2 (A2.1–A2.5), A3, A4, A5, B25, B34, B42, Pending line, Options, "
+               "Consequences; ADR-0018 B12; ADR-0024 §6, A3, E1, B38; ADR-0025 Annex A-0025, A3; ADR-0026 §2 R2, R5, §6 "
+               "finding 5, §7 finding 3, W1, A2; ADR-0027 §2, §4; ADR-0030 A3; ADR-0033 §7 finding 9, A19, A20, B40, A21, "
+               "A22, B41, A23, B43; ADR-0037 A7, B41; ADR-0050 §1, §2, §6, §10; ADR-0052 §9; ADR-0035 Status note; "
+               "ADR-0045 Annex A, Annex B T-0045-31, A4, B39, A7 (pending); ADR-0046 §4, A1, A2, A3, B39, A4 (pending); "
+               "ADR-0053 B36, A1 (pending); ADR-0078 Status note, §7, §8, B42; ADR-0079 Status note, B42; every record's "
+               "Status line and Pending line; G10 §1.2, §4, §6; G11 §1.1, §4, §6; G12 §4, §6; G13 header, §1, §1.1, "
+               "§1.2, §2.1, §2.6, §2.9, §4, §6, §7 items 66, 85, 87, 90, 127, 128, 130, §8; ToO rev 17 §0, §7.1, "
+               "§7.10, §9, §9.1; checkpoints/README.md (the A2.5 line); findings/ledger.tsv at G13's cut (`618ef9c`), "
+               "FL-0759; glossary (Bootstrap reviewer, Headcount); spec/README.md; spec/bootstrap-results-2026.09.23.txt; "
+               "spec/Anchor-proof-results-2026.10.02.txt, spec/BreakGlass-proof-results-2026.10.02.txt, spec/Anchor- and "
+               "BreakGlass-proof-cert-results-2026.10.04.txt, spec/BreakGlass_A1-results-2026.10.05.txt, "
+               "spec/BreakGlass_A1-proof-results-2026.10.05.txt; spec/RulesFloorBase.tla. Where each pending amendment "
+               "lands is the diagram's count")
+    c.note = lib.AMENDED_G13
     X0, X1 = c.x0, c.x1
     W = X1 - X0
     y = c.y + 20
@@ -224,7 +308,7 @@ def build():
             "`BreakGlass_A1` succeeds the second where it models X1.",
             "**(b)** an **independent review of the entire corpus** at one named manifest digest, by at least one "
             "reviewer who is not the author, every finding dispositioned (A2.1). **Not met: no reviewer is engaged "
-            "and no pass has been run** (G12 §4).",
+            "and no pass has been run** (G13 §4).",
             "**Permission, not obligation**: bootstrap happens when the custodian declares it **and** the trigger is "
             "met (§7).",
         ]),
@@ -257,16 +341,16 @@ def build():
     y += ph + 70
 
     # ------------------------------------------------------------------ row 2: counts, criteria, status classes
-    c.heading(X0, y, "Where ratification stands (G12 §1.1, §4; ADR-0033 B40; ToO rev 16 §9)", "ink", 21)
+    c.heading(X0, y, "Where ratification stands (G13 §1.1, §4; ToO rev 17 §9)", "ink", 21)
     y += 46
-    tiles = [("47", "Accepted (genesis)", "18 unmarked + 27 confirmation-required + 2 provisional. **Ratified in part**: "
-              "ADR-0022 only (§6 Proposed); ADR-0042 is whole", "blue"),
-             ("29", "Confirmation required", "**As at G11**: 27, with 0053 (C4, for one route), and the two "
-              "provisional records. 0046 A3 is C4 inside a record already marked (B39)", "red"),
+    tiles = [("49", "Accepted (genesis)", "20 unmarked, with **0078 and 0079 new** (Batch 42), + 27 confirmation-required + "
+              "2 provisional. **Ratified in part**: ADR-0022 only (§6 Proposed)", "blue"),
+             ("29", "Confirmation required", "**As at G11 and G12**: 27, and the two provisional records. No criterion "
+              "was attached in Batches 40 to 43, the custodian's decision each time", "red"),
              ("2", "Provisional", "ADR-0050 and ADR-0052, Batch 34: in force, **subject to redesign**, "
               "confirmation-required (ADR-0029 A4)", "blue"),
-             ("27", "Proposed", "**Up from 5**: 0035, 0036, 0051; 0054 and 0055 (workflows, built at the reference, "
-              "**proved** since 11.11, R7 and R3); **0056 to 0077**, twenty-two drafted since G11; and ADR-0022 §6", "amber"),
+             ("34", "Proposed", "**Up from 27**: 0035, 0036, 0051; 0054 to 0077; and **0080 to 0086**, seven drafted "
+              "since G12. ADR-0022 §6 is Proposed with them", "amber"),
              ("1", "Superseded", "ADR-0008, by ADR-0038 (2026.09.29)", "grey"),
              ("1 + 1", "Tombstone · reserved", "ADR-0011 tombstone; ADR-0014 reserved, no file", "grey")]
     tw = (W - 5 * 24) / 6
@@ -278,44 +362,49 @@ def build():
         nw = text_width(n, 52, True)
         c.text(tx + 20 + nw + 16, y + 56, lab, 18, acc, bold=True)
         c.para(tx + 20, y + 78, tw - 40, note, 13.5, "ink")
-    c.para(X0, y + th_ + 14, W, "76 record files, numbered to 0077; twenty-two added since G11 (0056 to 0077), all "
-           "Proposed; 0014 is the only reserved number. **Sixteen amendments were pending at G12**, up from twelve: "
-           "ADR-0054's ten, ADR-0033 A16, A17, ADR-0057's three entries (ADR-0033 A18, ADR-0045 A5, ADR-0053 A1) and "
-           "ADR-0033 A19, which stood alone (R14). **Batch 40 ratified A19**, with A20, drafted after the cut; by this "
-           "diagram's count **fifteen are pending**, every one on a Proposed record (ADR-0033 Pending line, B40). "
-           "**ADR-0026 A1, R8, was withdrawn** (W1, 2026.10.04); nothing withdrawn since G11. **Three batches since G11, "
-           "38, 39 and 40, and none changes a record's status.** Ratified in part is distinct from ADR-0018, which is "
-           "accepted and **reversed in part** by ADR-0037 §3 (G12 §1.2, as at G9). 18 + 27 + 2 accepted, 27 Proposed, "
-           "1 superseded and 1 tombstone make the 76 files.",
+    c.para(X0, y + th_ + 14, W, "85 record files, numbered to 0086; nine added since G12 (0078 to 0086), two of them "
+           "ratified; 0014 is the only reserved number. 20 + 27 + 2 accepted, 34 Proposed, 1 superseded and 1 tombstone "
+           "make the 85 files. **Twenty-eight amendments are pending**, up from sixteen at G12. Twenty-six wait on a "
+           "Proposed record: twelve on ADR-0054 (ADR-0033 A16 on ADR-0055 too), three on ADR-0057, five on ADR-0080 and "
+           "six on ADR-0081. **The other two wait on an expert review**: ADR-0046 A4 and ADR-0045 A7, the prover's third "
+           "known unsound case, put to the custodian with Batch 43 and deferred (G13 §1, item 127). Nothing has been "
+           "withdrawn since G12. **Four batches since G12, 40 to 43; only Batch 42 changed a record's status, and no "
+           "rule of the archetype changed.** ADR-0018 is accepted whole, and its Reader scope correction is "
+           "reversed in effect by ADR-0037 §3 (ADR-0018 B12); the \"(in part)\" G13 §1.1 prints beside it has no basis in "
+           "the record (FL-0759).",
            14, "muted")
     y += th_ + 100
 
-    # ------------------------------------------------------------------ row 2a: the batches since G11
+    # ------------------------------------------------------------------ row 2a: the batches since G12
     bcols = [("Batch", 250, {"bold": True}), ("Date", 150), ("Contents", 560), ("Criterion", 420),
-             ("What it changed (G12 §1, §6; ADR-0024 B38; ADR-0046 B39; ADR-0045 B39; ADR-0033 B40)", W - 250 - 150 - 560 - 420)]
+             ("What it changed (G13 §1, §6; ADR-0033 B40, B41, B43; ADR-0037 B41; ADR-0078, ADR-0079 and ADR-0029 B42)", W - 250 - 150 - 560 - 420)]
     brows = [
-        {"cells": ["38 · A citation", "2026.11.02", "**ADR-0024 E1**, alone", "None: ADR-0024 is in the bootstrap set, "
-                   "and no criterion attaches",
-                   "Correlated review failure: the human half is Knight and Leveson's, the gate's half Moon and Varshney's "
-                   "(§4.6, Appendix B); **floor fitness has an owner and a time, the bootstrap reviewer at bootstrap (A4), "
-                   "and no test**. No decision text changes. Nothing was run; found while checking an external draft "
-                   "against the corpus"], "accent": "blue"},
-        {"cells": ["39 · The upstream report", "2026.11.03", "**ADR-0046 A3**; **ADR-0045 A4**, its dependent entry",
-                   "[[red|C4]] on A3, the custodian's decision, inside a record already marked",
-                   "The prover's two unsound cases are reported upstream as `tlapm` #309 and #310 (2026.10.18). Condition "
-                   "(1): the assistant checked through GitHub's API that the issues exist, are labelled, and that a "
-                   "maintainer opened #314, #315 and #318; (2): the custodian read the issues against §8. ADR-0045's pin "
-                   "moved; the premise routes renewed (`premise-routes-results-2026.11.03.txt`). Neither case fixed as of "
-                   "11.03; since fixed in part upstream, **the pin unmoved** (G12 §2.6)"], "accent": "blue"},
-        {"cells": ["40 · The reference measured", "2026.11.17, after G12", "**ADR-0033 A19** (as revised at R14) and "
-                   "**A20**, together", "None, the custodian's decision: both are measurements of the reference (C1 to C4 "
-                   "each not applying)",
-                   "`SHA256SUMS-REF-2026.11.16` (`d1b72db`, 116 entries, 155 tests) is **the measure at G12**; "
-                   "`SHA256SUMS-REF-2026.11.16b` (`36269bc`, 116 entries, 159 tests) is **the measure of the reference**, "
-                   "after `spec/Paxos.tla` and `PaxosTrace.tla` (pull request #68), and closes §7 finding 9. Both verify "
-                   "116 of 116 at their commits; the admit path's trace validation not rerun; `mechanism/lean` stale. "
-                   "A16, A17 and A18 stay pending, each on a Proposed record. **Not reviewed by a reader other than the "
-                   "drafter**"], "accent": "blue"},
+        {"cells": ["40 · The reference at G12, and the consensus log", "2026.11.17", "**ADR-0033 A19** (as revised at "
+                   "R14) and **A20**, together", "None, the custodian's decision: both are measurements of the reference",
+                   "`SHA256SUMS-REF-2026.11.16` (`d1b72db`, 155 tests) is the measure at G12; "
+                   "`SHA256SUMS-REF-2026.11.16b` (`36269bc`, 159 tests) measures the reference with `spec/Paxos.tla`, "
+                   "checked and not proved, and its trace replay, and **closes ADR-0033 §7's finding 9**"],
+         "accent": "blue"},
+        {"cells": ["41 · The read path and the Reader's facts", "2026.12.14", "**ADR-0033 A21** and **A22**; **ADR-0037 "
+                   "A7**, A22's dependent entry", "None, the custodian's decision",
+                   "A read of a round topic through the mechanism, and a scripted cell Observer (`c60e431`, 177 tests); "
+                   "the Reader's facts and their consumer (`1f32ea6`, 185 tests). **ADR-0037 §9's Reader-facts step is "
+                   "met, by the custodian's reading.** A21 stands with its sentence that the pin file's moves between "
+                   "`36269bc` and `c60e431` were not re-read"], "accent": "blue"},
+        {"cells": ["42 · Findings", "2026.12.14", "**ADR-0078** at R11; **ADR-0079** at R5; **ADR-0029 A5**, dependent "
+                   "on ADR-0078", "None on any of the three, the custodian's decision; the drafter had read [[red|C2]] on "
+                   "both records, and [[red|C3]] on A5 under one reading of A2.1",
+                   "**The two records newly in force since G12**, both about this repository and neither about a "
+                   "deployment: one living ledger of findings, and dispositions made by the custodian at a presentation. "
+                   "A5 adds the line below to every checkpoint's debt ledger. Each record carries two residuals, one of "
+                   "them a reader who is not the drafter (G13 §1.2)"], "accent": "blue"},
+        {"cells": ["43 · The reference for this cut", "2026.12.16", "**ADR-0033 A23**, alone", "None, the custodian's "
+                   "decision",
+                   "The Run tool host bounds a call, and the reference runs in containers with a crash and a partition "
+                   "(`72fbdda`, 189 tests): `SHA256SUMS-REF-2026.12.16` is **the measure of the reference**. A23 stands "
+                   "with its statement of what no test covers (item 130). **Put with it and not ratified**: ADR-0046 A4 "
+                   "and ADR-0045 A7; the custodian did not confirm the reading A4's condition asks for"],
+         "accent": "blue"},
     ]
     bth = c.table(X0, y, bcols, brows, size=14, accent="blue")
     y += bth + 50
@@ -357,14 +446,16 @@ def build():
                  "and three do: **ADR-0024 A3, ADR-0025 A3, ADR-0026 A2**. Not confirmation-required, for the reason "
                  "the set cannot be; covered by the genesis attestation, **which names them as provisional**. "
                  "**Markings with no criterion**: ADR-0035 R2 (Proposed), by custodian instruction; and assisted "
-                 "drafting, on which nearly everything ratified since G9 rests (item 66).", 14, "ink") + 12
+                 "drafting, on which nearly everything ratified since G9 rests, and everything drafted since G11 (item 66; "
+                 "ToO rev 17 §0).", 14, "ink") + 12
     y += max(h1, h2) + 60
 
-    # ------------------------------------------------------------------ row 3: the 28-record ledger
-    c.heading(X0, y, "The genesis debt ledger: all 29 confirmation-required records (G12 §4, as at G11; G10's 28)", "ink", 21)
+    # ------------------------------------------------------------------ row 3: the 29-record ledger
+    c.heading(X0, y, "The genesis debt ledger: all 29 confirmation-required records (G13 §4, as at G11 and G12)",
+              "ink", 21)
     y += 46
     cols = [("Record", 130, {"bold": True}), ("Title", 820), ("Criteria", 300, {"bold": False}),
-            ("Ratified", 300), ("Why it is marked; what changed since G9 (Status note; G10 §4, §6; G11 §4, §6; G12 §4, §6)",
+            ("Ratified", 300), ("Why it is marked; what changed since G9 (Status note; G10, G11, G12 and G13 §4, §6)",
                                 W - 130 - 820 - 300 - 300)]
     rows = []
     for rec, title, crit, rat, why in CONF:
@@ -373,62 +464,71 @@ def build():
         r = [rec, title, crit_s, rat, why]
         if rec in PROV:
             rows.append({"cells": r, "accent": "blue"})
-        elif rec in NEW or rec in MOVED:
+        elif rec in MOVED:
             rows.append({"cells": r, "accent": "red"})
         else:
             rows.append(r)
     lt = c.table(X0, y, cols, rows, size=14, accent="red")
-    c.para(X0, y + lt + 12, W, "Highlighted in red: the record new to the set at G11, ADR-0053, and the two rows Batch "
-           "39 moved, ADR-0045 (A4) and ADR-0046 (A3, C4); **no record joined the set at G12**; the two provisional in "
-           "blue; the rows marked new at G10 came in at that cut. "
-           "The bootstrap set, ADR-0024 to ADR-0027, is Accepted with no marker and cannot carry one; since A2 it is "
-           "reached by the bootstrap review with everything else, before the rules it defines take effect; Batch 38's "
-           "ADR-0024 E1 lands there, with no criterion. ADR-0029 "
+    c.para(X0, y + lt + 12, W, "Highlighted in red: the two rows Batches 41 and 42 moved, ADR-0037 (A7) and ADR-0029 "
+           "(A5), neither with a criterion; **no record has joined the set since G11**. The two provisional records are in "
+           "blue. The bootstrap set, ADR-0024 to ADR-0027, is Accepted with no marker and cannot carry one; since A2 it is "
+           "reached by the bootstrap review with everything else, before the rules it defines take effect. ADR-0029 "
            "itself is marked for A2 and A4 only. **The twenty-six dependent amendments of Batch 34 were applied as "
            "marked**, beside the text they change; each depending on ADR-0050 or ADR-0052 is provisional with it "
-           "(G10 §1.2, §6). G11 adds ADR-0046 A2 and ADR-0045 A3 to records already marked (C2); G12 adds ADR-0046 A3 "
-           "(C4). Nine of ADR-0054's ten pending amendments land in records of this ledger (the tenth, ADR-0024 A4, in "
-           "the bootstrap set), and ADR-0057's ADR-0045 A5 and ADR-0053 A1 too; none is in force (G12 §1.1, §6).",
+           "(G10 §1.2, §6). Of the twenty-eight pending amendments, twenty-one would land in records of this ledger and two in the "
+           "bootstrap set, ADR-0024 A4 and A5 (the diagram's count); none is in force (G13 §1.1, §6).",
            14, "muted")
     y += lt + 100
 
-    # ------------------------------------------------------------------ row 3a: ADR-0029 A5 (2026.12.02; ratified 12.14)
-    y += c.card(X0, y, W, "Ratified in Batch 42 (2026.12.14) and applied: ADR-0029 A5 adds a line to what §7 asks of "
-                "every checkpoint's debt ledger", [
-        "**In force at G12** (§7): every checkpoint during genesis carries a genesis debt ledger of three lines, the "
-        "confirmation-required count, the records in that set, and whether the bootstrap specification exists. \"The "
-        "debt is visible, not bounded.\" That is the ledger drawn above, G12's, and it is unchanged.",
-        "**A5**, drafted 2026.11.28 and ratified with ADR-0078 ([[blue|Accepted in Batch 42]]), adds a fourth line: "
-        "\"the digest of the findings ledger at the cut (ADR-0078 §1), the number of its rows that are carried, and "
-        "the number that have no disposition\". \"No other line of §7 changes, and no words of A2 change.\" Its "
-        "note: \"Ratified 2026.12.14 (Batch 42), with ADR-0078, as drafted, and applied in the list above.\"",
-        "The drafter read no criterion as attaching, and noted that if A2.1's \"carried as named debt into the "
-        "genesis debt ledger\" is read as naming each debt in the checkpoint itself, A5 narrows A2.1 and C3 would "
-        "attach, \"which is the custodian's to read at ratification\". \"The custodian decided at ratification that "
-        "no criterion attaches\" ⟨B42⟩.",
-        "ADR-0029's Pending line names no pending amendment: A1 to A5 are ratified. No checkpoint has been cut "
-        "since A5 was ratified, so no checkpoint's ledger carries the line yet; the next cut's does. The findings "
-        "ledger itself is drawn on H12 and H13.",
-    ], accent="blue", size=14, status="accepted", status_extra="Batch 42, with ADR-0078") + 60
+    # ------------------------------------------------------------------ row 3a: the findings ledger's line (A5, B42)
+    c.heading(X0, y, "The findings ledger's line in the debt ledger (ADR-0029 A5; G13 §4, the first cut to carry it)", "ink",
+              21)
+    y += 46
+    fw = 1500
+    none = LEDGER[""]
+    fh = c.table(X0, y, [("Field", 420, {"bold": True}), ("Value at G13", fw - 420)], [
+        {"cells": ["Digest of `findings/ledger.tsv`", f"`{LEDGER_SHA}`"], "accent": "blue"},
+        {"cells": ["Rows carried as named debt", f"**{LEDGER['carried']}**: findings the custodian has dispositioned as "
+                   "debt the row names (ADR-0078 §6 D-4)"], "accent": "amber"},
+        {"cells": ["Rows with no disposition", f"**{none}**, of {LEDGER['rows']:,}: findings nobody has decided. An empty "
+                   "disposition is not a judgment (G13 §8)"], "accent": "red"},
+    ], size=14, accent="blue")
+    fh += 12 + c.para(X0, y + fh + 12, fw, f"The other rows: {LEDGER['applied']} applied and {LEDGER['declined']} declined "
+                      "(G13 §7). Six rows are named the same as another and counted as it is. Twenty-five rows graded High or "
+                      "Medium-High are neither applied nor declined. **The ledger is not a review**, and completing it would "
+                      "not complete the one the trigger asks for (G13 §8; ToO rev 17 §9.1).", 14, "muted")
+    ax = X0 + fw + 40
+    fc = c.card(ax, y, X1 - ax, "What §7 asks of every checkpoint's debt ledger, with A5", [
+        "Four lines: the confirmation-required count; the records in that set; whether the bootstrap specification "
+        "exists; and, since A5, \"the digest of the findings ledger at the cut (ADR-0078 §1), the number of its rows that "
+        "are carried, and the number that have no disposition\". \"No other line of §7 changes, and no words of A2 "
+        "change.\" \"The debt is visible, not bounded.\"",
+        "**No criterion attaches to A5.** The drafter noted that if A2.1's \"carried as named debt into the genesis debt "
+        "ledger\" is read as naming each debt in the checkpoint itself, A5 narrows A2.1 and C3 would attach, \"which is "
+        "the custodian's to read at ratification\". \"The custodian decided at ratification that no criterion "
+        "attaches\" ⟨B42⟩.",
+        "ADR-0029 has no pending amendment: A1 to A5 are ratified. The findings ledger is drawn on H12 and H13.",
+    ], accent="blue", size=14, status="accepted", status_extra="Batch 42, with ADR-0078")
+    y += max(fh, fc) + 60
 
     # ------------------------------------------------------------------ row 3b: the A2.5 line
-    c.heading(X0, y, "The ADR-0029 A2.5 line, carried since G10 (G12 §4; checkpoints/README.md; the 10.02 review's "
+    c.heading(X0, y, "The ADR-0029 A2.5 line, carried since G10 (G13 §4; checkpoints/README.md; the 10.02 review's "
               "CR-28 (ii))", "ink", 21)
     y += 46
     aw = 1900
-    ah = c.table(X0, y, [("Field", 380, {"bold": True}), ("Value at G12", aw - 380)], [
+    ah = c.table(X0, y, [("Field", 380, {"bold": True}), ("Value at G13", aw - 380)], [
         {"cells": ["Bootstrap reviewer engaged", "**None.** Every record, amendment, proof, module and reference tree is "
                    "one hand's, drafted or ratified by the genesis custodian with the assistant; no reviewer "
                    "independent of the author has read any record"], "accent": "red"},
         {"cells": ["Last completed review pass", "**None.** No confirmation pass has been run and no review attestation "
-                   "exists; the field has no manifest digest to name. The self review of 2026.11.11 "
-                   "(`derived/topak-critical-review-2026.11.11.md` and its annex) and ADR-0070's adversarial review are "
-                   "the drafter's own, by fresh sessions of the same model, and say so; none counts under A2.1. An upstream "
-                   "maintainer took up the defect reports (B39), which is engagement with a trust root and not a review of "
-                   "any TOPAK text"], "accent": "red"},
+                   "exists, so the field has no manifest digest to name. **The nine disposition passes under "
+                   "`findings/passes/` are the custodian's decisions on the drafter's own findings, and do not count under "
+                   "A2.1**; nor do two readings by a model of another lineage (2026.12.01), which were not checked against "
+                   "their sources; nor the self review of 2026.11.11 and ADR-0070's adversarial review, by fresh sessions "
+                   "of the same model (G12 §4)"], "accent": "red"},
     ], size=14, accent="red")
     c.para(X0, y + ah + 12, aw, "G4 to G9 did not carry this line, though A2.5 (ratified 2026.09.25) asks for it; G10 to "
-           "G12 carry it, the values unchanged (checkpoints/README.md).", 14, "muted")
+           "G13 carry it, and neither value has changed (checkpoints/README.md).", 14, "muted")
     bx2 = X0 + aw + 40
     dh = c.card(bx2, y, X1 - bx2, "The bootstrap reviewer's two new duties (ADR-0029 A4)", [
         "**Establish that the policy floor is fit**, with which it is ratified (ADR-0030 A3). The gates show "
@@ -443,7 +543,7 @@ def build():
     c.heading(X0, y, "What the trigger and the ceremony need", "ink", 21)
     y += 46
     mw = 1240
-    mcols = [("Module (§5)", 190, {"mono": True}), ("Invariant", 380, {"mono": True}), ("State at G12", mw - 570)]
+    mcols = [("Module (§5)", 190, {"mono": True}), ("Invariant", 380, {"mono": True}), ("State at G13", mw - 570)]
     mrows = [
         {"cells": ["Genesis", "GenesisSatisfiesFloor", "[[red|Not drafted]]: waits on the genesis rules contents. Its "
                    "shape is a lemma in both proofs below, proved of the floor's definition and not of genesis "
@@ -463,16 +563,16 @@ def build():
                    "certified. `BreakGlass` is **proved in Lean** too (ADR-0053)"], "accent": "teal"},
     ]
     mh = c.table(X0, y, mcols, mrows, size=14, accent="grey")
-    c.para(X0, y + mh + 12, mw, "**Bootstrap specification: partial**, as at G9 (G12 §4, as at G11): two of five "
+    c.para(X0, y + mh + 12, mw, "**Bootstrap specification: partial**, as at G12 (G13 §4): two of five "
            "modules, `Anchor` and `BreakGlass`, are proved, and certified; `Genesis`, `RulesFloor` and `Promotion` are "
            "still owed. Both proofs extend `RulesFloorBase.tla`, live and not frozen (ADR-0046 E1), which **has not "
-           "caught up**: it still carries `bgScope` and R6's bound of two (ADR-0026 A2; G12 §2.1, item 90). "
-           "`RulesFloorNV` and its rev5 rerun are precursors, not substitutes; none of the ten proof modules added since "
-           "G11 is one of the five (G12 §2.9). The ceremony accepts a specification digest marked drafted-only.", 14,
+           "caught up**: it still carries `bgScope` and R6's bound of two (ADR-0026 A2; G13 §2.1, item 90). "
+           "`RulesFloorNV` and its rev5 rerun are precursors, not substitutes. The corpus has gone from twenty-four proof "
+           "modules at G11 to thirty-nine (G13 §2.9), and none of the fifteen added is one of the five. The ceremony accepts a specification digest marked drafted-only.", 14,
            "ink")
     bx = X0 + mw + 40
     bw = 900
-    bh = c.card(bx, y, bw, "The genesis bundle (§5 with A2.2, A3, A4; ToO rev 16 §9)", [
+    bh = c.card(bx, y, bw, "The genesis bundle (§5 with A2.2, A3, A4; ToO rev 17 §9)", [
         "The **corpus manifest** at bootstrap, including the confirmation-required set",
         "The **TLA+ specification digest**, marked checked or drafted-only",
         "The **review attestation** (A2.2): reviewers, manifest digest reviewed, scope, findings disposition; "
@@ -487,7 +587,7 @@ def build():
     HB = max(bh, mh + 120)
     c.rect(hx, y, hw, HB, "brown", tint=True, rx=8, sw=1.6)
     c.text(hx + 18, y + 32, "Headcount: five humans, or six", 16, "brown", bold=True)
-    c.text(hx + 18, y + 56, "ADR-0029 Consequences; ADR-0026 §6 finding 5; ToO rev 16 §9", 13, "muted")
+    c.text(hx + 18, y + 56, "ADR-0029 Consequences; ADR-0026 §6 finding 5; ToO rev 17 §9", 13, "muted")
     bxw = (hw - 36 - 2 * 50) / 3
     by = y + 80
     boxes = [("3", "anchor key-holders", "A-0025, n ≥ 3"), ("2", "counted grant seats", "R2 `minGrant ≥ 2`"),
@@ -507,7 +607,7 @@ def build():
            "(ADR-0050 §6); a person who operates and also votes holds two seats and is two principals (§1). "
            "**A solo bootstrap is not a bootstrap**, and custody today is (1, 0).", 14, "ink")
     y += HB + 40
-    c.para(X0, y, W, "Debts no confirmation repays are carried beside the ledger (G12 §4). Those of G2 to G9 stand, "
+    c.para(X0, y, W, "Debts no confirmation repays are carried beside the ledger (G13 §4). Those of G2 to G9 stand, "
            "among them the checker's authorship, **the prover's soundness trusted as written** and **the proofs the same "
            "hand's**. G10 adds three: **five records, twenty-eight amendments, six modules and their proofs, a rebuilt "
            "reference and the model it is checked against are one hand's**, drafted, built, checked and ratified "
@@ -519,9 +619,12 @@ def build():
            "amendments, two modules, a floor stage and a rebuilt reference are one hand's**, across five days; **a trust "
            "root is kept in use with two known defects**, unreported upstream; and **the reference again follows text "
            "that is not in force**. G12 adds: **twenty-two Proposed records, four pending amendments, ten proof modules, "
-           "a specification graph, a CI pipeline and a rung-1 run are one hand's**, drafted, built and checked across "
-           "five weeks, with no second reader; **a trust root is kept in use with two known defects** that upstream has "
-           "since fixed in part, **on a pin that has not moved**; and **the reference still follows text that is not in "
-           "force**. Batch 40's two measurements of the reference are the drafter's, not reviewed (ADR-0033 B40). "
+           "a specification graph, a CI pipeline and a rung-1 run are one hand's**, across five weeks; the trust root's two "
+           "defects, fixed upstream in part, **on a pin that has not moved**; and the reference still following text "
+           "not in force. **G13 adds: seven Proposed records, thirteen pending amendments, five proof modules, a ledger "
+           "of the drafter's findings against the drafter's work and a scripted Observer are one hand's**, with no second "
+           "reader; **a trust root is kept in use with three known defects**, the third in no record in force, and it had "
+           "already reached a certified proof, since corrected; and **three findings in four have no decision**. The "
+           "reference still follows text that is not in force, as at G12. "
            "**The debt is visible, not bounded.**", 14.5, "muted")
     return c

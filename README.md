@@ -17,8 +17,8 @@ deployable system.
 
 ## Start here
 
-- **How it fits together:** [Theory of Operation](narrative/theory-of-operation.md) (revision 16, tag `ToO-rev16`)
-- **State of record** (what is ratified, owed and open): [Genesis Checkpoint G12](checkpoints/topak-genesis-checkpoint-G12-2026.11.16.md). Where it and the narrative disagree, the checkpoint wins; where a frozen checkpoint is known to be wrong, [`checkpoints/README.md`](checkpoints/README.md) says so.
+- **How it fits together:** [Theory of Operation](narrative/theory-of-operation.md) (revision 17, tag `ToO-rev17`)
+- **State of record** (what is ratified, owed and open): [Genesis Checkpoint G13](checkpoints/topak-genesis-checkpoint-G13-2026.12.16.md). Where it and the narrative disagree, the checkpoint wins; where a frozen checkpoint is known to be wrong, [`checkpoints/README.md`](checkpoints/README.md) says so.
 - **Vocabulary:** [Glossary](narrative/glossary.md)
 - **Reviews:** [Reviewer's Guide](REVIEWERS_GUIDE_README.md): guidance for potential reviewers.
 - **Building on the pattern:** [Adopter's Guide](ADOPTERS_GUIDE_README.md) (draft): the deployment declaration, with the reference worked as the example, and the conformance checklist

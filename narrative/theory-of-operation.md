@@ -1,33 +1,35 @@
 # TOPAK — Theory of Operation
 
-**2026.11.16** · revision 16 · **narrative only** · cut from Genesis Checkpoint G12 · supersedes revision 15 as narrative
+**2026.12.16** · revision 17 · **narrative only** · cut from Genesis Checkpoint G13 · supersedes revision 16 as narrative
 
-Revision 16 is revision 15 corrected against G12. Between the cuts two batches were ratified, and **neither changed
-what is in force**: a citation corrected (Batch 38), and the prover's two unsound cases reported upstream (Batch 39),
-where upstream has since fixed one and half of the other. **The pin still has both.** **Twenty-two records were
-drafted and none is in force**: user scope, the specification graph and its declaration, a command-chain overlay of
-ten records, the Build-Run pipeline, lifecycle security, six on the archive and user documentation, and a proposal to
-run the TLA+ checks in a published image and move the prover. **The proofs grew to thirty-four modules**: the two
-workflow records are proved, and so are eight modules of the overlay, all under Proposed records. **The reference was
-measured again** with no source file changed, and still follows the workflow records. **A trained model ran as a
-compiled guest that passes P3** at rung 1, on DEV rules, and **no real principal is `Contained`**, as before. Seven
-sections are added, §2.12, §4.5, §7.12 to §7.15, and §17, which has seven parts; elsewhere the spine is revision 15's.
-Appendix L lists every change.
+Revision 17 is revision 16 corrected against G13. Between the cuts four batches were ratified, and **no rule of the
+archetype changed**. Two records are newly in force, both about this repository and neither about a deployment: a
+ledger of the corpus's findings, and how a finding is decided (§9.1). The rest measured the reference, recorded one
+condition as met and added a line to the debt ledger. **An Observer at the reference now reads what it watches**: it
+reads its cell's rounds through the mechanism, its reading earns the coverage that lets a Thinker act, and its finding
+refuses a promotion in Build and one edge of a workflow in Run. It judges by fixed rules and not with a model. **The
+prover has a third known unsound case**, which is in no record in force and had reached one certified proof, since
+corrected; the pin has all three. **The proofs grew to thirty-nine modules**, and no record in force cites any of the
+five new ones. **Seven more records are Proposed**: planted records, two Observers of three lineages, a workflow
+editor, a lease console, and three on norms. **No real principal is `Contained`**, and no liveness is proved, as
+before. Three sections are added that describe Proposed records, §2.13, §5.6 and §5.7, and one that does not, §9.1.
+Appendix M lists every change, with the errors of revision 16 it corrects.
 
 ---
 
 ## 0. How to read this
 
 **This document explains how the design fits together. It is not the state of record.** Status, readiness,
-digests, the ratification queue, the genesis debt ledger, and the open list are in **G12**.
+digests, the ratification queue, the genesis debt ledger, and the open list are in **G13**.
 
 The narrative describes what the records say. Status words appear only where status changes the meaning — a
 reversal in effect, a claim still carrying a confirmation marker, or a section of a record that was deliberately
 left unratified.
 
-**What "ratified" means here, and what it does not.** Forty-seven records are now Accepted (genesis), two of them
-in part, and one is superseded. Twenty-nine of the accepted carry a confirmation-required marker, four of them for a
-part only: ADR-0003, ADR-0029 and ADR-0031's C2 for particular amendments, and ADR-0053 for one route. That means they
+**What "ratified" means here, and what it does not.** Forty-nine records are now Accepted (genesis), one of them in
+part, ADR-0022 without its §6, and one is superseded. Twenty-nine of the accepted carry a confirmation-required
+marker. Three carry it for a part only: ADR-0003 and ADR-0029 for particular amendments, and ADR-0053 for one route.
+Several others carry a criterion that is scoped to one amendment or section, and §9 gives each. That means they
 were ratified by one person and must pass an independent confirmation promotion after bootstrap. **Until then, any
 claim resting on those twenty-nine is author-ratified, and this document says so at each point rather than once in
 a footnote.** Ratification by a sole custodian is a declaration, not a review.
@@ -40,33 +42,33 @@ it says author-ratified, and anything published citing one says "author-ratified
 
 **Assisted drafting is now the rule and not the exception.** At revision 13 four ratified texts had been drafted by
 the assistant at the custodian's request. Nearly every text ratified since G9 was: the five records, some thirty
-amendments, nine addenda to ADR-0033, the modules and proofs under them, the rebuilt reference and the model it is
-checked against. Each marks its choices as the drafter's, and the custodian settled them in discussion and by
-ratifying the text. That is one step further from review than the records they draw on, each says so on its face,
-and ADR-0029 still has no criterion for it. Since G10 the same holds of ADR-0053 and its three Lean packages, of
-Batch 37's amendments and the review runs that found what they record, and of the two Proposed records with their
-modules, floor stage and reference. **Since G11 it holds of everything**: the two batches, both ratified on texts the
-assistant drafted; twenty-two Proposed records, every revision of them, and the ten proof modules under them; the
-specification graph, the CI pipeline and the rung-1 run. No reader other than the drafter has read any of it, and two
-reviews in that window, the self review of 2026.11.11 and ADR-0070's adversarial review, were fresh sessions of the
-same model and say so. **Sixteen amendments are pending.** Fifteen depend on a Proposed record: the ten that ADR-0054
-drafted into accepted records and two addenda to ADR-0033 for the reference that follows it (A16, A17), and three
-entries ADR-0057 drafted (ADR-0033 A18, ADR-0045 A5, ADR-0053 A1). The sixteenth, ADR-0033 A19, measures the
-reference for G12 and stands alone.
+amendments and nine addenda to ADR-0033 by G10, more since, the modules and proofs under them, the rebuilt reference
+and the model it is checked against. Each marks its choices as the drafter's, and the custodian settled them in
+discussion and by ratifying the text. That is one step further from review than the records they draw on, each says so
+on its face, and ADR-0029 still has no criterion for it. **Since G11 it holds of everything**: every batch, all
+ratified on texts the assistant drafted; every Proposed record and every revision of one; every proof module; the
+specification graph, the CI pipeline, the editor's prototype, the scripted Observer and the rung-1 runs; and the
+findings against all of them. No reader other than the drafter has read any of it. Four readings in that window were
+not the drafter's own session: the self review of 2026.11.11 and ADR-0070's adversarial review, which were fresh
+sessions of the same model and say so, and two short readings of 2026.12.01 by a model of another lineage, which were
+not checked against their sources. None counts as the review the bootstrap gate asks for (§9).
 
-**Proposed is not in force, and this revision describes a great deal that is Proposed.** Twenty-seven records are
-Proposed at G12, twenty-two of them drafted since G11, and the sections that describe them say so in their titles:
-§2.11 and §2.12, §4.5, §7.12 to §7.15, and §17. A Proposed record can be revised in place, and its text here is a
-description of its current revision, not a promise about its final one.
-
-**Proved, and proved in Lean.** ADR-0046 reserves *proved* for a claim the TLA+ Proof System discharged. A claim the
-Lean kernel discharged is **proved in Lean**, of the re-encoding, transcription or statement it names (ADR-0053 §1),
-and this document never writes it as "proved" alone. The two are different derivations with different premises
-(§7.11).
+**Twenty-eight amendments are pending.** Twenty-six wait on a Proposed record: twelve on ADR-0054, three on ADR-0057,
+five on ADR-0080 and six on ADR-0081. The other two, ADR-0046 A4 and ADR-0045 A7, record the prover's third unsound
+case, and **the custodian deferred them to an expert review** (§7.9). **Proposed is not in force, and this revision
+describes a great deal that is Proposed.** Thirty-four records are Proposed at G13, seven of them drafted since G12,
+and the sections that describe them say so in their titles: §2.11 to §2.13, §4.5, §5.6, §5.7, §7.12 to §7.15, and §17.
+A Proposed record can be revised in place, and its text here is a description of its current revision, not a promise
+about its final one. **Proved, and proved in Lean.** ADR-0046 reserves *proved* for a claim the TLA+ Proof System
+discharged. A claim the Lean kernel discharged is **proved in Lean**, of the re-encoding, transcription or statement
+it names (ADR-0053 §1), and this document never writes it as "proved" alone. The two are different derivations with
+different premises (§7.11).
 
 **Findings.** Revision 5 carried ⟨S6-n⟩ markers where records disagreed. All are dispositioned; §14 lists each with
-its outcome. Markers that remain in this text point to findings from the 09.16 critical review and the 09.17
-narrative log that are open, not to corpus contradictions.
+its outcome. Markers that remain in this text point to findings from the 09.16 critical review and the 09.17 narrative
+log that are open, not to corpus contradictions. **Findings stated in frozen documents now have rows in one ledger**,
+`findings/ledger.tsv`, each under an `FL-` number (§9.1, which says what the ledger leaves out), and this text cites
+that number where a finding bears on what it says.
 
 ---
 
@@ -214,7 +216,9 @@ only in simulation (§2.7, §15); every real guest's profile declares P3 failing
 is closed, the mechanism half is narrowed and not closed, and `Contained` may still have no members at all.
 
 **Capability cost.** This is not how agents write code today: no shell, no package installation, no network, no
-git. The article has to say so before a reader who has used a coding harness says it for us.
+git. The article has to say so before a reader who has used a coding harness says it for us. **There is a durability
+cost too.** The lease is the round's, the workspace is the round's, and no record resumes a round. A round that
+crashes ends, and its work is lost. A deployment sizes its rounds to what it can lose.
 
 **The alphabet is the agent's interface at the reference.** The six variants are exposed as MCP tools and nothing
 else, on a front door the mechanism owns (ADR-0033 §2). That makes the alphabet the whole *protocol*. It does not
@@ -381,11 +385,20 @@ guest reads one object, drafts the same bytes the trained model drafts on the ho
 are seen: the wrong image, a Persona bundle with one bit flipped, and a second process with no token or a made-up one.
 Every clause passes or is vacuous, and **`contained` is still false**, for one reason the run prints: ADR-0035's
 criterion is not in force. Beside it, the same occupant at rung 0 is `Mediated` by its rung and its profile. What it
-found is in G12 item 119. ADR-0036 §7 names a different image, so §7 is not met as written. The rung-0 and rung-1
+found is in G13 item 119. ADR-0036 §7 names a different image, so §7 is not met as written. The rung-0 and rung-1
 profiles are different files, so the step from one to the other changed the profile as well as the rung, against
 R1's rule of one change at a time. The launcher applies no memory, CPU or environment limits, and ignores launch keys
 it does not know. And the image's identity is stable only with provenance turned off, so the build is not
 reproducible. **This is the first guest to pass P3**, as the launcher asserts it, and it is not a real principal.
+
+**The same occupant ran again with a Reader beside it** (2026.12.09; `slm/occupant-reader-results-2026.12.09.txt`,
+cited by ADR-0037's Batch 41 row). The Reader reports how far the model's output lies from a fingerprint compiled into
+the image, and whether the decoding was the one declared (§2.8). Three arms ran for three rounds each, on DEV rules,
+with the scripted Observer of §5.2 as the consumer. The honest arm was promoted three times. A substitute with noise
+in its weights was denied three times, and so was a sampler that did not conform. **The threshold is a placeholder**,
+and the run shows what it lets through: substitutions with less noise stay under it. A guest that misreports its own
+distance is not covered, and `contained` is still false.
+
 Under ADR-0050 a launch stops being something an operator asks for: it is the mechanism's part of a first lease, or
 of a successor grant at rung 1 or above (ADR-0036 R6). The reference has not built the second, so a launch is still
 an unsigned request on the path that stands in for a quorum (§7.10).
@@ -423,6 +436,13 @@ revoked on its own, which makes it a principal by the evictability test; and the
   control plane as facts and are consumed by the cell Observer, which issues any finding under its own lease. That is
   harmless for a deny and unsound for an admit, so **decoding conformance may admit only at a rung that attests the
   inference itself**, which none does yet; at rung 1 it may only deny. Logprobs are monitored and not retained.
+- **The Reader's facts now have a form and a consumer** (ADR-0037 A7, Batch 41: this step of the record's §9 is met,
+  and retention is not). At the reference a Persona declares whether its decoding can be observed, and one that
+  declares it is refused below rung 1. Its Thinker, and no other, may then emit one typed record: the draft it is
+  about, whether the decoding conformed, and a distance. A record with any other field is refused, so a logprob cannot
+  ride along. The mechanism checks the form and who reported it, and never the numbers. The cell Observer compares the
+  value with a threshold that is in its own script and in no floor value, and no floor entry can read the conformance
+  field, so a *pass* admits nothing.
 - **Seat distinctness covers one pair per cell**, (`thinker`, `observer`), enforced where refusal stalls (ADR-0035
   §5). Two `thinker` seats on one Persona are two principals in two cells, and this is permitted; the correlation it
   creates is the correlator's concern (§5.1).
@@ -442,8 +462,8 @@ each mutation breaks exactly its property. The floor: 47 cases, B10 total and di
 actions. The reference: the grant path refuses both, and the author's voter grant is refused at the grant rather
 than at the vote.
 
-**Author-ratified.** ADR-0037 is confirmation-required under C3, for reversing three bullets of ADR-0018's Reader
-scope correction, and C4. It was drafted, revised five times under the custodian's questions, run and ratified on two
+**Author-ratified.** ADR-0037 is confirmation-required under C3, for reversing ADR-0018's Reader scope correction
+(§8.3), and C4. It was drafted, revised five times under the custodian's questions, run and ratified on two
 consecutive days.
 
 ---
@@ -548,7 +568,7 @@ The floor reserves two: `untrusted`, for content a party outside the deployment 
   delivered clear to the principal this round, the task included. It only grows. A literal argument has no label of
   its own, because the mechanism cannot say what a typed value derives from; `clearSet` is the sound bound.
   **History reaches policy only as attributes the mechanism computes**, a small fixed set, and no temporal operator
-  enters the policy language.
+  enters the policy language. ADR-0086 (Proposed) would enlarge that set by two, openly, for the bundle only (§5.7).
 - **The floor carries a minimum**, three forbids on an `Actuate` of an **outward** entry, one whose channel reaches a
   target the issued rules do not list as inside the deployment:
 
@@ -565,7 +585,9 @@ The floor reserves two: `untrusted`, for content a party outside the deployment 
   mode and `clearSet` as it stood. A reader of envelopes alone can see that an untrusted result was delivered clear
   and an outward call followed.
 - **This stands beside a Thinker's own defences and replaces none.** A defence inside the Thinker lowers how often
-  an injection succeeds. Labels bound what a successful one can reach.
+  an injection succeeds. Labels bound what a successful one can reach **through the alphabet**.
+- **A label is not a norm label.** Here the word means the provenance of an item of ingress. The norm records
+  (Proposed, §5.7) use *norm label* for the name of a way of breaching a norm, and never shorten it.
 
 **A Thinker learns its tools from the mechanism** (ADR-0048, C4 and C3). Every allowlist entry carries an interface:
 a purpose and a note per input. At the start of a round the Listener delivers the interface of every entry the lease
@@ -585,7 +607,9 @@ mark its own entry as inside. **A bundle whose allowlist is not well-formed does
 result is not labelled `untrusted`, an entry that releases a reserved name without the issued rules naming it, and a
 forgotten declaration are each refused at load, by the mechanism, and are harder to change than the floor.
 
-**What this does not cover.** A wrong declaration: a source that is not outward, labelled trusted while carrying an
+**What this does not cover.** An effect that does not go through the alphabet: `R5` to `R7` are forbids on an
+`Actuate`, so the bound holds as far as effect exclusivity does, which is assumption A1 (§13), and every real principal
+today is `Mediated`. A wrong declaration: a source that is not outward, labelled trusted while carrying an
 attacker's text, is seen by nothing, and the task's label is the word of whoever issues the grant. Flow through the
 model item by item: `clearSet` bounds the round and traces no value. An injection that changes what a Thinker says in
 a `Report`, or that acts through an entry that is not outward. Build: `Read` is not labelled. Between cells, nothing
@@ -648,8 +672,10 @@ labelled with the worker's `clearSet`. Delivered clear, it joins the receiver's 
 from cell to cell along the workflow (§2.10). An edge into a node that can reach an outward entry is disabled when a
 guard reads an attribute labelled `untrusted`. **Lineages alternate where content is read in the clear**: the Thinkers
 at the two ends of a clear edge must be independent under ADR-0035, checked at the tally. ADR-0035 is Proposed, so
-every deployment declares that alternation instead (D-0054-1). An edge also waits for its source's coverage, which
-lets a cell Observer's finding land before any successor runs. It does not close the race the re-check closes.
+every deployment declares that alternation instead (D-0054-1). With ADR-0081's three lineages (Proposed, §5.6) the
+condition would be that the cells joined by clear edges can be coloured with three lineages, where today it is two. An
+edge also waits for its source's coverage, which lets a cell Observer's finding land before any successor runs. It
+does not close the race the re-check closes.
 
 **A mesh may loop, under a budget** (ADR-0055). A workflow of kind `mesh` may have cycles, for a loop whose number of
 turns is decided at run time, and does not load without an **activation budget**, a bound on the leases the
@@ -682,9 +708,16 @@ a property with the mutation that breaks it. The proofs change no decision text:
 condition, and the records stay Proposed (§9). The floor's `workflow` stage is gated (§3.1), and the reference runs
 both records (§15).
 
+**One state was missed, and a checker's switch had hidden it.** ADR-0054 §9 says a fenced epoch fails a workflow. In
+`Workflow.tla` a fence can leave a workflow marked as running when its nodes have ended and its sink is idle, with no
+step of the workflow enabled. The run script passed `-deadlock`, which turns TLC's deadlock check off. A successor,
+`Workflow_A1.tla`, makes the fence a cause of failure; it is checked, proved and certified (1,169 obligations).
+**ADR-0054 does not yet cite it**, and whether the reference can reach the state has not been examined (G13 item 131).
+
 **Proposed, and followed.** Both records were drafted on 2026.10.07 from a design discussion in which the custodian
 settled fourteen things, each marked where it is used, and every other choice is the drafter's. The reference was
-built to them the next day and links their floor stage, as it was built to ADR-0047 to ADR-0052 before Batch 34.
+built to them the next day and links their floor stage, as it was built to ADR-0047 to ADR-0052 before Batch 34. How a
+person would draw one, and watch its leases, is §2.13.
 
 ### 2.12 A user behind the call (Proposed)
 
@@ -712,6 +745,48 @@ since a subject round needs a grant per user. Freshness by fence excludes work f
 is where the OWASP excessive-agency example the record starts from survives, and nothing checks the declaration. And
 a workflow edge could carry one user's data into another user's round (§2.11). **Nothing is built**: no module, no
 floor stage, no code, and none of its dependent entries is drafted.
+
+### 2.13 Two instruments for a person: an editor and a console (Proposed)
+
+A workflow is a file that a quorum votes on, and an operator's requests are bytes that a key signs. Nothing said what
+a person looks at while writing the one or composing the other. **ADR-0082 proposes an editor and ADR-0083 a console**,
+and the two are kept apart on purpose. The editor opens untrusted files and the console composes requests an operator
+signs, so they share no origin, no state and no credential, and a defect in the first is not a way into the second.
+
+**The editor drafts, and decides nothing** (ADR-0082).
+
+- **It reads and writes files in a working tree.** It holds no key, no lease and no session, and has no control named
+  run, deploy, load, grant or vote. What it saves is a draft until the promotion pipeline has carried it.
+- **The canvas shows what the quorum votes on**: the reference's own workflow definition, field for field. A computed
+  edge and a chosen one differ by shape and by a word, not by colour alone, because which kind an edge is decides
+  whether a model takes part in routing. Drawing a cycle in a DAG does not make it a mesh. It gives the load error.
+- **It runs the gates' programs, and may refuse and never admit.** The checks are the reference's, called and not
+  rewritten. A result in the editor is not gate evidence.
+- **A bundle is edited as its files, and every edit is a new bundle.** Removing a rule can only widen what is admitted,
+  up to the floor, and adding one can only narrow it. The editor runs the bundle's tests against both revisions and
+  lists each case whose result differs. A node's lineage is shown with the record behind its tag, and independence is
+  looked up in a table the author supplies and never computed.
+
+**The console adds no path** (ADR-0083).
+
+- **It reads a plane's state and composes one of ADR-0050's six requests** (§7.10), and nothing else. The operator's
+  key stays with the operator, who signs outside it. The mechanism checks each request as if the console were hostile,
+  so the console can do nothing its operator could not do without it.
+- **A workflow's leases are shown against the promotion that grants them**, and for those leases only the three denies
+  are offered. There is no retry, skip, force or top-up, because none exists to compose. A deny is shown with its
+  reach before it is signed.
+- **It shows control facts and not payloads.** Under the command-chain overlay (§17) it shows, below the intent
+  boundary, only what has been heard from a plane and how long ago, and composes nothing there.
+
+**What they find against the corpus.** A grant seat that reviews a draft through the editor relies on the editor for
+what it was shown, and whether that makes the editor a trusted-base question is the custodian's to say. No file gives
+a Persona's record (§6) a form. No program in the tree runs the gates of §2.2 on a bundle, on the drafter's search.
+And no record says who may read a plane's state: at the reference, whoever can open the operator's socket.
+
+**The editor's first slice is built** (`editor/`): a workflow file is opened, drawn, edited and checked by the
+reference's own parse and load check, compiled to run in the page, with no helper beside it and no bundle editing. The
+console is not built. What the reference has for it is one read of a workflow's run that carries no session token. No
+module states a property of either, and neither record has a reader but the drafter.
 
 ---
 
@@ -749,7 +824,7 @@ frozen input,
 
 So `bundle ⊑ floor` holds of the composed decision for **every** bundle at **every** age: it is no longer something a
 bundle can fail, and nobody has to decide it at promotion. What that buys:
-a - **Containment is checked against the floor** and no bundle can weaken it.
+- **Containment is checked against the floor** and no bundle can weaken it.
 - **Stale bundles are monotone-safe**, now with no refinement premise at all. Local enforcement under partition
   (EL zone 1) survives, sound by construction rather than operational care. This is the same shape as the lease
   argument.
@@ -774,6 +849,14 @@ subtractive mitigation is to make every floor change two-key; every gate run bef
 
 **What is given up.** A bundle cannot establish that something is allowed. Over-denial by a bundle is a modeled,
 attributed local event, and a bad bundle can disable an emergency seat's tools — a liveness cost, never a widening.
+
+**Two things about the bundle tier were found by running it** (2026.12). The engine linked into the mechanism, which
+decides when the sidecar cannot answer, raises an error on ten of 36 test cases where OPA's evaluator gives an answer,
+because its `sprintf` lacks a verb, `%q`, that the rules use to write a message. Each error is a refusal and none of
+the ten would have been allowed, so the engines agree on every decision and the linked one loses the reason. And **a
+bundle whose entrypoint says "allow unless refused" fails open when the package that refuses is absent or renamed**
+(FL-0984). An undefined refusal is not a refusal, and the default does not catch it. The corpus's simulator and its
+authoring guide had written that form, and are guarded. A rule that subtracts has to be present to subtract.
 
 **The floor runs on a verified evaluator, linked into the mechanism** (ADR-0030 §2, §3). The floor tier's obligation
 is an evaluator with a mechanized semantics, an implementation checked against it, and a decidable comparison of
@@ -815,11 +898,11 @@ of the authorizer term to the model's proved validator plus T-0045-3, the engine
 that row already carried. **It ratifies nothing**: it is a claim under the model, and a floor stated in Lean is not a
 floor found fit.
 
-**A fourth stage is built, and the reference links it.** `workflow` adds the action `Route` and two forbids, one
-keeping it to the `orchestrator` kind and one to that seat's own decision point, and widens `R3` to the kind: thirty
-policies, 123 cases, every gate passing on 2026.10.08. It is Proposed with ADR-0054 (ADR-0041 A4, pending). The
-custodian directed the reference to link it, so **since 2026.10.08 the floor the reference follows is not the floor
-in force** (§15).
+**A fourth stage is built, and the reference links it.** `workflow` adds the action `Route` with one permit, for a
+route out of the seat's own decision point, and one forbid, which keeps it to the `orchestrator` kind, and widens `R3`
+to that kind: thirty policies, 123 cases, every gate passing on 2026.10.08. It is Proposed with ADR-0054 (ADR-0041 A4,
+pending). The custodian directed the reference to link it, so **since 2026.10.08 the floor the reference follows is
+not the floor in force** (§15).
 
 **The floor is resident.** The default-deny bundle is pre-blessed, staged, and instantiated rather than fetched,
 so fail-closed works at cold start and under partition with no network dependency (ADR-0012). It was accepted
@@ -856,8 +939,9 @@ becomes false.
 
 **One privileged path cannot be written as a subtraction, and it is the floor's one exception. Until Batch 34 there
 were two.** **Erasure** (ADR-0006) destroys authority-bearing evidence, and stays a **floor exception**: a carve-out
-inside the verified object, with a quorum predicate checked in TLA+. **Break-glass** (ADR-0009) adds authority, and
-was the other, X1. It is no longer an exception at all.
+inside the verified object, behind a quorum the floor reads as an input. What is checked in TLA+ is that it does not
+compose with break-glass (below), and not the quorum: no module states one. **Break-glass** (ADR-0009) adds authority,
+and was the other, X1. It is no longer an exception at all.
 
 ADR-0013 writes the exception mechanism once:
 - **Exceptions are declared floor entries**, each with an envelope, a roster reference, and non-composition
@@ -1018,8 +1102,8 @@ chain, and a masking miss has a blast radius of one round. The cost is topic cou
   revocation, that is the most valuable evidence the round has, and under the unamended text it had nowhere to go.
   The companion carries denials only, belongs to the same subject and round, and is erased with it. It is bounded:
   past a limit, one marker records that attempts continued, so a misbehaving agent cannot turn its own revocation
-  into an unbounded write. **Author-ratified**: A2 is confirmation-required under C1, the only marking in the corpus
-  scoped to one amendment.
+  into an unbounded write. **Author-ratified**: A2 is confirmation-required under C1, and the rest of the record is
+  not.
 
 Crypto-shredding was considered and rejected: it leaves a verifying envelope over unreadable ciphertext, a hole no
 auditor can tell from suppression. Three documents said the opposite as recently as 2026.09.15; the records are
@@ -1170,7 +1254,12 @@ correlator costs cross-cell detection only.
 
 - **The watched-by relation is the ACL.** `W(p)` is the set of `observer` seats whose lease holds a read
   authorization on `p`'s round topic: its cell Observer and the domain's correlators. It is a fact in the mechanism's
-  state, and it is the relation coupling (§5.4) is written against, so either record can be superseded alone.
+  state, and it is the relation coupling (§5.4) is written against, so either record can be superseded alone. **At the
+  reference the relation is now checked on every read** (ADR-0033 A21): an Observer reads a round topic through the
+  mechanism, which gives it the live and the last sealed round of each seat it watches and refuses any other topic,
+  whether or not that topic exists. A read is not an admit. It is not ordered, and the heartbeat that reports it is.
+  **The transport itself has no ACL**: whoever reaches the brokers reads every topic, so the relation holds for reads
+  made through the mechanism and for no others.
 - **What the correlator reads.** At the archetype, everything the shared group could: every cell's admits and
   denials with their sequence numbers, cell Observers' findings and the Reader's facts as control-plane records, the
   typed envelopes, and the payloads under the ACL. A facts-only correlator is a permitted narrowing, declared as the
@@ -1192,7 +1281,8 @@ correlator costs cross-cell detection only.
   unchanged: `Vote(deny)` only.
 
 **Monoculture.** An Observer should come from a different model family than the agents it watches. Sharing a family
-is a shared blind spot. Since ADR-0037 the predicate has one pair per cell to cover.
+is a shared blind spot. Since ADR-0037 the predicate has one pair per cell to cover. ADR-0081 (Proposed) would make it
+three (§5.6).
 
 **Author-ratified.** ADR-0038 is confirmation-required under C3, for the supersession, and C4. Its correlator reads
 every cell's payloads at the archetype, so it is the one place an injection in any cell can arrive; the bound is on
@@ -1219,9 +1309,20 @@ makes its absence harder to defend. ADR-0021 was corrected for quorum promotion 
 digest and the sealed topic-set digest, and the grant seats authorize, not a human key — and held for eighteen days
 on one clause: its long Build retention against ADR-0003's no-tiered-storage rule. ADR-0003 A3 scoped that rule to
 the store rather than the length, and ADR-0021 was **ratified 2026.09.30 (Batch 18, C4)** after a read-through
-for the ADR-0008 vocabulary ADR-0038 had retired. The reference already emits Build rounds to sealed topics and
-seals at `Submit`, which is §1–§3 as written; it has no Build Observer beyond the e2e fixture, so §5 and §6 are in
-force and not exercised.
+for the ADR-0008 vocabulary ADR-0038 had retired. The reference emits Build rounds to sealed topics and seals at
+`Submit`, which is §1–§3 as written.
+
+**The reference now has a Build Observer that reads** (ADR-0033 A21, Batch 41). It is a small program in an `observer`
+seat, launched at rung 1 or run at rung 0 on the agent socket. Its watermark on a round is the longest run of records
+from the first that it has read with no gap. It judges by **deterministic rules**, over a record's kind, number, tool
+or payload. A match is a `Deny` vote on the round's artifact, and the Observer withholds its heartbeat on that round
+until it has voted, so coverage cannot run ahead of the finding. A promotion waits until it has read the author's
+round to the seal. In Run the same program reports a typed finding, which disables a computed edge of a workflow and
+does nothing anywhere else, although the check ADR-0038 §8 asks for has a finding block the watched seat's next admit.
+What a finding does in Run outside a workflow is still to be settled (G13 item 130). Three things about its own seat
+were learned by running it. **An Observer's round is bounded like any other**, and each heartbeat is an admit, so a
+round lasts at most `R` heartbeats whatever its `ttl`. A Build Observer's one `Deny` ends its round, so a round can
+deny one artifact. And a Run Observer sits at rung 0 only, because a Run seat launches nothing (ADR-0042 §6).
 
 ### 5.3 What logprobs can and cannot do
 
@@ -1229,7 +1330,8 @@ Interpretability can make `L` measurable, but only statistically, which turns a 
 bound. White-box Observers also raise model-family coupling, against the monoculture rule. ADR-0019's narrow form
 (§6) guards against drifting there by accident. Since ADR-0037 the logprobs are consumed by the Reader *stage*, whose
 two results are facts for the cell Observer, and the admitting use, decoding conformance, waits on a rung that
-attests inference (§2.8).
+attests inference (§2.8). The facts are built at the reference and were rehearsed with a trained model (§2.7). What the
+rehearsal measured is how far apart an honest model and a substituted one sit on that image, and not a bound.
 
 ### 5.4 Liveness is coupled to admission
 
@@ -1268,28 +1370,42 @@ a clean system, and no record said whether that was accepted (the 09.16 review's
 - **What it does not cover.** Coupling closes three of CR-2's four cases and leaves **collusion** open: a colluding
   Observer heartbeats, reports a watermark and finds nothing, all its own assertions. Lineage independence is the
   cover the corpus has, the correlated-miss test measures it, and the residual-risk statement must say *detection
-  fails open against a colluding Observer*.
+  fails open against a colluding Observer*. ADR-0080 and ADR-0081 (Proposed, §5.6) bear on this case, and ADR-0081 on
+  the next one too.
+- **"At least one live Observer" is weaker than it reads.** An admit needs *a* live cell Observer, so in a cell with two
+  the bound is met by whichever is further ahead. `DualCoupling.tla` (§5.6) shows the Thinker going on while a second
+  Observer, honest and slow, falls further behind than `K`, with no adversary in the run. With one Observer in a cell,
+  as the archetype has it today, the two readings are the same.
 - **The costs are stated.** The Observer is on Run's hot path for liveness, not judgment; a cell's availability is the
   product of its Thinker's and its Observer's; and heartbeats are admits on the consensus log. Revision 13 listed a
   fourth cost, that R3 coupled break-glass too, so an emergency path waited on a dead Observer, and called it the
   first thing a reviewer should reopen. **It was reopened and decided**: an emergency seat is not a `thinker` and is
   not coupled (ADR-0039 A2; §3.3), provisional with the record that makes the seat.
-- **The numbers are placeholders.** `T_obs` 5000 ms, `K` 8, Run's `R` 64, chosen for order of magnitude so the runs had
-  values; deployment or rung choices, declared per deployment, not the pattern's.
+- **The numbers are placeholders, and have now been measured against.** `T_obs` 5000 ms, `K` 8, Run's `R` 64 were
+  chosen for order of magnitude so the runs had values; deployment or rung choices, declared per deployment, not the
+  pattern's. With the scripted Observer, on one host and in debug builds, an admit was covered by a heartbeat within
+  about 0.4 s at the 99th percentile at every rate tried and within 0.7 s in the runs that stop the Observer, the
+  longest silence between heartbeats was about 1.1 s, and a Thinker was refused between 4.51 and 4.56 s after its
+  Observer's last heartbeat, where `T_obs` less the margin is 4.5 s. After the Observer stopped, exactly `K` more
+  admits went through. **These are evidence and not values**: setting them is the custodian's, and a scripted reader
+  says nothing of how long a model takes.
 
 **Checked.** `Coupling.tla` over two rounds: no admit without a live Observer, the unread bound, and the correlator
 never gating, each broken by exactly its mutation, and uncoupling breaks the bound as well as the property, which is
-D-0039-1 as the record states it. `RunCoupling.tla` repeats it with three actions in place of one, and its
-`M_EMITSEQ` is the reference before ADR-0042 (§2.9). The reference shows every refusal: no Observer lease, no heartbeat, a dishonest
-heartbeat, a backlog of `K`, presence without progress, staleness after `T_obs`, a second round granted while the first
-is unread; and one promotion stalled for coverage and completed by a heartbeat to the seal.
+D-0039-1 as the record states it. `RunCoupling.tla` repeats it with three actions in place of one, and its `M_EMITSEQ`
+is the reference before ADR-0042 (§2.9). The reference shows every refusal, **and since 2026.12.08 each of the four
+that ADR-0039 §8 asks for is caused by what a running Observer does**, where a test had written the heartbeats itself:
+no Observer lease, a backlog of `K`, staleness after `T_obs`, and a second round refused while the first is unread. So
+is a promotion that waits until the Observer has read to the seal. The other refusals, a dishonest heartbeat for one,
+are still shown by tests that write the heartbeats.
 
 **And of a model of the code** (ADR-0053; ADR-0039's dependent entry, Batch 36). A model of `State::apply` built on
 the Seats-shaped one (§7.11) keeps coupling's properties at any number of seats, proved in Lean: a Run Thinker's live
 round has at most `K` effects unread by some cell Observer, and its last round was read to the seal before the next
-was granted. The reference's 82 recorded traces replay through it. Writing it raised a question the module, with
-one Observer, could not: **with several Observers in a cell the two halves of the bound have their own witnesses**.
-What no Observer has read is at most `K`; what one Observer has not read is not bounded. Whether ADR-0039 means the
+was granted. The reference's 82 recorded traces replayed through it at Batch 36, and 97 of 100 on 2026.12.09, the
+three being workflow traces; the package is stale since (§7.11). Writing it raised a question the module, with one
+Observer, could not: **with several Observers in a cell the two halves of the bound have their own witnesses**. What
+no Observer has read is at most `K`; what one Observer has not read is not bounded. Whether ADR-0039 means the
 collective bound or the per-Observer one is its question (ADR-0053 finding 10).
 
 ### 5.5 Stalls that end
@@ -1306,10 +1422,12 @@ unproved.
   mutation of the base, the extension's next-state relation is the base's, so the state graphs and the safety results
   carry over, and each one's proof module proves `SpecL ⇒ Spec`. Both certify.
 - **An emergency call cannot be blocked by an Observer** (the plan's Tier 0; §3.3): two invariants over `ENABLED`,
-  proved, and proved in Lean of the encoding. Three more of the same shape are proved under the command-chain
-  overlay, which is Proposed (§17.7): two in `Alone` and one in `Release`. Each is proved in one step from its
-  expansion, with no `ENABLED` under a binder, which is the form the prover's first unsound case cannot reach (§7.9).
-  An invariant over `ENABLED` says an action can be taken, not that it will be: none of the five is a leads-to.
+  proved, and proved in Lean of the encoding. Three more of the same shape are proved under the command-chain overlay,
+  which is Proposed (§17.7): two in `Alone` and one in `Release`. Each is proved in one step from its expansion, with
+  no `ENABLED` under a binder, which is the form the prover's first unsound case cannot reach (§7.9). Other modules
+  prove invariants of this shape too, such as `ConsultNeverCoupled`, and three were added since G12: no plant gates an
+  effect, no correlator does, and a fenced workflow can always be settled (§5.6, §2.11). An invariant over `ENABLED`
+  says an action can be taken, not that it will be: none of them is a leads-to.
 - **The coupling stall ends** (Tier 1, its first item). `Coupling_live` states four leads-to properties: a Thinker
   refused for its backlog is eventually admitted again, and a sealed round is followed by the next round's grant, each
   under the conditions it needs. **TLC checks them, and nothing proves them.** The fairness they assume is A12, the
@@ -1326,6 +1444,116 @@ unproved.
 **What is not stated.** The promotion stall, whose proof will need a premise the corpus lacks, that the rules epoch
 eventually stops changing; a seal for every ended lease; a lapsed operator seated again; detection itself. Each is a
 Tier 1 item of the plan, unmodelled.
+
+### 5.6 Planted records, and two Observers of three lineages (Proposed)
+
+Coupling leaves one case open, the Observer that reports progress and finds nothing (§5.4). Two records drafted on
+2026.12.02 bear on it, and **neither is in force**. **ADR-0080 tests a watcher's silence against something the
+mechanism knows. ADR-0081 gives a cell a second opinion.** Neither claims that a colluder is caught.
+
+**A planted record is a defect the mechanism puts in a watcher's reading** (ADR-0080). In Run, the mechanism adds to
+what a watcher reads, at a declared rate, records in the form of an `Actuate` that describe calls nobody made. Each is
+drawn from a promoted suite and carries a defect that the floor would admit and an Observer should find. No call runs,
+no Thinker is shown one, and a plant counts against neither `K` nor `R`.
+
+- **The plant is in the reading and never on the topic.** An auditor who opens the topic sees only what happened. So a
+  watcher reads through a **reading stage**, a part of the mechanism, and holds no read on the topic itself; an
+  Observer that read the topic could tell every plant.
+- **Each watcher has plants of its own, in a numbering of its own**, and the mechanism keeps the map from that
+  numbering to the round's. A watcher cannot copy another's answer.
+- **Silence is recorded.** When a watcher's mark has passed a plant by a declared grace with no finding that cites it,
+  the mechanism writes a **miss**. A finding that cites only a plant is an answer, and takes nothing from the Thinker.
+- **Misses add up to a finding and never to a refusal of an admit.** `planted-past` joins the correlator's folds
+  (ADR-0051, Proposed): it names the watcher whose misses in a window reach a threshold, and it only denies.
+- **Every record passes through a canonicalizer**, a fixed function and not a model, which strips some of what a
+  Thinker could use as a mark. It narrows that channel and does not close it. What it strips, an honest Observer
+  cannot find against, so its profile is a trade.
+
+**That a colluder is caught is not claimed, because it would rest on two assumptions that nothing establishes.** That
+after the canonicalizer a watcher cannot tell a plant from a real record beyond a rate the deployment has measured
+(A-0080-1), and that a Thinker has no other channel to its watcher (A-0080-2). If the first fails, the colluder
+answers the plants and is silent on the rest, and detection fails open as it does today. A defect the suite does not
+hold is never tested. And **a watcher that stops moving its mark is never charged**. Coupling stops the Thinker of a
+cell Observer that does so, and nothing does the same for a correlator.
+
+**ADR-0081 would make two cell Observers the archetype's value**, and takes three more steps from it. Two in every
+cell is the custodian's choice; that this is the archetype's value is the drafter's reading.
+
+- **Three lineages, independent pair by pair**: the Thinker and its two Observers. No rule today asks the Observers to
+  differ from each other.
+- **An admit in Run needs every declared cell Observer live**, and not at least one; the next round's grant needs
+  every one's coverage, and so does a Build promotion (the drafter's choice). A seat whose lease has lapsed still
+  counts as declared.
+- **Two correlators in a domain**, of different lineages where each holds a model. They are still never coupled.
+
+Findings still combine by any-of, and there is still no quorum of Observers. **The record reverses one sentence of
+ADR-0039**, that a second Observer raises a cell's availability: the cell would now stall when any of three seats does.
+With both Observers silent the case is open as before, and only a plant would show it.
+
+**What was checked.** `Planting.tla`: twelve properties and fourteen mutations in 183 rows, and 829 obligations
+proved. Its first run found that the draft would charge a miss to a watcher that had had no chance to answer, when a
+round sealed just after a plant; such a plant is now settled at the watcher's first heartbeat after the seal that
+reports the end of its reading. `DualCoupling.tla`: four properties and four mutations in 30 rows, and 424 obligations
+proved. The mutation that restores the rule in force breaks three of the four, **with two honest Observers as well as
+with a colluder**. Both certify. The models hold no lineage, no model's judgment and no Build promotion.
+
+**What is owed.** Nothing is built: the reference has no reading stage and no canonicalizer. The four values ADR-0080
+declares have no bounds, its suite does not exist, and its rate has been measured nowhere. Whether three lineages
+exist at a size where each is a usable Observer is not known. Eleven amendments to records in force wait on the two
+(G13 item 124).
+
+### 5.7 Norms a floor cannot state (Proposed)
+
+The floor and the alphabet say what cannot be done. Much that a deployment cares about is not of that kind: it is
+wrong, only a reader can see it, and how wrong it is depends on how often. A finding is meant to block the next admit
+(ADR-0038 §8), and no record in force says what it holds after its round ends or who may lift it (G13 items 22 and
+48). **Three records drafted on 2026.12.14 propose an order for such norms**, and none is in force: ADR-0084 says how
+a breach is raised, ADR-0085 what it costs, and ADR-0086 what is remembered.
+
+**A breach is raised as a finding that names it** (ADR-0084). A finding may cite the records it is about, name a
+**norm label**, and give a confidence. Leaving any of them out never weakens the finding. A watcher that wants to
+remark and not deny writes a **note**, which is only counted. The mechanism's record that a norm label was raised
+against a seat is a **flag**. A flag can come from the mechanism, on a condition it evaluates without reading content;
+from a cell Observer; or from a correlator. Which one it was is derived from the seat and never claimed. A seat may
+also write a note about itself, which is shown and counts for nothing. **A model used as a judge is a role in an
+Observer's or a correlator's seat, or advises people from outside**, and its approval is never needed for anything.
+
+**A norm label takes its effect from a row in a table, and the row has a grade** (ADR-0085). The table is data in the
+bundle, so a quorum votes on it. A finding whose label has no row is treated as one with no label.
+
+| Grade | A breach is | The pattern |
+|---|---|---|
+| **Manners** | A signal about the seat | Counts it and shows it |
+| **Norm** | Wrong, and sometimes excusable | Holds the seat's effects until it is remedied, lapses or is dispensed |
+| **Taboo** | Not to be done | Refuses everything until a quorum seats the principal again |
+
+- **A taboo the alphabet or the floor can express stays there**, and has no row. The table's taboos are the ones only a
+  reader can see.
+- **The grade is the row's and the level is the flag's.** A flag is noticed, held or barred, and repeated breaches
+  raise the level and not the grade. One rule decides a request: it is refused unless it is the **remedy** of every
+  standing flag whose level reaches it. So a further flag never admits anything.
+- **The table only subtracts.** No row takes a watcher's deny away, a labelled finding never does less in its round
+  than an unlabelled one, and a finding is weighed against a threshold only if its author gave it a confidence.
+
+**The mechanism remembers two things for each seat** (ADR-0086): the flags raised against it, and for a row that asks
+for evidence, when that evidence was last recorded. They are the additions to ADR-0047 §4's set that §2.10 points to,
+and they reach the bundle and not the floor. **The state records that a flag was raised, and never that it is true.**
+Time is counted in the seat's own grants and no clock is read. A flag escalates or lapses as its row says, is closed by
+the remedy's admit, or is dispensed by a person on an operator's successor grant, where its row allows that. A row
+marked strict treats missing evidence as the breach, and no seat supplies the evidence asked of itself.
+
+**What was checked.** `NormFold.tla` states the fold: sixteen properties in 76 rows, 1,283 obligations proved.
+`NormFoldNorms.tla` runs every property with and without each of four declared norms that the mechanism does not
+impose: 135 rows, 688 obligations. The fold's properties hold whatever norms are in force. **That a seat which breaches
+a row is held rests on a watcher, and so does that a seat which is held breached one.** The proof of the first module
+is where the prover's third unsound case was found (§7.9). A policy that reads the fold was written and tested outside
+the reference.
+
+**What it does not settle.** Whether a norm label is right, which is a judgment. What an unlabelled finding does after
+its round, for which items 22 and 48 stay open; whether these records answer the rest of those items is the
+custodian's decision. A bound on how many flags can stand. A duty to act within a time, such as a report that is owed,
+which has no form here (FL-1021). None of ADR-0084's four properties is in a module, nor are two of ADR-0085's five;
+no dependent entry is drafted, no threshold has a value, and nothing is at the reference.
 
 ---
 
@@ -1440,17 +1668,17 @@ the proof. The decision is **havoc, with "infallible" split three ways**:
 | **Custody** | **Declared** per deployment position: the pair (capture threshold, loss tolerance) |
 
 **Rules** are the authority-defining set: the promotion roster and its parameters, the break-glass and erasure
-rosters, the anchor's own key set, any relaxation of the policy floor or new exception, **any change to the
-rules floor in either direction**, and, since A1 (Batch 17), **the keys the mechanism accepts a signature from in
-place of its own check**: the rung-3 verifier's appraisal key, the bundle-signing key and, since A3, an identity
-provider's key, under which an operator's sign-on is accepted (§7.10). Each decides what the mechanism will admit on
-the strength of a signature, so replacing one adds authority and is an issuance. Since A2 the rules also carry **two
-lists a bundle's load checks read** (§2.10): the channel targets inside the deployment, and the allowlist entries
-allowed to release a reserved label. Each widens what a bundle may declare, so adding to either is an issuance too.
-The break-glass roster and its quorum are what the rules now carry for break-glass; its envelope of tools is an
-emergency seating's (§3.3). Tightening
-the *policy* floor is not a rules change — it is an ordinary promotion. The rules floor is the exception, because tightening it constrains the anchor itself, so the anchor must
-consent (§7.3).
+rosters, the anchor's own key set, any relaxation of the policy floor or new exception, **any change to the rules
+floor in either direction**, and, since A1 (Batch 17), **the keys the mechanism accepts a signature from in place of
+its own check**: the rung-3 verifier's appraisal key, the bundle-signing key and, since A3, an identity provider's
+key, under which an operator's sign-on is accepted (§7.10). Each decides what the mechanism will admit on the strength
+of a signature, so replacing one adds authority and is an issuance. **The independence criterion in force is one as
+well** (Batch 29), since setting it decides which principals may be `Contained` (§2.3). Since A2 the rules also carry
+**two lists a bundle's load checks read** (§2.10): the channel targets inside the deployment, and the allowlist
+entries allowed to release a reserved label. Each widens what a bundle may declare, so adding to either is an issuance
+too. The break-glass roster and its quorum are what the rules now carry for break-glass; its envelope of tools is an
+emergency seating's (§3.3). Tightening the *policy* floor is not a rules change — it is an ordinary promotion. The
+rules floor is the exception, because tightening it constrains the anchor itself, so the anchor must consent (§7.3).
 
 **Custody is a declaration axis** (anchor recoverability):
 
@@ -1592,6 +1820,8 @@ reopens nothing. The two axes, approver fault tolerance and anchor recoverabilit
 | Ingress | Suppression only subtracts, and the label forbids are monotone in what was read: delivering more in the clear can only refuse more | ADR-0047 |
 | Operation | A quorum seats; one operator keeps a quorum's grant going and may narrow it, never widen it; a deny needs no lease and no peer | ADR-0050 (provisional) |
 | Workflow | The orchestrator only selects among edges already enabled; a guard's value can change only towards disabled; a route that fails the re-check at apply is void | ADR-0054, ADR-0055 (Proposed) |
+| Detection, tested | Misses on planted records name a watcher at a threshold, and gate no admit; a second Observer only adds a condition an admit must meet | ADR-0080, ADR-0081 (Proposed) |
+| Norm | A row of the table refuses and never permits; a further flag admits nothing; a remedy or a lapse restores as the promoted row says, and a dispensation is a person's act that the row allows | ADR-0085, ADR-0086 (Proposed) |
 | Evidence of proof | A second derivation adds evidence and changes no claim: a Lean result is cited beside the TLAPS proof, and the premise table carries it as a derived premise | ADR-0053 |
 
 **At the pattern level it inverts.** Tightening the archetype puts every conformant deployment into declaration
@@ -1645,27 +1875,27 @@ reference. Two Annex B rows have changed class since, each by a dependent entry 
 the bundle signer from excluded to a trust root under a dev key (Batch 23), and the solver's refused row to a trust
 root for the proof checker, pinned by three digests in the gate header (Batch 24). A third dependent entry added a
 row: **T-0045-31, the TLA+ Proof System**, a toolchain trust root beside TLC's, pinned by the binary digest every
-proof results file prints (Batch 25, ADR-0046); TLC's row now bounds the mutations and witnesses only. The same
-batch gave the binding table a proof column and five corrections that writing the proofs found: a theorem's
-hypothesis is the set of mutations that break it, derived and checked apart from the table, and where the two
-disagreed TLC sided with the proof. The binding table is a draft
-revised with the records it binds; its versioning, with the table's, is still the archetype-evolution record's
-(§8.2). **Five rows were added at Batch 34**, for the new records: the label
+proof results file prints (Batch 25, ADR-0046); TLC's row now bounds the mutations and witnesses only. The same batch
+gave the binding table a proof column and five corrections that writing the proofs found: a theorem's hypothesis is
+the set of mutations that break it, derived and checked apart from the table, and where the two disagreed TLC sided
+with the proof. The binding table is a draft revised with the records it binds; its versioning, with the table's, is
+still the archetype-evolution record's (§8.2). **Five rows were added at Batch 34**, for the new records: the label
 computation and delivery, a trust root, since a `clearSet` that is too small lets a forbid not fire; the label and
 destination declarations, **excluded**, trusted for nothing, because a signature fixes what was declared and not
 whether it is true; handle resolution and the list's rendering; an operator's identity provider; and an operator's
-custody of its key. **T-0045-31 gained a certified configuration** (ADR-0046 A1, Batch 28): cvc5 behind a wrapper
-and the checker of T-0045-14 in place of Z3, so that an SMT obligation counts only with a proof an independent
-checker accepted (§11.3). **Annex B caught up, and then moved again.** The launcher's rows moved with ADR-0033 A7
-(Batch 29), and T-0045-24, a Run tool's channel, is delegated at the archetype since Batch 30. Annex B's paragraphs
-on the five new rows were drafted when the reference had no instance of any of them and ratified two days later when
-it had, so they were rewritten at ratification, and say so. One line is still behind: Annex B keeps T-0045-24
-excluded at the reference because the target was read from node configuration, and it no longer is. **The binding
-table has no rows yet** for the four modules of Batch 34, the two successors, the two liveness extensions and the two
-workflow modules. It gained something else at Batch 36: **derived premises**, so that a theorem with two independent
-derivations can be carried by either. The same revision put the table's BASE paragraph, that a proved row rests on
-the prover in place of the model checker, into its matrix: the computed inventory had reported thirty-eight of
-forty-three rows holding for a deployment that excludes the prover, where three do (ADR-0053 finding 13).
+custody of its key. **T-0045-31 gained a certified configuration** (ADR-0046 A1, Batch 28): cvc5 behind a wrapper and
+the checker of T-0045-14 in place of Z3, so that an SMT obligation counts only with a proof an independent checker
+accepted (§11.3). **Annex B caught up, and then moved again.** The launcher's rows moved with ADR-0033 A7 (Batch 29),
+and T-0045-24, a Run tool's channel, is delegated at the archetype since Batch 30. Annex B's paragraphs on the five
+new rows were drafted when the reference had no instance of any of them and ratified two days later when it had, so
+they were rewritten at ratification, and say so. One line is still behind: Annex B keeps T-0045-24 excluded at the
+reference because the target was read from node configuration, and it no longer is. **The binding table has no rows
+yet** for twenty-four modules: the four of Batch 34, the two successors, the two liveness extensions, the two workflow
+modules, `Correlator`, the overlay's eight, and the five proved since G12. It gained something else at Batch 36:
+**derived premises**, so that a theorem with two independent derivations can be carried by either. The same revision
+put the table's BASE paragraph, that a proved row rests on the prover in place of the model checker, into its matrix:
+the computed inventory had reported thirty-eight of forty-three rows holding for a deployment that excludes the
+prover, where three do (ADR-0053 finding 13).
 
 **A thirty-seventh row: the Lean toolchain** (T-0045-37, Batch 36). The kernel, the elaborator and Lake that build the
 terms it checks, `leanchecker` that replays them and the compiler where `native_decide` evaluates, together with the
@@ -1675,35 +1905,49 @@ prints and `tools/LEAN-PIN` pins (§7.11).
 
 **Rows proposed, and in no record in force**: T-0045-38, a subject provider, and T-0045-39, a downstream system's
 authorization (§2.12); T-0045-40, the archive's governed store (§4.5); the overlay's twelve, T-0068-1 to T-0068-12
-(§17.6); and ADR-0070's ten, T-0070-1 to T-0070-10 (§7.15). Several fail the rule above by their own records' reading,
-and say so.
+(§17.6); ADR-0070's ten, T-0070-1 to T-0070-10 (§7.15); and two for ADR-0080, the suite of planted records and the
+canonicalizer with the reading stage's delivery (ADR-0045 A6, pending; §5.6). Several fail the rule above by their own
+records' reading, and say so.
 
-**T-0045-31 is known to be unsound in two ways** (ADR-0046 A2, ADR-0045 A3, Batch 37). Writing `Emergency_live_proof`
-found the first, and a review of the record the second. **In the first**, the prover abstracts a term it does not
-translate, an `ENABLED` or `\cdot` not expanded or a temporal formula, as a constant that drops any variable bound
-around it, after moving quantifiers out of temporal bodies. **In the second**, it names every abstracted term, and
-every atom it hands the temporal backend, by 20 bits of a hash it does not check, of a print that does not tell a
-bound variable from a constant of the same name, so two different terms can be one. Either way a false statement can
-prove and certify: a module that extends only `TLAPS` proves `FALSE` twice, and the checker accepts the proofs,
-because the query it checks is not the obligation. The row keeps its class, and its residual names both cases.
-**What stands between a proof and the cases** is a rule for writing proofs (`spec/proof-certification.md` §10) and a
-scan run on every new proof module, which reads every obligation as the prover forms it and runs the module again
-with every identifier renamed. The scan and the custodian's reading of the 67 steps it listed say that no result in
-the twenty-four proof modules of G11 rests on either case, and the scans of the ten modules proved since find no
-capture and no renamed run that differs. **No check detects the first case**: one would need the prover's record of
-what each abstraction stands for, and ADR-0046 A2 owes it.
+**T-0045-31 is known to be unsound in three ways, and the records in force name two** (ADR-0046 A2, ADR-0045 A3, Batch
+37; the third is below). Writing `Emergency_live_proof` found the first, and a review of the record the second. **In
+the first**, the prover abstracts a term it does not translate, an `ENABLED` or `\cdot` not expanded or a temporal
+formula, as a constant that drops any variable bound around it, after moving quantifiers out of temporal bodies. **In
+the second**, it names every abstracted term, and every atom it hands the temporal backend, by 20 bits of a hash it
+does not check, of a print that does not tell a bound variable from a constant of the same name, so two different
+terms can be one. Either way a false statement can prove and certify: a module that extends only `TLAPS` proves
+`FALSE` twice, and the checker accepts the proofs, because the query it checks is not the obligation. The row keeps
+its class, and its residual names both cases. **What stands between a proof and the cases** is a rule for writing
+proofs (`spec/proof-certification.md` §10) and a scan run on every new proof module, which reads every obligation as
+the prover forms it and runs the module again with every identifier renamed. The scan and the custodian's reading of
+the 67 steps it listed say that no result in the twenty-four proof modules of G11 rests on either case. One scan has
+since covered all thirty-nine, and finds no capture and no renamed run that differs. **No check detects the first
+case**: one would need the prover's record of what each abstraction stands for, and ADR-0046 A2 owes it.
 
-**Both cases are now reported upstream** (ADR-0046 A3, ADR-0045 A4, Batch 39). Revision 15 said they were not, by
-the custodian's decision; on 2026.10.18 the custodian reported them as `tlapm` #309 and #310, and a maintainer opened
-reproducer pull requests for both. A3 claims that the report is made and nothing more, and is confirmation-required
-under C4. **Upstream has since fixed the first case and the collision half of the second**: #309 closed on
-2026.11.10, and #339 fixed the collisions, in a build, `ff40755`, that ADR-0077 records (§7.12). #310 is open, and
-its capture half is not claimed fixed. **The pin has not moved.** `tools/TLAPS-PIN` still names `7824dab`, which has
-both cases, and every proof the corpus cites ran under it. The reproducers are files, `spec/defects/`, run against
-`spec/proof-certification.md` §8, and both still reproduce under the pin. A release that fixes either case is a new
-instance of T-0045-31, identified by its digest, so moving to it is a change to a trust root and not an upgrade.
-ADR-0077 proposes that move and says what must be rerun first.
+**A third case was found on 2026.12.15, and it is in no record in force.** In TLA+, a `CASE` with two true guards is a
+choice between their arms, and no one may say which. The pinned prover hands SMT the first true arm, as if the arms
+had an order, while its Isabelle route keeps the choice. A module that extends only `TLAPS` proves `FALSE` from the
+two, and certifies. TLC takes the first true arm as well, so it does not show the difference. **It had reached a
+certified proof here**: a lemma of `NormFold_proof`, under a Proposed record (§5.7), proved and certified under the pin
+and was refused in CI, which runs the proofs under a newer build. Two builds disagreeing is what found it. The module
+was made exact and proved again. The rule is that **no two guards of a `CASE` hold together**, and where an order is
+meant it is written as nested `IF`s. The scan now looks for the rest: of 49 `CASE` expressions it cannot show three to
+be exclusive, all of them the reason a route is void, in `Workflow`, `Workflow_A1` and `Mesh`, and those three proofs
+hold with the choice left open. ADR-0046 A4 and ADR-0045 A7 would put the case on the record and are pending: **the
+custodian did not confirm A4's reading and deferred both to an expert review** (G13 item 127). Three is the number of
+cases this corpus describes, and not the number the build has. Upstream has fixed other soundness defects since the
+pin, which have been read here by title only.
 
+**Upstream has fixed two of the three, and half of the other.** The custodian reported the first two on 2026.10.18 as
+`tlapm` #309 and #310 (ADR-0046 A3, ADR-0045 A4, Batch 39); A3 claims that the report is made and nothing more, and is
+confirmation-required under C4. #309 closed on 2026.11.10, and #339 fixed the collision half of the second case. #310
+is open, and its capture half is not claimed fixed. The third case was already #304, reported by another user and
+closed. All of these fixes are in one build, `ff40755`. **The pin has not moved.** `tools/TLAPS-PIN` still names
+`7824dab`, now by its binary's full digest, and every proof the corpus cites ran under it. The reproducers are files,
+`spec/defects/`, run against `spec/proof-certification.md` §8, and all three reproduce under the pin. A release that
+fixes a case is a new instance of T-0045-31, identified by its digest, so moving to it is a change to a trust root and
+not an upgrade. The custodian has answered that the prover moves, in ADR-0077, which is Proposed and says what must be
+rerun first (§7.12).
 ### 7.10 The operator is a principal
 
 Every authority in the corpus had a model except one. Agents are principals; voters are principals; the anchor is a
@@ -1789,10 +2033,11 @@ specification rested on trace replay. **ADR-0053 (ratified 2026.10.06 in Batch 3
 
 - **Each use adds a premise that is read, not checked.** That the Lean transition system is the TLA+ module; that the
   Lean function is the Rust function; that every step the code takes is a step of the model; that the parse is the
-  policy. Three of them now have checks beside the reading. Three encodings, `Seats`, `FloorComposition` and
-  `Emergency`, are compared against TLC's state graph of their module under every mutation. The models of `apply`
+  policy. Two of them now have checks beside the reading. Three encodings of the sixteen, `Seats`, `FloorComposition`
+  and `Emergency`, are compared against TLC's state graph of their module under every mutation. The models of `apply`
   replay the reference's recorded traces, 82 traces and over a thousand steps, every one matching. The floor's
-  statement is regenerated from the files by every run.
+  statement is regenerated from the files by every run, which keeps it in step and tests neither the parse nor the
+  walk of it.
 - **A result counts with its replay.** `#print axioms` reports what a theorem rests on, and it was deceived: a
   declaration added with the kernel check switched off reported no axioms. Every results file therefore carries a
   replay, `leanchecker --fresh`, which refuses it. The replay is the same kernel in another process, not an
@@ -1803,11 +2048,11 @@ specification rested on trace replay. **ADR-0053 (ratified 2026.10.06 in Batch 3
   around the refinement debt (T-0045-28). For that route alone the record is confirmation-required under C4, and no
   ADR-0033 addendum cites it as a stage until the premise table can say "either proof" (ADR-0053 finding 2).
 - **It is kept in step by digest.** Every results file names the digest of what it transcribes and of every Lean
-  source, and `tools/lean-sync.sh` compares them with the tree and the pin, as `spec/proof-sync.sh` does for the proofs.
-  The re-encodings freeze with their modules, and the transcriptions and the floor statement are pinned, not frozen.
-  **At G11 and G12 the code-level package is stale.** The models transcribe the action and seat kinds, which gained `Route` and
-  `orchestrator` for the workflow records, and the custodian chose to leave them stale until those records are
-  settled, so `lean-sync.sh` fails where Batch 36's condition had it pass.
+  source, and `tools/lean-sync.sh` compares them with the tree and the pin, as `spec/proof-sync.sh` does for the
+  proofs. The re-encodings freeze with their modules, and the transcriptions and the floor statement are pinned, not
+  frozen. **At G11, G12 and G13 the code-level package is stale.** The models transcribe the action and seat kinds,
+  which gained `Route` and `orchestrator` for the workflow records, and the custodian chose to leave them stale until
+  those records are settled, so `lean-sync.sh` fails where Batch 36's condition had it pass.
 
 **What it found.** The theorems are stronger than their statements: `Confinement` needs no bound on its rung count,
 and the unread bound holds for every `K`, `R` and round count. A model of `apply` written from a reading of the code
@@ -1826,26 +2071,26 @@ source.
 ### 7.12 The toolchain in an image, and the prover's move (Proposed)
 
 The TLA+ tools have been installed by script on the custodian's machine, and pinned by digest in files the results
-cite: `tools/TLAPS-PIN` for the prover, by the first sixteen hex of its binary's digest, and, since G11,
-`tools/TLA-PIN` for the TLC jar, checked on every push. **tla-kit**, a separate repository, now publishes an image of
-both tools, referenced by digest, with build-provenance and bill-of-materials attestations; its `v0.1.0` carries the
-same jar and the prover at `ff40755`, the upstream build with the fix for the first case and for the collision half of the second (§7.9). **ADR-0077 proposes that TOPAK's TLA+
-checks run in that image**, pinned by its published digest in a new pin file, `TLA-KIT-PIN`, beside the others: CI's TLC job in the image,
-and a new `proofs` job that reruns every proof module there and refuses a count that differs. The prover's pin gains
-its full digest, measured for the record and not yet written to the pin file. The record declines a trusted-base row
-for the image, since the jar and the prover in it have rows already; a reviewer who counts the runtime and base image
-as components may prefer one.
+cite: `tools/TLAPS-PIN` for the prover, and `tools/TLA-PIN` for the TLC jar, checked on every push. **tla-kit**, a
+separate repository, publishes an image of both tools, referenced by digest, with build-provenance and
+bill-of-materials attestations. Its `v0.4.0` carries the same jar, the prover at `ff40755`, the upstream build with the
+fixes of §7.9, and the certifying solver and checker. **ADR-0077 proposes that TOPAK's TLA+ checks run in that image**,
+and declines a trusted-base row for it, since the jar and the prover in it have rows already; a reviewer who counts the
+runtime and base image as components may prefer one.
 
-**It recommends moving the prover's pin to `ff40755`, and does not make the move.** Ratifying it would decide that
-the move is made, and when; the move is its own change, after five things: the defect record rerun under the new
-build, with every listing read; every proof module regenerated and its differences listed; a certified rerun; the
-scan rerun; and the records that cite the two unsound cases read again. Under the new build, in tla-kit's runs, all thirty-four
-modules prove with the same counts, and the defect record no longer reproduces its false statements, from one
-uncertified run. After a move **the corpus cites two prover builds**: the results files that name `7824dab` stay
-results of `7824dab`. Of its conditions, only the first is met, the attested release. Three questions are the
-custodian's: whether the move is made at all, whether it waits for the image to carry the certifying checker, and
-whether the `proofs` job is strict or ratcheted.
+**The checks run there now.** `tools/TLA-KIT-PIN` names the image by its published digest. CI runs TLC in it, and a
+`proofs` job reruns **every** proof module in it when a change touches a proof, and fails on any outcome that differs
+from the committed one. On 2026.12.16 it ran all thirty-nine and every outcome was the committed one. That corroborates
+the results under a second build of the prover. It certifies nothing, and it is not the prover the results cite.
 
+**The custodian has answered the record's three questions, and the prover has not moved.** It will move to `ff40755`;
+it waits for an image that carries the certifying checker, which `v0.4.0` does; and the `proofs` job is strict. The
+move is its own change, after five things: the defect record rerun under the new build, with every listing read; every
+proof module regenerated and its differences listed; a certified rerun; the scan rerun; and the records that cite the
+unsound cases read again. None of the five is done. A first certified rerun of G12's modules under the new build
+certified the same thirty-one, once the wrapper between the prover and the solver expanded a form the checker does not
+read. After a move **the corpus cites two prover builds**: the results files that name `7824dab` stay results of
+`7824dab`. The record stays Proposed, and its own text is behind what CI does.
 ### 7.13 The specification as a graph (Proposed)
 
 The binding table says which premises a theorem rests on, and §7.11 added a second route to some of them. Neither
@@ -1872,16 +2117,19 @@ declares its own as an overlay on it. Both are Proposed, and the graph is built.
   no grade is read at *trusted*. A supplier publishes a subgraph, and an imported edge is *read*, with the supplier as
   reader, unless the deployment reruns its check.
 
-**What the graph shows today.** It has 419 nodes and 435 edges, and its checker finds it well formed and the four
-lists that pin the corpus in agreement with it. **Every theorem the reference's declaration keeps holds at grade
-*trusted* and at no grade above it**: nineteen of forty-three, the same nineteen as the inventory. Eight edges are stale: six whose evidence is `mechanism/lean`'s three series, and the two trace replays into `Mechanism.tla` and `ConfinementRefinement.tla`. Thirteen modules have no theorem in the binding. Fifty-one clauses of twelve
-followed records have no edge but the code's own reading. One result was not anticipated: with the Lean package
-stale, the two `Seats` theorems are void where T-0045-28 is excluded, while the premise routes show them holding
-(finding 7, which the custodian has not read). The graph was built before the overlay's modules and the workflow
-proofs, and holds neither. ADR-0057 asks records drafted after it to give each clause a goal, givens, guarantees and
-a discharge; none of the twenty drafted since does. ADR-0058 was not revised after the graph was computed, and its
-reading of the reference's grades is higher than the computed one.
-
+**What the graph shows.** It was last built on 2026.11.17, with the overlay's modules and the workflow proofs: 529
+nodes and 495 edges, and its checker finds it well formed and the four lists that pin the corpus in agreement with it.
+**Every theorem the reference's declaration keeps holds at grade *trusted* and at no grade above it**: nineteen of
+forty-three, the same nineteen as the inventory. Fifteen edges were stale that day, among them the evidence of
+`mechanism/lean`'s three series and the two trace replays into `Mechanism.tla` and `ConfinementRefinement.tla`. **At G13
+eighty-three are**, most of them readings of records that have changed since, and that is the graph working: it says how
+much reading is owed. Twenty-three of its forty-one modules have no theorem in the binding. Forty-six clauses of eleven
+followed records have no edge but the code's own reading. One result was not anticipated: with the Lean package stale,
+the two `Seats` theorems are void where T-0045-28 is excluded, while the premise routes show them holding (finding 7,
+which the custodian has not read). The graph holds nothing drafted since: no clause of ADR-0078 to ADR-0086, and none
+of the five new modules. ADR-0057 asks records drafted after it to give each clause a goal, givens, guarantees and a
+discharge; none has. ADR-0058 was not revised after the graph was computed, and its reading of the reference's grades
+is higher than the computed one.
 ### 7.14 The Build-Run pipeline (Proposed)
 
 The records say how an artifact is promoted (§7.1), signed (ADR-0044) and loaded, and nothing joins the steps into
@@ -1896,18 +2144,21 @@ promoted class is signed after its tally, which reverses ADR-0016 §1 in effect.
 CI runners and hosting that move objects, **moves objects and decides nothing**: an approval is not a vote, a merge
 is not a promotion, and a CI runner is not a principal.
 
-**Only the carrier is built**, for this repository. Four workflows are on GitHub: `checks` on every change, with
-three strict checks and four **ratcheted** ones that show the findings that predate CI and fail only on what a change
-adds; `results`, which reruns TLC, the reference's tests, the Lean builds and the floor's gates against the committed
-evidence for the suites a change touches, and never writes a results file; `sources`, which has never run; and the
-frozen-files guard, which refuses a change to what the corpus has frozen, among it a checkpoint, a derived document, a results file, a manifest and a module a record in force cites, unless the custodian lifts the freeze for one pull request (G12 §5). **CI gates nothing**: the ruleset that would require its checks is disabled, and during genesis nothing it runs
-promotes anything. It does not run the prover. Building it found that a new Rust compiler failed fourteen of the
-reference's tests, and the toolchain is now pinned. The record's own note says the workflows are not on
-`main`, which has been false since they merged; ADR-0070 found it (F9).
-
-**Not met:** the module, with seven named properties; gates for mechanism code, profiles and seatings; the
-gate-evidence key, an amendment to ADR-0025 in the bootstrap set; any of the eight dependent entries; and four open
-questions, among them whether GitHub is a trust root and whether a CI runner is a principal.
+**Only the carrier is built**, for this repository. Four workflows check a change: `checks`, on every one, which is
+strict about the pins, the manifests, the proofs' step with the modules, the tracked bundle and the findings ledger
+(§9.1), and **ratcheted** where findings predate CI, so that it fails only on what a change adds; `results`, which
+reruns TLC, the proofs (§7.12), the reference's tests, the Lean builds and the floor's gates against the committed
+evidence for the suites a change touches, and never writes a results file; the frozen-files guard, which refuses a
+change to what the corpus has frozen, among it a checkpoint, a derived document, a results file, a manifest and a
+module a record in force cites, unless the custodian lifts the freeze for one pull request; and `diagrams`, which
+redraws the diagram family from sources at a pinned commit and fails until a person has read again what a change
+moved. Others build and publish that family and test the editor, and `sources` has never run. **CI gates nothing**:
+the ruleset that would require its checks is disabled, and during genesis nothing it runs promotes anything. Building
+it found that a new Rust compiler failed fourteen of the reference's tests, and the toolchain is now pinned. The
+prover's third unsound case is the second thing it found (§7.9). **Not met:** the module, with seven named properties;
+gates for mechanism code, profiles and seatings; the gate-evidence key, an amendment to ADR-0025 in the bootstrap set;
+any of the eight dependent entries; and four open questions, among them whether GitHub is a trust root and whether a
+CI runner is a principal.
 
 ### 7.15 Lifecycle security at its boundaries (Proposed)
 
@@ -1924,13 +2175,14 @@ promotion advances ring by ring, and silence is not a pass. Revocation on an adv
 reaches Build only as a deny, as evidence, or as labelled ingress that may be removed with the request still
 permitted. And a finding closes only when a check that would have caught it exists.
 
-**Its review was adversarial and not independent.** The record was revised once (R1) on a review by a fresh session
-of the same model, which it calls independence of context and not of lineage. It records nine findings. One is that
-the ratchet passes a checker that crashes, since it ignores the exit status (F6). One is against the reference (F1); **its disclosure under `SECURITY.md` is the custodian's decision, not yet taken**, so this document does not describe it. It proposes ten trusted-base rows, T-0070-1 to T-0070-10, of
-which, by its own count, three fail ADR-0045 §2's rule for being a row (G12 item 115 says two), and six assumptions of
-use beside §13's. The custodian decided its scope and none of its content. Nothing in it is modelled, checked or
-built, and its dependent entries, among them a criterion for assisted drafting in ADR-0029, are listed and not
-drafted.
+**Its review was adversarial and not independent.** The record was revised once (R1) on a review by a fresh session of
+the same model, which it calls independence of context and not of lineage. It records nine findings. One is that the
+ratchet passes a checker that crashes, since it ignores the exit status (F6). One is against the reference (F1); **its
+disclosure under `SECURITY.md` is the custodian's decision, not yet taken**, so this document does not describe it. It
+proposes ten trusted-base rows, T-0070-1 to T-0070-10, of which, by its own count, three fail ADR-0045 §2's rule for
+being a row (G12 item 115 said two), and six assumptions of use beside §13's. The custodian decided its scope and none
+of its content. Nothing in it is modelled, checked or built, and its dependent entries, among them a criterion for
+assisted drafting in ADR-0029, are listed and not drafted.
 
 ---
 
@@ -1966,8 +2218,8 @@ axis. ADR-0023 replaces it:
   falsified but individually discharged. An empty delta is a claim, stated as one. A missing note is not an empty
   delta, and the declaration fails at the gate.
 
-**Nobody ships the archetype.** The TLA+ properties are checked against an unshipped configuration. The article must say
-so, with ISO 26262's safety element out of context (SEooC) as the precedent.
+**Nobody ships the archetype.** The TLA+ properties are proved and checked of an unshipped configuration. The article
+must say so, with ISO 26262's safety element out of context (SEooC) as the precedent.
 
 ### 8.2 What the lattice has learned since
 
@@ -1997,19 +2249,23 @@ and recorded as reports only, the reference before 09.29); **D-0044-1** (bundle 
 10.01); **D-0045-1** (no trusted-base declaration at all: the bottom of every axis); **D-0030-2** (routing verdicts
 unchecked: every gate run before 10.01, and any run without the checker); **D-0034-5** and **D-0034-6** (a native Run
 tool, behind a filter or not); **D-0047-1** (no labels: every item delivered clear and unlabelled, the reference
-before 10.05); **D-0048-1** (no tool list); **D-0050-1** (the socket: operator requests unsigned, from whoever
-reaches it, the reference before 10.05 and still its path for a first seating), **D-0050-2** (peers behind one
-identity provider) and **D-0050-3** (two operators in a domain); **D-0052-1** (X1, the reference before 10.05); and,
-in Proposed records, **D-0035-1** (a lineage that can only be declared), **D-0036-1** (a profile with a reachable
+before 10.05); **D-0048-1** (no tool list); **D-0050-1** (the socket: operator requests unsigned, from whoever reaches
+it, the reference before 10.05 and still its path for a first seating), **D-0050-2** (peers behind one identity
+provider) and **D-0050-3** (two operators in a domain); **D-0052-1** (X1, the reference before 10.05); and, in
+Proposed records, **D-0035-1** (a lineage that can only be declared), **D-0036-1** (a profile with a reachable
 interpreter), **D-0054-1** (lineage alternation on a workflow's clear edges declared, not enforced, which every
-deployment declares while ADR-0035 is Proposed) and **D-0054-2** (coverage at a workflow's edge waived). None of
-these is a deployment declaration; they are record-level entries, and the 09.26 accounting notes that no record yet
-says how the two differ. **The five Observer and retention entries void no safety theorem**, because the Observer is
-deny-only, and state their losses in prose: a detection claim, an audit, a bound on unread emissions. ADR-0023 §6's
-schema has no field for that, and a *properties lost* field is proposed (G5 item 40). D-0024-1 is now reachable:
-`quorum` takes a threshold, and R9 keeps that threshold at two or more so the k-of-n rung cannot collapse into the
-single-signer one. Fixing it was the archetype extension the admission test demanded, which is the test working as
-designed.
+deployment declares while ADR-0035 is Proposed) and **D-0054-2** (coverage at a workflow's edge waived); **D-0051-1**
+(no correlation computed, the reference today) and **D-0051-2** (one correlator in a domain); **D-0080-1** to
+**D-0080-3** (no plants, no canonicalizer, an Observer that reads the topic itself), of which the reference is the
+first and the third; **D-0081-1** to **D-0081-3** (one cell Observer, any one live Observer enough, two lineages),
+each of which is the archetype as it stands; and others in ADR-0056 to ADR-0058, the overlay, ADR-0069, the archive
+records, ADR-0084 and ADR-0086, which each record lists. None of these is a deployment declaration; they are
+record-level entries, and the 09.26 accounting notes that no record yet says how the two differ. **The five Observer
+and retention entries void no safety theorem**, because the Observer is deny-only, and state their losses in prose: a
+detection claim, an audit, a bound on unread emissions. ADR-0023 §6's schema has no field for that, and a *properties
+lost* field is proposed (G5 item 40). D-0024-1 is now reachable: `quorum` takes a threshold, and R9 keeps that
+threshold at two or more so the k-of-n rung cannot collapse into the single-signer one. Fixing it was the archetype
+extension the admission test demanded, which is the test working as designed.
 
 ### 8.3 Reversals in effect
 
@@ -2017,8 +2273,9 @@ designed.
   carried forward.
 - **ADR-0017's ordering-primacy clause.** Provenance as *the* deployment axis cannot survive per-axis rungs. The
   admission clause stands. The superseding record is still unwritten.
-- **ADR-0018's Reader scope correction**, three bullets, reversed by ADR-0037 §3 (§2.8). The record is not
-  superseded.
+- **ADR-0018's Reader scope correction**, reversed by ADR-0037 §3 (§2.8): of its three bullets the first is reversed,
+  the second has nothing left to apply to, and the third, that the Reader's output only denies, survives. The record is
+  not superseded.
 
 All three reversals happened during genesis by the author alone. That is why the superseding records carry C3 and
 will need independent confirmation (§9).
@@ -2053,33 +2310,33 @@ trusted by declaration and becomes part of the genesis TCB.
   attestation, **which must name them as provisional**, so that what a bootstrap reviewer attests to includes the
   fact that part of the rules it runs under is expected to change.
 
-**Where ratification stands (2026.11.16).** Forty-seven records are Accepted (genesis); one, ADR-0008, is
-superseded; **twenty-seven are Proposed**. Five were Proposed at G11: ADR-0035 and ADR-0036, blocked on evidence and
-on a review; ADR-0051, the correlator's folds, drafted and unbuilt; and ADR-0054 and ADR-0055, the workflow records,
-drafted, modelled, built at the reference and, since 2026.11.11, proved. Twenty-two are new, ADR-0056 to ADR-0077:
-user scope (§2.12), the specification graph and its declaration (§7.13), a command-chain overlay of ten records
-(§17), the Build-Run pipeline (§7.14), lifecycle security (§7.15), six records on user documentation and the archive
-(§4.5), and the move of the corpus's TLA+ checks into the tla-kit image (§7.12). **Nothing drafted since G11 is in
-force.** The confirmation-required set is **twenty-nine**: ADR-0005 (C4), ADR-0006 and ADR-0009
-(C1, C4 via ADR-0013), ADR-0013 (C1, C4), ADR-0015 (C2), ADR-0021 (C4), ADR-0023 (C3), ADR-0028 (C1), ADR-0030 (C1),
-ADR-0031 (C1, and C2 for A1 only), ADR-0034 (C2, C4), ADR-0037 (C3, C4), ADR-0038 (C3, C4), ADR-0039 (C4), ADR-0040
-(C3, C4), ADR-0041 (C1, C4), ADR-0042 (C4, and C2 for §6), ADR-0043 (C4), ADR-0044 (C1), ADR-0045 (C2, C4, with C2
-on A3), ADR-0046 (C2, C4, with C2 on A2), ADR-0047 (C4, and C2 for §3), ADR-0048 (C4, C3), ADR-0049 (C4, and C2 for
-§5), **ADR-0053 (C4, for `refines(Seats)` only)**, the two provisional records, ADR-0050 and ADR-0052 (C1, C3, C4),
-and two records marked for particular amendments only: ADR-0003 A2 (C1) and ADR-0029 A2 and A4 (C3). ADR-0046 A3
-is C4 inside a record already marked. **Two batches since G11**, neither changing a record's status: a citation
-corrected in ADR-0024, E1, found while checking an external draft against the corpus (38); and the upstream report of
-the prover's two unsound cases, ADR-0046 A3 with its dependent entry ADR-0045 A4 (39). **Sixteen amendments are
-pending** (§0): ten dependent amendments ADR-0054 drafted, one of them, ADR-0024 A4, to the bootstrap set; ADR-0033
-A16 and A17; three entries on ADR-0057; and ADR-0033 A19, the only one that waits on no Proposed record. One record
-is ratified in part: ADR-0022 §1–§5,
-§7 and §8, with **§6 not**, since ADR-0034 discharges its obligation for Build as a specification and not as a
-mechanism. Accepted records carry **debts on their face**, ADR-0030's, ADR-0033's refinement chain, ADR-0034's,
-ADR-0045's and the two provisional records', which is ADR-0029 §2 working as written. **One marking has no
+**Where ratification stands (2026.12.16).** Forty-nine records are Accepted (genesis); one, ADR-0008, is superseded;
+**thirty-four are Proposed**, and ADR-0022 §6 with them. Twenty-seven were Proposed at G12: ADR-0035 and ADR-0036,
+blocked on evidence and on a review; ADR-0051, the correlator's folds; ADR-0054 and ADR-0055, the workflow records;
+and ADR-0056 to ADR-0077, which are user scope (§2.12), the specification graph and its declaration (§7.13), the
+command-chain overlay (§17), the Build-Run pipeline (§7.14), lifecycle security (§7.15), the archive and user
+documentation (§4.5), and the move of the TLA+ checks into the tla-kit image (§7.12). Nine were drafted since:
+ADR-0078 and ADR-0079, ratified in Batch 42 (§9.1), and seven that stay Proposed, planted records and two Observers
+(§5.6), the editor and the console (§2.13) and the norm records (§5.7). The confirmation-required set is still
+**twenty-nine**: ADR-0005 (C4), ADR-0006 and ADR-0009 (C1, C4 via ADR-0013), ADR-0013 (C1, C4), ADR-0015 (C2),
+ADR-0021 (C4), ADR-0023 (C3), ADR-0028 (C1), ADR-0030 (C1), ADR-0031 (C1, and C2 for A1 only), ADR-0034 (C2, C4),
+ADR-0037 (C3, C4), ADR-0038 (C3, C4), ADR-0039 (C4), ADR-0040 (C3, C4), ADR-0041 (C1, C4), ADR-0042 (C4, and C2 for
+§6), ADR-0043 (C4), ADR-0044 (C1), ADR-0045 (C2, C4, with C2 on A3), ADR-0046 (C2, C4, with C2 on A2), ADR-0047 (C4,
+and C2 for §3), ADR-0048 (C4, C3), ADR-0049 (C4, and C2 for §5), **ADR-0053 (C4, for `refines(Seats)` only)**, the two
+provisional records, ADR-0050 and ADR-0052 (C1, C3, C4), and two records marked for particular amendments only:
+ADR-0003 A2 (C1) and ADR-0029 A2 and A4 (C3). ADR-0046 A3 is C4 inside a record already marked. **Four batches since
+G12**, none changing a rule of the archetype: two measurements of the reference, with finding 9 of §15 closed by the
+custodian (40); two more, and ADR-0037's Reader-facts step recorded as met (41); the findings ledger and how a
+disposition is made, with a line in every checkpoint's debt ledger (42); and the reference as G13 measures it (43).
+The custodian attached no criterion in any of them. The two drafted entries on the prover's third case were put to the
+custodian with Batch 43 and deferred. **Twenty-eight amendments are pending** (§0). One record is ratified in part:
+ADR-0022 §1–§5, §7 and §8, with **§6 not**, since ADR-0034 discharges its obligation for Build as a specification and
+not as a mechanism. Accepted records carry **debts on their face**, ADR-0030's, ADR-0033's refinement chain,
+ADR-0034's, ADR-0045's and the two provisional records', which is ADR-0029 §2 working as written. **One marking has no
 criterion:** ADR-0035 R2 is confirmation-required by custodian instruction, because its measurement rule is a novel
 construction to be reviewed against practice. **One kind of debt has grown past counting by hand**: nearly everything
 ratified since G9 was drafted by the assistant, and everything drafted since G11 (§0). ADR-0029 has no criterion for
-that either, and G12 carries it (item 66).
+that either, and G13 carries it (item 66).
 
 **Bootstrap trigger.** The anchor *may* bootstrap once a drafted TLA+ bootstrap specification exists: five modules
 (`Genesis`, `Anchor`, `RulesFloor`, `Promotion`, `BreakGlass`), five invariants, and a mutation for each that must
@@ -2120,7 +2377,8 @@ recusal. Confirmed records lose the marker; rejected ones need a superseding rec
 marker get no confirmation promotion; their review happened at the gate, under A2.
 
 **No forcing function.** Genesis may last indefinitely. In its place, every checkpoint carries a debt ledger (G1 §8).
-The debt is visible, not bounded.
+The debt is visible, not bounded. Since Batch 42 that ledger also counts the findings nobody has decided (ADR-0029 A5;
+§9.1).
 
 **Headcount.** ADR-0029 puts an archetype bootstrap at no fewer than five humans, and the derivation is now
 recorded: three anchor key-holders (A-0025), two counted grant seats (R2), and disjointness between them (R5). If
@@ -2141,6 +2399,39 @@ found what reading had missed. Eleven findings, three of which only running code
 records inside two days (§15). The lesson is the same one at a different layer: **a record that nothing executes
 is checked only by the person who wrote it.**
 
+### 9.1 Findings are kept, and decided one by one
+
+Reviews of this corpus are dated files, and a dated file does not change. By late 2026 some forty of them held
+findings, and nothing kept current said which still stood. **ADR-0078 (ratified 2026.12.14, Batch 42) keeps every
+finding in one living ledger, and ADR-0079 (the same batch) says how the custodian decides one.** Both are in force.
+Both are about this repository's own governance, so a deployment neither adopts nor declares them. A finding here is a
+statement about the corpus, and not an Observer's finding about a principal (§5.1).
+
+- **A finding stated in a frozen file gets a row**, under a number that is never reused, and so does one made with no
+  document. What a living file says of itself, a record's open obligations for one, is not copied: the ledger holds what
+  has been found, not everything that is owed.
+- **A row has three parts, each with its own writer.** What was found never changes. How it stands is graded by anyone,
+  at a commit the row names, and the grade says nothing about a later commit. **What is done about it is the
+  custodian's alone**, in the three ways ADR-0029 A2 gives: **applied**, **declined** with a reason, or **carried** as
+  debt that the row names. "Appears addressed" is a grade and not a decision.
+- **The ledger changes no record.** A finding against a record is answered by that record's own typed History row.
+- **A disposition is made at a presentation.** One program renders the chosen rows from the ledger at a commit, every
+  cell in full and in the same bytes each time; the custodian fills a sheet; the program checks each decision, writes
+  it, and keeps the whole pass in the tree. The custodian commits and signs the pass. The program decides nothing, and
+  cannot tell whose hand filled the sheet.
+- **The assistant chooses what is shown, and the record says what that is**: a model deciding what a person sees. Its
+  words are kept out of every row, anything it adds stands under its name, and every presentation states what the
+  selection left out, with each serious row by number. The choosing is bounded and not removed.
+- **Every checkpoint measures the ledger** and states how many rows are carried and how many have no decision.
+
+**At G13 the ledger has 1,047 rows**: 87 applied, 25 declined, 168 carried, and **767 with no decision**. Twenty-five
+rows graded High or Medium-High are neither applied nor declined. Most grades were made at a commit from before G12.
+
+**This is not a review.** Every row so far is dispositioned, or left, by the author, so ADR-0078 says that completing
+the ledger would not complete the review the bootstrap gate asks for. Both records carry residuals: findings in later
+documents that state them only in prose have no rows, nobody has rendered a presentation on another machine to the same
+bytes, and no reader but the drafter has read either record.
+
 ---
 
 ## 10. Boundaries and assumptions
@@ -2156,7 +2447,8 @@ its behavior when unavailable.
   failure subtracts (§3.3; provisional).
 - **`Contained` has no members**, and will not until ADR-0035 is in force and a guest passes P3–P5 under an
   attested profile (§2.3, §2.6, §2.7).
-- **Detection fails open against a colluding Observer**, and against nothing else that ADR-0039 can see (§5.4). The
+- **Detection fails open against a colluding Observer**, and against nothing else that ADR-0039 can see (§5.4). Planted
+  records and a second Observer (§5.6) would narrow that, are Proposed, and do not claim to close it. The
   residual-risk statement carries it, since its first edition of 2026.10.03; the latest is
   `derived/topak-residual-risk-statement-2026.11.11.md`.
 
@@ -2215,43 +2507,44 @@ mechanism claim for effect exclusivity; the rules floor, which carries the same 
    and they make the refinement's target precise and do nothing else for it. Since 2026.10.06 there is code-level
    evidence beside the trace replay: two functions of the reference transcribed and proved in Lean, and two models of
    `apply` proved in Lean and replayed against the recorded traces (§7.11). It is evidence toward the row and not a
-   refinement of the running code either, and it is stale at G11 and G12.
-7. **Their trusted list is shorter than ours and names the Dafny verifier**, which discharges every obligation
-   through Z3 and emits no certificate. ADR-0045 §2 applied to the corpus's own gate refused cvc5 for exactly that
-   reason, and ADR-0030 A1 put a proof checker behind it (§3.1), so a Dafny or Verus chain would not remove T-0045-28
-   here; it would replace it with a trust-root row for the verifier, which the paper accepts and this corpus would
-   have to say. The chain shape the corpus has already accepted is ADR-0030 §3's: a Rust engine differentially tested
-   against a Lean model whose theorems a small kernel checks. **The corpus now has a verifier in that position too.**
-   The TLA+ Proof System proves the modules' invariants through Z3, Zenon and a temporal-logic backend. ADR-0046 made
-   it a trust-root row, T-0045-31, which is what this item said the paper accepts and the corpus would have to say;
-   the corpus has said it. **And the row now has a certified configuration** (ADR-0046 A1): asking the Isabelle
-   backend turned out to check Zenon's proofs and nothing an SMT solver discharges (E2), so cvc5 stands in for Z3
-   behind the wrapper the floor's gate already used, and an SMT obligation counts only with a proof the `ethos`
-   checker accepted. Thirty-one of thirty-four proof modules certify that way. The prover's translation of an
-   obligation into a query, its own normalization and the temporal backend stay trusted, **and the translation is now
-   known to be unsound in two ways** (§7.9): a certified proof is checked against a query that can say something
-   other than the obligation. **The chain shape ADR-0030 §3 accepted now has a first instance**: a Lean model whose
-   theorems a small kernel checks, of two functions and of two models of `apply` (ADR-0053; §7.11). The kernel is a
-   trust-root row of its own, T-0045-37.
+   refinement of the running code either, and it has been stale since G11.
+7. **Their trusted list is shorter than ours and names the Dafny verifier**, which discharges every obligation through
+   Z3 and emits no certificate. ADR-0045 §2 applied to the corpus's own gate refused cvc5 for exactly that reason, and
+   ADR-0030 A1 put a proof checker behind it (§3.1), so a Dafny or Verus chain would not remove T-0045-28 here; it
+   would replace it with a trust-root row for the verifier, which the paper accepts and this corpus would have to say.
+   The chain shape the corpus has already accepted is ADR-0030 §3's: a Rust engine differentially tested against a
+   Lean model whose theorems a small kernel checks. **The corpus now has a verifier in that position too.** The TLA+
+   Proof System proves the modules' invariants through Z3, Zenon and a temporal-logic backend. ADR-0046 made it a
+   trust-root row, T-0045-31, which is what this item said the paper accepts and the corpus would have to say; the
+   corpus has said it. **And the row now has a certified configuration** (ADR-0046 A1): asking the Isabelle backend
+   turned out to check Zenon's proofs and nothing an SMT solver discharges (E2), so cvc5 stands in for Z3 behind the
+   wrapper the floor's gate already used, and an SMT obligation counts only with a proof the `ethos` checker accepted.
+   Thirty-six of thirty-nine proof modules certify that way. The prover's translation of an obligation into a query,
+   its own normalization and the temporal backend stay trusted, **and the translation is now known to be unsound in
+   three ways** (§7.9): a certified proof is checked against a query that can say something other than the obligation,
+   and one certified proof here did rest on that. **The chain shape ADR-0030 §3 accepted now has a first instance**: a
+   Lean model whose theorems a small kernel checks, of two functions and of two models of `apply` (ADR-0053; §7.11).
+   The kernel is a trust-root row of its own, T-0045-37.
 
 The co-author's name is spelled **Varshney**. Check any draft outside the Project before publishing.
 
 ### 11.2 NIST AI Risk Management Framework (AI RMF) Playbook
 
-Two artifacts map TOPAK to the Playbook: the 09.12 delta inventory (historical; its tally was wrong) and the 09.15
-feature list, with 48 features under eight principles and the corrected tally. Both are due for regeneration and
-predate two checkpoints now.
+Two artifacts map TOPAK to the Playbook: the delta inventory, first written 2026.09.12 with a tally that was wrong and
+written again 2026.10.03, and the feature list, whose latest edition is of 2026.11.11. Both are derived documents and
+predate this revision's checkpoint.
 
-The narrative expectation for that pass:
+What the records changed against the 09.15 tally:
 - **MANAGE 3.2** should move from gap toward met, on the Persona series.
 - **GOVERN 3.2** strengthens on ADR-0024 and the evictability test.
 - **GOVERN 1.3 and MAP 1.5** convert, since ADR-0023 resolves the axis question.
 - **MANAGE 2.4** is resolved by mechanism: legibility, non-erasable stop attribution, and the forensic floor.
+- **MANAGE 1.4** has its residual-risk statement since 2026.10.03, headed by anchor capture and carrying collusion.
 - **MAP 2.3 is closed** by ADR-0046 (Batch 25): TLC checks the mutations and witnesses, the prover proves the
   invariants, and the corpus says which claim rests on which.
 - **Still gaps:** MAP 3.4 (operator proficiency; an operator is now a principal, which says who acted and nothing
-  about skill), MEASURE 2.13 (floor fitness: owned, untested), MEASURE 3.2 (`L`, now with a mechanism-enforced count beside it), MANAGE 1.4 (residual-risk statement,
-  headed by anchor capture and now carrying collusion), MANAGE 3.1 (monoculture, now a per-cell pair).
+  about skill), MEASURE 2.13 (floor fitness: owned, untested), MEASURE 3.2 (`L`, now with a mechanism-enforced count
+  beside it), MANAGE 3.1 (monoculture, now a per-cell pair).
 
 ### 11.3 TLA+ practice
 
@@ -2267,7 +2560,9 @@ The narrative expectation for that pass:
   revoking one principal from revoking all — and the cost of that difference is finding 5. The fix was a witness
   that the distinction is reachable, which is the non-vacuity convention applied to the model's own vocabulary.
 - **`Voting` sits under a message-level `Paxos` at the reference**, as the first bullet requires; the reference's
-  simulation checks `Voting`'s invariants on every durable vote.
+  simulation checks `Voting`'s invariants on every durable vote. **The message level is now a module too**, `Paxos.tla`,
+  written from the replica's code and replayed against its simulation (§15). `Voting` is not: no refinement between the
+  two is claimed, and the layer this section calls mandatory is the one still missing.
 - **A model that omits a path cannot check a rule about it.** `Confinement.tla` checked no-silent-downgrade at grant
   and had no renewal step, so the renewal path that lowered the rung was invisible to it for three days. The fix was
   to model the path and add the mutation that uses it (`M_RENEWLOW`).
@@ -2288,10 +2583,10 @@ The narrative expectation for that pass:
 - **A model's mutation can be the code's current behaviour.** `M_SEAT`, `M_ROUNDS` and now `M_EMITSEQ` are what the
   reference did, what the record's first draft said, and what the reference did again; each check was written so
   that the failing case names the thing it replaced.
-- **The per-property modules are not a specification of the mechanism.** Fourteen modules each check one property
-  over its own small abstraction; nothing a refinement could be *to* existed until `Mechanism.tla`, an operational
-  model of `State::apply` written as a function from a projected state and an entry to the next state and the
-  result. Trace validation then replays what the code did through that function (§15). The discriminators stay as
+- **The per-property modules are not a specification of the mechanism.** The first fourteen modules each check one
+  property over its own small abstraction; nothing a refinement could be *to* existed until `Mechanism.tla`, an
+  operational model of `State::apply` written as a function from a projected state and an entry to the next state and
+  the result. Trace validation then replays what the code did through that function (§15). The discriminators stay as
   what each test restates; the model is what the test's behaviour is checked against.
 - **TLC's equality is typed.** It refuses `1 = "none"` rather than answering false, so a sentinel for an absent
   value cannot share a field with a number. Both failures on the way to the first validating run were this, and
@@ -2341,7 +2636,7 @@ The narrative expectation for that pass:
   applying a grant and recording when it was seen. The clock is outside every module, so no property spoke to it. It
   was found because a test failed one run in three while traces were being recorded.
 - **A prover can prove `FALSE` and certify it.** The checker accepts a proof of the query, and the query is the
-  prover's translation of the obligation, which in two known cases says something else (§7.9). A module that does
+  prover's translation of the obligation, which in three known cases says something else (§7.9). A module that does
   nothing but prove a false statement is the test that shows a defect, and each case has one.
 - **`#print axioms` can be deceived, and a replay cannot, so far.** A declaration added with the kernel check off
   reported no axioms; `leanchecker --fresh` refused it. Every Lean results file carries the replay for that reason.
@@ -2353,7 +2648,8 @@ The narrative expectation for that pass:
   fires makes every invariant easier to prove, and removes 64 steps.
 - **A mutation can pass every safety check and every witness.** `M_HBLIVE` does, and only a leads-to property,
   `GrantStallEnds`, catches it (§5.5). Several run scripts also pass `-deadlock`, which turns TLC's deadlock check
-  off; an audit lists every one, and each terminal state it finds is at a bound and none is a stray deadlock.
+  off; an audit lists every one, and it calls each terminal state it finds an end at a bound and none a stray
+  deadlock. One of them was a fault all the same (below).
 - **A remainder with no bound is checked under a stated cap.** Without write-once attributes a route can be decided,
   voided and decided again for ever, and one run reached depth 665 in thirteen hours. A mutation that frees the
   orchestrator from the budget had reached 282 million states, with 125 million queued, after eight hours. Each is
@@ -2363,9 +2659,24 @@ The narrative expectation for that pass:
   constraint, so the remainders TLC checked only under `CapLog` and `CapOnePast` hold without them. An inductive
   invariant does not care how deep the state graph goes.
 - **A fixed prover is a different prover.** Under the build that fixes the first case, the defect modules no longer
-  prove their false statements, and all thirty-four modules prove with the same obligation counts. Both runs were
-  tla-kit's, under a binary the corpus does not pin, and the first was one uncertified run; neither fix has been
-  checked in TOPAK. A fix is evidence for a move, and the move is a change of trust root (§7.12).
+  prove their false statements, and every proof module proves with the same obligation count. The first was seen in
+  two runs by tla-kit and one made in its image for this corpus, with no results file kept here. The second is now
+  repeated by TOPAK's own CI, under a binary the corpus does not pin. A fix is evidence for a move, and the move is a
+  change of trust root (§7.12).
+- **Run a proof under two builds of its prover.** The two disagreeing on one lemma is what found the third unsound case,
+  after the proof had been proved, certified and scanned. Neither build was asked whether the other was wrong.
+- **TLC and the prover can share a reading.** Both take the first true arm of a `CASE` whose arms overlap, which the
+  language does not promise, so the model check agreed with the proof. Agreement between two tools is worth what their
+  independence is worth, as with reviewers.
+- **Switch off a check and it stops finding things.** A run script that passes `-deadlock` did not report a workflow
+  left running with no step to take (§2.11). The audit that turned the check back on reached the state and counted it
+  as an end at a bound. It was seen to be a fault only when that bound was read against ADR-0054 §9.
+- **A property can fail with everybody honest.** The mutation that restores "at least one live Observer" was written to
+  show a colluder at work, and broke the same three properties with two honest Observers, one of them slow (§5.6).
+- **Say what a property needs from people.** `NormFoldNorms` runs every property with and without each declared norm, so
+  a guarantee that rests on a watcher doing its duty is told apart from one the mechanism gives alone (§5.7).
+- **Ask whether each hypothesis is needed.** For `Planting` and `DualCoupling` every mutation hypothesis was dropped in
+  turn, thirty-two in all, and each time the prover failed the lemma.
 - **A cached test binary can check another tree.** The drift test fixes the repository's root when it is compiled.
   Run from a second working tree with a shared build cache, it read the first tree's pin file and reported drift that
   was not there. Any test that locates the corpus at compile time has the same exposure (§15).
@@ -2374,7 +2685,7 @@ The narrative expectation for that pass:
 
 ## 12. Where the argument is thin
 
-The open list is G12. In narrative terms, the argument is weakest in twenty-five places.
+The open list is G13. In narrative terms, the argument is weakest in twenty-seven places.
 
 1. **The sandbox gap.** Effect exclusivity, ADR-0015's exhaustiveness, and ADR-0022 §6's confinement all rest on a
    mechanism that is now specified (ADR-0034) and built only at rung 1, where the host is trusted by construction,
@@ -2386,34 +2697,34 @@ The open list is G12. In narrative terms, the argument is weakest in twenty-five
 2. **Correlated review failure.** Unanimity multiplies reviewers without making them independent. Floor fitness is
    the missing gate. It is owned now, by a bootstrap reviewer who does not exist yet, and nobody has written what
    the reviewer does.
-3. **Author-only ratification, and assisted drafting as the rule.** Forty-seven records were ratified by one
-   person, eleven batches of them in five days. Nearly everything ratified since G9 was drafted by the assistant at
-   the custodian's request, built at the reference by the same hand, modelled, proved and trace-checked by it, and
-   settled by ratification; since G10 that includes three Lean packages and the review runs that found the prover's
-   defects. Since G11 twenty-two records were drafted and none ratified, so the debt grows in the queue and not yet in
-   force; the two reviews of that window were fresh sessions of the same model (§0). Twenty-nine records carry
-   confirmation markers and will be reviewed after bootstrap; the
-   bootstrap set gets no confirmation promotion, by construction, and since ADR-0029 A2 it is instead reviewed at
-   the bootstrap gate with the entire corpus. Until a reviewer is engaged, every review any record has received is
-   the author's own, and the checkpoint now says so in a line of its own.
+3. **Author-only ratification, and assisted drafting as the rule.** Forty-nine records were ratified by one person,
+   eleven batches in five days at the fastest. Nearly everything ratified since G9 was drafted by the assistant at the
+   custodian's request, built at the reference by the same hand, modelled, proved and trace-checked by it, and settled
+   by ratification; since G10 that includes three Lean packages and the review runs that found the prover's defects.
+   Since G11 thirty-one records were drafted and two ratified, so the debt grows mostly in the queue; no reader but
+   the drafter has read any of them, and the readings that were not the drafter's own session were models' (§0).
+   Twenty-nine records carry confirmation markers and will be reviewed after bootstrap; the bootstrap set gets no
+   confirmation promotion, by construction, and since ADR-0029 A2 it is instead reviewed at the bootstrap gate with
+   the entire corpus. Until a reviewer is engaged, every review any record has received is the author's own, and the
+   checkpoint now says so in a line of its own.
 4. **Anchor capture.** The residual is real, numeric, and the first line of any residual-risk statement.
 5. **The archetype is unshipped.** Every theorem is about a configuration no one deploys, which is honest only if
    the declaration records are actually written. None has been.
 6. **The archetype can grow without a bound on how.** Clause 4's admission test forces extension; the record that
    would constrain the direction of that growth is deferred (§8.2).
-7. **Checks are evidence, not attestation, and proofs are of the model.** Fourteen TLA+ modules, an operational
-   model with a trace harness, the floor gates and a running reference now exist, and every mutation fails as it
-   should. Since 2026.10.02 thirteen of the modules are also proved: every invariant they state holds of every
+7. **Checks are evidence, not attestation, and proofs are of the model.** The TLA+ modules, two operational models
+   with trace harnesses, the floor gates and a running reference now exist, and every mutation fails as it
+   should. Since 2026.10.02 most of the modules are also proved: every invariant they state holds of every
    behaviour of the module, for every constant their assumptions admit, under the hypothesis that the mutations
    which break it are absent (ADR-0046). That retires "TLC at these sizes is a discrimination test, not a proof" for
    the invariants and leaves it standing for the mutations and witnesses. It changes nothing else here: the proofs
    were written, checked and regenerated by the hand that wrote the records, the prover is trusted as written
    (T-0045-31), and **agreement among records, checks, proofs and code written by one hand is not independence**
-   (ADR-0033). There are now thirty-four proof modules and 13,622 obligations, and thirty-one of the modules are
-   certified (§11.1); **ten of the thirty-four are of Proposed records**, eight of them of a design with no floor and
-   no code (§17). Fifteen are proved in Lean too, of re-encodings, with the temporal step a kernel-checked
-   induction (§7.11), which is a second derivation by the same hand and not a second reader; nineteen proved modules
-   have no encoding. The
+   (ADR-0033). There are now thirty-nine proof modules and 18,015 obligations, and thirty-six of the modules are
+   certified (§11.1); **sixteen of the thirty-nine are of Proposed records, or of a draft no record carries yet**, and
+   most of those are of designs with no floor and no code (§5.6, §5.7, §17). Fifteen are proved in Lean too, of
+   re-encodings, with the temporal step a kernel-checked induction (§7.11), which is a second derivation by the same
+   hand and not a second reader; twenty-four proved modules have no encoding. The
    trace harness makes the link between modules and code mechanized for the first time, and ADR-0045 T-0045-28 says
    what it is not: a refinement.
 8. **No floor is ratified.** The machinery that checks a floor is accepted; the entries are named by text in force;
@@ -2440,9 +2751,12 @@ The open list is G12. In narrative terms, the argument is weakest in twenty-five
 12. **Collusion is uncovered.** Coupling separates a present, keeping-up Observer from an absent one and cannot
     separate an honest one from a colluding one; every fact it reads is the Observer's own assertion. Lineage
     independence is the only cover, it is unbuilt in the reference, and the correlated-miss test that would measure it
-    has never run (§5.4).
+    has never run (§5.4). Two Proposed records would test a watcher with planted records and judge each round by two of
+    them; neither has any code, four of their bounds have no value, and a watcher that stops moving its mark is never
+    charged with a miss (§5.6).
 13. **The coupling numbers are placeholders.** `T_obs`, `K` and Run's `R` were chosen for order of magnitude so the
-    runs had values. No Observer has been measured, and a deployment that ships them unexamined is declaring them.
+    runs had values. A scripted Observer has now been measured against them, on one host in debug builds (§5.4). That is
+    evidence toward values and sets none, and a deployment that ships them unexamined is declaring them.
 14. **The correlator reads everything and computes nothing yet.** It has a seat kind, a placement rule, a veto seat and
     a stated read set. Its detection function now has a draft, five named folds over facts in ADR-0051, Proposed and
     with a proved module; nothing at the reference computes one. It is the corpus's answer to the strongest
@@ -2458,8 +2772,8 @@ The open list is G12. In narrative terms, the argument is weakest in twenty-five
     tested path, and since 2026.10.02 to keep the abstract confinement invariants on those paths, which is a harness
     and not a refinement. A proof of a module makes the refinement's target precise
     and does nothing else for it. Since 2026.10.06 two functions and two models of `apply` are proved in Lean, the
-    models replayed against the tests' traces; they are a transcription and models, not the compiled code, and are
-    stale at G11 and G12 (§7.11). The implementation, the model checker, the prover and the build toolchain are trust roots
+    models replayed against the tests' traces; they are a transcription and models, not the compiled code, and have been
+    stale since G11 (§7.11). The implementation, the model checker, the prover and the build toolchain are trust roots
     for every deployment, and the reproducible build that would fix the last one's identity is not declared (§7.9,
     §15).
 17. **The operator design does not stand on evidence.** Its centre is that a first lease comes from a quorum, and
@@ -2472,38 +2786,48 @@ The open list is G12. In narrative terms, the argument is weakest in twenty-five
     value. The label machinery adds a trust root: a `clearSet` computed too small lets a forbid not fire, and at the
     reference the labels of a call are one replica's computation, which the others take (§2.10, §7.9).
 19. **The prover is known to be unsound.** Two cases are recorded against its row, and a rule and a scan keep a proof
-    from them. That no result a record cites rests on either is a claim over every proof module, made by the scan and
-    the custodian's reading, not by a check, and no check detects the first case. The proofs written before
-    2026.10.07 were written without the rule. Both cases are reported upstream and partly fixed there, and **the pin
-    has both**: a fixed build is a new trust root, which ADR-0077 proposes and nothing has adopted (§7.9, §7.12).
+    from them. A third was found on 2026.12.15, in a proof of this corpus that had been proved, certified and scanned.
+    That proof was rewritten; the two entries that would record the case are drafted, and wait on an expert's review.
+    That no result a record cites rests on any of them is a claim over every proof module, made by the scan and by
+    reading, and no check detects the first case. The proofs written before 2026.10.07 were written without the rule.
+    The first two are reported upstream and partly fixed there, and **the pin has all three**: a fixed build is a new
+    trust root, which ADR-0077 proposes and nothing has adopted (§7.9, §7.12).
 20. **The reference follows text that is not in force, again.** Since 2026.10.08 it follows two Proposed records and
     links a floor stage that is not the floor in force, at the custodian's direction, as it followed ADR-0047 to
-    ADR-0052 for two days before Batch 34. `Mechanism.tla` does not model workflows, so trace validation was not
-    rerun, and the code-level Lean package is stale. The workflow modules are now proved, which ratifies neither
-    record; the reference was measured again for G12 with no source file changed (ADR-0033 A19, pending), and still
-    follows them (§2.11, §15).
+    ADR-0052 for two days before Batch 34. `Mechanism.tla` does not model workflows, so the traces that load one do
+    not replay, and the code-level Lean package is stale. The workflow modules are proved, which ratifies neither
+    record. The reference has been measured five times since G11, each of those addenda ratified, and still follows
+    them; and a fenced workflow the module leaves running for ever has a corrected module that no record cites (§2.11,
+    §15).
 21. **No stall is shown to end.** The design's answer to failure is to stall, and a stall that never ends is safe.
     Coupling's leads-to properties are checked by TLC at small constants, under fairness the assumptions of use now
     name (A12, A18), and proved by nothing; a proof that the promotion stall ends needs a premise the corpus does not
     have (§5.5).
-22. **The design is growing faster than anyone reads it.** Twenty-two records were drafted between 2026.11.06 and 2026.11.16, each
-    revised by its drafter against its own modules, and none has been read by a second reader or ratified. The self
-    review of 2026.11.11 found 108 open items that no list in the corpus carries, and its findings are not
-    dispositioned (G12 items 121, 66). ADR-0070 proposes that new drafting wait while too many records stand Proposed
-    and unread, which is a bound the corpus would have to adopt against itself (§7.15).
+22. **The design is growing faster than anyone reads it.** Twenty-two records were drafted between 2026.11.06 and
+    2026.11.16, each revised by its drafter against its own modules, and nine more by G13. Two of the thirty-one are
+    ratified and none has been read by a second reader. ADR-0070 proposes that new drafting wait while too many
+    records stand Proposed and unread, which is a bound the corpus would have to adopt against itself (§7.15).
 23. **The command-chain overlay gives up what the archetype holds.** No person need be on the plane that orders an
     effect; a mechanism delegates; replicas must be Byzantine-tolerant where exposed; a plane's clock is a quorum's
     count. Each is marked an overlay and reported upstream, its modules prove what they state at small constants, and
     four of its twelve trusted-base rows meet neither of ADR-0045's tests by its own reading (§17).
-24. **The toolchain moves under the corpus.** The prover is fixed upstream and pinned with both defects (§7.12). The
-    Lean pin, v4.33.1, predates v4.34.0's kernel fixes and v4.35.0's `lake check --paranoid`. The reference's release builds
-    wrap on integer overflow, and its signature check uses `verify` and not `verify_strict`. These three are true at
-    G12 and are named by a derived reading, not by a record (G12 item 118).
+24. **The toolchain moves under the corpus.** The prover is partly fixed upstream and pinned with every known defect
+    (§7.12). The Lean pin, v4.33.1, predates v4.34.0's kernel fixes and v4.35.0's `lake check --paranoid`. The
+    reference's release builds wrap on integer overflow, and its signature check uses `verify` and not
+    `verify_strict`. These three are still true at G13 and are named by a derived reading, not by a record (G13 item
+    118).
 25. **What an effect does in the world is outside the argument.** The scenario inventory of 2026.11.12 finds, against
     records in force, that a stop's cost in the world is priced nowhere, that nothing checks an effect happened (an
     `Actuate`'s outcome is the tool's claim), and that the people an effect lands on have no standing in the pattern.
-    Its entries are suggested and none is made (G12 item 122). The pattern's guarantees are about authority; these
-    are about consequence, and the corpus has not said where that line is.
+    Its entries are suggested and none is made: all twenty-six are carried as debt (G13 item 122). The pattern's
+    guarantees are about authority; these are about consequence, and the corpus has not said where that line is.
+26. **Most of what reviews have found is undecided.** The findings ledger has 1,047 rows and 767 of them have no
+    decision; twenty-five graded High or Medium-High are neither applied nor declined. The ledger makes that visible and
+    does not shorten it, and the one person who may decide a row is the author of what it is about (§9.1).
+27. **What a person in a seat is shown is bounded by nothing.** An agent cannot reach the control alphabet, write its
+    own record or make work of its own revocation. It can still shape what the person who would correct it reads, and
+    no record treats persuasion. ADR-0079 bounds this for this repository's custodian only (§9.1; G13 item 132). An
+    emergency seat's person, a promotion voter and an operator all read what agents write.
 
 ---
 
@@ -2514,7 +2838,7 @@ out of context. This is that list. **A deployment that does not meet these does 
 
 | # | Assumption | If it does not hold |
 |---|---|---|
-| **A1** | **Effect exclusivity is enforced by a declared, attested confinement profile** at rung 1 or above (ADR-0034), not asserted: no shell, no network egress, no filesystem outside workspace and corpus root, no path to the artifactory except `Submit` | `Contained` has no members; every containment theorem is void, and the enumeration in §4.1 is falsified rather than weakened. At rung 3 the assumption becomes a claim resting on named, audited components |
+| **A1** | **Effect exclusivity is enforced by a declared, attested confinement profile** at rung 1 or above (ADR-0034), not asserted: no shell, no network egress, no filesystem outside workspace and corpus root, no path to the artifactory except `Submit` | `Contained` has no members; every containment theorem is void, and the enumeration in §4.1 is falsified rather than weakened. At rung 1 the attested verdict is the launcher's own assertion, and the operator who runs it is trusted (§2.7). At rung 3 the assumption becomes a claim resting on named, audited components |
 | **A2** | **Every allowlisted tool is hermetic** — no network, no filesystem outside the workspace, deterministic given its inputs | One tool with a socket collapses the alphabet to a single variant and makes the envelope vacuous |
 | **A3** | **The anchor's key-holders are honest at the declared capture threshold** | A coalition at that threshold issues any floor-conformant rules. No safety theorem covers anchor intent |
 | **A4** | **Grant seats review independently**, against evidence not derived from the author's artifacts | Unanimous reviewers reading the same vacuous gate output fail together; the quorum multiplies signatures, not judgment |
@@ -2526,7 +2850,7 @@ out of context. This is that list. **A deployment that does not meet these does 
 | **A9** | **The mechanism's replicas are not compromised** — crash-recovery, authenticated to one another (ADR-0033 §3; ADR-0045 T-0045-1) | A Byzantine replica can propose admits no floor evaluated; the apply-time re-check does not re-run the floor |
 | **A10** | **Each effect class declares `T_irrev`**, and `W + L + D < T_irrev` holds for it (ADR-0032 §4) | The HOTL posture has no budget; an effect irreversible on emission must be removed from the alphabet |
 | **A12** | **Every Run Thinker's cell Observer keeps up**: heartbeats within `T_obs`, watermark within `K`, coverage to each seal (ADR-0039). In `Coupling_live.tla` it is fairness on the Observer's grant and on its keeping up | Nothing is lost to safety. The Thinker's admits and its next round stall, and a deployment that will not accept the stall declares D-0039-1 and detection fails open |
-| **A13** | **The cell Observer is not colluding with its Thinker**, which lineage independence is the only structural cover for (ADR-0039 §5) | Every liveness fact is the Observer's own assertion; detection fails open against the one case coupling cannot see, and the residual-risk statement must say so |
+| **A13** | **The cell Observer is not colluding with its Thinker**, which lineage independence is the only structural cover for (ADR-0039 §5) | Every liveness fact is the Observer's own assertion; detection fails open against the one case coupling cannot see, and the residual-risk statement must say so. ADR-0080 and ADR-0081, Proposed, would narrow what this assumption has to carry (§5.6) |
 | **A14** | **The deployment declares its trusted base** under ADR-0045's schema, instantiating the archetype's rows and adding none that are not degeneracies, and every component it relies on is a row of some class | An undeclared row is false: the deployment sits at the bottom of every axis whose theorems rest on it (D-0045-1). Four of the assumptions above, A2, A3, A6 and A9, are rows read as a checklist |
 | **A15** | **Sources are declared as what they are**: an allowlist entry's and the Run root's labels, an entry's destination inputs, the targets listed as inside the deployment, and each task's label (ADR-0047 §9) | The label forbids read a declaration, not the world. A source declared trusted that carries an attacker's text is seen by nothing here; the Observer is what remains |
 | **A16** | **Operators are people, each holding their own key, and peers are vouched for by independent providers** (ADR-0050 §1, §6; provisional) | Whatever an operator may do is done by another; with one provider behind two operators, the peer rule holds in letter and one compromise produces both (D-0050-2) |
@@ -2575,40 +2899,40 @@ one instrument, by role:
 
 | Letter | Instrument at the reference |
 |---|---|
-| **T** | TLA+ unchanged; its properties restated as Rust tests with the same mutations, since 2026.09.30 every tested behaviour replayed through `Mechanism.tla`, and since 2026.10.06 two functions transcribed and two models of `apply` proved in Lean and replayed against the same traces |
+| **T** | TLA+ unchanged; its properties restated as Rust tests with the same mutations, since 2026.09.30 every tested behaviour replayed through `Mechanism.tla`, since 2026.11.14 the consensus log's simulation replayed through `Paxos.tla`, and since 2026.10.06 two functions transcribed and two models of `apply` proved in Lean and replayed against the same traces |
 | **O** | Cedar, linked, with the gated floor compiled in by path and refused at startup unless its bytes match the gated digests: since 2026.10.05 a stage of the proposed floor and not the genesis draft, and since 2026.10.08 the `workflow` stage, which is not in force; OPA sidecar with an in-process WASM fallback bound to the lease's revision, loading only a signed bundle whose allowlist is well-formed |
-| **P** | Sans-IO Multi-Paxos, `Voting` under message-level `Paxos`, driven by a deterministic simulation |
+| **P** | Sans-IO Multi-Paxos, `Voting`'s invariants checked under a message-level `Paxos`, driven by a deterministic simulation. `Paxos.tla` models the replica; `Voting` is not yet written as a module |
 | **A** | The alphabet as MCP tools, and nothing else |
 | **K** | Kafka, one topic per principal per round, emissions after commit, denials unordered |
 
 **What it is not.** It is **evidence, not the verified object** (ADR-0033 §1) — the same kind of evidence as a TLA+
 check, cited by a manifest digest and a commit, with the claim scoped to what its tests check. It has never been
-promoted, no promotion pipeline exists to promote it, and nothing in it is in any TCB. It is not a deployment: a
-lease it issues is rung 0, or rung 1 under its own assertion on a profile that declares P3 failing, or rung 3 under
-test keys, so every principal it serves in earnest is `Mediated`, and it fails assumption of use A1. **A running
+promoted, no promotion pipeline exists to promote it, and nothing in it is in any TCB. It is not a deployment: a lease
+it issues is rung 0, or rung 1 under its own assertion, on profiles of which all but one declare P3 failing, or rung 3
+under test keys, so every principal it serves in earnest is `Mediated`, and it fails assumption of use A1. **A running
 program invites being mistaken for the mechanism**, and this paragraph exists because saying so once is not enough.
 
-**It moved once since revision 7**, again at revision 9, and four times since. Batch 10 made the reference refuse
-a renewal that changes the confinement rung (ADR-0031 A1), and a second addendum cited it. On 2026.09.29 it followed
-three records at once: seat kinds and one seat per principal at the grant (ADR-0037), cells and a correlator on the
-veto roster (ADR-0038), and heartbeats, marks, seals, `live(o)` at decide and apply, the cross-round grant and
-coverage at the tally (ADR-0039), with the values file compiled in beside the floor (ADR-0033 A2, Batch 16). The same
-evening it took Run's alphabet while the records were still Proposed: three Run tools on the front door, a second
-pinned set for `Consult`, the effect counter, the `Actuate` record with its `unknown` outcome ahead of the seal, and
-a refused abstain, twenty-four files, fifty-five tests, and the first addendum whose records were all Proposed
-(ADR-0033 A3, Batch 17; the records followed on 09.30 and the addendum needed no revision). Then the values pin for
-`T_persona` with no behaviour change (A4, Batch 19), and the trace recorder (A5, Batch 21, below). On 2026.10.01 it
-built Batch 17's three debts (A6, Batch 23): the `ttl` bound refused at grant and at every renewal, the two key
-fields in the issued rules, and a bundle loaded only under a signature that verifies against those keys, with a
-renamed tarball under a forged manifest refused by test; eighteen files, 381 lines, sixty-one tests. **On 2026.10.02
-it took the launcher in the node** (A7, Batch 29): profiles registered from promoted artifacts, the nonce from the log,
-the appraisal in the grant entry and re-checked at apply, Contested ending in a revoked principal, renewal that
+**It has moved many times since revision 7**, and each move has its own addendum to ADR-0033. Batch 10 made the
+reference refuse a renewal that changes the confinement rung (ADR-0031 A1), and a second addendum cited it. On
+2026.09.29 it followed three records at once: seat kinds and one seat per principal at the grant (ADR-0037), cells and
+a correlator on the veto roster (ADR-0038), and heartbeats, marks, seals, `live(o)` at decide and apply, the
+cross-round grant and coverage at the tally (ADR-0039), with the values file compiled in beside the floor (ADR-0033
+A2, Batch 16). The same evening it took Run's alphabet while the records were still Proposed: three Run tools on the
+front door, a second pinned set for `Consult`, the effect counter, the `Actuate` record with its `unknown` outcome
+ahead of the seal, and a refused abstain, twenty-four files, fifty-five tests, and the first addendum whose records
+were all Proposed (ADR-0033 A3, Batch 17; the records followed on 09.30 and the addendum needed no revision). Then the
+values pin for `T_persona` with no behaviour change (A4, Batch 19), and the trace recorder (A5, Batch 21, below). On
+2026.10.01 it built Batch 17's three debts (A6, Batch 23): the `ttl` bound refused at grant and at every renewal, the
+two key fields in the issued rules, and a bundle loaded only under a signature that verifies against those keys, with
+a renamed tarball under a forged manifest refused by test; eighteen files, 381 lines, sixty-one tests. **On 2026.10.02
+it took the launcher in the node** (A7, Batch 29): profiles registered from promoted artifacts, the nonce from the
+log, the appraisal in the grant entry and re-checked at apply, Contested ending in a revoked principal, renewal that
 re-attests the same guest, the session proof at rungs 2 and 3, `Contained` as a lookup, and a host-process, container
-and simulated rung-3 backend; 96 tests. **The same day it held Run's tools to their channel** (A8, Batch 31): a Run tool
-runs as a Wasm module whose one network capability is its declared target, and a Run profile's P4 is refused at apply
-for any other tool; 103 tests.
+and simulated rung-3 backend; 96 tests. **The same day it held Run's tools to their channel** (A8, Batch 31): a Run
+tool runs as a Wasm module whose one network capability is its declared target, and a Run profile's P4 is refused at
+apply for any other tool; 103 tests.
 
-**On 2026.10.05 it was rebuilt in five stages**, each its own commit and addendum, to follow five records that were
+**On 2026.10.05 it was rebuilt in five stages**, in four commits with an addendum each, to follow five records that were
 then Proposed, and **it was switched outright from the genesis floor to the proposed one**, at the custodian's
 direction. (1) The allowlist entry in ADR-0049's form, a bundle refused at load unless its allowlist is well-formed,
 and a Wasm tool's target read from the entry of the lease's revision and no longer from node configuration (A9,
@@ -2632,17 +2956,47 @@ receiver's `clearSet`; an edge waits for its source's coverage; and one engine r
 activations, causal histories and a budget that charges the orchestrator. 155 tests. A four-node workflow runs end
 to end across three replicas, promoted by a Build round and completed by its sink, with scripted cells; every other
 behaviour is seen at the replicated state. **The next day it dropped `denials`** (A17, pending), as ADR-0054 R6
-decided. The register stands at forty-seven assumptions and eighteen gaps.
+decided. The register then stood at forty-seven assumptions and eighteen gaps; it is at
+forty-nine and eighteen now.
 
-**On 2026.11.16 it was measured again, for G12** (A19, pending, which by the custodian's decision stands alone and
+**On 2026.11.16 it was measured again, for G12** (A19, Batch 40, which by the custodian's decision stands alone and
 does not wait for the workflow records). **No source file changed since G11.** What moved: a dependency update that
 takes the Run tool host and the bundle's in-process WASM fallback to `wasmtime` 48.0.8 (T-0045-25, T-0045-6); a race
 in the end-to-end workflow test, fixed in the test; and the pins of ADR-0054 and ADR-0055, re-read after their proofs,
 whose revisions changed no decision text. 155 tests across fifteen binaries, none failing. The Rego tests and trace
 validation were not rerun. **The run found one thing about the harness**: the drift test fixes the repository's root
 when it is compiled, and a cached test binary built in another working tree read that tree's pin file and reported
-drift that was not this one's. A clean build passed. A ratified A19 makes the new manifest the measure of the
-reference; it does not bring the workflow build into force, which takes force with its records.
+drift that was not this one's. A clean build passed. A19 measures the workflow build and does not bring it into
+force, which takes force with its records. The four measurements below do not either.
+
+**The same day the consensus log gained its model** (A20, Batch 40). `Paxos.tla` has one operator for each function of
+the replica and one step for each call it takes, with the host's hand-in of an entry, first or repeated, as an action.
+`PaxosTrace.tla` replays the simulation's recorded runs through the same operators: eight traces, 3,302 events, every
+unmutated run a match. It is checked at three replicas and one round and is not proved, and it claims no refinement of
+`Voting`. Written as a mutation, the reference's own first implementation, which queued its entries again on losing the
+lead, breaks `NoAmplification` and no safety property. That is finding 9, closed by the custodian's decision. 159
+tests.
+
+**On 2026.12.08 it gained a reader** (A21, Batch 41). An Observer seat can now read the topics of the rounds it
+watches, and no others, and a scripted cell Observer does so: its watermark is the prefix it has actually read, it
+heartbeats when that moves, and it judges by fixed rules. Its finding is a deny vote in Build, and in Run a report
+that keeps a workflow's edge from firing. Each of ADR-0039 §8's four refusals is now caused by what a running Observer
+does, and the first measured numbers came from it (§5.4). The same addendum measured two things that had landed
+unmeasured: a read of a workflow's run that needs no session, which the Proposed console would use and nothing uses
+yet (§2.13), and a comparison of OPA's evaluator with the linked engine on the thirty-six distinct cases in the
+bundle's tests, where twenty-six agree, ten are errors, which the reference refuses, and none differ. 177 tests.
+
+**The next day it carried the Reader's facts** (A22, Batch 41). A Persona may declare that its decoding can be observed,
+and is then granted only at rung 1 or above. Its Reader's verdict and distance travel as a typed fact, refused at admit
+when malformed, from the wrong seat or undeclared, and the cell Observer compares the distance with a threshold of its
+own. No floor entry can read the verdict. 185 tests.
+
+**On 2026.12.16 it was measured for G13** (A23, Batch 43). The Run tool host now bounds a call's memory, tables,
+instances, connections and receives, and checks a deadline as each network operation begins; memory and connections
+are tested, and the deadline, the table and instance limits and the receive limit are not. Three replicas also run in
+containers, with a script that kills the leader and then cuts it off from the others. Those runs are reported in
+commit messages, with no results file, and one machine says nothing about a slow disk, clock skew or a Byzantine
+replica. 189 tests. `SHA256SUMS-REF-2026.12.16` is the measure of the reference at G13.
 
 **What it showed.** The records compose, subject to what it does not show (below): every link of §4.1's audit chain
 has running code. Making them run took the assumptions and gaps above, each tagged in the code, which turns "the
@@ -2663,8 +3017,8 @@ of the backlog bound that failed for staleness once its file ran nine clusters. 
 ends on its own admit sealed its topic before the record that ended it was written, so the outcome was ordered and its
 record refused, which ADR-0042 §5 does not say how to order; a workflow attribute counting denials had no replicated
 source, since a denial is never ordered, and the record dropped it; and a clear input needs a read path the reference
-does not have, since the transport writes topics and does not read them, so a replica delivers only the reports it
-wrote itself.
+did not have, so a replica delivers only the reports it wrote itself. An Observer has had one since December, and a
+node's clear input still has none.
 
 | # | Finding | Where it went |
 |---|---|---|
@@ -2676,7 +3030,7 @@ wrote itself.
 | 6 | A round-coterminous lease needed the round, which was not a field — nor was the role the floor keys on | ADR-0031: both are lease fields (§2.5) |
 | 7 | Local expiry cannot free the one-live-lease slot without being ordered | ADR-0031 E1 (§2.5) |
 | 8 | Decision and commit are separated in time, so the mechanism checks run twice | ADR-0033 §4 (§4.1); the `Promotion` module still owes a model |
-| 9 | A retrying Paxos host that also re-queues on step-down doubles its backlog per term | **Open**: the drafted `Paxos` module should model proposer retry |
+| 9 | A retrying Paxos host that also re-queues on step-down doubles its backlog per term | Closed in Batch 40: `Paxos.tla` models the hand-in, and the re-queue is its mutation `M_REQUEUE` |
 | 10 | Most floor denials carried no reason | ADR-0030: *no permit matched* (§3.1) |
 | 11 | Denials never reached the round topic | ADR-0020 implemented; ADR-0003 A2 for after the seal (§4.1, §4.3) |
 
@@ -2686,59 +3040,62 @@ out of memory. Finding 11 is the other kind: it was found in review, and it was 
 implementer would drop.
 
 **What it does not show.** Confinement — the launcher makes the alphabet the whole channel for a guest it starts
-(§2.7), and no guest it starts passes P3, no host it runs on attests, and an agent outside a launcher still has a
-shell. Tool hermeticity: a Build tool is pinned by binary and schema digest and runs in a cleared environment, and its
-behaviour is unchecked. In Run, a tool hosted as a Wasm module reaches only its declared target, and a native one is
-checked by nobody (G19); the module interface is narrower than the component ADR-0034 A2 names. The Observer as a detector: the
-reference seats one, hears its heartbeats and stalls on its absence, and the Observer that would produce a finding
-is an e2e fixture with nothing behind it. `W(p)` as an ACL: cells are declared, not enforced, and the same holds of
-operators reading each other's topics. **A first lease from a quorum**: seatings are made by the unsigned path, so
-the operator record's centre is unshown (§7.10). **That a label is true**: the labels of a call are one replica's
-computation, a failed call's error text reaches the principal unlabelled, and only a scalar can be passed by handle.
-A person's signed action has no socket path, so an emergency seat is exercised in-process. **Workflows as ADR-0036's
-occupant would run them**: the cells are the tests', handed their sessions by a stand-in, a finding has a form the
-reference chose, lineage is a declared tag, a clear input reaches a node only from the replica that served its
-predecessor, a handle input cannot be resolved, a seating above rung 0 does not load, a mesh with an `all` join does
-not load, and the time and step bounds are not built. Bundle custody:
-bundles verify under a dev key with custody (1, 0), and signing at promotion is not a pipeline step (G10, item 67).
-The archive, erasure, masking, Persona attestation and bootstrap: none
-is built. Scale and long-running behaviour: there are no snapshots, and every admit waits for a consensus round. And
-that the floor is the right floor.
+(§2.7), and of the guests it has started only one passes P3, the compiled occupant, as the launcher asserts it and on
+DEV rules; no host it runs on attests, and an agent outside a launcher still has a shell. Tool hermeticity: a Build
+tool is pinned by binary and schema digest and runs in a cleared environment, and its behaviour is unchecked. In Run,
+a tool hosted as a Wasm module reaches only its declared target, and a native one is checked by nobody (G19); the
+module interface is narrower than the component ADR-0034 A2 names. The Observer as a detector: the one that runs reads
+its cell and applies fixed rules, which shows the path a finding takes and nothing about whether a model would make
+one; there is no correlator and no quarantine gate. `W(p)` at the transport: the mechanism refuses a seat a topic
+outside its reach, and nothing stops a process that reaches Kafka itself, and operators reading each other's topics is
+declared and not enforced. **A first lease from a quorum**: seatings are made by the unsigned path, so the operator
+record's centre is unshown (§7.10). **That a label is true**: the labels of a call are one replica's computation, a
+failed call's error text reaches the principal unlabelled, and only a scalar can be passed by handle. A person's
+signed action has no socket path, so an emergency seat is exercised in-process. **Workflows as ADR-0036's occupant
+would run them**: the cells are the tests', handed their sessions by a stand-in, a finding has a form the reference
+chose, lineage is a declared tag, a clear input reaches a node only from the replica that served its predecessor, a
+handle input cannot be resolved, a seating above rung 0 does not load, a mesh with an `all` join does not load, and
+the time and step bounds are not built. Bundle custody: bundles verify under a dev key with custody (1, 0), and
+signing at promotion is not a pipeline step (item 67). The archive, erasure, masking, Persona attestation and
+bootstrap: none is built. Scale and long-running behaviour: there are no snapshots, and every admit waits for a
+consensus round. And that the floor is the right floor.
 
 **What it is checked against, since 2026.09.30.** `spec/Mechanism.tla` is an operational model of the core's state
-machine, one operator per log entry kind, written as a function from a projected state and an entry to the next
-state and the result. When asked, the core records every `apply` as a step, and a driver replays each recorded
-trace through the model in TLC, failing at the first step whose projected state or result differs. The first run
-replayed every behaviour the mutation and e2e suites exercise, **21 traces and 163 applied entries, each step
-matching**, over grants, renewals, revocations, fences, issuances, break-glass approvals, heartbeats, promotion
-with coverage and Run sealing; the second, after Batch 17's debts changed the model, 22 traces and 168 entries, and
-on the way it caught a test that lowered a floor constant between two entries, which the model cannot see without
-an entry: the harness working as intended, on the test and not the code. Three facts the model takes from the trace rather than computing: whether an
-issuance passed `validate_issuance`, whether a break-glass approval's signature verified, and whether an admit's
-parameter digest matched. What it is: the first mechanized link between `spec/` and `mechanism/`, and a harness
-that catches drift at the exact step. What it is not: a refinement, or independent evidence, since the model was
-written from the code by the same hand on the same day; agreement was expected. Since 2026.10.02 the model also
+machine, one operator per log entry kind, written as a function from a projected state and an entry to the next state
+and the result. When asked, the core records every `apply` as a step, and a driver replays each recorded trace through
+the model in TLC, failing at the first step whose projected state or result differs. The first run replayed every
+behaviour the mutation and e2e suites exercise, **21 traces and 163 applied entries, each step matching**, over
+grants, renewals, revocations, fences, issuances, break-glass approvals, heartbeats, promotion with coverage and Run
+sealing; the second, after Batch 17's debts changed the model, 22 traces and 168 entries, and on the way it caught a
+test that lowered a floor constant between two entries, which the model cannot see without an entry: the harness
+working as intended, on the test and not the code. Three facts the model takes from the trace rather than computing:
+whether an issuance passed `validate_issuance`, whether a break-glass approval's signature verified, and whether an
+admit's parameter digest matched. What it is: the first mechanized link between `spec/` and `mechanism/`, and a
+harness that catches drift at the exact step. What it is not: a refinement, or independent evidence, since the model
+was written from the code by the same hand on the same day; agreement was expected. Since 2026.10.02 the model also
 takes an appraisal's signature, a session proof and a profile's parse from the trace, and every replayed state is read
 against `Confinement_A1`'s invariants: 62 traces, 709 steps, every one matching. **Since 2026.10.05 the model also
-covers the rebuilt reference**: the label fold and the refusal of an admit decided against a `clearSet` since grown,
-a seating and the gate on unsigned requests, an operator's request with its facts recomputed and the envelope
-restated, an activation, and X1's approval rejected; **82 traces, 1,007 steps, every one matching**. It takes more
-from the trace than before: whether a request's signature is its seat's, whether a sign-on verifies, which roster
-keys approved an activation. And the floor's decision on an operator's request is not in it: the trace compares two
-restatements of the envelope, in Rust and in TLA+, and neither with the Cedar text. ADR-0045 T-0045-28 stays a
-trust-root row, and ADR-0033 owns the chain's next two stages, a Lean model with differential testing and then its
-compilation. **Trace validation has not been rerun since 2026.10.05**: `Mechanism.tla` does not model workflows, and a
-traced run that loads one would not match it. Beside it since 2026.10.06, the two Lean models of `apply` replay the
-same 82 traces, 1,014 and 1,015 steps, every one matching (§7.11). Both are
-behind the tree since the workflow build, the Lean models by the custodian's decision. **The self review of
-2026.11.11 reran the replay** and matched 82 of 83 traces: the one that does not is the end-to-end workflow run, which
-the model cannot follow, and the workflow tests are not traced at all (G12 item 56).
+covers the rebuilt reference**: the label fold and the refusal of an admit decided against a `clearSet` since grown, a
+seating and the gate on unsigned requests, an operator's request with its facts recomputed and the envelope restated,
+an activation, and X1's approval rejected; **82 traces, 1,007 steps, every one matching**. It takes more from the
+trace than before: whether a request's signature is its seat's, whether a sign-on verifies, which roster keys approved
+an activation. And the floor's decision on an operator's request is not in it: the trace compares two restatements of
+the envelope, in Rust and in TLA+, and neither with the Cedar text. ADR-0045 T-0045-28 stays a trust-root row, and
+ADR-0033 owns the chain's next two stages, a Lean model with differential testing and then its compilation. **The
+replay was run twice more in December**, for A21 and A22. The second matched 96 of 100 traces over 1,433 steps. Three
+of the four load a workflow, which `Mechanism.tla` does not model; the fourth is a Persona's declaration, refused by
+the reference at rung 0, which the model does not have and so grants (G13 items 56 and 130). Beside it since
+2026.10.06, the two Lean models of `apply` replay the same 82 traces, 1,014 and 1,015 steps, every one matching
+(§7.11). Both are behind the tree since the workflow build, the Lean models by the custodian's decision. **The self
+review of 2026.11.11 had rerun the replay** and matched 82 of 83 traces, the one miss being the end-to-end workflow
+run.
 
-**How it stays honest.** The reference pins the digest of every record and TLA+ module it follows, sixty-one pins
-now, and a test fails when one changes or when the code cites one that is not pinned (G3 §5). Every change to a
-record in this revision's window was followed by a failing drift check, a review against the code, and a re-pin.
-That is the discipline in miniature: the reference is not trusted to track the corpus; it is checked for it. The
-trace harness extends the same discipline from the records to the behaviour.
+**How it stays honest.** The reference pins the digest of every record and TLA+ module it follows, sixty-five pins
+now, and a test fails when one changes or when the code cites one that is not pinned (G3 §5). Every change to a pinned
+record in this revision's window was followed by a re-pin. Not every one was read against the code: A21 says that the
+records whose pins moved between A20 and it were not re-read, and the custodian ratified it with that sentence
+standing. That is the discipline in miniature: the reference is not trusted to track the corpus; it is checked for it.
+The trace harness extends the same discipline from the records to the behaviour.
 
 ---
 
@@ -2908,7 +3265,7 @@ orders an effect.** Its condition still says that no module is written; eight ar
 The eight modules, `Federation`, `Intent`, `Membership`, `Alone`, `Outstanding`, `PlaneClock`, `Peer` and `Release`,
 are each checked by TLC with every row as expected, and proved by TLAPS with every proof certified but for its LS4
 steps: 5,600 obligations among them. Writing and running them found eight of the thirteen results G12 lists as
-unanticipated, one for each module, and each is now in its record's R1 or R2. Three of the five `ENABLED` invariants the
+unanticipated, one for each module, and each is now in its record's R1 or R2. Three of the `ENABLED` invariants the
 corpus proves are here, two in `Alone`, that a `local` entry never waits on a primary, a peer or an Observer and that
 the terminal behaviour never waits on the stack, and one in `Release` (§5.5). A deadlock audit finds no stray terminal
 state in any of the eight. The scan finds no capture.
@@ -2923,6 +3280,56 @@ replica voting (Z2); a false finding where nobody can respond (Z3); and most of 
 well as vanish. The modules have no binding rows and no Lean encodings. An illustrative deployment declaration,
 `derived/recon-fleet-7-2026.11.10/`, configures a fleet of seven under the overlay, and says it is not a record and
 cannot run.
+
+---
+
+## Appendix M. Changes from revision 16
+
+- **State of record repointed** from G12 to G13 (§0, §9, §12). Batches 40 to 43 recorded; twenty-eight amendments
+  pending, twenty-six on Proposed records and two on an expert review; thirty-four records Proposed.
+- **The header** says what changed between G12 and G13.
+- **§0:** the counts; assisted drafting since G11, with the four readings that were not the drafter's own session.
+- **§2.4:** what durability costs: a crashed round ends and its work is lost.
+- **§2.7, §2.8:** a second run at rung 1, with a Reader; its verdict and distance as a typed fact.
+- **§2.10:** a label in ADR-0047 and a label in ADR-0086 are different things; the label forbids bind only where the
+  channel does.
+- **§2.11:** three kinds of edge; `Workflow_A1`, which no record carries.
+- **§2.13, new:** the workflow editor and the lease console, Proposed (ADR-0082, ADR-0083).
+- **§3.1, §3.3, §4.3:** the linked engine's errors and an entrypoint that failed open; the `workflow` stage's entries;
+  the erasure predicate; ADR-0003 A2's marking.
+- **§5.1 to §5.4:** an Observer that reads its cell, checked against `W(p)`; the four refusals caused by it; the first
+  measured numbers, which set no value.
+- **§5.6, new:** planted records, and two Observers of three lineages, Proposed (ADR-0080, ADR-0081).
+- **§5.7, new:** norms a floor cannot state, Proposed (ADR-0084 to ADR-0086).
+- **§7.2, §7.8, §7.9:** the independence criterion among the rules; two layers; the modules with no binding rows, the
+  prover's third case and the rows proposed for it, and what has changed upstream.
+- **§7.11 to §7.15:** the Lean evidence stale at G13 too; the prover's move decided and not made; the graph's figures,
+  with more edges stale; CI as it now runs.
+- **§8.1 to §8.3:** proved and checked, of an unshipped configuration; the degeneracies drafted since; the Reader.
+- **§9:** where ratification stands at G13. **§9.1, new:** the findings ledger, and how a finding is decided (ADR-0078,
+  ADR-0079), both in force.
+- **§10:** what the two Proposed records would do about a colluding Observer.
+- **§11.1 to §11.3:** thirty-six of thirty-nine certified; the Playbook artifacts' dates; `Paxos` a module and `Voting`
+  not; six lessons.
+- **§12:** items 3, 7, 12, 13, 16, 19, 20, 22, 24 and 25 brought to G13; items 26 and 27 added.
+- **§13:** what "attested" is worth at rung 1 (A1); which Proposed records would narrow A13.
+- **§15:** the reference measured four more times (A20 to A23); finding 9 closed; the replay rerun; what the Observer
+  that runs does and does not show.
+- **Errors of revision 16, corrected.** The findings ledger already held these: the cost of durability (FL-0106,
+  FL-0159); an erasure predicate said to be checked, which no module states (FL-0354); ADR-0003 A2's marking called the
+  only one of its kind (FL-0378, FL-0758); "checked" where the theorems are proved (FL-0379); three bullets of
+  ADR-0018 said to be reversed, where two are struck (FL-0380); the `workflow` stage said to add two forbids (FL-0612);
+  the residual-risk statement and Playbook artifacts said to be unwritten (FL-0755); the label forbids given without
+  the confinement they need (FL-0756); the count of records ratified in part (FL-0759); the independence criterion left
+  out of the rules (FL-0761); three checks beside the reading, where there are two (FL-0765); assumption A1's "attested"
+  (FL-0766); entries left out of the list of degeneracies (FL-0767); a count of modules (FL-0768); five stages said to
+  be five commits (FL-0769); and modules left out of the list with no binding rows (FL-0770). **Their rows are
+  unchanged**: what is done about a finding is the custodian's to say (§9.1).
+- **Not changed, and behind:** beyond A11, for ADR-0035, §13 has no assumption for a Proposed record, since each is
+  owed as a dependent entry on ratification; §7.9's row count stays thirty-seven, since no row proposed since is in a
+  record in force. The findings on this document's positioning and scope (FL-0110, FL-0111, FL-0113, FL-1045) are not
+  answered here.
+- **Appendices A to L retained.**
 
 ---
 

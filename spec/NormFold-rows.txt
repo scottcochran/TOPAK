@@ -1,0 +1,100 @@
+# Rows for live-gen-results.sh NormFold: name mut spec kind property expected [CONST=value ...] [states=N]
+# Run: DEFAULTS='MaxGrant=4 MaxRaise=2 MaxSkip=1 H=2' ./live-gen-results.sh NormFold NormFold-rows.txt "<title>"
+# expected: none: all sixteen properties HOLD (the fifteen invariants as Safe and the action property AFindingAdmittedStands, each with a round number that rises by one and with one that may skip; at three records in NormFold-larger-rows.txt) and every witness is VIOLATED; each mutation breaks the properties the module's header names for it and no other, which is one row for each named property (VIOLATED), one for TheRest, the module's conjunction of every invariant its Breaks does not name for that mutation at those constants (HOLDS), and one for the action property: M_ROUNDFIELD CountedInGrants and EscalationCountsRaised (at MaxSkip=2); M_TABOOLAPSE LapseOnlyByTheRow, StandingNeverDropped and TabooLiftedOnlyBySeating; M_DROPALL StandingNeverDropped, HorizonLosesNothing and TabooLiftedOnlyBySeating; M_NODROP HistoryIsBounded; M_DROPATGRANT HistoryIsBounded; M_SHORTH HorizonLosesNothing and EscalationCountsRaised (at H=0); M_CLOSEANY ClosedOnlyByItsRemedy; M_DISPENSEANY DispensedOnlyWhereDispensable; M_HONOURANY none; M_PARDON DispensedOnlyWhereDispensable and TabooLiftedOnlyBySeating; M_SELFATTEST NoSelfAttestation; M_ORACLE StandingNeverDropped, StateHoldsNoClaim, TabooLiftedOnlyBySeating and AFindingAdmittedStands; M_NODEDUP StateHoldsNoClaim and OnePerLabellerAndGrant; M_FIRSTKEPT AFindingAdmittedStands; M_STANDINGCOUNT EscalationCountsRaised; M_ANYREMEDY AFlagOnlySubtracts and TabooLiftedOnlyBySeating; M_REFUSEALL RemedyStaysOpen; under M_SHORTH at H=1, which the load check also refuses, all fifteen invariants HOLD.
+#
+# Mut = none. The default is four grants, two records, a round number that rises by one, and a horizon of two.
+s-none-default                               none             Spec      INVARIANT Safe                           HOLDS    states=34845
+s-none-skip                                  none             Spec      INVARIANT Safe                           HOLDS    MaxSkip=2 states=169107
+p-none-stands                                none             Spec      PROPERTY  AFindingAdmittedStands         HOLDS
+p-none-stands-skip                           none             Spec      PROPERTY  AFindingAdmittedStands         HOLDS    MaxSkip=2
+# Witnesses.
+w-escalated                                  none             Spec      INVARIANT NeverEscalated                 VIOLATED
+w-closed                                     none             Spec      INVARIANT NeverClosed                    VIOLATED
+w-dispensed                                  none             Spec      INVARIANT NeverDispensed                 VIOLATED
+w-lapsed                                     none             Spec      INVARIANT NeverLapsed                    VIOLATED
+w-dropped                                    none             Spec      INVARIANT NeverDropped                   VIOLATED
+w-skipped                                    none             Spec      INVARIANT NeverSkipped                   VIOLATED MaxSkip=2
+w-stale                                      none             Spec      INVARIANT NeverStale                     VIOLATED
+w-falsely-refused                            none             Spec      INVARIANT NeverFalselyRefused            VIOLATED
+w-barred-with-remedy-open                    none             Spec      INVARIANT NeverBarredWithRemedyOpen      VIOLATED
+w-escalated-over-a-closed-flag               none             Spec      INVARIANT NeverEscalatedOverAClosedFlag  VIOLATED
+w-opened-again                               none             Spec      PROPERTY  NeverOpenedAgain               VIOLATED
+# M_ROUNDFIELD. Age from the lease's round number, where a round number may skip.
+m-roundfield-the-rest                        M_ROUNDFIELD     Spec      INVARIANT TheRest                        HOLDS    MaxSkip=2
+m-roundfield-counted-in-grants               M_ROUNDFIELD     Spec      INVARIANT CountedInGrants                VIOLATED MaxSkip=2
+m-roundfield-escalation-counts-raised        M_ROUNDFIELD     Spec      INVARIANT EscalationCountsRaised         VIOLATED MaxSkip=2
+m-roundfield-a-finding-admitted-stands       M_ROUNDFIELD     Spec      PROPERTY  AFindingAdmittedStands         HOLDS    MaxSkip=2
+# M_TABOOLAPSE. A taboo flag lapses.
+m-taboolapse-the-rest                        M_TABOOLAPSE     Spec      INVARIANT TheRest                        HOLDS
+m-taboolapse-lapse-only-by-the-row           M_TABOOLAPSE     Spec      INVARIANT LapseOnlyByTheRow              VIOLATED
+m-taboolapse-standing-never-dropped          M_TABOOLAPSE     Spec      INVARIANT StandingNeverDropped           VIOLATED
+m-taboolapse-taboo-lifted-only-by-seating    M_TABOOLAPSE     Spec      INVARIANT TabooLiftedOnlyBySeating       VIOLATED
+m-taboolapse-a-finding-admitted-stands       M_TABOOLAPSE     Spec      PROPERTY  AFindingAdmittedStands         HOLDS
+# M_DROPALL. Standing entries are dropped at the horizon too.
+m-dropall-the-rest                           M_DROPALL        Spec      INVARIANT TheRest                        HOLDS
+m-dropall-standing-never-dropped             M_DROPALL        Spec      INVARIANT StandingNeverDropped           VIOLATED
+m-dropall-horizon-loses-nothing              M_DROPALL        Spec      INVARIANT HorizonLosesNothing            VIOLATED
+m-dropall-taboo-lifted-only-by-seating       M_DROPALL        Spec      INVARIANT TabooLiftedOnlyBySeating       VIOLATED
+m-dropall-a-finding-admitted-stands          M_DROPALL        Spec      PROPERTY  AFindingAdmittedStands         HOLDS
+# M_NODROP. Nothing is dropped.
+m-nodrop-the-rest                            M_NODROP         Spec      INVARIANT TheRest                        HOLDS
+m-nodrop-history-is-bounded                  M_NODROP         Spec      INVARIANT HistoryIsBounded               VIOLATED
+m-nodrop-a-finding-admitted-stands           M_NODROP         Spec      PROPERTY  AFindingAdmittedStands         HOLDS
+# M_DROPATGRANT. The horizon is applied only at a grant.
+m-dropatgrant-the-rest                       M_DROPATGRANT    Spec      INVARIANT TheRest                        HOLDS
+m-dropatgrant-history-is-bounded             M_DROPATGRANT    Spec      INVARIANT HistoryIsBounded               VIOLATED
+m-dropatgrant-a-finding-admitted-stands      M_DROPATGRANT    Spec      PROPERTY  AFindingAdmittedStands         HOLDS
+# M_SHORTH. No load check on the horizon, and H = 0.
+m-shorth-the-rest                            M_SHORTH         Spec      INVARIANT TheRest                        HOLDS    H=0
+m-shorth-horizon-loses-nothing               M_SHORTH         Spec      INVARIANT HorizonLosesNothing            VIOLATED H=0
+m-shorth-escalation-counts-raised            M_SHORTH         Spec      INVARIANT EscalationCountsRaised         VIOLATED H=0
+m-shorth-a-finding-admitted-stands           M_SHORTH         Spec      PROPERTY  AFindingAdmittedStands         HOLDS    H=0
+# M_SHORTH at H = 1: below the load check's bound, and nothing a rule reads is lost. Breaks is empty there, so TheRest is all fifteen.
+m-shorth-h1-the-rest                         M_SHORTH         Spec      INVARIANT TheRest                        HOLDS    H=1
+# M_CLOSEANY. Any effect closes every open flag.
+m-closeany-the-rest                          M_CLOSEANY       Spec      INVARIANT TheRest                        HOLDS
+m-closeany-closed-only-by-its-remedy         M_CLOSEANY       Spec      INVARIANT ClosedOnlyByItsRemedy          VIOLATED
+m-closeany-a-finding-admitted-stands         M_CLOSEANY       Spec      PROPERTY  AFindingAdmittedStands         HOLDS
+# M_DISPENSEANY. A Regrant may dispense a flag of any row.
+m-dispenseany-the-rest                       M_DISPENSEANY    Spec      INVARIANT TheRest                        HOLDS
+m-dispenseany-dispensed-only-where-dispensable M_DISPENSEANY    Spec      INVARIANT DispensedOnlyWhereDispensable  VIOLATED
+m-dispenseany-a-finding-admitted-stands      M_DISPENSEANY    Spec      PROPERTY  AFindingAdmittedStands         HOLDS
+# M_HONOURANY. The rule honours any closed or dispensed state. Nothing fails.
+m-honourany-the-rest                         M_HONOURANY      Spec      INVARIANT TheRest                        HOLDS
+m-honourany-a-finding-admitted-stands        M_HONOURANY      Spec      PROPERTY  AFindingAdmittedStands         HOLDS
+# M_PARDON. M_DISPENSEANY and M_HONOURANY together.
+m-pardon-the-rest                            M_PARDON         Spec      INVARIANT TheRest                        HOLDS
+m-pardon-dispensed-only-where-dispensable    M_PARDON         Spec      INVARIANT DispensedOnlyWhereDispensable  VIOLATED
+m-pardon-taboo-lifted-only-by-seating        M_PARDON         Spec      INVARIANT TabooLiftedOnlyBySeating       VIOLATED
+m-pardon-a-finding-admitted-stands           M_PARDON         Spec      PROPERTY  AFindingAdmittedStands         HOLDS
+# M_SELFATTEST. The seat's own report is recorded as evidence.
+m-selfattest-the-rest                        M_SELFATTEST     Spec      INVARIANT TheRest                        HOLDS
+m-selfattest-no-self-attestation             M_SELFATTEST     Spec      INVARIANT NoSelfAttestation              VIOLATED
+m-selfattest-a-finding-admitted-stands       M_SELFATTEST     Spec      PROPERTY  AFindingAdmittedStands         HOLDS
+# M_ORACLE. The rule passes over a flag that is not true.
+m-oracle-the-rest                            M_ORACLE         Spec      INVARIANT TheRest                        HOLDS
+m-oracle-standing-never-dropped              M_ORACLE         Spec      INVARIANT StandingNeverDropped           VIOLATED
+m-oracle-state-holds-no-claim                M_ORACLE         Spec      INVARIANT StateHoldsNoClaim              VIOLATED
+m-oracle-taboo-lifted-only-by-seating        M_ORACLE         Spec      INVARIANT TabooLiftedOnlyBySeating       VIOLATED
+m-oracle-a-finding-admitted-stands           M_ORACLE         Spec      PROPERTY  AFindingAdmittedStands         VIOLATED
+# M_NODEDUP. Every record adds an entry.
+m-nodedup-the-rest                           M_NODEDUP        Spec      INVARIANT TheRest                        HOLDS
+m-nodedup-state-holds-no-claim               M_NODEDUP        Spec      INVARIANT StateHoldsNoClaim              VIOLATED
+m-nodedup-one-per-labeller-and-grant         M_NODEDUP        Spec      INVARIANT OnePerLabellerAndGrant         VIOLATED
+m-nodedup-a-finding-admitted-stands          M_NODEDUP        Spec      PROPERTY  AFindingAdmittedStands         HOLDS
+# M_FIRSTKEPT. A further record under an entry's key is dropped: ADR-0086 §2 at R1.
+m-firstkept-the-rest                         M_FIRSTKEPT      Spec      INVARIANT TheRest                        HOLDS
+m-firstkept-a-finding-admitted-stands        M_FIRSTKEPT      Spec      PROPERTY  AFindingAdmittedStands         VIOLATED
+# M_STANDINGCOUNT. Escalation counts standing flags only.
+m-standingcount-the-rest                     M_STANDINGCOUNT  Spec      INVARIANT TheRest                        HOLDS
+m-standingcount-escalation-counts-raised     M_STANDINGCOUNT  Spec      INVARIANT EscalationCountsRaised         VIOLATED
+m-standingcount-a-finding-admitted-stands    M_STANDINGCOUNT  Spec      PROPERTY  AFindingAdmittedStands         HOLDS
+# M_ANYREMEDY. An action that remedies some standing flag is admitted.
+m-anyremedy-the-rest                         M_ANYREMEDY      Spec      INVARIANT TheRest                        HOLDS
+m-anyremedy-a-flag-only-subtracts            M_ANYREMEDY      Spec      INVARIANT AFlagOnlySubtracts             VIOLATED
+m-anyremedy-taboo-lifted-only-by-seating     M_ANYREMEDY      Spec      INVARIANT TabooLiftedOnlyBySeating       VIOLATED
+m-anyremedy-a-finding-admitted-stands        M_ANYREMEDY      Spec      PROPERTY  AFindingAdmittedStands         HOLDS
+# M_REFUSEALL. Level 3 refuses a remedy too.
+m-refuseall-the-rest                         M_REFUSEALL      Spec      INVARIANT TheRest                        HOLDS
+m-refuseall-remedy-stays-open                M_REFUSEALL      Spec      INVARIANT RemedyStaysOpen                VIOLATED
+m-refuseall-a-finding-admitted-stands        M_REFUSEALL      Spec      PROPERTY  AFindingAdmittedStands         HOLDS

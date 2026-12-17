@@ -55,11 +55,6 @@ what = "the commit B11 and H9 read their files at (the merge of PR #86); their l
 repo = "scottcochran/TOPAK"
 
 [[pins.commit]]
-name = "PIN_1202"
-what = "the family's pin on 2026.12.02, which H2 reads its counts of that day at; no link opens it"
-repo = "scottcochran/TOPAK"
-
-[[pins.commit]]
 name = "PIN_TOO_REV14"
 what = "tag ToO-rev14: the Theory of Operation at revision 14, which the G10 diagrams cite"
 repo = "scottcochran/TOPAK"
@@ -72,6 +67,11 @@ repo = "scottcochran/TOPAK"
 [[pins.commit]]
 name = "PIN_TOO_REV16"
 what = "tag ToO-rev16"
+repo = "scottcochran/TOPAK"
+
+[[pins.commit]]
+name = "PIN_TOO_REV17"
+what = "tag ToO-rev17"
 repo = "scottcochran/TOPAK"
 
 [links]
