@@ -83,7 +83,7 @@ own key takes that key as its id: a record (`H2-adr-map-2026.10.05.svg#ADR-0057`
 the sources' own names, so a link stays good when a layout changes.
 
 **The pins.** Every link out opens `github.com/scottcochran/TOPAK/blob/<commit>/…` at a commit, never a branch:
-`PIN_LINKS` in [`topak/src/lib.py`](topak/src/lib.py) (`b93099d`, 2026.12.16, a commit of the pull request from branch `ref-2026.12.16`, on main once it merges by a merge commit), or
+`PIN_LINKS` in [`topak/src/lib.py`](topak/src/lib.py) (`b9f971f`, 2026.12.16, a commit of the pull request from branch `batch-43`, on main once it merges by a merge commit), or
 `PIN_G12` for H9, which reads its files there; the Theory of Operation at its revision's tag (`PIN_TOO_REV14`
 to `16`). Lines are found in the file at that commit with git ([`topak/src/sources.py`](topak/src/sources.py)), not in
 the tree, so a link lands on the line it was made for after the file moves on. A heading of a Markdown file is opened
@@ -682,7 +682,7 @@ the tag, serves the same `pins.json` and serves 85 diagrams, each of them byte f
 `59a9f38` is that of `d254482`, on which the checks above were run. H1, H12 and H13 as amended were not looked at in the
 dark theme, as the release's message says.
 
-**Amended 2026.12.16 again** for ADR-0033 A23 (H2); **pin moved; not yet released.** The addendum, drafted that day and
+**Amended 2026.12.16 again** for ADR-0033 A23 (H2); **pin moved; released as `diagrams-v0.18.0`.** The addendum, drafted that day and
 pending, measures the reference at `72fbdda` by `SHA256SUMS-REF-2026.12.16`, ahead of the cut of G13. `PIN_LINKS` moved
 from `717d78b` to `b93099d`. **Amended:** H2, whose tile for ADR-0033 marks A23 pending and whose counts card names it
 with the other two entries that wait on no Proposed record. The count of pending amendments, which is of those that
@@ -694,6 +694,22 @@ Python 3.9, and runs with `PYTHONHASHSEED` `0` and `1` give the same bytes. `che
 `diagrams.yml` names, reports 85 outputs and 29,347 links, all landing. `check-heading-anchors.py`, run at the pin,
 reports 94 files, 763 headings linked and no file failing. H2's tile and part of its counts card were looked at in the
 light theme, and not in the dark.
+
+The release is the tag `diagrams-v0.18.0` on `009b969`, the merge of pull request #184, from run 49939210720: 85 SVGs
+with `pins.json` and `SHA256SUMS`. Checked after the release, on 2026.12.16: all 86 lines of `SHA256SUMS` verify, every
+SVG is byte for byte the tree's at the tag, `pins.json` names the tag and `PIN_LINKS` `b93099d`, and the Pages site
+names the tag, serves the same `pins.json` and serves 85 diagrams, each of them byte for byte the release's.
+
+**Amended 2026.12.16, a third time,** for Batch 43 (H2); **pin moved; not yet released.** The batch ratified ADR-0033 A23,
+alone, and applied it inline. `PIN_LINKS` moved from `b93099d` to `b9f971f`. **Amended:** H2, whose tile for ADR-0033
+gives A23 its batch, whose table of batches since G11 gains a row, and whose counts card names ADR-0046 A4 and ADR-0045 A7
+alone as pending on no Proposed record. Its check now holds that no other record names the batch (`BATCH_43`). H2 carries
+a new footer, `AMENDED_1216C`. **Not changed:** every other diagram's drawing and text. 83 changed in their links or the
+pin's hash alone, and H9, which reads at `PIN_G12`, did not change. The family is still 85 diagrams. Checked: they build
+with no error or warning under Python 3.9, and runs with `PYTHONHASHSEED` `0` and `1` give the same bytes.
+`check-links.py`, the copy whose sha256 `diagrams.yml` names, reports 85 outputs and 29,355 links, all landing.
+`check-heading-anchors.py`, run at the pin, reports 94 files, 763 headings linked and no file failing. H2's new row and
+the paragraph under it were looked at in the light theme, and not in the dark.
 
 | Id | Diagram | What it shows |
 |---|---|---|

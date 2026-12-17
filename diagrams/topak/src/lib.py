@@ -102,6 +102,8 @@ AMENDED_1216 = AMENDED_1215B.replace("amended 2026.12.15", "amended 2026.12.16")
 AMENDED_1216B = AMENDED_1216.replace("as are ADR-0046 A4 and ADR-0045 A7, the prover's third unsound case",
                                      "as are ADR-0046 A4 and ADR-0045 A7, the prover's third unsound case, and "
                                      "ADR-0033 A23, the reference measured at 72fbdda")
+# H2 amended on 2026.12.16 for Batch 43, which ratified ADR-0033 A23, alone.
+AMENDED_1216C = AMENDED_1216.replace("Batches 41 and 42 (2026.12.14)", "Batches 41 and 42 (2026.12.14) and 43 (2026.12.16)")
 STATE_1202 = ("State of record: Genesis Checkpoint G12 (2026.11.16), with Batch 40 (2026.11.17) · narrative: Theory of "
               "Operation rev 16 · drawn 2026.12.02, after G12: ADR-0078 to ADR-0081 are Proposed")
 
@@ -143,7 +145,10 @@ def list_at(root, commit, rel_dir):
 # in code font opens itself, a TLA+ name that
 # one module defines its definition, a commit or merged pull request its page. Every link out is at a commit, never a
 # branch: PIN_LINKS, or the diagram's own when it reads its files at a pin (PIN_LINKS = PIN_G12 in H9).
-PIN_LINKS = "b93099dcb4350bdd513d6a215e2b739015b7a384"      # 2026.12.16: ADR-0033 A23 pending
+PIN_LINKS = "b9f971fd8307cb244bf533b6222326a90cabd0db"      # 2026.12.16: Batch 43 (branch batch-43):
+# ADR-0033 A23 ratified and applied inline, the record re-pinned in corpus-pins.sha256, and the note of
+# manifests/index.tsv for REF-2026.12.16. On main once that branch's pull request merges by a merge commit. Before it,
+# b93099d, the same day: ADR-0033 A23 pending
 # with REF-2026.12.16, and this record re-pinned in corpus-pins.sha256. On main once the pull request that carries this
 # pin (branch ref-2026.12.16) merges by a merge commit. Before it, 717d78b, the same day: 35 ledger rows, FL-1013 to
 # FL-1047, and the derived documents they are from (pull requests #110, #178, #179 and #180), the NIST reading of #181,
