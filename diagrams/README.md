@@ -716,24 +716,30 @@ with `pins.json` and `SHA256SUMS`. Checked after the release, on 2026.12.16: all
 SVG is byte for byte the tree's at the tag, `pins.json` names the tag and `PIN_LINKS` `b9f971f`, and the Pages site
 names the tag, serves the same `pins.json` and serves 85 diagrams, each of them byte for byte the release's.
 
-**Amended 2026.12.16, a fourth time, against Genesis Checkpoint G13; pin moved.** `PIN_LINKS` moved from `b9f971f` to
-`18dbbcb`, where G13 is cut, the Theory of Operation is at revision 17 (a new pin, `PIN_TOO_REV17`), and the glossary,
-the architecture description and the reviewer's guide are against G13. **Amended**, nine: A4, with the two layers
-revision 17 adds to its §7.8, and every row now compared with that table; B7, with Batches 40 to 43 and the findings
-ledger's line in the debt ledger; B11, with what G13 says of CI, and without its comparison with the drawing of
-2026.11.17; H1, with G13 and revision 17 in the chains, and `findings/` and `editor/` as measured; H2, with G13's counts
-in place of four dated counts cards, and what each of the twenty-eight pending amendments waits on; H12, with the stale
-count against both cuts; H13, reframed from the seed to G13, with ADR-0078 §7's five clauses read against what G13
-carries; H14, with what its records' ratification overtook; and I21, for one sentence of §5.5 that revision 17 rewords.
-They carry the note `AMENDED_G13`, and H12 to H14 a new state, `STATE_G13_LEDGER`, since the old one called their
-records Proposed. `PIN_1202` and `PIN_B42`, which only H2 read, are removed. **Not changed:** every other diagram's
-drawing and text. 74 changed in their links or the pin's hash alone, I6 in B7's title where it names it, and H9, which
-reads at `PIN_G12`, did not change. **Behind G13, and left so:** the diagrams whose footer names an earlier state, H3,
-H4, H6, G1 and G3 among them; each says what it was drawn against. The family is still 85 diagrams. Checked: they build
-with no error or warning under Python 3.9, and runs with `PYTHONHASHSEED` `0` and `1` give the same bytes.
-`check-links.py`, the copy whose sha256 `diagrams.yml` names, reports 85 outputs and 29,365 links, all landing.
+**Amended 2026.12.16, a fourth time, against Genesis Checkpoint G13; pin moved; released as `diagrams-v0.20.0`.**
+`PIN_LINKS` moved from `b9f971f` to `18dbbcb`, where G13 is cut, the Theory of Operation is at revision 17 (a new pin,
+`PIN_TOO_REV17`), and the glossary, the architecture description and the reviewer's guide are against G13. **Amended**,
+nine: A4, with the two layers revision 17 adds to its §7.8, and every row now compared with that table; B7, with Batches
+40 to 43 and the findings ledger's line in the debt ledger; B11, with what G13 says of CI, and without its comparison
+with the drawing of 2026.11.17; H1, with G13 and revision 17 in the chains, and `findings/` and `editor/` as measured;
+H2, with G13's counts in place of four dated counts cards, and what each of the twenty-eight pending amendments waits
+on; H12, with the stale count against both cuts; H13, reframed from the seed to G13, with ADR-0078 §7's five clauses
+read against what G13 carries; H14, with what its records' ratification overtook; and I21, for one sentence of §5.5 that
+revision 17 rewords. They carry the note `AMENDED_G13`, and H12 to H14 a new state, `STATE_G13_LEDGER`, since the old
+one called their records Proposed. `PIN_1202` and `PIN_B42`, which only H2 read, are removed. **Not changed:** every
+other diagram's drawing and text. 74 changed in their links or the pin's hash alone, I6 in B7's title where it names it,
+and H9, which reads at `PIN_G12`, did not change. **Behind G13, and left so:** the diagrams whose footer names an
+earlier state, H3, H4, H6, G1 and G3 among them; each says what it was drawn against. The family is still 85 diagrams.
+Checked: they build with no error or warning under Python 3.9, and runs with `PYTHONHASHSEED` `0` and `1` give the same
+bytes. `check-links.py`, the copy whose sha256 `diagrams.yml` names, reports 85 outputs and 29,365 links, all landing.
 `check-heading-anchors.py`, run at the pin, reports 97 files, 799 headings linked and no file failing. The nine were
 looked at in the light theme, where they changed, and B7 in the dark.
+
+The release is the tag `diagrams-v0.20.0` on `b3775c7`, the merge of pull request #190, from run 49963576235: 85 SVGs
+with `pins.json` and `SHA256SUMS`. Checked after the release, on 2026.12.16: all 86 lines of `SHA256SUMS` verify, every
+SVG is byte for byte the tree's at the tag, `pins.json` names the tag, `PIN_LINKS` `18dbbcb` and `PIN_TOO_REV17`
+`d883a16`, and the Pages site names the tag, serves the same `pins.json` and serves 85 diagrams, each of them byte for
+byte the release's.
 
 | Id | Diagram | What it shows |
 |---|---|---|
