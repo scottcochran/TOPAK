@@ -82,7 +82,7 @@ own key takes that key as its id: a record (`H2-adr-map-2026.10.05.svg#ADR-0057`
 the sources' own names, so a link stays good when a layout changes.
 
 **The pins.** Every link out opens `github.com/scottcochran/TOPAK/blob/<commit>/…` at a commit, never a branch:
-`PIN_LINKS` in [`topak/src/lib.py`](topak/src/lib.py) (`adba111`, 2026.12.17, a commit of pull request #196, on main since its merge), or
+`PIN_LINKS` in [`topak/src/lib.py`](topak/src/lib.py) (`17ad7b8`, 2026.12.17, a commit of pull request #198, on main once it merges), or
 `PIN_G12` for H9, which reads its files there; the Theory of Operation at its revision's tag (`PIN_TOO_REV14`
 to `17`). Lines are found in the file at that commit with git ([`topak/src/sources.py`](topak/src/sources.py)), not in
 the tree, so a link lands on the line it was made for after the file moves on. A heading of a Markdown file is opened
@@ -758,6 +758,23 @@ with `pins.json` and `SHA256SUMS`. Checked after the release, on 2026.12.17: all
 SVG is byte for byte the tree's at the tag, `pins.json` names the tag and `PIN_LINKS` `adba111`, and the Pages site
 names the tag, serves the same `pins.json` and serves 85 diagrams, each of them byte for byte the release's.
 
+**Amended 2026.12.17, again,** for ADR-0077 R3 (H11, H2, B11, H6); **pin moved; release owed.** Pull request #198 revises
+ADR-0077, which is still Proposed: its §1 to §4 and §6 run in CI, the prover has a third unsound case, and which build
+the prover's pin moves to is open again (Q4). `PIN_LINKS` moved from `adba111` to `17ad7b8`, the commit of that text.
+**Redrawn**, one: H11, which had drawn the record's first draft of 2026.11.16 and said that nothing was built and that Q1
+to Q3 were open. R1 and R2 had changed both, and neither was drawn. It now draws R3 whole, and its new `_check` compares
+it with the record (its sentences, its History's tags, the state of each §7 condition), the two pin files, the jobs of
+`results.yml`, the counts in `spec/` and eighteen files by digest. Ten altered inputs were each refused. **Amended**,
+three: H2's tile for ADR-0077 and its `LAST_R`; B11's card on the prover's pin; and H6's open item on the prover, which
+also said the binary's full digest was owed, and the pin file has had it since 2026.11.18. H11 carries the state line
+`STATE_H11`, and the other three the footer `AMENDED_1217`. **Not changed:** every other diagram's drawing and text. H5,
+drawn at G10, still says that the digest is owed, as it was then. 80 changed in their links or the pin's hash alone, and
+H9, which reads at `PIN_G12`, did not change. The family is still 85 diagrams. Checked: they build with no error or
+warning under Python 3.9, and runs with `PYTHONHASHSEED` `0` and `1` give the same bytes. `check-links.py`, the copy whose
+sha256 `diagrams.yml` names, reports 85 outputs and 29,288 links, all landing. `check-heading-anchors.py`, run at the
+pin, reports 97 files, 799 headings linked and no file failing. H11 and the changed parts of the other three were looked
+at.
+
 | Id | Diagram | What it shows |
 |---|---|---|
 | **A · Orientation** | | |
@@ -826,7 +843,7 @@ names the tag, serves the same `pins.json` and serves 85 diagrams, each of them 
 | H8 | [The overlay's evidence](topak/H8-overlay-verification-2026.10.05.svg) | The eight modules of ADR-0059 to ADR-0066, read from `spec/` at build time: each module against its record, every property with its theorem, every mutation and what it breaks, witnesses, digests matched against the R1 citations, the scan and the deadlock audit, the findings and how R1 took them, and what is not verified |
 | H9 | [The specification graph](topak/H9-specification-graph-2026.10.05.svg) | ADR-0057 and ADR-0058 (Proposed): open layers, the eight edge types ordered by what each leaves to a person, pins and premises, the checker's lists; the graph's layers and seventeen of its edges read from `specification-graph.json` at build time, stale ones red; a deployment's declaration against the archetype's |
 | H10 | [User documentation is a derived layer](topak/H10-documentation-layer-2026.10.05.svg) | ADR-0071 to ADR-0073 (Proposed): the corpus's revisions as the source, the gates and the store, the document set for every role (43 documents, the diagram's count), the service as a rebuildable projection, the reader over the public API alone; nothing built |
-| H11 | [TLA+ checks in the tla-kit image](topak/H11-tla-kit-image-2026.10.05.svg) | ADR-0077 (Proposed): the image as a pin by published digest, the proofs job, the prover pin's move by its own pull request; what the tree holds today (the jar and TLAPS pins, the CI workflows) beside what the record proposes, every §7 item but one not met |
+| H11 | [TLA+ checks in the tla-kit image](topak/H11-tla-kit-image-2026.10.05.svg) | ADR-0077 (Proposed, at R3): the image as a pin by published digest, the `tlc` and `proofs` jobs that run in it, built and on `main`, beside what the record asks and what the image supplies; the prover pin's move, not begun, and which build it is to, open again (Q4), with the fixes each build lacks; CI's runs; every option; §7, six of nine conditions met |
 | H12 | [The findings ledger](topak/H12-findings-ledger-2026.10.05.svg) | ADR-0078 (Accepted, Batch 42): `findings/ledger.tsv` at the pin, its eighteen columns and who writes each, the rows by source, kind, severity, state and disposition in both counting conventions, what the lint holds a disposition to, the High and Medium-High rows still owed, and the record clause by clause |
 | H13 | [What moved in the findings ledger](topak/H13-findings-ledger-moves-2026.10.05.svg) | Everything that moved in the ledger from its seeding on 2026.11.29 to G13, the first cut that measures it: the instructions in session, each pass in order, the rows entered, the regrades and the running totals; ADR-0078 §7's five clauses against what G13 carries; nothing has moved since |
 | H14 | [The disposition loop](topak/H14-disposition-loop-2026.10.05.svg) | ADR-0079 (Accepted, Batch 42): select, present, decide, check, write, commit, coloured by who may do each; the twelve checks and whether each refuses or warns; what a pass leaves and is held to; the five programs |

@@ -40,7 +40,12 @@ the tla-kit image, `sources` has never run, and nothing is gated, since the requ
 is now read from its file. ADR-0069 is still at R8, and the diagram says where its text is behind. The comparison with
 the drawing of 2026.11.17, read at PIN_G12, is removed: the record's own digests, stated at R3, R4 and R6, are what the
 files are compared with. The sentences restated from G13 are in MUST_SAY. Corrected in passing: G12 §9 measures the CI
-scripts under tools/ and not the workflows, which `manifests/EXCLUDE` leaves out."""
+scripts under tools/ and not the workflows, which `manifests/EXCLUDE` leaves out.
+
+Amended 2026.12.17, with the family's pin, for ADR-0077 R3 (pull request #198): the build the prover's pin moves to is
+open again (Q4), and the card on the TLAPS and Lean pins says so. ADR-0069 is unchanged, still at R8, and its R4 still
+says the image and `proofs` jobs have not run on GitHub; ADR-0077's Annex A item 6 now owes it that. The footer
+carries lib.AMENDED_1217."""
 import hashlib
 import json
 import pathlib
@@ -509,7 +514,7 @@ def build():
                "table), §12 item by item, Options, "
                "Consequences, Open obligations, Annex A, Annex B, History; ADR-0033 §1, A6; ADR-0024 §4, A3; ADR-0045 "
                "§6, T-0045-13; ADR-0050; mechanism/GAPS-AND-ASSUMPTIONS.md I18; G13 §2.6, §2.9, §3 "
-               "(the CI row and result 3), §5, §7 items 113, 114, 117, §8, §9; ToO rev 17 §7.12, §7.14; ADR-0077 R2 "
+               "(the CI row and result 3), §5, §7 items 113, 114, 117, §8, §9; ToO rev 17 §7.12, §7.14; ADR-0077 R3 "
                "(Proposed) Status note, §2, §3, §5, §7, Annex A item 1; ADR-0078 (Accepted, Batch 42) Status note, §8, "
                "§11, Annex A item 2; ADR-0079 (Accepted, Batch 42) §5, §8, Annex A; ADR-0082 (Proposed) §5 V-4. Read at "
                "build, at the family's pin, and compared with §10.2: .github/workflows/checks.yml (its steps), results.yml "
@@ -521,7 +526,7 @@ def build():
                "manifests/EXCLUDE. The digest comparison, the step and job tables' first columns and the columns headed as "
                "the diagram's are the diagram's own; no record makes them.",
                state=STATE_G12)
-    c.note = lib.AMENDED_G13
+    c.note = lib.AMENDED_1217
     X0, X1 = c.x0, c.x1
     WW = X1 - X0
     y = c.y
@@ -1309,7 +1314,8 @@ def build():
             f"**`spec/modules.tsv` at the pin has {len(pr_mods)} of tier `pr`** (the diagram's reading; the first table of "
             "this band lists them): the file has moved since the record's digest.",
             "**The prover's pin is still `7824dab`, with three known unsound cases** (G13 §2.6). The custodian has "
-            "answered that it moves to `ff40755`, the image's build, after ADR-0077 §5's reruns.",
+            "answered that it moves, after ADR-0077 §5's reruns; to which build, the image's `ff40755` or a later one, is "
+            "open again (ADR-0077 R3, Q4).",
         ], "grey", {}),
         ("Every tool is pinned", [
             "Actions by commit SHA (the repository requires it), cvc5 1.4.0 and elan's installer by digest, Lean by "
