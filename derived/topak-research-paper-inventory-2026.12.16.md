@@ -1,13 +1,20 @@
 # TOPAK — Inventory for a research paper describing the pattern
 
-**UNDATED DRAFT** · a working inventory, not a record: it decides nothing, and where it and the records disagree,
-the records win · read against the tree at `fcea5cd` (2026.12.14, after Batch 42)
+**2026.12.16** · a working inventory, not a record: it decides nothing, and where it and the records disagree, the
+records win · assembled against the tree at `fcea5cd` (2026.12.14, after Batch 42) and brought up to Genesis Checkpoint
+G13, at `734e75d` (2026.12.16), as the next section says
 
 **Drafted by the assistant** at the custodian's request of 2026.12.15: "collect an inventory of design choices,
 modelling principles and practices, policy choices, etc which might be included in a research paper describing the
 pattern". Which rows a paper uses, and how it frames them, is the custodian's to decide. Every selection, grouping
 and row name here is the drafter's. Revised the same day at the custodian's second request: "add rows for ADR-0082
 and ADR-0083", now §15, and split "rejected and conceded into separate fields for clarity".
+
+**Brought up to G13 on 2026.12.16**, at the custodian's word, when it was dated. The drafter read G13, but not its §9,
+and the Theory of Operation, revision 17, at the sections the rows cite most (§0, §5.4, §5.5, §5.7, §7.8, §12, §13),
+and changed the rows whose standing, count or limit it found them to move. ADR-0084 to ADR-0086 gained rows (no.1 to
+no.8, in §9), the method three (fm.35 to fm.37), and the limits two (lm.17, lm.18). **This was not a second reading of
+the other rows**, and §27 says what was checked by program and what was not.
 
 **How it was assembled.** The assistant read the record index, the architecture description (§1 to §4, §8 to §11),
 the Theory of Operation (§0, §1, §7.6 to §7.9, §8 to §13), the two position papers, Part I and Part III of the
@@ -33,7 +40,7 @@ admit, and the practices by which the corpus was written and checked.
 |---|---|
 | id | A local handle for discussion, section prefix and number. It is not a corpus identifier |
 | Kind | **D** design choice · **M** modelling principle · **P** policy choice · **R** practice · **C** convention |
-| Basis | The record, section or file that states it. ToO is [`narrative/theory-of-operation.md`](../narrative/theory-of-operation.md), revision 16 |
+| Basis | The record, section or file that states it. ToO is [`narrative/theory-of-operation.md`](../narrative/theory-of-operation.md), revision 17 |
 | Standing | The corpus's own status words, below |
 | Rejected or not taken | An alternative the record considered and did not adopt. An unmarked entry was rejected; *Not taken*, *Withdrawn*, *Superseded*, *Struck*, *Deferred*, *Declined* and *Left open* are the record's own gradings |
 | Cost or limit conceded | A cost or limit the record states of itself, including what running or checking it found |
@@ -56,7 +63,8 @@ columns.
   statement named; **certified**, **built**, **simulated** each mean one thing. None means reviewed, and none is
   said of the running reference (ADR-0046 §1; ADR-0053 §1).
 
-Counts are given with the cut they come from. G12 is the checkpoint of 2026.11.16; HEAD is `fcea5cd`.
+Counts are given with the cut they come from. G13 is the checkpoint of 2026.12.16 and the state of record; G12 is that
+of 2026.11.16.
 
 ---
 
@@ -72,7 +80,7 @@ The thesis-level choices. A paper's introduction would draw on these.
 | pr.4 | D | Two domains, one component | `Build(Contain) → Run(Contain)`: the arrow is authority flow, the parentheses a refinement boundary, and `Contain` one component instantiated twice | ADR-0001, ADR-0002; ToO §1 | In force |  | "The notation does not survive being spoken" (ToO §1) |
 | pr.5 | M | The inversion | The Byzantine threat lives in Build, which authors the specifications, policy and floor that Run is judged against | ToO §1 | In force |  | Every choice that looks expensive in Build pays for this. The 2026.10.05 assessment's reading is that every surveyed comparable trusts the policy author; that claim is the assessment's, as of its date |
 | pr.6 | M | Principals and the gate | A principal is anything evictable by an authority other than itself; whatever is not is at the gate, outside the proofs, and is carried as an assumption or a declaration | ADR-0002 A2; ToO §1, §7.5 | In force |  | Resignation is not eviction. Degenerate custody moves key-holders from the gate to principals, a type change that voids no theorem |
-| pr.7 | M | Monotone authority | Adding authority takes consensus; subtracting it takes no quorum; bundles, renewals, suppression and degeneracies only subtract | ToO §7.8 (eighteen layers) | In force, layer by layer; some layers Provisional or Proposed |  | At the pattern level it inverts: tightening the archetype puts conformant deployments into declaration debt, relaxing it voids published theorems |
+| pr.7 | M | Monotone authority | Adding authority takes consensus; subtracting it takes no quorum; bundles, renewals, suppression and degeneracies only subtract | ToO §7.8 (twenty layers) | In force, layer by layer; some layers Provisional or Proposed |  | At the pattern level it inverts: tightening the archetype puts conformant deployments into declaration debt, relaxing it voids published theorems |
 | pr.8 | M | Fail closed | Unavailability of any dependency stalls or denies and never grants | ADR-0012, ADR-0027, ADR-0039 | In force |  | The cost is availability, and a stall replaces escalation: nothing alerts a person (feature list §14 row 17) |
 | pr.9 | M | Trust admitted by failure direction | A component, clock, substrate or check whose failure can only subtract may be trusted for nothing; one whose failure can add enters only if its identity is issued, and is otherwise refused or brought inside the verified object | ADR-0045 §2; ADR-0032 §2; ADR-0034; ADR-0030 A1 | In force · AR |  | The trusted base is long: thirty-seven rows against a five-item sentence in the nearest comparable (feature list §14 row 13) |
 | pr.10 | M | Enumerate, do not assume | Effects, authority changes, trusted-base rows, boundaries and assumptions of use are closed lists, so a path outside a list falsifies it instead of degrading it | ADR-0015; ADR-0045; boundary register; ToO §13 | In force · AR |  | Exhaustiveness is a confirmation-required claim (C2) |
@@ -91,7 +99,7 @@ The thesis-level choices. A paper's introduction would draw on these.
 | mb.1 | M | `Contain` is two conjuncts | A property class over the action vocabulary, proved by mechanical extraction, and effect exclusivity, assumed and operationally discharged | ToO §2.1; ADR-0015 | In force · AR | The name "semantic containment", which "asserts the opposite of the design" |  |
 | mb.2 | D | Syntactic lift only | A field enters the admit path only by mechanical, total extraction from a constrained call interface; a classifier's output enters only as an Observer finding | ADR-0007; ToO §2.2 | In force |  | See pr.1 |
 | mb.3 | R | Three gates on the envelope | Totality, non-vacuity and discrimination run on bundles and on the floor; on the floor they are decidable checks per action, and a failing check returns a counterexample request | ADR-0007, ADR-0010; ADR-0030 §5 | In force · AR |  | TLA+ invariants have no such gate, only a convention (fm.4) |
-| mb.4 | M | `Contained` and `Mediated` | Safety theorems quantify over `Contained` principals; a principal with a shell, package manager, network egress or git remote is `Mediated` and gets attribution and authorization, not containment | ToO §2.3; ADR-0031 §3; ADR-0034 §4 | In force · AR |  | **No real principal is `Contained`** (G12 §8): the fourth conjunct, lineage independence, is ADR-0035, Proposed |
+| mb.4 | M | `Contained` and `Mediated` | Safety theorems quantify over `Contained` principals; a principal with a shell, package manager, network egress or git remote is `Mediated` and gets attribution and authorization, not containment | ToO §2.3; ADR-0031 §3; ADR-0034 §4 | In force · AR |  | **No real principal is `Contained`** (G13 §8): the fourth conjunct, lineage independence, is ADR-0035, Proposed |
 | mb.5 | D | The capability is removed, not mediated | Build's six actions and Run's three leave out the shell, the package manager, the network and git | ADR-0022, ADR-0040; ToO §2.4 | In force (ADR-0022 in part) |  | "This is not how agents write code today"; the ToO says the article has to say so first |
 | mb.6 | D | Build's alphabet | Six typed variants, egress only: `Read`, `Draft`, `Invoke`, `Emit`, `Submit`, `Vote` | ADR-0022 §1 | In force, §1 to §5, §7, §8 |  | §6, confinement, is not ratified in ADR-0022; ADR-0034 discharges it as a specification, not a mechanism |
 | mb.7 | D | Run has its own alphabet | `Consult` is ingress, `Actuate` and `Report` are effects, and no variant name is shared with Build | ADR-0040 §1 | In force · AR | Sharing `Read` and `Emit`, "one name with two sets of obligations"; a wire-level vocabulary of MCP methods |  |
@@ -167,7 +175,7 @@ The thesis-level choices. A paper's introduction would draw on these.
 | po.4 | D | The floor runs on a verified evaluator, linked as a library | Cedar, chosen for a mechanized semantics and decidable comparison, linked with no process, socket or fetch; the bundle tier stays OPA and Rego | ADR-0030 §2 to §4 | In force · AR; built | A Rego floor with SMT refinement, which "needed a mechanized Rego semantics nobody has"; a separate guard service |  |
 | po.5 | D | Nothing translates | No Rego-to-Cedar or Cedar-to-Rego transpiler is in the archetype | ADR-0030 §6 | In force · AR | Either transpiler | A Rego floor, tested and not proven, is a declared degeneracy |
 | po.6 | D | A resident, minimal, default-deny floor | The floor is pre-blessed, staged and instantiated, not fetched, and small enough for human review | ADR-0012 | In force |  | A vacuous floor is "the silent failure with the widest blast radius in the system" |
-| po.7 | D | A bundle is trusted by its signature | The bundle key lives in the issued rules; a file name is evidence of nothing | ADR-0044 | In force · AR; built under a dev key |  | Bundles are signed under a throwaway key (G12 §8) |
+| po.7 | D | A bundle is trusted by its signature | The bundle key lives in the issued rules; a file name is evidence of nothing | ADR-0044 | In force · AR; built under a dev key |  | Bundles are signed under a throwaway key (G13 §8) |
 | po.8 | D | The bundle decision is bound to the lease's revision | A local engine decides only when the sidecar cannot answer and it holds the revision the lease names | ADR-0030 §1; ADR-0033 §5 | In force · AR; built | A fallback not bound to the revision |  |
 | po.9 | R | Proof-carrying gate verdicts | A `holds` counts only with its query, the solver's proof and a pinned independent checker's acceptance; a `refuted` needs none, because it can only subtract | ADR-0030 A1; ADR-0045 (T-0045-14) | In force · AR |  | The trust moves to the checker's rule signature and to the engine's own folding (ToO §12 item 15) |
 | po.10 | D | Floor change routing is computed | The analyzer classifies a revision as equivalent, tightening, relaxation or incomparable, so a Build author, Byzantine by premise, cannot relabel a relaxation; a relaxation or an incomparable revision takes an anchor issuance and a promotion | ADR-0030 §5 | In force · AR; `FloorRouting` proved |  |  |
@@ -220,17 +228,34 @@ The thesis-level choices. A paper's introduction would draw on these.
 | de.2 | D | One Observer per cell, plus a correlator | A cell's Observer reads its Thinker's round in full; a correlator watches across cells and carries none of a cell's own detection | ADR-0038 (supersedes ADR-0008) | In force · AR | As archetype: the shared group only; per cell only | Each is kept as a declared degeneracy |
 | de.3 | D | Any-of, with no Observer quorum | A finding from any watcher takes effect; more Observers never lower safety and may lower availability | ADR-0038 §5 | In force · AR; `Observers` proved | A quorum, by which a compromised majority suppresses an honest finding: "a quorum is for grants" |  |
 | de.4 | D | Placement by device and by lineage | No Observer shares a device with the Thinker it watches, and an Observer comes from a different model lineage | ADR-0038 §4; ADR-0017 | In force · AR |  | Independence is empirically weak (Knight and Leveson, named in ToO §10) |
-| de.5 | D | Watched-by is the read ACL | Who watches a principal is a fact in mechanism state, so scoping and coupling can each be superseded alone | ADR-0038 §2 | In force · AR |  | At the reference, reach is declared and not enforced (architecture description §10.2 row 8) |
+| de.5 | D | Watched-by is the read ACL | Who watches a principal is a fact in mechanism state, so scoping and coupling can each be superseded alone | ADR-0038 §2 | In force · AR |  | At the reference a read made through the mechanism is checked against it; the transport has no ACL of its own (G13 item 46) |
 | de.6 | D | Liveness is progress, not presence | An Observer heartbeats a watermark; it is live with a live lease, a recent heartbeat and a backlog strictly below `K` | ADR-0039 §1 | In force · AR; `Coupling` proved, and proved in Lean of a model of the code; built | A heartbeat with no watermark; consumer offsets as the watermark; a bound of `≤ K`, which the model found admits a `K+1` backlog |  |
 | de.7 | D | Admission is coupled to detection | Every effect-bearing Run admit needs a live cell Observer; a Thinker with none waits and is not evicted | ADR-0039 §2; ADR-0041 §2 | In force · AR; built | Declare fail-open and not couple | A cell's availability is the product of its Thinker's and its Observer's |
 | de.8 | D | Build couples the gate, and the correlator is never coupled | A promotion completes only if the author's Observer read the round to its seal | ADR-0039 §3, §4; ADR-0024 A2 | In force · AR | A "no finding" attestation, which makes judgment an enabling condition; coupling to the correlator, a fleet-wide stall |  |
 | de.9 | M | Coupling bounds a count, not a time | At most `K` emissions are unread by an Observer heard within `T_obs`; `L` stays unmeasured | ADR-0039 | In force · AR |  | **Detection fails open against a colluding Observer**: every liveness fact is the Observer's own assertion |
-| de.10 | P | The detection values are placeholders | `T_obs` 5000 ms, `K` 8, Run's `R` 64, "chosen for order of magnitude" | ADR-0039 §1; `floor/genesis-values.json` | Placeholders |  | No Observer has been measured (ToO §12 item 13) |
+| de.10 | P | The detection values are placeholders | `T_obs` 5000 ms, `K` 8, Run's `R` 64, "chosen for order of magnitude" | ADR-0039 §1; `floor/genesis-values.json` | Placeholders |  | A scripted Observer has been measured, on one host in debug builds: "evidence and not values" (ToO §5.4). No Observer that judges with a model has |
 | de.11 | D | Correlation as recomputable folds | Five named folds over facts that a second reader can recompute, a judgment tier beside them, and a store that never outlives its sources | ADR-0051 | Proposed; not built |  | The correlator "is still, in what runs, a noun" (ToO §12 item 14) |
 | de.12 | P | Logprobs are kept narrow | Admissible for decoding conformance and substitution detection only, never for claims about `L` | ADR-0019 | In force |  | Explainability is "narrow by decision" (architecture description §10.1) |
-| de.13 | D | Planted records | The mechanism puts records of calls nobody made into each watcher's reading and counts the ones passed in silence, as a correlator fact and not a coupling condition | ADR-0080 | Proposed, after G12; modelled, checked and proved; nothing built |  | "Not claimed: that a colluding Observer is caught". An honest, weak Observer is charged like a colluding one |
+| de.13 | D | Planted records | The mechanism puts records of calls nobody made into each watcher's reading and counts the ones passed in silence, as a correlator fact and not a coupling condition | ADR-0080 | Proposed; modelled, checked and proved; nothing built |  | "Not claimed: that a colluding Observer is caught". An honest, weak Observer is charged like a colluding one |
 | de.14 | D | A deterministic canonicalizer before any watcher reads | One fixed promoted function, not a model | ADR-0080 §6 | Proposed | A paraphrasing model | "It narrows the channel and does not close it" |
-| de.15 | D | Two Observers per cell, three lineages, coupled to both | An admit needs every declared cell Observer; a Thinker and its two Observers are of three lineages independent pair by pair | ADR-0081 | Proposed, after G12; modelled, checked and proved; nothing built |  | Availability becomes the product of three; "whether three usable lineages exist is not known" |
+| de.15 | D | Two Observers per cell, three lineages, coupled to both | An admit needs every declared cell Observer; a Thinker and its two Observers are of three lineages independent pair by pair | ADR-0081 | Proposed; modelled, checked and proved; nothing built |  | Availability becomes the product of three; "whether three usable lineages exist is not known" |
+
+### Norms a floor cannot state (Proposed)
+
+Three records of 2026.12.14, ADR-0084 to ADR-0086, propose an order for breaches that only a reader can see: how one is
+raised, what it costs and what is remembered (ToO §5.7). None is in force, no dependent entry is drafted, no threshold
+has a value, and nothing is at the reference. Most choices are marked in the records as the drafter's.
+
+| id | Kind | Item | The choice, in a sentence | Basis | Standing | Rejected or not taken | Cost or limit conceded |
+|---|---|---|---|---|---|---|---|
+| no.1 | D | A finding names what it is about | A finding may cite records, name a norm label and give a confidence, and leaving any of them out never weakens it | ADR-0084 §2 | Proposed; not modelled | Not taken: refusing a finding that cites nothing, by which a form check would suppress a deny | A confidence is the finder's own number, and nothing checks it |
+| no.2 | D | A note is a second record, and it only counts | A watcher that means to remark and not deny writes a note; a seat's note about itself is shown and counts for nothing | ADR-0084 §3 | Proposed; not modelled | Not taken: one record whose effect the table sets, by which a table could demote a finding | A self-note costs a Thinker an effect |
+| no.3 | D | A judge is a role, not a seat | A model used as a judge sits in an Observer's or a correlator's seat or advises people from outside, and its approval is never needed | ADR-0084 §4, §6 | Proposed | Not taken: a seat kind or a class for a judge. Not open: an action that waits for a judge's approval | Nothing in the record measures a judge |
+| no.4 | D | Three grades in one promoted table | Manners are counted, a norm holds the seat's effects, a taboo refuses everything until a quorum seats it again; the table is bundle data, and a taboo the floor or alphabet can express stays there | ADR-0085 §1 to §3 | Proposed; a policy is tested outside the reference; not built | Not taken: one number for grade and outcome, so that an escalated norm becomes a taboo; the grades in the floor | "Every grade above manners is a new stall" |
+| no.5 | D | One rule decides a request | An action is refused unless it is the remedy of every standing flag whose level reaches it, so a further flag never admits anything | ADR-0085 §4 | Proposed; `AFlagOnlySubtracts` proved, of the module | Struck: the first draft's two rules, which refused a remedy that bears no effect; the policy found it | Rows that bind one seat kind must share one remedy, or two duties could block each other |
+| no.6 | P | No row takes a watcher's deny away | Any-of is kept, a labelled finding does no less in its round than an unlabelled one, and a finding is weighed only if its author asked | ADR-0085 §5, §6 | Proposed; not in a module | Not taken: a row that names which classes may raise it | "One compromised watcher can bar a seat until a quorum seats it again" |
+| no.7 | M | The state records that a flag was raised, never that it is true | The mechanism folds flags and evidence per seat, for the bundle and not the floor, and counts time in the seat's own grants with no clock | ADR-0086 §1 to §3 | Proposed; `NormFold` and `NormFoldNorms` checked and proved; not built | Not taken: windows counted in the lease's round number, which comes with the request; a history kept by the correlator | The fold would be new trusted code on every replica, and standing flags are unbounded in the draft |
+| no.8 | D | Four movements, each decided in advance | A flag escalates, lapses, is closed by its remedy or is dispensed by a person, each only as the promoted row allows; a strict row treats missing evidence as the breach | ADR-0086 §5, §6 | Proposed; proved, of the module | Not taken: no lapse; a dispensation as a seventh control action; a bundle that defines its own evidence kinds | A lapse "can be waited out", and a strict row makes availability depend on whoever supplies the evidence |
 
 ---
 
@@ -254,7 +279,7 @@ The thesis-level choices. A paper's introduction would draw on these.
 |---|---|---|---|---|---|---|---|
 | au.1 | D | Promotion is a quorum grant | Everything crossing Build to Run is promoted by a vote: bundles, mechanism releases and floor changes, Personas | ADR-0024 | In force | A single signer; agents as grant voters |  |
 | au.2 | P | Unanimity at the archetype, and a timeout is never a grant | Grant seats are people; the author is not counted | ADR-0024 | In force; proved |  | "Liveness equals the availability of every grant seat"; "Correlated review failure is untouched" |
-| au.3 | D | Votes are fenced | A vote binds to the artifact digest, the gate-evidence digest and the rules epoch | ADR-0024 | In force |  | Gate evidence is still an operator's assertion (G12 §8) |
+| au.3 | D | Votes are fenced | A vote binds to the artifact digest, the gate-evidence digest and the rules epoch | ADR-0024 | In force |  | Gate evidence is still an operator's assertion (G13 §8) |
 | au.4 | D | Gates enable voting and do not vote | `Vote` is enabled only after the gates pass | ADR-0024 | In force |  | Floor fitness, a fourth gate, "still has no test" |
 | au.5 | M | The trust anchor is a havoc issuer | Safety holds for every authentic issuance; intent is the sole axiom, integrity is modelled, custody is declared | ADR-0025 | In force | An infallible anchor; a verified anchor, which "relocates the axiom" |  |
 | au.6 | D | A rules floor bounds the anchor | The mechanism rejects an issuance that violates the floor's entries | ADR-0026 | In force; `Anchor` and `RulesFloorNV_rev5` proved |  | Anchor capture is the first residual risk |
@@ -322,7 +347,7 @@ they are and are not.
 
 ---
 
-## 15. Tools beside the pattern (both Proposed, after G12)
+## 15. Tools beside the pattern (both Proposed)
 
 Two records of 2026.12.04 decide clients that stand outside the mechanism: ADR-0082, a workflow and policy editor,
 and ADR-0083, a lease console. Each gives its deployment position as "A tool beside the pattern, and not part of
@@ -400,7 +425,7 @@ policy floor).
 
 ## 18. Formal method and modelling practice
 
-ToO §11.3 lists some forty-five lessons from the corpus's TLA+ work, each in a sentence, and is the best single
+ToO §11.3 lists forty-six lessons from the corpus's TLA+ work, each in a sentence, and is the best single
 source for a methods section. The rows below are the declared method and the practices around it.
 
 | id | Kind | Item | The practice, in a sentence | Basis | Standing | Rejected or not taken | Cost or limit conceded |
@@ -411,25 +436,25 @@ source for a methods section. The rows below are the declared method and the pra
 | fm.4 | C | Witnesses that must be violated | Every reachability claim is a `Never…` property TLC must find violated, so no property holds vacuously | `spec/theorem-premise-binding.md`; G2 §3 | In use |  | For TLA+ the non-vacuity gate is a convention, not a decision procedure |
 | fm.5 | M | Properties written to be local | A property is a write-once flag or a statement over an append-only set, so the inductive step is the guard a mutation removes | [`spec/proof-method.md`](../spec/proof-method.md) §3, §5 | In use |  | Stated this way so they would be inductive: "the hard half of the work was done or excluded" |
 | fm.6 | R | A proof is a second derivation of what a mutation breaks | Each theorem's hypothesis is the set of mutations that break it, written apart from the binding table; where the two disagreed, TLC sided with the proof | ADR-0046 §5; ToO §11.3 | In use |  | Five corrections came from it |
-| fm.7 | R | Flip one hypothesis | A proof's own non-vacuity is checked by flipping a hypothesis in a scratch copy and requiring failed obligations | `spec/proof-method.md` §2 | In use |  | The failing counts are "in the session, not in the corpus" |
+| fm.7 | R | Flip one hypothesis | A proof's own non-vacuity is checked by flipping a hypothesis in a scratch copy and requiring failed obligations | `spec/proof-method.md` §2 | In use |  | For most modules the failing counts are "in the session, not in the corpus"; for `Planting` and `DualCoupling` they are kept (fm.37) |
 | fm.8 | C | Frozen by digest, changed by successor | A module cited by an accepted record is frozen; a change is a successor module, and proof and liveness modules extend without editing | `spec/README.md`; ADR-0046 §4 | In use; checked in CI |  | A successor can move its proof: one obligation of 502 failed |
 | fm.9 | M | Small literal constants, bound in the run script | A bound that only cuts the state space needs no assumption in the proof | `spec/README.md`, Practice 1 to 4 | In use |  | Practical constants are "not yet done for any module" |
 | fm.10 | R | A remainder with no bound is checked under a stated cap | And the cap's own row shows it binds nothing the unmutated module does | ToO §11.3 | In use |  | "What TLC needs a cap for, a proof may not" |
 | fm.11 | C | The vocabulary rule | *Checked*, *proved*, *proved in Lean*, *certified*, *sampled*: each means one thing, none is shortened, and none means reviewed | ADR-0046 §1; ADR-0053 §1 | In force · AR |  | Where a narrative says a property is proved of the running reference, it is wrong |
 | fm.12 | D | The prover is a trusted-base row | Its identity is fixed by a digest every results file prints | ADR-0046 §2, §3 (T-0045-31) | In force · AR | A delegated row, since an unsound prover adds. Not taken: tracking the 1.9 GB binary in the repository |  |
-| fm.13 | R | A certified run accounts for every obligation by route | Normalization, an SMT proof an independent checker accepted, a Zenon proof Isabelle checked, or a temporal step no checker confirms | [`spec/proof-certification.md`](../spec/proof-certification.md) | 31 of 34 proof modules certified at G12, 13,622 obligations |  | The prover's translation and normalization stay trusted; 197 temporal steps rest on an unchecked backend; "a certified proof is not a verified one" |
+| fm.13 | R | A certified run accounts for every obligation by route | Normalization, an SMT proof an independent checker accepted, a Zenon proof Isabelle checked, or a temporal step no checker confirms | [`spec/proof-certification.md`](../spec/proof-certification.md) | 36 of 39 proof modules certified at G13, 18,015 obligations; sixteen of the 39 are of Proposed records or of a draft no record carries |  | The prover's translation and normalization stay trusted; every temporal step rests on an unchecked backend; "a certified proof is not a verified one" |
 | fm.14 | R | A checker's "no errors" can say nothing | The prover's check option covers only one backend's scripts; for an all-SMT module it checks an empty theory | `spec/proof-certification.md` §1; ADR-0046 E2 | Finding |  |  |
-| fm.15 | R | A known-unsound trust root, kept and disclosed | Two cases in which the pinned prover proves and certifies a false statement are recorded against its row, reproduced as files, avoided by a writing rule and a scan, and reported upstream | ADR-0046 A2, A3; `spec/proof-certification.md` §8, §10; `spec/defects/` | In force · AR |  | **No check detects the first case.** Upstream has fixed one and half of the other; the pin has both |
+| fm.15 | R | A known-unsound trust root, kept and disclosed | Three cases are known in which the pinned prover proves and certifies a false statement. Two are recorded against its row; the third, found 2026.12.15 in a certified proof of this corpus, is in two pending entries the custodian deferred to an expert review. All three are reproduced as files and avoided by writing rules and a scan | ADR-0046 A2, A3, and A4 (pending); G13 item 127; `spec/proof-certification.md` §8, §10; `spec/defects/` | In force · AR, for the first two cases; the third is in no record in force |  | **No check detects the first case.** Upstream has closed its reports of the first and third, and the second is open; the pin has all three |
 | fm.16 | R | The scan | Every obligation is read as the prover forms it, and each module is run again with every identifier renamed | `spec/proof-scan.sh` | In use |  | "The scan says where to look"; it is "a check by a second naming, not a proof" |
-| fm.17 | M | A fixed prover is a different prover | A release that fixes a defect is a new trust root identified by digest, so moving to it is a change of trust root and not an upgrade | ADR-0046 A3; ADR-0077 | In force · AR; the move is Proposed | Not taken: moving the pin with the CI change in one step; moving it without the certified rerun | After a move "the corpus cites two prover builds" |
-| fm.18 | D | A second deductive method that shares no trusted base with the first | Lean re-proves the modules' theorems by kernel-checked induction in place of the temporal backend, and certifies nothing new | ADR-0053 | In force; fifteen proof modules at G12 | Replacing TLAPS with Lean. Not taken: embedding TLA+'s semantics in Lean; for now, translating the Rust mechanically | "A second derivation by the same hand and not a second reader"; nineteen proved modules have no encoding |
-| fm.19 | M | Each Lean result names the premise it adds | A re-encoding adds "the Lean system is the module"; a transcription adds "the Lean function is the Rust function"; each premise is read, not checked, unless a check exists | ADR-0053 §1, §2 | In force |  | A Lean proof of the code "is not a proof of the code" (G12 §8) |
+| fm.17 | M | A fixed prover is a different prover | A release that fixes a defect is a new trust root identified by digest, so moving to it is a change of trust root and not an upgrade | ADR-0046 A3; ADR-0077 | In force · AR; the move is Proposed, and has not been made | Not taken: moving the pin with the CI change in one step; moving it without the certified rerun | After a move "the corpus cites two prover builds" |
+| fm.18 | D | A second deductive method that shares no trusted base with the first | Lean re-proves the modules' theorems by kernel-checked induction in place of the temporal backend, and certifies nothing new | ADR-0053 | In force; fifteen proof modules at G13 | Replacing TLAPS with Lean. Not taken: embedding TLA+'s semantics in Lean; for now, translating the Rust mechanically | "A second derivation by the same hand and not a second reader"; twenty-four proved modules have no encoding |
+| fm.19 | M | Each Lean result names the premise it adds | A re-encoding adds "the Lean system is the module"; a transcription adds "the Lean function is the Rust function"; each premise is read, not checked, unless a check exists | ADR-0053 §1, §2 | In force |  | A Lean proof of the code "is not a proof of the code" (G13 §8) |
 | fm.20 | R | State-graph comparison of an encoding | The model checker dumps the module's whole state graph and a proved mirror is evaluated on every state and edge, under every mutation | ADR-0053; `spec/lean/` | In use for three encodings |  | An invariant cannot see an encoding that is too lax or too strict: one dropped check kept both invariants and added 3,552 edges |
 | fm.21 | R | A result counts only with its kernel replay | An axiom listing reported nothing for a theorem resting on a falsehood added with the kernel check off; a fresh replay refused it | ADR-0053 §2 | In use |  | The replay is the same kernel in a fresh process, not an independent checker |
 | fm.22 | R | A negative control for every checker | Each checking tool is shown refusing something it should refuse | `spec/proof-certification.md` §7; ADR-0053 §2; ADR-0057 | In use |  | "A gate that cannot fail proves nothing" |
 | fm.23 | R | Mutants at every layer | Mutated encodings, mutated models of the code and a mutated copy of the code against the trace replay must each fail where the mutation bites | ADR-0053 §2 | In use |  | Mutants are scratch copies and are not committed |
 | fm.24 | D | The per-property modules are not a specification of the mechanism | An operational model of the code's `apply` gives a refinement something to be to | `spec/Mechanism.tla`; ToO §11.3 | In use; pinned, not frozen |  |  |
-| fm.25 | R | Trace validation as drift detection | The reference records every step and the operational model replays it | `spec/README.md`, Practice 5 | 82 traces, 1,007 steps matching on 2026.10.05; stale since the workflow build |  | "A model written from the code by the same hand agrees with the code". It is a harness, not a refinement |
+| fm.25 | R | Trace validation as drift detection | The reference records every step and the operational model replays it | `spec/README.md`, Practice 5 | 96 of 100 traces match, 2026.12.09; three of the others load a workflow, which the model does not cover, and the fourth is a refusal it lacks (G13 §3) |  | "A model written from the code by the same hand agrees with the code". It is a harness, not a refinement |
 | fm.26 | R | After a trace matches, break the model | Six edits each removing one modelled thing were each caught, and the one that first passed revealed a missing test | ToO §11.3 | In use |  |  |
 | fm.27 | R | Run a model against what the code did | A model of the code that omitted a lease's end kept every proof and failed 25 of 58 traces on first replay | ADR-0053; ToO §11.3 | Finding |  |  |
 | fm.28 | M | Liveness in extensions of frozen modules | A liveness module adds fairness and leads-to properties, and its proof shows the extension refines the base so safety carries over | `spec/README.md`; `spec/proof-method.md` §5c | In use |  | **No liveness is proved.** Four leads-to properties are checked at small constants |
@@ -439,6 +464,9 @@ source for a methods section. The rows below are the declared method and the pra
 | fm.32 | R | A property check can refute a record faster than a review | A 2,000-trial random check refuted a record's monotonicity claim on the day it was written | ADR-0035; ToO §16 | Finding |  | The revision that leaned on the claim was written before anyone read the check |
 | fm.33 | M | A model can be too coarse, or omit the path | One global epoch could not tell revoking one from revoking all; a module with no renewal step could not see a downgrade at renewal | ToO §11.3 | Findings |  | Each fix was a witness or a mutation in the model's own vocabulary |
 | fm.34 | R | Dated self-assessments, added and not edited | The method note records why the proofs were cheap and where that stops | `spec/proof-method.md` §5 | In use |  |  |
+| fm.35 | R | Run a proof under two builds of its prover | CI reruns every proof under a newer build than the pinned one; the two disagreeing on one lemma is what found the third unsound case | ToO §11.3; ADR-0077 | In use; ADR-0077 Proposed |  | It "corroborates the results" and "certifies nothing" (G13 §2.9). The model checker had agreed with the faulty proof, because both tools take the first true arm |
+| fm.36 | M | Say what a property needs from people | A module declares norms the mechanism does not impose and runs every property with and without each, so a guarantee that rests on a watcher's duty is told apart from one the mechanism gives alone | `spec/NormFoldNorms.tla`; ADR-0086 §2; ToO §11.3 | Proposed; checked and proved |  | One module uses the form |
+| fm.37 | R | Ask whether each hypothesis is needed | Every mutation hypothesis is dropped in turn and the lemma must then fail: thirty-two in all, each time failing | `spec/proof-drop.py`; G13 §3 | In use for `Planting` and `DualCoupling` |  | Done for two modules of thirty-nine |
 
 **What the 2026.11.19 practice assessment found weak.** No refinement or composition inside the TLA+ layer, by
 choice; no leads-to property proved; weak context hygiene in the two longest proofs; flip-test outcomes not kept
@@ -454,14 +482,14 @@ record").
 |---|---|---|---|---|---|---|---|
 | ev.1 | C | The results file is the evidence | Dated, generated by script, stamped with the digests of the module, the tool and the runner, with each row against its expectation; never edited | `spec/README.md` | In use; frozen in CI |  | Older files are hand-assembled output |
 | ev.2 | R | Negative results are recorded as such | A row that did not finish is recorded with the time allowed | `spec/README.md` | In use |  |  |
-| ev.3 | R | Every tool a result rests on is pinned by digest | A wrapper refuses a binary that does not match its pin | `tools/TLA-PIN`, `tools/TLAPS-PIN`, `tools/LEAN-PIN`, `tools/OPA-PIN` | In use |  | Upstream release tags float; a fresh install does not yield the pinned prover |
+| ev.3 | R | Every tool a result rests on is pinned by digest | A wrapper refuses a binary that does not match its pin | `tools/TLA-PIN`, `tools/TLAPS-PIN`, `tools/LEAN-PIN`, `tools/OPA-PIN`, `tools/TLA-KIT-PIN` | In use |  | Upstream release tags float; a fresh install does not yield the pinned prover |
 | ev.4 | R | Sync checks say when evidence has gone stale | A proof or Lean results file names the text it is of, and a script compares that with the tree | `spec/proof-sync.sh`; `tools/lean-sync.sh` | In use |  | "Regenerating stamps the current digests. Green shows only that it ran" |
-| ev.5 | R | CI regenerates and compares, and never writes evidence |  | `.github/workflows/results.yml` | In use |  | **CI gates nothing**: the required-checks ruleset is disabled (G12 §8) |
+| ev.5 | R | CI regenerates and compares, and never writes evidence |  | `.github/workflows/results.yml` | In use |  | **CI gates nothing**: the required-checks ruleset is disabled (G13 §8) |
 | ev.6 | R | The ratchet | A check with findings that predate CI shows what stands and fails only on what a change adds | `tools/ratchet.py` | In use |  | Its exit status is ignored, so a checker that crashes passes (ADR-0070) |
 | ev.7 | D | The code pins the corpus | The reference pins the digest of every record and module it follows, and a test fails when one moves | `mechanism/corpus-pins.sha256` | In use |  | Whole-file pins trip on history-only edits; a cached test binary once checked another tree |
 | ev.8 | D | Every cut is measured | A manifest lists the digest of each file at a checkpoint or reference tree and verifies at its own commit | [`manifests/README.md`](../manifests/README.md) | In use |  | A manifest cannot hold its own digest; what the exclusion list leaves out is unmeasured |
 | ev.9 | R | Ratification conditions are reproduction conditions | A method record is ratified when its results regenerate byte for byte on the custodian's machine and a custodian-chosen mutant fails | ADR-0046 §7; ADR-0053 §7 | Met at ratification |  | "Each step was run by the drafter at the custodian's direction, so the independence the condition sought is not yet had" |
-| ev.10 | D | Tools in a published image pinned by digest | With its provenance attestation checked before any job uses it | ADR-0077 | Proposed | Not taken: pinning the image by tag; a new trusted-base row for the image | The corpus's CI would depend on a registry and on a repository with one custodian |
+| ev.10 | D | Tools in a published image pinned by digest | With its provenance attestation checked before any job uses it | ADR-0077 | Proposed; built and run in CI | Not taken: pinning the image by tag; a new trusted-base row for the image | The corpus's CI would depend on a registry and on a repository with one custodian |
 
 ---
 
@@ -471,14 +499,14 @@ record").
 |---|---|---|---|---|---|---|---|
 | rf.1 | M | Evidence, not the verified object | The reference is "the same kind of evidence as a TLA+ check", cited by manifest digest and commit; never promoted, in no trusted base, not a deployment | ADR-0033 §1 | In force | No reference, TLA+ only; the reference promoted in place as the mechanism | "A running program invites being mistaken for the mechanism". It fails assumption of use A1 |
 | rf.2 | R | Execute the record | A ratification condition names what must be run and seen; what running code finds goes back to the record that owns it | ADR-0033; ToO §9, §15 | In use |  | "A record that nothing executes is checked only by the person who wrote it" |
-| rf.3 | R | Evidence by addendum | Each run of the reference is a new addendum with its own manifest, saying what it discharges and what it does not | ADR-0033 §7 | Twenty-two addenda at HEAD, three of them pending |  | An addendum true when written was made false by a later batch |
+| rf.3 | R | Evidence by addendum | Each run of the reference is a new addendum with its own manifest, saying what it discharges and what it does not | ADR-0033 §7 | Twenty-three addenda at G13, three of them pending |  | An addendum true when written was made false by a later batch |
 | rf.4 | D | Replicas are crash-recovery, not Byzantine | Agents never speak the consensus protocol, so the premise about agents is unchanged | ADR-0033 §3 | In force | Deferred: Byzantine consensus for the replicas | A compromised replica can propose an admit no floor evaluated |
 | rf.5 | R | Every gap is tagged in the code | `PROVISIONAL`, `SIMULATED`, `BOOTSTRAP`, with a register of assumptions and gaps | [`mechanism/GAPS-AND-ASSUMPTIONS.md`](../mechanism/GAPS-AND-ASSUMPTIONS.md) | In use |  | "The floor pin fails loudly; the `PROVISIONAL` tags do not" |
 | rf.6 | R | What building it taught | Eleven findings changed five records inside two days, three of which only running code could produce | ToO §9, §15 | Narrative |  |  |
-| rf.7 | M | What it does not show | Confinement, tool hermeticity, the Observer as a detector, a first lease from a quorum, that a label is true, scale, "and that the floor is the right floor" | ToO §15 | Narrative |  | The reference follows two Proposed records, at the custodian's direction |
+| rf.7 | M | What it does not show | Confinement, tool hermeticity, the Observer as a detector (a scripted one reads and refuses since 2026.12.08, by fixed rules), a first lease from a quorum, that a label is true, scale, "and that the floor is the right floor" | ToO §15 | Narrative |  | The reference follows two Proposed records, at the custodian's direction |
 | rf.8 | R | Rehearse a novel criterion before ratifying it | The lineage rule ran end to end on small models pre-trained from scratch, with each exclusion clause shown to fire alone | ADR-0035 §8; [`slm/README.md`](../slm/README.md) | Not a corpus record |  | Measured at a scale "too small to set θ from"; nothing at that size is a usable Observer |
 | rf.9 | R | Use cases played out against the real bundles | A simulator turns a stated use case into an illustrative deployment and replays it with injected adversity | `.claude/skills/use-case-simulator`; `derived/recon-fleet-7-2026.11.10/` | Illustrative; "not a record and cannot run" |  | Not read for this inventory |
-| rf.10 | R | The pattern read against hard cases | Forty-five historical episodes, each with where the pattern answers and where it cannot | `derived/scenarios-2026.11.12/` | Derived; its suggested entries are not made |  | A stop's cost in the world is priced nowhere |
+| rf.10 | R | The pattern read against hard cases | Forty-five historical episodes, each with where the pattern answers and where it cannot | `derived/scenarios-2026.11.12/`; one entry added in `derived/scenarios-2026.12.16/` | Derived; its suggested entries are not made, and its findings are carried as debt (G13 item 122) |  | A stop's cost in the world is priced nowhere |
 
 ---
 
@@ -495,14 +523,14 @@ How the corpus is kept. A paper on the pattern might give this a section of its 
 | gv.4 | P | Bootstrap needs an independent review of the whole corpus | By a reader who is not the author, at one manifest digest, with every finding applied, declined with reasons or carried as named debt | ADR-0029 A2 | In force · AR |  | **No reviewer is engaged, and no review pass has completed** |
 | gv.5 | P | No forcing function | Genesis may last indefinitely; "the debt is visible, not bounded" | ADR-0029 §7 | In force | Declined for now: a forcing function, replaced by the debt ledger |  |
 | gv.6 | C | Records change only by typed history | An accepted record's text is not edited; amendments, errata, revisions and dependent entries are typed rows, pending until a batch applies them | [`decisions/README.md`](../decisions/README.md); `.claude/skills/drafting-records` | In use |  | The content rule is checked by the custodian at review, not by a script |
-| gv.7 | R | Options and costs on the record's face | Each record lists the alternatives with graded dispositions, its negative consequences and its open obligations | Records' Options and Consequences sections | In use |  | G12 counts 28 obligations met and not struck |
+| gv.7 | R | Options and costs on the record's face | Each record lists the alternatives with graded dispositions, its negative consequences and its open obligations | Records' Options and Consequences sections | In use |  | The 2026.11.11 review counts 28 obligations met and not struck (G12 item 121) |
 | gv.8 | R | Ratification conditions as marked checklists | Every item says Met, with evidence and digest, or Not met, "because an unmarked item reads as met" | `.claude/skills/drafting-records`; G12 §5 | In use |  | A line marked Met "is a claim to check" |
-| gv.9 | R | Numbered batches | A batch applies status lines, history rows and dependent entries together | `.claude/skills/ratifying-records` | Batch 42 on 2026.12.14 |  | Eleven batches fell in five days (ToO §12 item 3) |
-| gv.10 | D | The checkpoint is the state of record | One cut, never revised, ending with what it does not claim; errors are recorded forward | [`checkpoints/README.md`](../checkpoints/README.md); G12 §8 | G12 is current |  | Three batches have been ratified since G12 and are in no checkpoint |
-| gv.11 | M | Ranked layers, and the checkpoint wins | State of record, decisions, narrative, evidence, derived; a disagreement between layers is a finding whichever is right | [`REVIEWERS_GUIDE_README.md`](../REVIEWERS_GUIDE_README.md) §3 | In use |  | "The narrative is a revision behind" |
+| gv.9 | R | Numbered batches | A batch applies status lines, history rows and dependent entries together | `.claude/skills/ratifying-records` | Batch 43 on 2026.12.16 |  | Eleven batches fell in five days (ToO §12 item 3) |
+| gv.10 | D | The checkpoint is the state of record | One cut, never revised, ending with what it does not claim; errors are recorded forward | [`checkpoints/README.md`](../checkpoints/README.md); G13 §8 | G13 is current |  | What is ratified between two cuts is in no checkpoint until the next: four batches were, between G12 and G13 |
+| gv.11 | M | Ranked layers, and the checkpoint wins | State of record, decisions, narrative, evidence, derived; a disagreement between layers is a finding whichever is right | [`REVIEWERS_GUIDE_README.md`](../REVIEWERS_GUIDE_README.md) §3 | In use |  | Each cut is made with the narrative a revision behind (G13 §8); revision 17 followed G13 the same day |
 | gv.12 | C | Derived documents are dated and frozen | Never revised; a new one is written, and its head says its basis and what was not run | [`derived/README.md`](README.md) | In use; checked in CI |  |  |
 | gv.13 | D | The freeze is checked, not only declared | A script refuses a change to a checkpoint, a derived document, a results file, a manifest or a cited module | `.github/scripts/frozen-files.py` | In use |  | Not binding while the required-checks ruleset is disabled |
-| gv.14 | D | One living findings ledger | Every finding gets a row under its own identifier, graded at a named commit; no row is ever called closed | ADR-0078; [`findings/README.md`](../findings/README.md) | In force since Batch 42 | A dated register for each review; the checkpoint's open list; revising the frozen documents; an issue tracker; a Markdown table | At HEAD: 1,011 rows, 731 not dispositioned, 948 graded behind G12 |
+| gv.14 | D | One living findings ledger | Every finding gets a row under its own identifier, graded at a named commit; no row is ever called closed | ADR-0078; [`findings/README.md`](../findings/README.md) | In force since Batch 42 | A dated register for each review; the checkpoint's open list; revising the frozen documents; an issue tracker; a Markdown table | At G13: 1,047 rows, 767 not dispositioned, 869 graded behind G12 |
 | gv.15 | P | Three dispositions, and only the custodian's | Applied, declined with a reason, or carried as named debt; "declining a finding does not make the sentence it was against true" | ADR-0078 §6 | In force |  | A disposition is "the drafter's own" until a non-author has read the finding |
 | gv.16 | D | A disposition is made at a presentation | A program shows the rows as they are and says what was left out; the assistant selects and adds nothing to a row; the custodian decides on a sheet; each decision is checked before it is written | ADR-0079 | In force since Batch 42; nine passes | The assistant showing rows in the session and writing what the custodian says; the custodian editing the ledger's cells; the pull request's diff as the gate | "The assistant is a model choosing what the custodian sees … this record does not remove it. It bounds it" |
 | gv.17 | R | What the first pass got wrong is in the record | The assistant chose 192 of 938 rows, decisions were "three words each", and three declines were taken back only because the custodian asked to see them | ADR-0079, Context | In force |  |  |
@@ -523,7 +551,7 @@ How the corpus is kept. A paper on the pattern might give this a section of its 
 | ha.5 | M | A fresh session is not a second reader | Reviews by fresh sessions of the same model say so and do not count toward the independent review | G12 §4; ADR-0070 §5.1 (Proposed) | In use |  | "Independence of context and not of lineage" |
 | ha.6 | R | Auditing claims against evidence | A document is read claim by claim, each checked by class, each finding re-checked before it is reported | `skills/auditing-claims-against-evidence` | In use |  | "An audit by an agent is not the independent human reading" |
 | ha.7 | R | Skills hold the working method | Each project skill states a principle, a workflow and the rationalizations to reject | `.claude/skills/`; `skills/` | In use |  | `.claude/` is measured by no manifest |
-| ha.8 | M | The pace of drafting outruns reading | "The corpus can now be extended faster than it can be kept true" | [`topak-critical-review-2026.11.11.md`](topak-critical-review-2026.11.11.md), CR-61; ToO §12 item 22 | Open |  | Twenty-two records were drafted in ten days with no second reader |
+| ha.8 | M | The pace of drafting outruns reading | "The corpus can now be extended faster than it can be kept true" | [`topak-critical-review-2026.11.11.md`](topak-critical-review-2026.11.11.md), CR-61; ToO §12 item 22 | Open |  | Thirty-one records were drafted between G11 and G13, two of them ratified, and no second reader has read any |
 | ha.9 | M | Whose hand is not shown | A program cannot tell whose hand filled a decision sheet, and session commits were signed as the custodian's because the key was loaded | ADR-0079, Context | In force |  | The custodian now commits each pass locally |
 | ha.10 | D | A house style as the pattern applied to itself | Five components and four tiers of enforcement, each gate to say its tier | [`topak-assisted-development-house-style-proposal-DRAFT.md`](topak-assisted-development-house-style-proposal-DRAFT.md) | Undated draft; nothing ratified |  |  |
 
@@ -535,15 +563,15 @@ These bind the paper itself. Each is quoted or closely paraphrased from its sour
 
 | id | Obligation | Source | Standing |
 |---|---|---|---|
-| cl.1 | A publication citing a confirmation-required guarantee says **author-ratified** until a first quorum confirms it. Twenty-nine records carried the marker at G12, among them both privileged-path records, the floor language, the lease, the exhaustiveness claim, confinement, labels and the operator | ADR-0029 §3; ToO §0, §13 (A8) | In force |
+| cl.1 | A publication citing a confirmation-required guarantee says **author-ratified** until a first quorum confirms it. Twenty-nine records carry the marker at G13, as at G12, among them both privileged-path records, the floor language, the lease, the exhaustiveness claim, confinement, labels and the operator | ADR-0029 §3; ToO §0, §13 (A8) | In force |
 | cl.2 | A publication citing a provisional record says **author-ratified, provisional**, and builds nothing on it that could not be rebuilt | ADR-0029 A4; ToO §13 (A17) | In force · AR |
 | cl.3 | A Proposed record is "not in force; nothing built on it is covered by a record" | [`ADOPTERS_GUIDE_README.md`](../ADOPTERS_GUIDE_README.md) §9.4 | Draft guide |
-| cl.4 | "Nobody ships the archetype. The TLA+ properties are checked against an unshipped configuration. The article must say so, with ISO 26262's safety element out of context (SEooC) as the precedent" | ToO §8.1 | Narrative |
+| cl.4 | "Nobody ships the archetype. The TLA+ properties are proved and checked of an unshipped configuration. The article must say so, with ISO 26262's safety element out of context (SEooC) as the precedent" | ToO §8.1 | Narrative |
 | cl.5 | The capability cost comes first: no shell, no package installation, no network, no git. "The article has to say so before a reader who has used a coding harness says it for us" | ToO §2.4 | Narrative |
 | cl.6 | *Proved* is never said of the running reference, and *proved in Lean* is never shortened | ADR-0046 §1; ADR-0053 §1 | In force · AR |
 | cl.7 | The reference "may be cited the way a TLA+ artifact is: by digest, with the claim scoped to what the cited tests check" | ADR-0033 §1 | In force |
 | cl.8 | An approval, a merge or a review comment on the forge is not a confirmation, "and the corpus will not cite one as such" | `.github/CONTRIBUTING.md` | In use |
-| cl.9 | Every number without a measurement says it is a placeholder | ToO §12 item 13; G12 §8 | In use |
+| cl.9 | Every number without a measurement says it is a placeholder | ToO §12 item 13; G13 §8 | In use |
 | cl.10 | A claim that "no comparable" does something is an assessment's, as of the date the comparables were read (2026.10.05 and 2026.10.09) | Feature list §13 | Derived |
 | cl.11 | The co-author's name is spelled Varshney; their failure result is in §4.6 and Appendix B of their paper | ToO §11.1 | Narrative |
 | cl.12 | The position papers do not call the pattern "control", "so as not to borrow that literature's word before the wider comparison is made" | `AI_ALIGNMENT_README.md` §7 | Draft position |
@@ -557,30 +585,32 @@ These bind the paper itself. Each is quoted or closely paraphrased from its sour
 The corpus publishes its weak points against itself, and a paper that left them out would claim more than its
 source. Three lists are kept:
 
-- **ToO §12, "Where the argument is thin"**: twenty-five places.
-- **G12 §8, "What G12 does not claim"**.
+- **ToO §12, "Where the argument is thin"**: twenty-seven places.
+- **G13 §8, "What G13 does not claim"**.
 - **Feature list §14, "Where the field is ahead, or the pattern exposed"**: twenty-three exposures.
 
 The ones that bear on any headline claim, in the corpus's own order of weight:
 
 | id | Limit | Source |
 |---|---|---|
-| lm.1 | **Nothing is independently reviewed.** Every record, module, proof and line of code is one person's working with an assistant, and no reader other than the author has read any of it | G12 §8; ToO §12 item 3 |
+| lm.1 | **Nothing is independently reviewed.** Every record, module, proof and line of code is one person's working with an assistant, and no reader other than the author has read any of it | G13 §8; ToO §12 item 3 |
 | lm.2 | **The sandbox gap.** No real principal is `Contained`; containment is real for no principal. "Still the single largest gap in the pattern" | ToO §12 item 1 |
 | lm.3 | **What runs is not what is proved.** No refinement to running code exists; the nearest comparable has one | ToO §12 item 16; feature list §14 row 1 |
 | lm.4 | **Anchor capture** is the first line of the residual-risk statement | ToO §12 item 4; [`topak-residual-risk-statement-2026.11.11.md`](topak-residual-risk-statement-2026.11.11.md) |
 | lm.5 | **Collusion is uncovered.** Detection fails open against a colluding Observer; lineage independence is the only structural cover and is Proposed | ToO §12 item 12 |
 | lm.6 | **Correlated review failure.** Unanimity multiplies reviewers without making them independent | ToO §12 item 2 |
 | lm.7 | **No floor is ratified**, and fitness has no test | ToO §12 item 8 |
-| lm.8 | **The values are placeholders.** `L` is unmeasured, `T_irrev` undeclared | ToO §12 item 13; G12 §8 |
+| lm.8 | **The values are placeholders.** `L` is unmeasured, `T_irrev` undeclared | ToO §12 item 13; G13 §8 |
 | lm.9 | **No stall is shown to end.** Liveness is checked, not proved | ToO §12 item 21 |
-| lm.10 | **The prover is known to be unsound**, and the pin has both cases | ToO §12 item 19 |
+| lm.10 | **The prover is known to be unsound**, and the pin has all three known cases, the third in no record in force | ToO §12 item 19; G13 §8 |
 | lm.11 | **The replicas are trusted** as crash-fault machines | ToO §12 item 9 |
 | lm.12 | **The operator design does not stand on evidence**, and break-glass rests on it | ToO §12 item 17 |
 | lm.13 | **The design is growing faster than anyone reads it** | ToO §12 item 22 |
-| lm.14 | **It is not deployable.** No deployment conforms and no deployment declaration has been written | G12 §8; `SECURITY.md` |
+| lm.14 | **It is not deployable.** No deployment conforms and no deployment declaration has been written | G13 §8; `SECURITY.md` |
 | lm.15 | **Latency, scale, expressiveness and incremental adoption.** Every grant, heartbeat and effect admit waits for a consensus round, and the guarantees need the agent to speak the alphabet | Feature list §14 rows 8, 9 |
 | lm.16 | **No evaluation or red-teaming exists, even as evidence** | Feature list §14 row 22 |
+| lm.17 | **Most of what reviews have found is undecided.** 767 of 1,047 findings have no decision, and the one person who may decide a row is the author of what it is about | ToO §12 item 26; G13 §7 |
+| lm.18 | **What a person in a seat is shown is bounded by nothing.** An agent can shape what the person who would correct it reads, and no record treats persuasion | ToO §12 item 27; G13 item 132 |
 
 ---
 
@@ -592,13 +622,13 @@ Pointers for a related-work section. The comparables were read on the dates give
 |---|---|---|---|
 | xa.1 | Moon & Varshney (arXiv:2605.09045v2), sorted Concordant, Extended, Exposed | ToO §11.1; [`topak-external-and-competitive-assessment-2026.10.05.md`](topak-external-and-competitive-assessment-2026.10.05.md) §7 | The nearest comparable. Their refinement to running code is absent here |
 | xa.2 | A 22-axis design matrix over ten comparables: agent sandboxes and policy gateways, durable-execution engines, capability and taint systems, governance toolkits | The 2026.10.05 assessment §2 to §6 | "Where TOPAK's design is alone" (§4) and "behind or exposed" (§5) |
-| xa.3 | NIST AI RMF Playbook, all 72 subcategories marked; the TACIP discussion draft | [`topak-playbook-delta-inventory-2026.10.03.md`](topak-playbook-delta-inventory-2026.10.03.md); [`topak-external-alignment-2026.10.09.md`](topak-external-alignment-2026.10.09.md) | Both mapping artifacts are "due for regeneration" |
+| xa.3 | NIST AI RMF Playbook, all 72 subcategories marked; the TACIP discussion draft | [`topak-playbook-delta-inventory-2026.10.03.md`](topak-playbook-delta-inventory-2026.10.03.md); [`topak-external-alignment-2026.10.09.md`](topak-external-alignment-2026.10.09.md) | Both predate G13 (ToO §11.2). The December 2026 draft that would revise the framework is read, with no row re-marked, in [`topak-nist-si-rmf-2.0-reading-2026.12.16.md`](topak-nist-si-rmf-2.0-reading-2026.12.16.md) |
 | xa.4 | ISO/IEC/IEEE 42010 and arc42, for the architecture description | [`narrative/architecture-description.md`](../narrative/architecture-description.md) §0.6 | Conformance "by construction and assessed by nobody" |
 | xa.5 | ISO 26262 safety element out of context, as the precedent for an unshipped archetype with assumptions of use | ToO §8.1, §10 | |
 | xa.6 | AI control and the off-switch literature | `AI_ALIGNMENT_README.md` §4, §7; [`topak-schelling-points-2026.11.13.md`](topak-schelling-points-2026.11.13.md) | Read in part, on one question; "the wider comparison is not made" |
 | xa.7 | Published TLA+ and TLAPS practice | `topak-tla-practice-assessment-2026.11.19.md`; ToO §11.3 | |
-| xa.8 | Alignment practice, norms and deontic policy languages | The three derived readings of 2026.12.13 | Not read for this inventory |
-| xa.9 | Forty-five historical episodes across thirteen domains | `derived/scenarios-2026.11.12/` | |
+| xa.8 | Alignment practice, norms and deontic policy languages | The three derived readings of 2026.12.13 | Not read for this inventory. ADR-0084 to ADR-0086 (no.1 to no.8) were drafted from the norm readings |
+| xa.9 | Forty-five historical episodes across thirteen domains | `derived/scenarios-2026.11.12/`, with one entry added in `derived/scenarios-2026.12.16/` | |
 | xa.10 | Knight and Leveson on the weakness of independence; the CALM result; SLSA | ToO §10 | The register concedes SLSA was "re-derived without citation" |
 
 ---
@@ -617,7 +647,7 @@ are in force, that the 2026.10.05 assessment found distinctive, and that a short
 6. Degeneracy from an unshipped archetype, a row-by-row trusted base and a computed theorem inventory: pr.13, va.1
    to va.9.
 7. The method: mutations and witnesses, proofs as second derivations, a second prover, checks on the checkers, and
-   a trust root kept in use with a disclosed defect: fm.1 to fm.23.
+   a trust root kept in use with disclosed defects: fm.1 to fm.23, and fm.35 to fm.37 (fm.36 is a Proposed record's).
 8. The corpus as its own first deployment: typed history, checkpoints that say what they do not claim, the findings
    ledger, and marked human and AI authorship: §21, §22.
 
@@ -626,8 +656,8 @@ are in force, that the 2026.10.05 assessment found distinctive, and that a short
 - **Which paper.** One paper on the pattern, or two or three: the architecture (1 to 6), the verification method
   (7), and the assisted-authorship practice (8). The rows separate cleanly along those lines.
 - **How much that is Proposed.** A paper confined to records in force leaves out workflows, lineage, the
-  correlator's folds, the specification graph, planted records and the second Observer. One that includes them
-  describes a great deal that is not in force.
+  correlator's folds, the specification graph, planted records, the second Observer and the norm records. One that
+  includes them describes a great deal that is not in force.
 - **Whether the overlay is in scope** (§14). It reverses the name of one principle and strains four others
   (feature list, Part I), and the safety position commits to saying plainly that it is in the repository.
 - **Whether the tools are mentioned** (§15). Both records are Proposed, and each calls its subject a tool beside
@@ -637,8 +667,8 @@ are in force, that the 2026.10.05 assessment found distinctive, and that a short
 - **What stands as evaluation.** There is no measured deployment. What exists is proof and model-checking results,
   the reference's tests and traces, the lineage rehearsal, two simulated use cases and the scenario readings.
 - **Whether the comparables are re-read** before any "no comparable does this" sentence is written (cl.10).
-- **Whether this file is dated and frozen**, kept as a draft, or moved out of `derived/`. It is undated so that it
-  can still change; once merged to `main`, the freeze rule for `derived/` applies to it as written.
+- **Where the paper's working notes live.** This file is dated, at the custodian's decision of 2026.12.16, so the freeze
+  rule for `derived/` applies to it. A later inventory is a new file.
 
 ---
 
@@ -649,33 +679,43 @@ are in force, that the 2026.10.05 assessment found distinctive, and that a short
 - No row was re-read against its source after it was written. The subagent lists were merged by the drafter and
   shortened, and a shortening can change a meaning.
 - Most records were read by status line, decision text and options table. ADR-0001, ADR-0002, ADR-0007, ADR-0010,
-  ADR-0012, ADR-0015, ADR-0016 to ADR-0020, ADR-0026, ADR-0027, ADR-0032, ADR-0036, ADR-0051, ADR-0068, ADR-0072
-  and ADR-0073 were not opened beyond that, or at all; their rows rest on the Theory of Operation, the index or
-  the feature list.
+  ADR-0012, ADR-0015, ADR-0016 to ADR-0020, ADR-0026, ADR-0027, ADR-0032, ADR-0036, ADR-0051, ADR-0068, ADR-0072 and
+  ADR-0073 were not opened beyond that, or at all; their rows rest on the Theory of Operation, the index or the
+  feature list.
 - ADR-0082 and ADR-0083 were read for §15: status and deployment position, the decision sections, options,
-  consequences and findings. Their context, ratification conditions, open obligations and history were not read,
-  and `editor/` was not opened.
-- The entries in *Rejected or not taken* for fm.1, fm.12, fm.17, fm.18, ev.10, rf.1, rf.4, gv.1, gv.2, gv.5,
-  gv.14, gv.16, li.4, li.6, va.11 and in.8 were taken from those records' options tables when the column was
-  split. Every other row's two cells are the earlier single cell divided by the drafter, and a few sentences
-  were reworded in the dividing.
-- Standing is as the index gives it at G12, with ADR-0078 and ADR-0079 updated for Batch 42. Evidence words
-  (*proved*, *checked*, *proved in Lean*, *built*) are the narrative's; no module, proof or test was opened or run.
+  consequences and findings. Their context, ratification conditions, open obligations and history were not read, and
+  `editor/` was not opened.
+- The entries in *Rejected or not taken* for fm.1, fm.12, fm.17, fm.18, ev.10, rf.1, rf.4, gv.1, gv.2, gv.5, gv.14,
+  gv.16, li.4, li.6, va.11 and in.8 were taken from those records' options tables when the column was split. Every
+  other row's two cells are the earlier single cell divided by the drafter, and a few sentences were reworded in the
+  dividing.
+- Standing was compared by program on 2026.12.16 with each cited record's status line at `734e75d`. Evidence words
+  (*proved*, *checked*, *proved in Lean*, *built*) are the narrative's and the checkpoint's; no module, proof or test
+  was opened or run.
+- Quotations of twelve characters or more inside table rows were searched for by program in the tree at `fcea5cd` and
+  at `734e75d`. There are 154, and each is in the tree at `734e75d`, one of them (cl.8) found by eye. The search does
+  not show that a quotation comes from the source its row cites, or that the sentence around it is fair to that
+  source.
+- At the refresh, ADR-0084 to ADR-0086 were read at their status notes, options and consequences; ADR-0084 at §1 to §5
+  and part of §6, ADR-0085 at §1 to §7 with a gap in §5, and ADR-0086 at §1 to §8. Their ratification conditions and
+  findings were not read. Rows that neither G13 nor the sections of revision 17 named in the head bear on stand as
+  they were assembled.
 - Not read: `narrative/glossary.md`; ToO §14; the Adopter's Guide beyond its declaration schema and checklist; the
-  residual-risk statement beyond its place in the architecture description; the three derived readings of
-  2026.12.13; the power-of-ten reading of 2026.12.11; the use-case simulations; `editor/`; the diagrams.
+  residual-risk statement beyond its place in the architecture description; the three derived readings of 2026.12.13;
+  the power-of-ten reading of 2026.12.11; the use-case simulations; `editor/`; the diagrams.
 - The comparison claims in §1, §9 and §25 are the assessments' and were not checked against any outside source.
-- `tools/check-refs.py` was run on this file for the paths it cites; nothing else was run for it.
+- `tools/check-refs.py` was run on the tree with this file in it, and reports no path of this file missing.
 
 **Numbers that differ by date.**
 
-| What | At G12 (2026.11.16) | At HEAD (`fcea5cd`, 2026.12.14) |
-|---|---|---|
-| Records | 76 files: 47 Accepted (genesis), 27 Proposed, 1 superseded, 1 tombstone | 82 files: 49 Accepted (genesis), 31 Proposed, 1 superseded, 1 tombstone |
-| Batches | 39 | 42 (Batches 40 to 42 are in no checkpoint) |
-| Proof modules | 34, with 13,622 obligations; 31 certified | 37 `*_proof.tla` files; no text read states a certified count for them |
-| Lean re-encodings | "fifteen" proof modules (ToO §12); "sixteen" modules (root README) | not recounted |
-| Reference tests | 155 (ToO §15) | 185 (`mechanism/README.md`, 2026.12.09) |
-| Findings ledger | not yet in force | 1,011 rows: 87 applied, 25 declined, 168 carried, 731 not dispositioned |
-| Trusted-base rows in force | 37 | 37 |
-| Places the argument is thin | 25 (ToO §12, revision 16); the feature list of 2026.11.11 says 21, of G11 | unchanged |
+| What | At G12 (2026.11.16) | At `fcea5cd` (2026.12.14) | At G13 (2026.12.16) |
+|---|---|---|---|
+| Records | 76 files: 47 Accepted (genesis), 27 Proposed, 1 superseded, 1 tombstone | 82 files: 49, 31, 1, 1 | 85 files: 49, 34, 1, 1 |
+| Batches | 39 | 42 | 43 |
+| Pending amendments | 16 | not counted | 28 |
+| Proof modules | 34, with 13,622 obligations; 31 certified | 37 files; no certified count read | 39, with 18,015 obligations; 36 certified |
+| Lean re-encodings | "Fifteen" proof modules (ToO §12); "sixteen" modules (root README) | not recounted | unchanged; the two texts still differ |
+| Reference tests | 155 (ToO §15) | 185 (`mechanism/README.md`) | 189 (G13 §1); `mechanism/README.md` still says 185 |
+| Findings ledger | not yet in force | 1,011 rows: 87 applied, 25 declined, 168 carried, 731 not dispositioned | 1,047 rows: 87, 25, 168, 767 |
+| Trusted-base rows in force | 37 | 37 | 37 |
+| Places the argument is thin | 25 (ToO §12, revision 16) | 25 | 27 (revision 17) |
