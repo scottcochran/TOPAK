@@ -64,7 +64,11 @@ files at the pin (`_check`).
 Amended 2026.12.15 again, with the family's pin, for the prover's third unsound case (pull request #176): ADR-0046 A4,
 drafted that day, and ADR-0045 A7, which depends on it. Neither depends on a Proposed record, so the count of pending
 amendments is unchanged; the two tiles mark them pending (`ALONE_1208`), and the counts card says so. ADR-0086 is at
-R5, which changes no rule of it. The footer carries lib.AMENDED_1215B."""
+R5, which changes no rule of it. The footer carries lib.AMENDED_1215B.
+
+Amended 2026.12.16, with the family's pin, for ADR-0033 A23, the reference measured at `72fbdda`, drafted that day and
+pending. It stands alone, so the count of pending amendments is unchanged; ADR-0033's tile marks it pending
+(`ALONE_1208`), and the counts card says so. The footer carries lib.AMENDED_1216B."""
 import math
 import re
 
@@ -139,7 +143,7 @@ R = {
          "0010, 0015, 0022, 0024, 0026, 0029, 0032", "A1–A20; A7–A15 in B29, B31–B35; A19, A20 (B40, 2026.11.17): the "
          "reference measured at G12 and after `Paxos.tla`; §7 finding 9 closed; [[amber|A16, A17, A18 pending]] (0054, "
          "0055, 0057); A21, A22 (B41, 2026.12.14): the reference measured with the read path and the scripted cell "
-         "Observer, and with the Reader's facts"),
+         "Observer, and with the Reader's facts; [[amber|A23 pending]]: measured again, at `72fbdda`"),
     34: ("Confinement is attested at lease grant; the archetype rung is a confidential VM", "accepted", "C2, C4",
          "0016, 0017, 0022, 0023, 0024, 0031, 0032, 0033, 0035", "Discharges 0022 §6 for Build; A2, the Run profile "
          "(B30); A3 (B29)"),
@@ -442,9 +446,13 @@ INPLACE_1202 = {
 # and its History row): record, amendment, how the Pending line names it
 # none from Batch 41, which ratified the three of 2026.12.08 and 12.09 (ADR-0033 A21 and A22, ADR-0037 A7), to 2026.12.15
 ALONE_1208 = [(46, "A4", "**A4**, drafted 2026.12.15: a third known unsound case in the prover's translation"),
-              (45, "A7", "**A7**, drafted 2026.12.15, dependent on ADR-0046 A4 (pending)")]
+              (45, "A7", "**A7**, drafted 2026.12.15, dependent on ADR-0046 A4 (pending)"),
+              (33, "A23", "**A23**, drafted 2026.12.16 (the Run tool host bounded, and the reference in containers; "
+                          "`72fbdda`), standing alone, not applied")]
 # Batch 41 (2026.12.14): record, the amendments it ratified there, the kind of its B41 row
 BATCH_41 = {33: (("A21", "A22"), "Ratification"), 37: (("A7",), "Ratification (dependent entry)")}
+# the one place a record of Batch 41 names Batch 42, as the cause of another record's pin move: ADR-0033 A23, its row Pins
+BATCH_42_NAMED = {33: "`042f700`: Batch 42, for ADR-0029 A5."}
 # Batch 42 (2026.12.14): the two records it ratified, whole, each with the revision it was ratified at and how its B42
 # row names the batch's contents; ADR-0079's dependent entry, ADR-0078 R10, whose History row is of kind "Revision
 # before ratification (dependent on ADR-0079)"; and ADR-0078's, ADR-0029 A5, ratified and applied inline
@@ -747,7 +755,9 @@ def _check():
             _need(f"(B{bn}" in R[n][4] and not any(f"{x} pending" in R[n][4] for x in tags),
                   f"ADR-{n:04d}'s tile does not give {tags} their batch")
             if bn == "41":
-                _need("Batch 42" not in t and "⟨B42⟩" not in t, f"{rel} names a Batch 42")
+                named = BATCH_42_NAMED.get(n)
+                _need(t.count("Batch 42") == (1 if named else 0) and (not named or named in t) and "⟨B42⟩" not in t,
+                      f"{rel} names a Batch 42 other than as recorded")
             continue
         _need(a == b, f"{rel}: its Status line changed since lib.PIN_G12, and the counts card says none did")
         _need("Batch 41" not in pin.text(rel) and "⟨B41⟩" not in pin.text(rel),
@@ -887,8 +897,8 @@ def build():
                "title, Status, Status note, Pending, Deployment position, Depends on, Companions, Relates to and Carries "
                "a debt against lines and the History rows of ADR-0084 to ADR-0086, and ADR-0086 §10; the Status and "
                f"Pending lines and the History rows of every record at {lib.PIN_LINKS[:7]}, ADR-0046 A4 and ADR-0045 A7 "
-               "among them")
-    c.note = lib.AMENDED_1215B
+               "among them. Amended 2026.12.16 from: ADR-0033's Pending line and its History row A23")
+    c.note = lib.AMENDED_1216B
     X0 = c.x0
     tw, ig, rp = 330, 20, 22       # tile width, inner gap, region padding
     rgap, band_gap = 60, 110
@@ -1278,9 +1288,10 @@ def on_1215_block(c, lx, ly, gw):
         "**One index row names a criterion**: ADR-0086's, C1, \"on the drafter's reading\", for the dispensation of its "
         "§5. Whether C4 attaches to each of the three, and C3 to ADR-0086, is left to ratification.",
         f"**{n['pending']} amendments pending**, the same {o['pending']}: no Pending line names any of the three, and "
-        "no History row is a revision dependent on one (every record at the pin). **Two more entries are pending and not "
+        "no History row is a revision dependent on one (every record at the pin). **Three more entries are pending and not "
         "in that count**, which is of those that depend on a Proposed record: [[amber|ADR-0046 A4]], a third unsound "
-        "case in the prover and a scan for it, and [[amber|ADR-0045 A7]], which depends on it (2026.12.15).",
+        "case in the prover and a scan for it, and [[amber|ADR-0045 A7]], which depends on it (2026.12.15); and "
+        "[[amber|ADR-0033 A23]], the reference measured again, at `72fbdda`, which stands alone (2026.12.16).",
         "**What is checked and proved is the modules, not code.** `NormFold.tla` and `NormFoldNorms.tla` state ADR-0086's fold "
         f"and the norms it rests on; TLC checks both and TLAPS proves both, {PROOFS_1215['NormFold']} and "
         f"{PROOFS_1215['NormFoldNorms']} obligations, again since one step of the fold was corrected (R4). ADR-0084 has no module, two of ADR-0085's five properties "

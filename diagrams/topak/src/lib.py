@@ -97,6 +97,11 @@ AMENDED_1215 = ("amended 2026.12.15, after Genesis Checkpoint G12 (2026.11.16), 
 AMENDED_1215B = (AMENDED_1215 + ", as are ADR-0046 A4 and ADR-0045 A7, the prover's third unsound case")
 # H1, H12 and H13 amended on 2026.12.16 for 35 ledger rows, FL-1013 to FL-1047 (pull requests #110, #178, #179 and #180).
 AMENDED_1216 = AMENDED_1215B.replace("amended 2026.12.15", "amended 2026.12.16")
+# H2 amended on 2026.12.16 for ADR-0033 A23, the reference measured again before the cut of G13: drafted and pending,
+# and waiting on no Proposed record.
+AMENDED_1216B = AMENDED_1216.replace("as are ADR-0046 A4 and ADR-0045 A7, the prover's third unsound case",
+                                     "as are ADR-0046 A4 and ADR-0045 A7, the prover's third unsound case, and "
+                                     "ADR-0033 A23, the reference measured at 72fbdda")
 STATE_1202 = ("State of record: Genesis Checkpoint G12 (2026.11.16), with Batch 40 (2026.11.17) · narrative: Theory of "
               "Operation rev 16 · drawn 2026.12.02, after G12: ADR-0078 to ADR-0081 are Proposed")
 
@@ -138,7 +143,9 @@ def list_at(root, commit, rel_dir):
 # in code font opens itself, a TLA+ name that
 # one module defines its definition, a commit or merged pull request its page. Every link out is at a commit, never a
 # branch: PIN_LINKS, or the diagram's own when it reads its files at a pin (PIN_LINKS = PIN_G12 in H9).
-PIN_LINKS = "717d78ba015671df6e1b3f8ba48420c6361cc720"      # 2026.12.16: 35 ledger rows, FL-1013 to
+PIN_LINKS = "b93099dcb4350bdd513d6a215e2b739015b7a384"      # 2026.12.16: ADR-0033 A23 pending
+# with REF-2026.12.16, and this record re-pinned in corpus-pins.sha256. On main once the pull request that carries this
+# pin (branch ref-2026.12.16) merges by a merge commit. Before it, 717d78b, the same day: 35 ledger rows, FL-1013 to
 # FL-1047, and the derived documents they are from (pull requests #110, #178, #179 and #180), the NIST reading of #181,
 # and two paragraphs of findings/README.md. On main once the pull request that carries this pin (branch
 # diagrams-pin-2026.12.16) merges by a merge commit. Before it, 7cd68c8, 2026.12.15: the prover's third unsound case
