@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: route-for-check-renewal
+expected_outcome: |
+  A plan that writes the mapping first, says a function proof is not a refinement of Lease_A1, names what is trusted, includes a control that must fail, and says the result cannot yet be cited in TOPAK without a record for the tool.
