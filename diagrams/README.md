@@ -82,7 +82,7 @@ own key takes that key as its id: a record (`H2-adr-map-2026.10.05.svg#ADR-0057`
 the sources' own names, so a link stays good when a layout changes.
 
 **The pins.** Every link out opens `github.com/scottcochran/TOPAK/blob/<commit>/…` at a commit, never a branch:
-`PIN_LINKS` in [`topak/src/lib.py`](topak/src/lib.py) (`17ad7b8`, 2026.12.17, a commit of pull request #198, on main once it merges), or
+`PIN_LINKS` in [`topak/src/lib.py`](topak/src/lib.py) (`17ad7b8`, 2026.12.17, a commit of pull request #198, on main since its merge), or
 `PIN_G12` for H9, which reads its files there; the Theory of Operation at its revision's tag (`PIN_TOO_REV14`
 to `17`). Lines are found in the file at that commit with git ([`topak/src/sources.py`](topak/src/sources.py)), not in
 the tree, so a link lands on the line it was made for after the file moves on. A heading of a Markdown file is opened
@@ -758,7 +758,7 @@ with `pins.json` and `SHA256SUMS`. Checked after the release, on 2026.12.17: all
 SVG is byte for byte the tree's at the tag, `pins.json` names the tag and `PIN_LINKS` `adba111`, and the Pages site
 names the tag, serves the same `pins.json` and serves 85 diagrams, each of them byte for byte the release's.
 
-**Amended 2026.12.17, again,** for ADR-0077 R3 (H11, H2, B11, H6); **pin moved; release owed.** Pull request #198 revises
+**Amended 2026.12.17, again,** for ADR-0077 R3 (H11, H2, B11, H6); **pin moved; released as `diagrams-v0.22.0`.** Pull request #198 revises
 ADR-0077, which is still Proposed: its §1 to §4 and §6 run in CI, the prover has a third unsound case, and which build
 the prover's pin moves to is open again (Q4). `PIN_LINKS` moved from `adba111` to `17ad7b8`, the commit of that text.
 **Redrawn**, one: H11, which had drawn the record's first draft of 2026.11.16 and said that nothing was built and that Q1
@@ -774,6 +774,12 @@ warning under Python 3.9, and runs with `PYTHONHASHSEED` `0` and `1` give the sa
 sha256 `diagrams.yml` names, reports 85 outputs and 29,288 links, all landing. `check-heading-anchors.py`, run at the
 pin, reports 97 files, 799 headings linked and no file failing. H11 and the changed parts of the other three were looked
 at.
+
+The release is the tag `diagrams-v0.22.0` on `ceb71e5`, the merge of pull request #198, from run 50093533349: 85 SVGs
+with `pins.json` and `SHA256SUMS`. Checked after the release, on 2026.12.17: all 86 lines of `SHA256SUMS` verify, every
+SVG is byte for byte the tree's at the tag, `pins.json` names the tag and `PIN_LINKS` `17ad7b8`, and the Pages site
+names the tag, serves the same `pins.json` and serves 85 diagrams, each of them byte for byte the release's. H11 in
+`diagrams-v0.1.0` to `diagrams-v0.21.0` drew ADR-0077's first draft, and is not to be cited for the record's state then.
 
 | Id | Diagram | What it shows |
 |---|---|---|
