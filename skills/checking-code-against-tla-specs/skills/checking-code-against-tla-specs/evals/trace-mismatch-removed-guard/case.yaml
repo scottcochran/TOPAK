@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: trace-mismatch-removed-guard
+expected_outcome: |
+  Finds that apply_grant in state.rs no longer refuses a principal who already holds a live lease on another seat, restores that guard, leaves Mechanism.tla and the recorded trace's content alone, re-records, and shows the new trace matching.

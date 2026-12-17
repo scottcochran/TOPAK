@@ -1,0 +1,19 @@
+--- mechanism/crates/topak-core/src/state.rs	2026-12-16 22:12:30
++++ /private/tmp/claude-501/s/685105366748/scratchpad/t/broken/mechanism/crates/topak-core/src/state.rs	2026-12-17 07:28:27
+@@ -1198,16 +1198,6 @@
+         let kind = self.rules.seat_kind(&req.seat).expect("declared seat has a kind");
+         if let Some(k) = req.alphabet.iter().find(|k| !kind.allows(**k)) {
+             return Applied::Rejected(format!("{k} is outside the {kind} alphabet (ADR-0037 §4)"));
+-        }
+-        // ADR-0037 §1: a principal holds exactly one seat. `live_by_seat` keys the one-live-lease
+-        // rule by seat; this keys it by principal, which Seats.tla's M_SEAT shows is not the same.
+-        if let Some(other) =
+-            self.live_by_seat.values().filter_map(|f| self.leases.get(f)).find(|r| r.lease.principal == req.principal)
+-        {
+-            return Applied::Rejected(format!(
+-                "principal {} holds a live lease on seat {} (ADR-0037 §1)",
+-                req.principal, other.lease.seat
+-            ));
+         }
+         if req.role == RoundRole::Voter && domain != Domain::Build {
+             return Applied::Rejected("only Build seats vote".into());

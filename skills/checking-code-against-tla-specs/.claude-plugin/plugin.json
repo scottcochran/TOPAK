@@ -1,0 +1,9 @@
+{
+  "name": "checking-code-against-tla-specs",
+  "version": "0.1.0",
+  "description": "Connects running code to the TLA+ module it is meant to follow: trace validation, replay of generated behaviours, and proofs about translated code, each with a written state mapping, controls that must fail, and a claim no wider than its evidence",
+  "author": {
+    "name": "Scott Cochran",
+    "url": "https://github.com/scottcochran/TOPAK"
+  }
+}
