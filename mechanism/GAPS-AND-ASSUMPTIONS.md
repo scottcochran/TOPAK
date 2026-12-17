@@ -1,6 +1,6 @@
 # Admit-path reference mechanism: gaps and assumptions
 
-**2026.09.24** · initial design · register brought current 2026.10.05, for workflows 2026.10.08, and for the scripted cell Observer 2026.12.08 · **not a corpus record** · state of record is G13 (2026.12.16) · narrative is ToO rev 16, revised against G12
+**2026.09.24** · initial design · register brought current 2026.10.05, for workflows 2026.10.08, and for the scripted cell Observer 2026.12.08 · **not a corpus record** · state of record is G13 (2026.12.16) · narrative is ToO rev 17, revised against G13
 
 This file lists what the Rust baseline in `mechanism/` had to decide that the corpus does not
 decide. Each item is also marked in the code as `PROVISIONAL (<tag>)`, so
