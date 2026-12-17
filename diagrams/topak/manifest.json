@@ -470,7 +470,7 @@
   ],
   "links": 114,
   "links_out": 138,
-  "links_ext": 710
+  "links_ext": 709
  },
  "C1": {
   "file": "C1-principal-seat-cell-2026.10.05.svg",
@@ -1810,7 +1810,7 @@
   ],
   "links": 12,
   "links_out": 46,
-  "links_ext": 400
+  "links_ext": 398
  },
  "H2": {
   "file": "H2-adr-map-2026.10.05.svg",
@@ -1906,7 +1906,7 @@
   ],
   "links": 245,
   "links_out": 54,
-  "links_ext": 243
+  "links_ext": 244
  },
  "H3": {
   "file": "H3-verification-map-2026.10.05.svg",
@@ -2083,8 +2083,8 @@
    "Workflow_proof"
   ],
   "links": 25,
-  "links_out": 43,
-  "links_ext": 314
+  "links_out": 38,
+  "links_ext": 312
  },
  "H7": {
   "file": "H7-lean-route-2026.10.05.svg",
@@ -2297,14 +2297,14 @@
  },
  "H11": {
   "file": "H11-tla-kit-image-2026.10.05.svg",
-  "title": "TLA+ checks run in the tla-kit image: the image is a pin by its published digest, CI reruns every proof module in it and refuses a count that differs, and the prover pin moves to the image's build only by its own pull request",
+  "title": "TLA+ checks run in the tla-kit image: the image is a pin by its published digest, CI reruns every proof module in it and refuses a count that differs, and the prover pin moves only by its own pull request, to a build that is open again",
   "records": [
    "ADR-0077"
   ],
   "anchors": [],
   "links": 0,
-  "links_out": 43,
-  "links_ext": 276
+  "links_out": 30,
+  "links_ext": 217
  },
  "H12": {
   "file": "H12-findings-ledger-2026.10.05.svg",

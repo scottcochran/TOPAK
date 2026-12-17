@@ -4,12 +4,16 @@ two trusted-base rows from ADR-0045, so neither can drift from the record.
 
 Amended 2026.12.15, with the family's pin, for the prover's third unsound case, which spec/proof-certification.md §8 now
 describes and ADR-0046 A4 (pending) would record: the subtitle, the rule of §10 and the open item of §12 say so. The
-counts stay as drawn, at G12. The footer carries lib.AMENDED_1215B."""
+counts stay as drawn, at G12. The footer carries lib.AMENDED_1215B.
+
+Amended 2026.12.17, with the family's pin, for ADR-0077 R3 (pull request #198): the build the prover's pin moves to is
+open again, and the open item on the prover says so, and no longer calls the binary's full digest owed: the pin file has
+had it since 2026.11.18. The footer carries lib.AMENDED_1217."""
 import hashlib
 import pathlib
 import re
 
-from lib import AMENDED_1215B, Canvas, strip_external
+from lib import AMENDED_1217, Canvas, strip_external
 
 ID, SLUG = "H6", "proof-certification"
 RECORDS = ('ADR-0046',)   # the records this diagram draws in full: a name of one opens it
@@ -189,7 +193,7 @@ def build():
                "(Proposed); G10 §1 (Batch 28), §3 (results 9; \"What these checks are\"), §5, §7 item 73; G11 §2.9, §3, "
                "§7 items 74, 104, §8; G12 §1.1, §2.6, §2.9, §3, §7 items 73, 74, 101, 104, 107, 112, 117, §8, §9; "
                "ToO rev 16 §5.5, §7.9, §11.3")
-    c.note = AMENDED_1215B
+    c.note = AMENDED_1217
     X0, X1 = c.x0, c.x1
     W = X1 - X0
     y = c.y
@@ -650,10 +654,11 @@ def build():
         "**The three modules that do not certify** (section 4). Still uncertified here; also proved in Lean of a "
         "re-encoding (ADR-0053, B36).",
         "**The evidence is not kept.** A digest and a deterministic rerun stand in for it.",
-        "**The prover itself**: pinned by `tools/TLAPS-PIN` (2026.10.03, G10 item 73 discharged), the full binary digest "
-        "still owed; the `1.6.0-pre` tag is rebuilt upstream, so a fresh install does not yield the pinned prover. "
-        "At G12 the pin still names `7824dab`; ADR-0077 (Proposed) would move it to `ff40755`, after every proof "
-        "module is certified again (G12 items 73, 117).",
+        "**The prover itself**: pinned by `tools/TLAPS-PIN` (2026.10.03, G10 item 73 discharged), with its full binary "
+        "digest since 2026.11.18 (ADR-0077 §4, Proposed); the `1.6.0-pre` tag is rebuilt upstream, so a fresh install does not yield the pinned prover. "
+        "At G12 the pin still names `7824dab`, and it does today; ADR-0077 (Proposed) would move it, after every proof "
+        "module is certified again (G12 items 73, 117). To which build, `ff40755` or a later one, is open since its R3 "
+        "(2026.12.15): upstream has fixed more soundness defects since `ff40755`.",
         "**This document is the drafter's**, as the wrapper, the driver and the results are.",
     ]
     hp = max(c.card(0, 0, w2, "What the first twenty modules taught (§10)", p10, accent="teal", size=14, draw=False),

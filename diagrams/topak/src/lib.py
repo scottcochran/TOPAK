@@ -106,8 +106,12 @@ AMENDED_1216B = AMENDED_1216.replace("as are ADR-0046 A4 and ADR-0045 A7, the pr
 AMENDED_1216C = AMENDED_1216.replace("Batches 41 and 42 (2026.12.14)", "Batches 41 and 42 (2026.12.14) and 43 (2026.12.16)")
 # Genesis Checkpoint G13 (2026.12.16): the diagrams read against it and amended the same day.
 AMENDED_G13 = "amended 2026.12.16 against Genesis Checkpoint G13 (2026.12.16) and Theory of Operation rev 17"
-# H1 amended on 2026.12.17 for the fifth packaged skill (pull request #195), after G13.
+# H1 amended on 2026.12.17 for the fifth packaged skill (pull request #195), after G13; and H2, B11 and H6 the same day for
+# ADR-0077 R3 (pull request #198).
 AMENDED_1217 = "amended 2026.12.17, after Genesis Checkpoint G13 (2026.12.16) and Theory of Operation rev 17"
+# H11, drawn on 2026.11.17 from ADR-0077's first draft and redrawn from its R3, which is later than G13.
+STATE_H11 = ("State of record: Genesis Checkpoint G13 (2026.12.16) · narrative: Theory of Operation rev 17 · drawn "
+             "2026.11.17, redrawn 2026.12.17 from ADR-0077 R3, which is on main after G13")
 # H12, H13 and H14, drawn on 2026.12.02 and read against G13: their records are Accepted, where STATE_1202 says Proposed.
 STATE_G13_LEDGER = ("State of record: Genesis Checkpoint G13 (2026.12.16) · narrative: Theory of Operation rev 17 · drawn "
                     "2026.12.02, after G12; ADR-0078 and ADR-0079 are Accepted since Batch 42 (2026.12.14)")
@@ -150,7 +154,9 @@ def list_at(root, commit, rel_dir):
 # in code font opens itself, a TLA+ name that
 # one module defines its definition, a commit or merged pull request its page. Every link out is at a commit, never a
 # branch: PIN_LINKS, or the diagram's own when it reads its files at a pin (PIN_LINKS = PIN_G12 in H9).
-PIN_LINKS = "adba111dbba6dff189c90b01416207e2ace25c8c"      # 2026.12.17: the root README.md's `skills/`
+PIN_LINKS = "17ad7b85a275dd8d62522cd12124f1efbba478d9"      # 2026.12.17: ADR-0077 R3, which H2, H11, B11 and H6
+# draw. On main once the pull request that carries this pin (branch adr-0077-r3, #198) merges by a merge commit. Before
+# it, adba111, the same day: the root README.md's `skills/`
 # row names the fifth packaged skill, merged as pull request #195. On main once the pull request that carries this pin
 # (branch skill-readme-h1-2026.12.17) merges by a merge commit. Before it, 18dbbcb, 2026.12.16: Genesis Checkpoint G13
 # (pull request #186), Theory of Operation revision 17 (#188), and the glossary, the architecture description's revision 5

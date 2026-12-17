@@ -82,7 +82,11 @@ beside the band of ADR-0080 and ADR-0081, with ADR-0046 A4 and ADR-0045 A7, defe
 ratified, is in the table of batches alone. The tiles of ADR-0035, 0051, 0054, 0055, 0069 and 0077, left as drawn at
 G12, are brought to their last revisions (`REVISED_SAID`), ADR-0057's to the graph rebuilt on 2026.11.17, and the five
 Proposed tiles that had no marker (0035, 0036, 0051, 0054, 0055) take the criteria their index rows now give; every
-Proposed tile's marker is compared with its row. No edge moved."""
+Proposed tile's marker is compared with its row. No edge moved.
+
+Amended 2026.12.17, with the family's pin, for ADR-0077 R3 (pull request #198), later than G13: which build the prover
+pin moves to is open again (Q4), and §1 to §4 and §6 run in CI. Its tile and `LAST_R` say so; `REVISED_SAID` stays
+G13's own words, which name R1 and R2. No status and no count changed. The footer carries lib.AMENDED_1217."""
 import math
 import re
 
@@ -303,8 +307,9 @@ R = {
          "Drafted 11.16; R1: renumbered from 0075; nothing built; no product named has been run"),
     77: ("TLA+ checks run in the tla-kit image, pinned by its published digest; the prover pin moves only by its own "
          "pull request", "proposed", "C2, C4", "0045, 0046, 0069",
-         "Drafted 11.16; R1: the prover's move is decided, to `ff40755`; R2: image `v0.4.0`, §1 to §4 and §6 built, run "
-         "in CI (G13 item 117); §5's reruns and the move owed; the pin is still `7824dab`"),
+         "Drafted 11.16; R1: the prover's move is decided; R2: image `v0.4.0`, §1 to §4 and §6 built, run in CI (G13 item "
+         "117); R3 (12.15, on main after G13): which build it moves to is open again, Q4; §5 not begun; the pin is still "
+         "`7824dab`"),
     # ---- drafted since G12 (G13 §1.1): ADR-0078 and ADR-0079 Accepted in Batch 42, the others Proposed.
     #      Titles are shortened from the index's, which INDEX_1202 holds whole; the note is from each History.
     78: ("Findings are kept in one living ledger: a row under its own identifier, graded at a named commit; only the "
@@ -495,10 +500,11 @@ OWED_1202 = {
     81: "owed: an ADR-0033 addendum, \"when the reference follows any of it\"",
 }
 # the last R row of each record's History: the four, and the six older Proposed records revised since 2026.11.17
-LAST_R = {35: "R10", 51: "R5", 54: "R8", 55: "R4", 69: "R8", 77: "R2", 78: "R11", 79: "R5", 80: "R6", 81: "R4",
+LAST_R = {35: "R10", 51: "R5", 54: "R8", 55: "R4", 69: "R8", 77: "R3", 78: "R11", 79: "R5", 80: "R6", 81: "R4",
           82: "R4", 83: "R2", 85: "R4", 86: "R5"}      # ADR-0084 has no R row: it is as first drafted
 REVISED_SINCE_G12 = (35, 51, 54, 55, 69, 77)    # Proposed records drawn at G12 whose files differ at this pin
-# G13 §1.1 on the Proposed records revised since G12, which those six tiles and LAST_R follow
+# G13 §1.1 on the Proposed records revised since G12, which those six tiles and LAST_R follow, but for ADR-0077's R3,
+# which is later than G13
 REVISED_SAID = ("ADR-0035 R9 and R10, ADR-0051 R4 and R5, ADR-0054 R8 and ADR-0055 R4 (notes that follow ADR-0080 and "
                 "ADR-0081); ADR-0069 R4 to R8; ADR-0077 R1 and R2 (the custodian's answers to its three questions, and "
                 "the checks built); and the new records' own: ADR-0080 R6, ADR-0081 R4, ADR-0082 R4, ADR-0083 R2, "
@@ -978,7 +984,7 @@ def build():
                "ADR-0079 B42; ADR-0081 §9; ADR-0085 §9; ADR-0086 §10; ADR-0018 Status note on 0037 §3; ADR-0023 Status note; "
                "ADR-0038 Supersedes; ADR-0040 Status note; and, for what has changed since G12, the Status and Pending "
                f"lines of every record at {lib.PIN_G12[:7]} and at {lib.PIN_LINKS[:7]}")
-    c.note = lib.AMENDED_G13
+    c.note = lib.AMENDED_1217
     X0 = c.x0
     tw, ig, rp = 330, 20, 22       # tile width, inner gap, region padding
     rgap, band_gap = 60, 110
