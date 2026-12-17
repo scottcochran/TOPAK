@@ -17,8 +17,7 @@ Three workflows, adapted from gov-tla's, which adapted them from riemann-diagram
   that a diagram reads fails this check until the diagram is amended. A diagram whose files have moved on since it
   was drawn reads them with git at a pin in [`topak/src/lib.py`](topak/src/lib.py) instead: H9 reads its files
   at `PIN_G12`, the merge of PR #86 (2026.11.17), and moving a pin is an amendment of that diagram. B11 read its
-  files there until 2026.12.02, when it was amended to the family's pin; it still reads at `PIN_G12` to check what it
-  says of how it was first drawn.
+  files there until 2026.12.02, when it was amended to the family's pin.
 - **`release.yml`** runs when the custodian pushes an annotated `diagrams-vMAJOR.MINOR.PATCH` tag on `main`. The
   prefix keeps it apart from the corpus's own tags (`G<n>`, `REF-`, `ToO-rev`, `glossary-`). It runs
   `diagrams.yml` on the tag, then creates a GitHub release. The release holds the SVGs and `pins.json`, which
@@ -83,9 +82,9 @@ own key takes that key as its id: a record (`H2-adr-map-2026.10.05.svg#ADR-0057`
 the sources' own names, so a link stays good when a layout changes.
 
 **The pins.** Every link out opens `github.com/scottcochran/TOPAK/blob/<commit>/…` at a commit, never a branch:
-`PIN_LINKS` in [`topak/src/lib.py`](topak/src/lib.py) (`b9f971f`, 2026.12.16, a commit of the pull request from branch `batch-43`, on main once it merges by a merge commit), or
+`PIN_LINKS` in [`topak/src/lib.py`](topak/src/lib.py) (`18dbbcb`, 2026.12.16, a commit of pull request #189, on main since its merge), or
 `PIN_G12` for H9, which reads its files there; the Theory of Operation at its revision's tag (`PIN_TOO_REV14`
-to `16`). Lines are found in the file at that commit with git ([`topak/src/sources.py`](topak/src/sources.py)), not in
+to `17`). Lines are found in the file at that commit with git ([`topak/src/sources.py`](topak/src/sources.py)), not in
 the tree, so a link lands on the line it was made for after the file moves on. A heading of a Markdown file is opened
 in the rendered file, at the anchor GitHub gives it (`…G12-2026.11.16.md#22-the-policy-floor`), so a section is read
 as the record shows it. The rendered file anchors headings only, so a History row, a table row, an item or a finding
@@ -717,13 +716,32 @@ with `pins.json` and `SHA256SUMS`. Checked after the release, on 2026.12.16: all
 SVG is byte for byte the tree's at the tag, `pins.json` names the tag and `PIN_LINKS` `b9f971f`, and the Pages site
 names the tag, serves the same `pins.json` and serves 85 diagrams, each of them byte for byte the release's.
 
+**Amended 2026.12.16, a fourth time, against Genesis Checkpoint G13; pin moved.** `PIN_LINKS` moved from `b9f971f` to
+`18dbbcb`, where G13 is cut, the Theory of Operation is at revision 17 (a new pin, `PIN_TOO_REV17`), and the glossary,
+the architecture description and the reviewer's guide are against G13. **Amended**, nine: A4, with the two layers
+revision 17 adds to its §7.8, and every row now compared with that table; B7, with Batches 40 to 43 and the findings
+ledger's line in the debt ledger; B11, with what G13 says of CI, and without its comparison with the drawing of
+2026.11.17; H1, with G13 and revision 17 in the chains, and `findings/` and `editor/` as measured; H2, with G13's counts
+in place of four dated counts cards, and what each of the twenty-eight pending amendments waits on; H12, with the stale
+count against both cuts; H13, reframed from the seed to G13, with ADR-0078 §7's five clauses read against what G13
+carries; H14, with what its records' ratification overtook; and I21, for one sentence of §5.5 that revision 17 rewords.
+They carry the note `AMENDED_G13`, and H12 to H14 a new state, `STATE_G13_LEDGER`, since the old one called their
+records Proposed. `PIN_1202` and `PIN_B42`, which only H2 read, are removed. **Not changed:** every other diagram's
+drawing and text. 74 changed in their links or the pin's hash alone, I6 in B7's title where it names it, and H9, which
+reads at `PIN_G12`, did not change. **Behind G13, and left so:** the diagrams whose footer names an earlier state, H3,
+H4, H6, G1 and G3 among them; each says what it was drawn against. The family is still 85 diagrams. Checked: they build
+with no error or warning under Python 3.9, and runs with `PYTHONHASHSEED` `0` and `1` give the same bytes.
+`check-links.py`, the copy whose sha256 `diagrams.yml` names, reports 85 outputs and 29,365 links, all landing.
+`check-heading-anchors.py`, run at the pin, reports 97 files, 799 headings linked and no file failing. The nine were
+looked at in the light theme, where they changed, and B7 in the dark.
+
 | Id | Diagram | What it shows |
 |---|---|---|
 | **A · Orientation** | | |
 | A1 | [Roles map](topak/A1-roles-map-2026.10.05.svg) | T, O, P, A, K as roles with obligations; the reference's instruments at G11 (the Lean route, the `workflow` stage, the orchestrator, 155 tests) and what it does not claim |
 | A2 | [Two domains, one membrane](topak/A2-two-domains-one-membrane-2026.10.05.svg) | `Build(Contain) → Run(Contain)`: the gate, both alphabets and each domain's ingress (Run's four labelled items, handles, the tool list), the people-only `operator` and `emergency` seats (provisional), and promotion, which now seats, as the only crossing |
 | A3 | [Boundary register map](topak/A3-boundary-register-map-2026.10.05.svg) | B1–B14 placed on one system picture; the full register, and what has changed since it was written, restated at G10 |
-| A4 | [Orientation and monotonicity](topak/A4-orientation-monotonicity-2026.10.05.svg) | The orientation rule across eighteen layers, Ingress and Operation added at rev 14, and Workflow and the evidence of proof at G11 (two rows on Proposed records), with where it is not yet whole |
+| A4 | [Orientation and monotonicity](topak/A4-orientation-monotonicity-2026.10.05.svg) | The orientation rule across twenty layers, every row of ToO rev 17 §7.8 in its words; Detection, tested, and Norm added at rev 17 (four rows on Proposed records), with where it is not yet whole |
 | A5 | [The command-chain overlay](topak/A5-command-chain-overlay-2026.10.05.svg) | ADR-0059 to ADR-0068 (Proposed): the tree from the root plane through commanded planes and the intent boundary to the autonomous plane and vehicles, each element tagged by its record; the ten records and their evidence; postures by effect; what each record reports upstream and what the archetype would owe; ADR-0068 §4's ten things given up |
 | A6 | [Lifecycle boundaries](topak/A6-lifecycle-boundaries-2026.10.05.svg) | ADR-0070 (Proposed): the six phases with every boundary B1–B29 placed on one, what each declares (sides, what crosses, instant, interval, if unavailable), the common rule, the drills, the owed rows and every ratification item not met |
 | **B · Authority** | | |
@@ -733,11 +751,11 @@ names the tag, serves the same `pins.json` and serves 85 diagrams, each of them 
 | B4 | [Rules floor](topak/B4-rules-floor-2026.10.05.svg) | R1–R9 at G10 (R6 and R7 restated, R8 withdrawn), the issued things (a)–(h), parametricity, the non-vacuity runs, the proofs, and the `_A1` successors |
 | B5 | [Promotion quorum](topak/B5-promotion-quorum-2026.10.05.svg) | Promotion as a round: gates, seats, recusal, tally, stalls; and since ADR-0024 A3 (provisional) a promotion seats: the first lease on the tally, an operator's successor grants, the first operators at bootstrap; BOOTSTRAP at the reference |
 | B6 | [Anchor custody](topak/B6-anchor-custody-2026.10.05.svg) | The havoc issuer and what it issues at G10 (a provider's key, the two lists); the issuer now seats; the custody axis; who is at the gate |
-| B7 | [Genesis to bootstrap](topak/B7-genesis-to-bootstrap-2026.10.05.svg) | Ratification to G11, the 29 confirmation-required records (ADR-0053 C4 added; two provisional), the A2.5 line at G11, the trigger and the ceremony with the first operators and floor fitness |
+| B7 | [Genesis to bootstrap](topak/B7-genesis-to-bootstrap-2026.10.05.svg) | Ratification at G13: Batches 40 to 43, the 29 confirmation-required records (two provisional), the findings ledger's line in the debt ledger (ADR-0029 A5), the A2.5 line, the trigger and the ceremony with the first operators and floor fitness |
 | B8 | [The policy floor in force](topak/B8-floor-stages-2026.10.05.svg) | How `build.py` makes the floor in force from the genesis draft: the `labels`, `control` and `emergency` stages with each one's entries, schema changes, cases, digests and citing records; every gate per stage; the genesis-provisional status, the wrong opening comment, and all 28 policies; and a fourth stage, `workflow` (Proposed, 30 policies, 123 cases), which the reference links and which is not in force |
 | B9 | [Planes and charters](topak/B9-planes-and-charters-2026.10.05.svg) | ADR-0059 and ADR-0061 (Proposed): a chain under charters narrowed field by field, the budget debit and R1's capture finding, commit certificates, the plane fence; seven replicas, PBFT's two conditions (recalled), the shrink schedule with R1's one-vote rule and the split vote; `Federation` and `Membership` (five replicas, not seven) |
 | B10 | [Rules of engagement and the `federation` stage](topak/B10-federation-floor-stage-2026.10.05.svg) | ADR-0067 (Proposed): standing rules in the one Cedar floor, a mission's rules in a promoted Wasm bundle, judgments nowhere in the admit path; FD1–FD14, none written, with the diagram's own cross-reference to module properties; the two relaxations; "in force" as a precondition no record here meets |
-| B11 | [The Build-Run pipeline](topak/B11-build-run-pipeline-2026.10.05.svg) | ADR-0069 (Proposed): intake to rollout keyed by digests, K1–K7, the R1 intake gates and the per-class gates, the return path, the repurposed CI workflows with an "as built" band read from the tree at build time, Annex A and B |
+| B11 | [The Build-Run pipeline](topak/B11-build-run-pipeline-2026.10.05.svg) | ADR-0069 (Proposed): intake to rollout keyed by digests, K1–K7, the R1 intake gates and the per-class gates, the return path, the repurposed CI workflows with an "as built" band read at the pin and what G13 says of their runs, Annex A and B |
 | **C · Principals and the membrane** | | |
 | C1 | [Principal, seat, cell](topak/C1-principal-seat-cell-2026.10.05.svg) | Deployment → domain → cell → seat and stage → principal → lease; the five seat kinds, including the people-only `operator` and `emergency` kinds (provisional); seatings; the per-seat declared rung; the orchestrator (Proposed) |
 | C2 | [Alphabets by seat](topak/C2-alphabets-by-seat-2026.10.05.svg) | Build's six variants, Run's three and the operator's control alphabet of six against five seat kinds, and the orchestrator's `Route(edge)` (a sixth, Proposed); the floor in force in full; channel fidelity in force |
@@ -775,8 +793,8 @@ names the tag, serves the same `pins.json` and serves 85 diagrams, each of them 
 | G3 | [Theorem–premise DAG](topak/G3-theorem-premise-dag-2026.10.05.svg) | The binding table's gap at G11 (nine proof modules with no row, and `Workflow` and `Mesh` unproved), all 43 rows as chains, an incidence matrix and the full table, with proof and certification columns and the verdicts the records have overtaken; the Lean routes and derived premises merged at B36, and why no premise moves |
 | G4 | [The overlay's threat model](topak/G4-overlay-threat-model-2026.10.05.svg) | ADR-0068 (Proposed; not revised): fourteen adversaries placed on the structure, with the diagram's own column of module properties; twelve trusted-base rows by class, four meeting neither half of ADR-0045's test; ten assumptions of use; what is given up |
 | **H · Corpus and implementation** | | |
-| H1 | [Corpus structure](topak/H1-corpus-structure-2026.10.05.svg) | Layers, precedence, the checkpoint chain to G11 beside the narrative revisions to rev 15, how a change moves, and what measures each part; the REF manifests; the three `lean/` directories and the Lean pin and tools (ADR-0053, B36) |
-| H2 | [ADR map](topak/H2-adr-map-2026.10.05.svg) | Every record, ADR-0001 to ADR-0086, by area, with its status (provisional included), confirmation marker and amendments, the pending ones in amber; the batches since G11; the records drafted after G12 in bands of their own, each with the counts of its day; and dependencies |
+| H1 | [Corpus structure](topak/H1-corpus-structure-2026.10.05.svg) | Layers, precedence, the checkpoint chain to G13 beside the narrative revisions to rev 17, how a change moves, and what measures each part; the REF manifests; `findings/` and `editor/`, first measured at G13; the tools and their pins |
+| H2 | [ADR map](topak/H2-adr-map-2026.10.05.svg) | Every record, ADR-0001 to ADR-0086, by area, with its status (provisional included), confirmation marker and amendments, the pending ones in amber; G13's counts and what each of the twenty-eight pending amendments waits on; the batches since G11; the records drafted since G12 in bands of their own; and dependencies |
 | H3 | [Verification map](topak/H3-verification-map-2026.10.05.svg) | Every check and proof at G11: TLC on 31 modules, 24 proofs (5,416 obligations, 21 certified), floor gates on the genesis floor and the four stages (`workflow` Proposed), 155 tests, trace validation (82 traces), what must fail, and what none of it claims; the Lean route as a sixth chain, a Lean note on each module it covers, and what is stale |
 | H4 | [Reference deployment](topak/H4-reference-deployment-2026.10.05.svg) | The reference as deployed in development, rebuilt in five stages on 2026.10.05 and two since (REF-2026.10.08 and 10.09, pending): processes, the workflow engine and orchestrator, the signed operator path and the BOOTSTRAP socket, the emergency activation, configuration, wire formats, and what is not built |
 | H5 | [Proof anatomy](topak/H5-proof-anatomy-2026.10.05.svg) | How a proof is built and kept in step: one proof module part by part, the shapes its invariants took, what the newest proofs added, and the sync loop with the certified run beside it (ADR-0046; `spec/proof-method.md`); the same loop for a Lean re-encoding, row by row against the TLAPS loop |
@@ -787,7 +805,7 @@ names the tag, serves the same `pins.json` and serves 85 diagrams, each of them 
 | H10 | [User documentation is a derived layer](topak/H10-documentation-layer-2026.10.05.svg) | ADR-0071 to ADR-0073 (Proposed): the corpus's revisions as the source, the gates and the store, the document set for every role (43 documents, the diagram's count), the service as a rebuildable projection, the reader over the public API alone; nothing built |
 | H11 | [TLA+ checks in the tla-kit image](topak/H11-tla-kit-image-2026.10.05.svg) | ADR-0077 (Proposed): the image as a pin by published digest, the proofs job, the prover pin's move by its own pull request; what the tree holds today (the jar and TLAPS pins, the CI workflows) beside what the record proposes, every §7 item but one not met |
 | H12 | [The findings ledger](topak/H12-findings-ledger-2026.10.05.svg) | ADR-0078 (Accepted, Batch 42): `findings/ledger.tsv` at the pin, its eighteen columns and who writes each, the rows by source, kind, severity, state and disposition in both counting conventions, what the lint holds a disposition to, the High and Medium-High rows still owed, and the record clause by clause |
-| H13 | [What moved in the findings ledger](topak/H13-findings-ledger-moves-2026.10.05.svg) | Everything that has moved in the ledger since it was seeded on 2026.11.29: the instructions in session, each pass in order, the rows entered, the regrades and the running totals; there is no earlier cut to compare with, and what the next cut owes under ADR-0078 §7 |
+| H13 | [What moved in the findings ledger](topak/H13-findings-ledger-moves-2026.10.05.svg) | Everything that moved in the ledger from its seeding on 2026.11.29 to G13, the first cut that measures it: the instructions in session, each pass in order, the rows entered, the regrades and the running totals; ADR-0078 §7's five clauses against what G13 carries; nothing has moved since |
 | H14 | [The disposition loop](topak/H14-disposition-loop-2026.10.05.svg) | ADR-0079 (Accepted, Batch 42): select, present, decide, check, write, commit, coloured by who may do each; the twelve checks and whether each refuses or warns; what a pass leaves and is held to; the five programs |
 | I1 | [`Seats.tla`](topak/I1-seats-2026.10.05.svg) | ADR-0037 §9's module, drawn whole, opening with its mechanism and read at build time: the machine, `OnlyThinkersAuthor` (§4) and `OneSeatPerPrincipal` (§1), `M_KIND` and `M_SEAT` by property, three witnesses, every statement of `Seats_proof.tla` (110 obligations, certified with 3 on LS4), the Lean encoding, mirror and graph check, the binding's premises, `SeatsModel.lean`, and the kinds and acts of §4 the frozen module does not model |
 | I2 | [`RunSeats.tla`](topak/I2-run-seats-2026.10.05.svg) | ADR-0043 §8's module: four seats in two domains, `OnlyThinkersActuate`, `ObserversConsultAndReport` (ADR-0043 §2) and `NoNameCrossesDomains` (ADR-0040 §2), `M_KIND`, `M_DOMAIN` and the provisional column `M_OBSEMIT` by property, three witnesses, every statement of `RunSeats_proof.tla` (147 obligations, certified with 4 on LS4), the Lean encoding, and each seat's alphabet against ADR-0043 §2's table |

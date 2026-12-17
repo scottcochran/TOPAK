@@ -1,8 +1,9 @@
-"""H13 — What moved in the findings ledger since it was seeded (ADR-0078 and ADR-0079, both Accepted in Batch 42). The last
-checkpoint cut is G12 (2026.11.16) and the ledger did not exist then: it reached `main` on 2026.11.29. So there is no
-earlier cut to compare with, and this diagram shows everything that has moved since the seed: two instructions in
-session, each pass under `findings/passes/` in order, the rows entered, the regrades and the running totals; and what
-the next cut, the first that will measure the ledger, owes under ADR-0078 §7.
+"""H13 — What moved in the findings ledger from the day it was seeded to Genesis Checkpoint G13, the first cut that measures it
+(ADR-0078 and ADR-0079, both Accepted in Batch 42). The ledger reached `main` on 2026.11.29, after G12 (2026.11.16), so G12's
+tree holds none and G13 has no earlier cut to be compared with. The diagram shows everything that moved between the seed
+and G13: two instructions in session, each pass under `findings/passes/` in order, the rows entered, the regrades and
+the running totals; what ADR-0078 §7 asks of a checkpoint against what G13 carries, clause by clause; and the period
+after G13, in which nothing has moved at the pin.
 
 Read at build time: the ledger at the pin and at the commit it reached `main` at, every pass directory at the pin, and
 the ledger at each pass's own commit. Each is compared with the literals below, in both directions.
@@ -48,11 +49,17 @@ Brought on 2026.12.16 to the pin `717d78b`, where the ledger holds 35 more rows,
 FL-1047, from five derived documents, on `main` with pull requests #110, #178, #179 and #180 (`findings.ENTRIES_1216`):
 an eleventh to a fourteenth entry, and the new last line of the running totals. The first of them gives 2026.12.09 as its
 date, when its branch entered it, and stands after the row of 2026.12.15 because entries are in the order of the rows.
-The footer carries lib.AMENDED_1216."""
+The footer carries lib.AMENDED_1216.
+
+Amended 2026.12.16 against Genesis Checkpoint G13 (`618ef9c`), at the pin `18dbbcb`. The ledger and its passes are the same
+bytes at the cut and at the pin. The frame had been from G12 to a cut that was owed; it is now from the seed to G13, with
+the period after it empty. The band on what the next cut owed is replaced by one that reads §7's C-1 to C-5 against G13
+(`findings.at_g13`, `G13_QUOTES`, `SECTION_7`). It had said that the stale count would be taken against G13's own commit:
+G13 takes it against G12's, and says so. The footer carries lib.AMENDED_G13."""
 import re
 
 import findings as F
-from lib import AMENDED_1216, Canvas, STATE_1202, linked, poster_link
+from lib import AMENDED_G13, Canvas, STATE_G13_LEDGER, linked, poster_link
 
 ID, SLUG = "H13", "findings-ledger-moves"
 
@@ -62,7 +69,7 @@ ADR78, ADR79 = "decisions/ADR-0078.md", "decisions/ADR-0079.md"
 G12 = "checkpoints/topak-genesis-checkpoint-G12-2026.11.16.md"
 
 # ---------------------------------------------------------------------------------------------- what is expected
-CUT = ("SHA256SUMS-G12", "2026.11.16", "0a1bc8d")
+CUT, PREV = F.G13_CUT, F.G12_CUT
 # the ledger as it reached main: ADR-0078 §11, "On `main` since `ee92b93`", and §11's digest for 938 rows
 SEEDED = ("ee92b93", "2026.11.29", 938, "30ba0f44906dc756")
 SEED_ROWS, LATER_ROWS = 829, 109
@@ -71,7 +78,7 @@ PIN_ROWS, PIN_DIGEST = 1047, "7182490031c86440"
 PIN_STATES = {"open": 879, "partly addressed": 56, "appears addressed": 88, "superseded": 7, "cannot tell": 17}
 PIN_DISP = {"applied": 87, "declined": 25, "carried": 162, F.NONE: 773}
 PIN_COUNTED = {"applied": 87, "declined": 25, "carried": 168, F.NONE: 767}
-STALE = 869
+STALE = F.G13_STALE          # graded behind G12's commit, the count G13 states; behind G13's own, every row
 SERIOUS_OWED = 25
 # dispositions written before the presenter existed (ADR-0079 Context and §7 BF-1): the `disposed` cell, kind, rows
 SESSION = [('2026.11.29, the custodian\'s instruction in session: "accept all carried"', "carried", 115),
@@ -215,6 +222,33 @@ QUOTES_79 = {
                "made by "
                "hand.",
 }
+# what G13 says, beside the counts findings.at_g13 compares
+G13_QUOTES = {
+    "121": "| 121 | **The self review of 2026.11.11** | **Moved to the findings ledger**, where each finding has a row "
+           "(below) |",
+    "122": "| 122 | **The scenario inventory's findings, SF-1 to SF-26** | Each has a row, and all twenty-six are "
+           "carried. **This item stays as their named carrier** |",
+    "128": "796 rows were graded at `bbda621` (2026.11.10), before G12, and not since",
+    "129": "Four are carried, three of those in part, and four are undecided for want of a carrier, which this item is",
+    "c4": "**A checkpoint's open list no longer carries a review's findings as one item** (ADR-0078 §7 C-4). Items 121 "
+          "and 122 are restated for that in §7.",
+    "c1": "ADR-0078 §7 C-1 requires the ledger to be measured",
+    "not_review": "**The ledger is not a review**, and an empty disposition is not a judgment.",
+    "a25": "The nine disposition passes under `findings/passes/` are the custodian's decisions on the drafter's own "
+           "findings, and do not count under A2.1",
+    "same_as": "six of the rows are named the same as another, and counted under it",
+    "114": "the required-checks ruleset is disabled",
+}
+DISCHARGED = [24, 109, 120]       # the open-list items G13 discharges, whole or but for a part
+# the self review's own groupings (its §4): how many, the readers' findings they name, and what it says of them
+REVIEW = "derived/topak-critical-review-2026.11.11.md"
+REVIEW_QUOTES = ["gathers them into 22 findings at the size a disposition is made at, CR-40 to CR-61.",
+                 "312 of the 485 are named by a CR"]
+GROUPINGS, NAMED = 22, 312
+NO_ROW = {"CR-60": [], "CR-61": ["FL-0753"]}      # the two that rest on counts: the rows of what they name
+SCHELLING = (882, 889, 4)          # G13 item 129's rows, and how many of them are carried
+README_CUTS = ("is the first cut that measures the findings ledger, and whose genesis debt ledger carries its counts "
+               "(ADR-0078 §7, ADR-0029 A5)")
 ITEM_121 = ("| 121 | **The self review of 2026.11.11, not dispositioned.** CR-40 to CR-61; 108 open items its "
             "register "
             "finds carried by no list")
@@ -223,8 +257,7 @@ A5_PENDING = ("**Pending:** A5, drafted 2026.11.28, with ADR-0078: §7's debt le
               "ledger, ratified 2026.12.14 (Batch 42) and applied inline ⟨B42⟩.")       # how it reads once applied
 
 BUILT = ("Built, on main since ee92b93", "teal", None)
-PENDING = ("Pending, not applied", "amber", "6 4")
-NOTCUT = ("Not cut", "red", "2 3")
+CUTDONE = ("Cut 2026.12.16 · the state of record", "blue", None)
 
 
 def _fold(s):
@@ -245,21 +278,17 @@ def read_all():
     _expect(F.tally(rows, "state", F.STATES), PIN_STATES, "rows by state at the pin")
     _expect(F.dispositions(rows), PIN_DISP, "rows by disposition at the pin, as written")
     _expect(F.dispositions(rows, eff), PIN_COUNTED, "rows by disposition at the pin, as the lint counts them")
-    # the latest cut, and that it holds no ledger
-    cut = F.latest_cut()
-    _expect(cut, CUT, "the latest checkpoint", F.INDEX)
-    cut_full = F.full(cut[2])
-    F.need(F.LEDGER not in F.sources.at(cut_full).files, F.LEDGER,
-           f"is tracked at the latest cut ({cut[2]}): a cut has measured the ledger, so H13 is to be redrawn as a "
-           f"comparison of two cuts")
-    behind = F.stale(rows, cut[2])
-    _expect(sum(1 for r in rows if behind[r["checked_at"]]), STALE, "the rows graded behind the cut")
+    # the latest cut is G13, G12 holds no ledger, G13's counts are the ledger's, and nothing has moved since G13
+    g13 = _fold(F.at_g13(rows, "H13"))
+    for k, q in G13_QUOTES.items():
+        F.need(_fold(q) in g13, F.G13, f"no longer says ({k}): {q[:70]!r}. Re-read it, and amend H13")
+    cut_full = F.full(PREV[2])
     _expect(sum(1 for r in rows if r["severity"] in F.SERIOUS and eff[r["id"]] not in ("applied", "declined")),
             SERIOUS_OWED, "the High and Medium-High rows neither applied nor declined")
     # the ledger as it reached main
     seed_commit = F.full(SEEDED[0])
-    F.need(F.contains(cut_full, seed_commit) and F.contains(seed_commit, F.M.pin().commit), SEEDED[0],
-           "is not between the latest cut and the pin")
+    F.need(F.contains(cut_full, seed_commit) and F.contains(seed_commit, F.full(CUT[2])), SEEDED[0],
+           "is not between G12 and G13")
     _expect(F.commit_date(seed_commit), SEEDED[1], "the date of the commit the ledger reached main at", SEEDED[0])
     seeded = F.ledger_at(seed_commit)
     _expect((len(seeded), F.sha16(F.at(seed_commit, F.LEDGER))), SEEDED[2:], "the ledger as it reached main")
@@ -411,7 +440,36 @@ def read_all():
     F.need(all(r["disposed"] in {s[0] for s in SESSION} or F._DISPOSED.fullmatch(r["disposed"])
                for r in rows if r["disposition"]), F.LEDGER,
            "a disposition names neither a pass nor one of the two instructions in session: re-read it, and amend H13")
-    # what the next cut owes
+    # G13 §7 against the rows: the review's groupings, the items it discharges, the carrier it names
+    review = _fold(F.read(REVIEW))
+    for q in REVIEW_QUOTES:
+        F.need(_fold(q) in review, REVIEW, f"no longer says {q[:70]!r}. Re-read it, and amend H13")
+    groups = {}
+    for m in re.finditer(r"^\| (CR-(\d+)) \| .* \| ([^|]*) \|$", F.read(REVIEW), re.M):
+        if 40 <= int(m.group(2)) <= 61:
+            groups[m.group(1)] = [x.strip() for x in m.group(3).split(",") if x.strip()]
+    _expect(len(groups), GROUPINGS, "the groupings of its §4", REVIEW)
+    F.need(not any(r["source_id"] in groups for r in rows), F.LEDGER,
+           "now has a row for one of CR-40 to CR-61: amend H13's reading of G13 item 121")
+    found = {r["source_id"]: r for r in rows[340:825]}
+    named = {x for v in groups.values() for x in v}
+    F.need(named <= set(found), F.LEDGER, "has no row for a finding a grouping names: amend H13's reading of item 121")
+    _expect(len(named), NAMED, "the readers' findings the groupings name", REVIEW)
+    _expect({k: [found[x]["id"] for x in groups[k]] for k in NO_ROW}, NO_ROW, "the rows of what CR-60 and CR-61 name")
+    F.need(found["K1-7"]["severity"] == "Low-Medium", F.LEDGER, "FL-0753 has another severity: amend H13")
+    F.need("| CR-61 | **The recursion, re-graded: the corpus can now be extended faster than it can be kept true** | High |"
+           in F.read(REVIEW) and "| CR-40 |" in F.read(REVIEW), REVIEW, "grades CR-61 otherwise: amend H13")
+    gone = [int(m.group(1)) for m in re.finditer(r"^\| (\d+) \| .*\| \*\*Discharged\*\*[^|]*\|$", F.read(F.G13), re.M)]
+    _expect(gone, DISCHARGED, "the items G13 discharges", F.G13)
+    for r in rows:
+        if r["disposition"] == "carried":
+            cited = {int(n) for part in re.findall(r"items? ([\d, and]+)", r["carrier"]) for n in re.findall(r"\d+", part)}
+            F.need(not cited & set(gone), F.LEDGER, f"{r['id']} is carried by an item G13 discharges: amend H13")
+    F.need(not any("G13" in r["carrier"] for r in rows), F.LEDGER, "a carrier names G13: amend H13")
+    sch = F.span(rows, *SCHELLING[:2])
+    _expect((sum(r["disposition"] == "carried" for r in sch), {r["carrier"] for r in sch if not r["disposition"]}),
+            (SCHELLING[2], {"none"}), "the rows of G13 item 129")
+    # the cut's rule and its tools
     excl = [ln for ln in F.read("manifests/EXCLUDE").split("\n") if ln.strip() and not ln.startswith("#")]
     F.need(not any(re.search(pat, F.LEDGER) for pat in excl), "manifests/EXCLUDE",
            "now excludes the ledger from a manifest: re-read ADR-0078 §7 C-1, and amend H13")
@@ -424,9 +482,10 @@ def read_all():
     F.need(ITEM_121 in g12 and ITEM_122 in g12, G12, "items 121 and 122 are not as H13 quotes them")
     F.need(A5_PENDING in _fold(F.read("decisions/ADR-0029.md")), "decisions/ADR-0029.md",
            "its Pending line no longer says A5 is ratified in Batch 42 and applied: amend H13")
-    for rel in ("tools/cut-manifest.sh", "checkpoints/README.md"):
-        F.need("findings" not in F.read(rel), rel, "now names the findings ledger: re-read it, and amend H13's "
-                                                   "statement that the cut procedure does not know the ledger")
+    F.need("findings" not in F.read("tools/cut-manifest.sh"), "tools/cut-manifest.sh",
+           "now names the findings ledger: re-read it, and amend H13's statement that it does not")
+    F.need(_fold(README_CUTS) in _fold(F.read("checkpoints/README.md")), "checkpoints/README.md",
+           "no longer says of G13 what H13 quotes: amend H13")
     return d
 
 
@@ -447,20 +506,21 @@ def build():
     in_session = sum(k for _, _, k in SESSION)
     nreg = sum(REGRADES.values())
     after_dates = list(dict.fromkeys(date for _, _, date, _ in AFTER_LAST_PASS))   # entries share 2026.12.11, and 2026.12.13
-    c = Canvas(ID, f"What moved in the findings ledger since it was seeded: two instructions in session and "
-               f"{len(PASSES)} passes wrote {decided} dispositions, {ENTERED_ALL} rows were entered "
-               f"and {nreg} regraded, between {SEEDED[1]} and the pin. No checkpoint has measured the ledger yet",
-               f"**There is no earlier cut to compare with.** The last checkpoint is G12 ({CUT[1]}, `{CUT[2]}`), and "
-               f"the ledger did not exist then: it reached `main` on {SEEDED[1]} at `{SEEDED[0]}`, with {SEEDED[2]} "
-               "rows and no disposition. So this diagram shows everything that has moved since the seed, and **the "
-               "next cut, G13, is the first that will measure the ledger** (ADR-0078 §7). ADR-0078 (the ledger) and "
+    c = Canvas(ID, f"What moved in the findings ledger from its seeding to Genesis Checkpoint G13: two instructions in "
+               f"session and {len(PASSES)} passes wrote {decided} dispositions, {ENTERED_ALL} rows were entered and "
+               f"{nreg} regraded. G13 is the first checkpoint that measures the ledger, and nothing has moved since",
+               f"**One period, and it is closed.** The ledger reached `main` on {SEEDED[1]} at `{SEEDED[0]}`, with "
+               f"{SEEDED[2]} rows and no disposition, after G12 ({PREV[1]}, `{PREV[2]}`), whose tree holds none. **G13 "
+               f"({CUT[1]}, `{CUT[2]}`) is the first cut that measures it** (ADR-0078 §7), so it states counts and has no "
+               "earlier ones to set them against. The period after G13 starts with nothing moved: the ledger and its "
+               "passes at the pin are the bytes G13 measured. ADR-0078 (the ledger) and "
                "ADR-0079 (how a disposition is made) are both **Accepted** since Batch 42 (2026.12.14), "
                "after the last pass drawn here: every disposition counted here was made "
                "before either was in force, and stands (ADR-0078 §6 D-1); each is the drafter's own until a reader who is not the author "
                "has read the finding (ADR-0078 §6 D-7). A disposition is the custodian's alone; `appears "
                "addressed` is "
                "a state, which a regrade writes, and not a disposition; a carried row is still owed. The passes, the "
-               "ledger at the pin, the ledger as it reached `main` and the ledger at each pass's own commit are read "
+               "ledger at G13 and at the pin, the ledger as it reached `main` and the ledger at each pass's own commit are read "
                "at build and compared with what this diagram expects. What the ledger holds now is "
                + linked(h12, "H12") + "; the loop a pass follows is " + linked(h14, "H14") + ".",
                W, "ADR-0078 R11 (Accepted, Batch 42): Status line, §5 S-3, S-4, §6 D-1, D-4, D-7, §7 C-1 to C-5, §8 L-9, "
@@ -468,19 +528,20 @@ def build():
                "§11, Consequences, Open obligations, Annex A; ADR-0079 R5 (Accepted, Batch 42): Context, §4 DS-4, DS-5, "
                "§5 CK-5, "
                "§6 PL-1 to PL-4, §7 BF-1, NM-1, §8, Open obligations; findings/README.md (\"Dispositioning rows: a "
-               "pass\", \"The seed\", \"Rows after the seed\"); G12 §7 items 121 and 122; ADR-0029 Pending "
-               "line (A5). "
+               "pass\", \"The seed\", \"Rows after the seed\"); G12 §7 items 121 and 122; G13 §3, §4, §5, §7 (items "
+               "114, 121, 122, 128, 129 and the ledger's counts), §8 and §9; ADR-0029 A5; "
+               "derived/topak-critical-review-2026.11.11.md §4 (CR-40 to CR-61). "
                "Read at build and compared with the literals in this diagram's source: findings/ledger.tsv at "
                "the pin, "
                f"at `{SEEDED[0]}` and at each pass's `ledger_commit`; every file of every directory under "
                "findings/passes/ at the pin (pass.txt, selection.txt, sheet.tsv, presentation.md by its digest); "
-               "manifests/index.tsv (the latest checkpoint) and the tree at that commit (no ledger); "
-               "manifests/EXCLUDE; "
-               "tools/cut-manifest.sh and checkpoints/README.md (neither names the ledger). The comparison of the "
-               "ledger at two commits, the running totals and \"if it were cut at the pin\" are the diagram's own "
-               "computation; no record or checkpoint makes them.",
-               state=STATE_1202)
-    c.note = AMENDED_1216
+               "manifests/index.tsv (the latest checkpoint), the trees at G12 (no ledger) and at G13 (the pin's ledger and "
+               "passes), G13's figures and lists, its manifest's line for the ledger, manifests/EXCLUDE and "
+               "tools/cut-manifest.sh (it does not name the ledger). The comparison of the ledger at two commits and "
+               "the running totals are the diagram's own computation; no record or checkpoint makes them. The verdicts of "
+               "the last band are the diagram's reading.",
+               state=STATE_G13_LEDGER)
+    c.note = AMENDED_G13
     X0, X1 = c.x0, c.x1
     WW = X1 - X0
     y = c.y
@@ -488,33 +549,31 @@ def build():
     y = F.status_strip(c, X0, X1, y, [
         ("ADR-0078 (the ledger)", "accepted", "Batch 42, 2026.12.14 · R11"),
         ("ADR-0079 (the pass)", "accepted", "Batch 42, 2026.12.14 · R5"),
-        ("G12, the latest cut", "accepted", f"{CUT[1]} · holds no ledger"),
+        ("G13, the first cut to measure the ledger", CUTDONE, ""),
+        ("G12, the cut before it", ("Superseded as the state of record · holds no ledger", "grey", None), ""),
         ("the ledger, its lint and the presenter", BUILT, ""),
         (f"{len(PASSES)} passes under `findings/passes/`", ("Applied, and on main", "teal", None), ""),
         ("every disposition", ("made before the rule was in force", "amber", "6 4"), ""),
         ("ADR-0029 A5 (the debt ledger's line)", ("Ratified and applied, Batch 42", "blue", None), ""),
-        ("G13, the first cut to measure the ledger", NOTCUT, ""),
-        ("a comparison with an earlier cut", ("None is possible yet", "red", "2 3"), ""),
+        ("a comparison with an earlier cut", ("None is possible: G13 is the first", "grey", None), ""),
+        ("moved since G13, at the pin", ("Nothing", "grey", None), ""),
     ])
     y += 10
 
-    # ================================================================== the picture: from G12 to G13
-    y = F.band(c, X0, y, "From G12 to the cut that is owed: the seed, two instructions in session, nine passes, the "
-               "rows entered, and the pin", status="accepted", extra="both records, since Batch 42")
-    gap = 70
-    n5 = 5
+    # ================================================================== the picture: from G12 to G13, and after
+    y = F.band(c, X0, y, "From the seed to G13, and after it: two instructions in session, nine passes, the rows "
+               "entered, the cut, and nothing since", status="accepted", extra="both records, since Batch 42")
+    gap = 56
+    n5 = 6
     cw = (WW - (n5 - 1) * gap) / n5
     xs = [X0 + i * (cw + gap) for i in range(n5)]
     top = [
-        (f"G12 · {CUT[1]} · `{CUT[2]}` · the latest cut", "blue", {"status": "accepted",
-                                                                 "status_extra": "the state of record"}, [
+        (f"G12 · {PREV[1]} · `{PREV[2]}` · before the ledger", "grey", {}, [
             "**No ledger.** `findings/ledger.tsv` is not in the tree at this commit, and no file under `findings/` "
             "is.",
             "**The open list carries the review as one line** (item 121): \"The self review of 2026.11.11, not "
             "dispositioned.\" Item 122 carries SF-1 to SF-26 the same way.",
-            "**So no count of the ledger was ever written down**: \"The only counts written down are a "
-            "checkpoint's\" "
-            "(ADR-0078 §10 N-4).",
+            "**It was the state of record until G13**, which supersedes it.",
         ]),
         (f"The ledger reaches `main` · {SEEDED[1]} · `{SEEDED[0]}`", "teal", {}, [
             f"**{SEEDED[2]} rows, none with a disposition** (`{SEEDED[3]}`, the digest ADR-0078 §11 cites): the seed "
@@ -546,12 +605,22 @@ def build():
             + " and " + after_dates[-1] + " came after the last pass, and no pass has presented "
             "them.",
         ]),
-        ("The pin · 2026.12.16", "teal", {}, [
+        (f"G13 · {CUT[1]} · `{CUT[2]}` · the first cut that measures it", "blue",
+         {"status": "accepted", "status_extra": "the state of record"}, [
             f"**{PIN_ROWS} rows** (`{PIN_DIGEST}`): {PIN_DISP['applied']} applied, {PIN_DISP['declined']} declined, "
-            f"{PIN_DISP['carried']} carried and still owed, {PIN_DISP[F.NONE]} with no disposition.",
-            "**By state now**: " + " · ".join(f"{k} {v}" for k, v in PIN_STATES.items()) + ".",
-            f"**{STALE} rows are graded behind G12** (S-4), and all {SERIOUS_OWED} High and Medium-High rows are "
-            "neither applied nor declined (" + linked(h12, "H12") + ").",
+            f"{PIN_DISP['carried']} carried and still owed, {PIN_DISP[F.NONE]} with no disposition, as the cells are "
+            f"written. G13 states {PIN_COUNTED['carried']} and {PIN_COUNTED[F.NONE]}: it counts the six rows with a "
+            "`same_as` under the row they name (§4, §7).",
+            "**By state**: " + " · ".join(f"{k} {v}" for k, v in PIN_STATES.items()) + ".",
+            f"**{STALE} rows are graded behind G12's commit** (§7, \"Stale\"), and all {SERIOUS_OWED} High and "
+            "Medium-High rows are neither applied nor declined (" + linked(h12, "H12") + ").",
+        ]),
+        ("After G13 · to the pin", "grey", {"dash": "6 4"}, [
+            "**Nothing has moved.** The ledger at the pin is the file G13 measures, byte for byte, and "
+            "`findings/` holds the same files (read at build).",
+            "**No pass has been made since 2026.12.02**, so none has been made under ADR-0078 and ADR-0079 in force "
+            "(2026.12.14).",
+            "**What moves next is the next cut's to compare with G13**: the first comparison of two cuts there can be.",
         ]),
     ]
     th = max(c.card(0, 0, cw, t, b, draw=False, size=S, **k) for t, _, k, b in top)
@@ -600,22 +669,22 @@ def build():
              "none refused · every decision the custodian's, on a sheet", "teal", dash=None)
     y = ry + ph + 24 + 30
     y += c.legend(X0, y, [
-        ("box", "blue", "a checkpoint: the state of record"),
+        ("box", "blue", "a checkpoint that measures the ledger"),
         ("box", "teal", "the ledger and the passes, as built"),
         ("box", "brown", "the custodian's decision, outside a pass"),
         ("box", "green", "applied"), ("box", "grey", "declined"), ("box", "red", "carried: still owed"),
         ("box", "violet", "no disposition"),
-        ("box", "amber", "Proposed, or pending"),
-        ("box", "red", "not cut, not built, or damaged", "2 3"),
+        ("box", "amber", "pending, or met in part"),
+        ("box", "red", "not built, or damaged", "2 3"),
     ]) + 50
 
     # ================================================================== the running totals
     y = F.band(c, X0, y, "The running totals: the ledger's rows by disposition after each move, as the cells are "
                "written", status=BUILT)
     y += c.para(X0, y, WW, "Each bar is the whole ledger after the move named at its left, to one scale; the figures "
-                "at its right are applied · declined · carried · no disposition. The totals are built up from the "
+                "at its right are applied · declined · carried · no disposition. The last bar is G13's and the pin's. The totals are built up from the "
                 "ledger as it reached `main`, the two instructions and each pass's result line, in the order of the "
-                "dates in `disposed` and of the passes' names, and the last has to equal the ledger at the pin. The "
+                "dates in `disposed` and of the passes' names, and the last has to equal the ledger at G13 and at the pin. The "
                 "rows entered on 2026.12.01 are placed before the first pass that presented a ledger holding them; "
                 "the rows entered on 2026.12.02, 2026.12.06, 2026.12.08, 2026.12.09, 2026.12.11, 2026.12.13, 2026.12.15 and 2026.12.16 are placed last, since no pass "
                 "has presented a ledger "
@@ -645,6 +714,7 @@ def build():
     for a_, b_, date, how in queue:
         n += b_ - a_ + 1
         moves.append((f"{b_ - a_ + 1} row{'s' * (b_ > a_)} entered, {date}, {how}: no pass since", a, dd, cc, n))
+    moves.append((f"**G13 measures the ledger, {CUT[1]}: no row moved, and none since**", a, dd, cc, n))
     _expect({"applied": a, "declined": dd, "carried": cc, F.NONE: n - a - dd - cc}, PIN_DISP,
             "the running totals' last line", "H13's literals")
     _expect(n, PIN_ROWS, "the running totals' rows", "H13's literals")
@@ -656,12 +726,12 @@ def build():
         c.text(X0 + lab_w + bw + 20, y + 23, f"**{a_} · {d_} · {c_} · {n_ - a_ - d_ - c_}**  of {n_}", 13.5, "ink")
         y += 44
     y += 4
-    y += F.key(c, X0 + lab_w, y, _disp(a, dd, cc, n), "at the pin", maxw=bw) + 10
+    y += F.key(c, X0 + lab_w, y, _disp(a, dd, cc, n), "at G13, and at the pin", maxw=bw) + 10
     y += c.para(X0, y, WW, f"**{decided} rows have a disposition and {PIN_DISP[F.NONE]} have none.** Of the "
                            f"{decided}, "
                 f"{PIN_DISP['carried']} are carried: named debt, counted at every cut, and not taken off what "
                 f"is owed. "
-                f"The lint's `--counts` counts the 6 rows with a `same_as` under the row they name, which gives "
+                f"G13 and the lint's `--counts` count the 6 rows with a `same_as` under the row they name, which gives "
                 f"carried {PIN_COUNTED['carried']} and not dispositioned {PIN_COUNTED[F.NONE]}. Passes "
                 "`2026.11.30-2` and `2026.11.30-3` were both presented at commits whose ledger had 742 undecided "
                 "rows: neither presentation held the other's decisions.", 14, "muted") + 50
@@ -737,8 +807,8 @@ def build():
     ], size=S) + 60
 
     # ================================================================== regrades, rows entered, cells changed
-    y = F.band(c, X0, y, f"The regrades, the rows entered, and every cell that differs between `{SEEDED[0]}` and the "
-               "pin", status=BUILT)
+    y = F.band(c, X0, y, f"The regrades, the rows entered, and every cell that differs between `{SEEDED[0]}` and "
+               "G13", status=BUILT)
     g = 40
     w3 = (WW - 2 * g) / 3
     c.text(X0, y + 16, f"**{nreg} regrades**: a state rewritten at a later commit (ADR-0078 §5 S-2)", 15, "ink")
@@ -758,7 +828,7 @@ def build():
         "**`appears addressed` is a state, not a disposition** (ADR-0078 §5 S-3): \"nobody but the drafter has said "
         "so\". The regrade is the checker's; the disposition that followed is the custodian's.",
         "**\"Regrading has no mechanism\"** (ADR-0079, Open obligations): \"a regrade is still made by hand.\" "
-        f"No other row's state has changed, and {STALE} rows are still graded behind G12.",
+        f"No other row's state has changed, and {STALE} rows are graded behind G12's commit, as G13 states.",
     ], accent="teal", size=S, tint=False)
     x2 = X0 + w3 + g
     c.text(x2, y + 16,
@@ -893,8 +963,8 @@ def build():
         f"**{F.fl(ENTRIES[10][0])} to {F.fl(ENTRIES[13][1])}** came to `main` on 2026.12.16 with pull requests #110, #178, "
         "#179 and #180: 35 rows of five documents, every one `open`, with carrier `none`, no proposal and no disposition. "
         "Before the merges all four began at FL-1013; three were renumbered. FL-1013 to FL-1017 were entered "
-        "on their branch on 2026.12.09. MD-3 and MD-7, FL-1020 and FL-1024, are graded Medium-High, so C-3's list grows "
-        "by two. Also **entered, and no pass**.",
+        "on their branch on 2026.12.09. MD-3 and MD-7, FL-1020 and FL-1024, are graded Medium-High, and are on the list G13 §7 "
+        "gives under C-3. Also **entered, and no pass**.",
         f"**{F.fl(SEED_ROWS + 1)} to {F.fl(SEEDED[2])}**, the {LATER_ROWS} rows from the derived documents dated "
         f"after 2026.11.11, were entered on {SEEDED[1]}, the day of the seed, and were already in the ledger at "
         f"`{SEEDED[0]}` (" + linked(poster_link("H12", "by-source"), "H12, by source") + ").",
@@ -902,83 +972,85 @@ def build():
     ], accent="grey", size=S, tint=False)
     y = max(b1, b2, b3) + 60
 
-    # ================================================================== what the next cut owes
-    y = F.band(c, X0, y, "What the next cut owes: G13 is the first checkpoint that will measure the ledger (ADR-0078 "
-               "§7 C-1 to C-5)", status=NOTCUT)
-    ry = y + 44
-    inner = WW - 48
-    owes = [
-        ("C-1 · the manifest measures the ledger", [
-            "\"The checkpoint's manifest measures the ledger. `tools/cut-manifest.sh` measures every file that "
-            "`manifests/EXCLUDE` does not list, and the ledger is not added to that list.\"",
-            "**In place** (read at build): no line of `manifests/EXCLUDE` matches `findings/ledger.tsv`, so a "
-            "manifest "
-            "cut over this tree would measure it.",
-        ], "teal", {}),
-        ("C-2 · the open list states the digest and the counts", [
-            "\"The checkpoint's open list states the ledger's digest at the cut, and its counts: by state, by "
-            "disposition, by severity, and the number of rows that are stale under S-4.\"",
-            f"**If it were cut at the pin** (the diagram's computation, no checkpoint's): `{PIN_DIGEST}`, "
-            f"{PIN_ROWS} rows; applied {PIN_COUNTED['applied']}, declined {PIN_COUNTED['declined']}, carried "
-            f"{PIN_COUNTED['carried']}, not dispositioned {PIN_COUNTED[F.NONE]}, counted the lint's way.",
-            f"**Stale will be counted against G13's own commit**, not G12's: the {STALE} of today is not the "
-            "figure G13 states.",
-        ], "red", {"tint": False, "dash": "6 4"}),
-        ("C-3 · it lists the serious rows still owed", [
-            "\"It lists by identifier every row graded High or Medium-High that is neither applied nor declined.\"",
-            f"**At the pin that is {SERIOUS_OWED} rows**, every High and Medium-High row the ledger holds, 11 of "
-            "them carried (" + linked(h12_serious, "H12, the list") + ").",
-        ], "red", {"tint": False, "dash": "6 4"}),
-        ("C-4 · the open list stops carrying a review as one item", [
-            "\"The open list is still written at each cut, at the size of a checkpoint. It no longer carries a "
-            "review's findings as one item, as G12's item 121 does.\"",
-            "**G12 item 121's successor** is among the pointers owed on ratification (Open obligations). "
-            f"{SESSION[0][2] + sum(x[7] for x in PASSES)} rows are carried on open-list items, records and gaps "
-            "rows that the cut may close.",
-        ], "red", {"tint": False, "dash": "6 4"}),
-        ("C-5 · the genesis debt ledger gains a line", [
-            "\"the findings ledger's digest, the number of rows carried, and the number not dispositioned.\"",
-            "**By ADR-0029 A5**, [[blue|ratified and applied in Batch 42]] (2026.12.14): §7's list has the line. "
-            "No checkpoint has been cut since, so no debt ledger states the count yet; the next cut's does "
-            "(ADR-0079 §7 BF-1 ⟨B42⟩).",
-        ], "red", {"tint": False, "dash": "6 4"}),
-    ]
-    ow = (inner - 4 * 22) / 5
-    oh = max(c.card(0, 0, ow, t, b, draw=False, size=S, **k) for t, b, _, k in owes)
-    for i, (t, b, acc, k) in enumerate(owes):
-        c.card(X0 + 24 + i * (ow + 22), ry, ow, t, b, accent=acc, size=S, h=oh, **k)
-    r2 = ry + oh + 22
-    more = [
-        ("What a cut does to the carried rows (ADR-0078 §8 L-9; Consequences)", [
-            "**\"When a cut closes an item, the rows it carried fail until they are dispositioned again.\"** A cut "
-            "that closes or discharges an open-list item turns the lint red in the same change: \"That is the "
-            "coupling the rule is for, and it is one more thing a cut has to do.\"",
-            "**The carrier rule reads the checkpoints' tables by their form.** A cut that changes how its open list "
-            "is laid out can make an item unreadable, \"and a carried row then fails for a reason that is not about "
-            "the row\".",
-        ], "red", {"tint": False}),
-        ("What nothing does yet (ADR-0078, Open obligations ⟨R8⟩)", [
-            "**\"Nothing compares the counts a checkpoint states with the ledger at its commit, and the cut "
-            "procedure does not know the ledger.\"** Read at build: neither `tools/cut-manifest.sh` nor "
-            "`checkpoints/README.md` names it.",
-            "**The lint does not bind a merge** while the required-checks ruleset is disabled (G12 item 114).",
-            "**A Batch that applies a finding does not set its row.**",
-        ], "red", {"tint": False, "status": "notbuilt"}),
-        ("What the cut does not change", [
-            "**Both records were ratified in Batch 42, before the cut.** A cut measures the ledger as a file; "
-            "it does not make a disposition anything more than the drafter's own (D-7).",
-            "**\"Dispositioning every row does not complete the review A2.1 asks for, and does not move the A2.5 "
-            "line.\"**",
-            "**After G13 there are two cuts to compare**, and this diagram's successor can show what moved between "
-            "them. This one cannot: it stops at build if the latest cut's tree holds a ledger.",
+    # ================================================================== §7 against G13
+    y = F.band(c, X0, y, "What ADR-0078 §7 asks of a checkpoint, against what G13 carries: C-1 to C-5, each read from "
+               "both files", status="accepted", extra="§7 binds since Batch 42 · G13 is the first cut under it")
+    met, part = "[[green|Met]]", "[[amber|Met in part]]"
+    cols = [("Clause", 90, {"bold": True}), ("What it asks (ADR-0078 §7, quoted)", 800),
+            ("What G13 carries, and where", 900), ("Read against the ledger, at build", 900),
+            ("The diagram's reading", WW - 2690)]
+    cnt = lambda d_: " · ".join(f"{k} {v}" for k, v in d_.items())
+    y += c.table(X0, y, cols, [
+        {"cells": ["C-1", "\"" + QUOTES_78["c1"][9:] + "\"",
+                   f"**§9**: `findings/` is \"a new area\" of {F.G13_FILES} entries: \"the ledger, its README, the list of "
+                   "what was not entered, and nine passes. " + G13_QUOTES["c1"] + "\".",
+                   f"`manifests/{CUT[0]}` has the ledger at `{PIN_DIGEST}`, its digest, and {F.G13_FILES} entries under "
+                   "`findings/`. No line of `manifests/EXCLUDE` matches it.", met], "accent": "green"},
+        {"cells": ["C-2", "\"" + QUOTES_78["c2"][9:] + "\"",
+                   f"**§7**, after the open list: digest `{PIN_DIGEST}`, {PIN_ROWS:,} rows. State: {cnt(PIN_STATES)}. "
+                   f"Disposition: applied {PIN_COUNTED['applied']} · declined {PIN_COUNTED['declined']} · carried "
+                   f"{PIN_COUNTED['carried']} · none {PIN_COUNTED[F.NONE]}. Severity, six values (" + linked(h12, "H12")
+                   + f"). Stale: \"{STALE}, graded behind G12's commit\".",
+                   f"Every figure equals the ledger's, counted the lint's way. **Stale depends on the cut it is read "
+                   f"against**: {STALE} behind G12 (`{PREV[2]}`), and all {PIN_ROWS:,} behind G13 (`{CUT[2]}`), which is what "
+                   "the lint's test gives once `manifests/index.tsv` names G13, since no row can be graded at a cut not yet "
+                   "made.",
+                   met + ". S-4 says \"the latest checkpoint's commit\" and not which cut that is at a cut. G13 took the "
+                   "one before it, and names it."], "accent": "green"},
+        {"cells": ["C-3", "\"" + QUOTES_78["c3"][9:] + "\"",
+                   f"**§7**: \"Twenty-five rows graded High or Medium-High are neither applied nor declined\", by "
+                   "identifier: High 11 (10 carried by item 122, 1 undecided) and Medium-High 14 (1 carried, 13 "
+                   "undecided).",
+                   f"The {SERIOUS_OWED} identifiers are the ledger's, and so is which are carried (" +
+                   linked(h12_serious, "H12, the list") + "). They are every High and Medium-High row it holds.",
+                   met + ". It can list only rows: the review's own grouping CR-61, graded High, is not one (below)."],
+         "accent": "green"},
+        {"cells": ["C-4", "\"" + QUOTES_78["c4"][9:] + "\"",
+                   "**§5** states the rule: \"Items 121 and 122 are restated for that in §7.\" **Item 121**: \"Moved to the "
+                   "findings ledger, where each finding has a row\". **Item 122**: \"Each has a row, and all twenty-six are "
+                   "carried. This item stays as their named carrier\".",
+                   f"The readers' 485 confirmed findings have their rows, under the annex's identifiers. **The review's own "
+                   f"{GROUPINGS} findings, CR-40 to CR-61, have none.** SF-1 to SF-26 each have one, carried on item 122.",
+                   part + ". Item 121 no longer stands for the findings, but its \"each finding has a row\" is wider "
+                   "than the ledger."], "accent": "amber"},
+        {"cells": ["C-5", "\"**The genesis debt ledger gains a line**\": \"" + QUOTES_78["c5"] + "\" ADR-0029 A5, "
+                   "ratified and applied in Batch 42",
+                   f"**§4**, \"the first cut to carry this line\": the digest in full, **{PIN_COUNTED['carried']}** rows "
+                   f"carried as named debt, **{PIN_COUNTED[F.NONE]}** with no disposition, of {PIN_ROWS:,}.",
+                   "The three are the ledger's. The line is beside A2.5's, whose two fields are still **None**.", met],
+         "accent": "green"},
+    ], size=S, accent="blue", anchor="section-7") + 22
+    y += F.row_cards(c, X0, y, WW, 24, [
+        ("Where an item of G13 says more than the ledger holds", [
+            f"**Item 121, \"each finding has a row\".** The self review of 2026.11.11 gathers its readers' findings \"into "
+            f"22 findings at the size a disposition is made at, CR-40 to CR-61\". None of the {GROUPINGS} is a row. The "
+            f"{NAMED} readers' findings they name all are.",
+            "**Two of them rest on counts and not on those findings**, so their substance is in no row: CR-60 (252 earlier "
+            "findings open, 108 on no list) names none, and CR-61 (the recursion, re-graded: High) names one, FL-0753, "
+            "graded Low-Medium.",
+            f"**Item 129 says it is the carrier** of four of the eight suggested entries FL-0882 to FL-0889. Their "
+            "`carrier` cells say `none`: no row names an item of G13, and only a later change to the ledger can.",
         ], "amber", {}),
-    ]
-    mw = (inner - 2 * 22) / 3
-    mh = max(c.card(0, 0, mw, t, b, draw=False, size=S, **k) for t, b, _, k in more)
-    for i, (t, b, acc, k) in enumerate(more):
-        c.card(X0 + 24 + i * (mw + 22), r2, mw, t, b, accent=acc, size=S, h=mh, **k)
-    c.region(X0, ry - 34, WW, r2 + mh + 24 - (ry - 34), "G13 · not cut · the first checkpoint that will measure the "
-             "ledger · ADR-0078 is Accepted since Batch 42, so §7 binds this cut", "red")
-    y = r2 + mh + 24
+        ("What the cut did to the carried rows (ADR-0078 §8 L-9)", [
+            "**\"" + QUOTES_78["l9"] + "\"** G13 discharges items "
+            + ", ".join(map(str, DISCHARGED[:-1])) + f" and {DISCHARGED[-1]}. No carried row names any of them (read at "
+            "build), so no disposition was undone.",
+            "**Item 122 stays open as a carrier** of 26 rows, SF-1 to SF-26, though each has a row of its own: L-9 needs "
+            "the item to be there and open.",
+        ], "teal", {"tint": False}),
+        ("What nothing does yet (ADR-0078, Open obligations ⟨R8⟩)", [
+            "**\"" + QUOTES_78["gap"] + "\"** Still so at the pin: `tools/cut-manifest.sh` does not name it. This diagram "
+            "compares G13's counts with the ledger when it is built; the lint and the passes' check do not.",
+            "**The lint does not bind a merge**: \"" + G13_QUOTES["114"] + "\" (G13 item 114).",
+            "**A Batch that applies a finding does not set its row**, and **\"Regrading has no mechanism\"**. "
+            f"{G13_QUOTES['128'].replace('`bbda621`', '`bbda621`')} (G13 item 128).",
+        ], "red", {"tint": False, "status": "notbuilt"}),
+        ("What measuring the ledger does not say (G13 §4, §8)", [
+            "**\"" + G13_QUOTES["not_review"].replace("**", "") + "\"**",
+            "**The A2.5 line is unmoved**: \"" + G13_QUOTES["a25"] + "\".",
+            "**Every disposition is still the drafter's own** (ADR-0078 §6 D-7), and all of them were made before either "
+            "record was in force.",
+        ], "grey", {"tint": False}),
+    ], size=S)
     c.ymax = max(c.ymax, y)
     return c

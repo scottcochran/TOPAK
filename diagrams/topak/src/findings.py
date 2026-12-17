@@ -144,6 +144,64 @@ def latest_cut():
     return cut
 
 
+# The two cuts the three diagrams name. G12's tree holds no ledger; G13's is the first that does.
+G12_CUT = ("SHA256SUMS-G12", "2026.11.16", "0a1bc8d")
+G13_CUT = ("SHA256SUMS-G13", "2026.12.16", "618ef9c")
+G13 = "checkpoints/topak-genesis-checkpoint-G13-2026.12.16.md"
+G13_FILES = 39          # entries under findings/ in SHA256SUMS-G13 (G13 §9)
+G13_STALE = 869         # G13 §7's stale count, against G12's commit
+
+
+def at_g13(rows, who):
+    """What G13 says of the ledger, each figure compared with the ledger's cells, and the ledger at the cut with the
+    ledger at the pin: they are the same bytes, so nothing has moved since the cut. `who` is the diagram that asks."""
+    def same(got, want, what):
+        need(got == want, G13, f"{what}: it says {got!r} and the ledger or {who} says {want!r}. Re-read both, and amend "
+                               f"{who}")
+    need(latest_cut() == G13_CUT, INDEX, f"the latest checkpoint is {latest_cut()}, not G13: read it, and amend {who}")
+    cut = full(G13_CUT[2])
+    need(LEDGER not in sources.at(full(G12_CUT[2])).files, LEDGER, f"is tracked at G12: amend {who}")
+    text = read(LEDGER)
+    need(at(cut, LEDGER) == text, LEDGER, f"has moved since G13: the period after the cut is no longer empty. Amend {who}")
+    need(sorted(f for f in sources.at(cut).files if f.startswith("findings/"))
+         == sorted(f for f in M.pin().files if f.startswith("findings/")), "findings/",
+         f"holds other files than at G13: amend {who}")
+    digest = hashlib.sha256(text.encode("utf-8")).hexdigest()
+    entries = dict(reversed(ln.split("  ", 1)) for ln in read("manifests/" + G13_CUT[0]).strip().split("\n"))
+    need(entries.get(LEDGER) == digest, "manifests/" + G13_CUT[0], f"does not measure the ledger at {digest[:16]}")
+    same(sum(f.startswith("findings/") for f in entries), G13_FILES, "the manifest's entries under findings/")
+    g = read(G13)
+    flat = re.sub(r"\s+", " ", g)
+    eff = effective(rows)
+    counted = dispositions(rows, eff)
+    # §4: the genesis debt ledger's line (ADR-0029 A5)
+    for line in (f"| **Digest** of `{LEDGER}` | `{digest}` |",
+                 f"| **Rows carried** as named debt | **{counted['carried']}** |",
+                 f"| **Rows with no disposition** | **{counted[NONE]}**, of {len(rows):,} |"):
+        need(line in g, G13, f"§4 no longer has the line {line!r}: re-read it, and amend {who}")
+    # §7: the digest and the counts (C-2)
+    need(f"Digest `{digest[:16]}`, {len(rows):,} rows." in flat, G13, f"§7 gives another digest or size: amend {who}")
+    said = dict(re.findall(r"^\| (State|Disposition|Severity|Stale \(S-4\)) \| (.+?) \|$", g, re.M))
+    nums = lambda s: {k: int(n) for k, n in re.findall(r"([A-Za-z][A-Za-z -]*?) (\d+)(?= ·|$| \()", s)}
+    same(nums(said["State"]), tally(rows, "state", STATES), "§7's counts by state")
+    same(nums(said["Severity"]), tally(rows, "severity", SEVERITIES), "§7's counts by severity")
+    same(nums(said["Disposition"]), {("none" if k == NONE else k): v for k, v in counted.items()},
+         "§7's counts by disposition")
+    same(said["Stale (S-4)"], f"{G13_STALE}, graded behind G12's commit", "§7's stale count")
+    behind = {c: stale(rows, c[2]) for c in (G12_CUT, G13_CUT)}
+    same(sum(behind[G12_CUT][r["checked_at"]] for r in rows), G13_STALE, "the rows graded behind G12's commit")
+    same(sum(behind[G13_CUT][r["checked_at"]] for r in rows), len(rows), "the rows graded behind G13's own commit")
+    # §7: the High and Medium-High rows neither applied nor declined (C-3)
+    for sev in SERIOUS:
+        m = re.search(rf"- \*\*{sev}, (\d+)\.\*\* Carried by item 122: (.+?)\. Undecided: (.+?)\.(?= |$)", flat)
+        need(m, G13, f"§7's list of {sev} rows has another form: re-read it, and amend {who}")
+        listed = [re.findall(r"FL-\d{4}", x) for x in m.groups()[1:]]
+        mine = [r["id"] for r in rows if r["severity"] == sev and eff[r["id"]] not in ("applied", "declined")]
+        same(listed, [[i for i in mine if eff[i] == "carried"], [i for i in mine if not eff[i]]], f"§7's {sev} rows")
+        same(int(m.group(1)), len(mine), f"§7's number of {sev} rows")
+    return g
+
+
 def stale(rows, cut_commit):
     """{checked_at: graded behind the cut} over the rows' commits, by the lint's test (S-4)."""
     return {c: not contains(cut_commit, c) for c in sorted({r["checked_at"] for r in rows})}

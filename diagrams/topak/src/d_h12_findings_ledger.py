@@ -1,7 +1,7 @@
 """H12 — The findings ledger at the pin (ADR-0078, Accepted (genesis) in Batch 42, 2026.12.14, at R11): what `findings/ledger.tsv` holds. Its
 eighteen columns in three parts and who writes each; its rows by source, kind, severity, state and disposition; what
 the lint holds a disposition to; the High and Medium-High rows that are neither applied nor declined; the rows graded
-behind the latest cut; `findings/not-entered.tsv`; and the record, clause by clause.
+behind G12 and G13; `findings/not-entered.tsv`; and the record, clause by clause.
 
 Every count is recomputed at build time from the ledger at the pin (findings.py) and compared with the literals below,
 in both directions, so the diagram stops when the ledger moves. The diagram runs no tool of the repository.
@@ -57,11 +57,18 @@ Brought on 2026.12.16 to the pin `717d78b`, where the ledger holds 35 more rows,
 documents (`findings.ENTRIES_1216`), four groups of their own in the table by source. All are open with no carrier, no
 proposal and no disposition. MD-1 to MD-9 carry a severity, so the list of band 4 gains FL-1020 and FL-1024, and they
 are the first on it that are not graded behind G12. `findings/not-entered.tsv` gained three lines, so it is no longer
-at the digest ADR-0078 cites (`NOT_ENTERED_CITED`). The footer carries lib.AMENDED_1216."""
+at the digest ADR-0078 cites (`NOT_ENTERED_CITED`). The footer carries lib.AMENDED_1216.
+
+Amended 2026.12.16 against Genesis Checkpoint G13 (`618ef9c`), at the pin `18dbbcb`, the first cut that measures the ledger. No
+row moved: the ledger at the pin is the file G13 measures, and the figures G13 states are compared with it
+(`findings.at_g13`). The diagram had said that no checkpoint had done what ADR-0078 §7 asks; it now says what G13 did and
+leaves the clause-by-clause reading to H13. Stale depends on the cut: 869 rows are behind G12's commit, the count G13
+states, and every row is behind G13's, so band 5 gives both. The clause cards are drawn as ratified text and no longer in
+the colour of a Proposed record. The footer carries lib.AMENDED_G13."""
 import re
 
 import findings as F
-from lib import AMENDED_1216, Canvas, STATE_1202, linked, poster_link
+from lib import AMENDED_G13, Canvas, STATE_G13_LEDGER, linked, poster_link
 
 ID, SLUG = "H12", "findings-ledger"
 RECORDS = ('ADR-0078',)   # the records this diagram draws in full: a name of one opens it
@@ -207,11 +214,12 @@ STATE_X_DISP = {"open": [0, 3, 125, 751], "partly addressed": [0, 0, 43, 13], "a
 SERIOUS_OWED = ["FL-0341", "FL-0382", "FL-0383", "FL-0439", "FL-0466", "FL-0596", "FL-0624", "FL-0625", "FL-0676",
                 "FL-0677", "FL-0678", "FL-0718", "FL-0830", "FL-0831", "FL-0832", "FL-0833", "FL-0834", "FL-0835",
                 "FL-0836", "FL-0837", "FL-0844", "FL-0851", "FL-0855", "FL-1020", "FL-1024"]
-SERIOUS_NOT_BEHIND = ["FL-1020", "FL-1024"]      # those of them graded at or after the cut
+SERIOUS_NOT_BEHIND = ["FL-1020", "FL-1024"]      # those of them not graded behind G12's commit
 SERIOUS_CARRIED = 11
-# S-4: the latest checkpoint of manifests/index.tsv, and the commits rows are graded at: rows, behind the cut
-CUT = ("SHA256SUMS-G12", "2026.11.16", "0a1bc8d")
-STALE = 869
+# S-4: the latest checkpoint, the one before it, and the commits rows are graded at: rows, behind G12's commit (the count
+# G13 states). Behind G13's commit is every row (findings.at_g13)
+CUT, PREV = F.G13_CUT, F.G12_CUT
+STALE = F.G13_STALE
 GRADED = {"bbda621": (796, True), "d58070e": (52, True), "f972e5c": (41, False), "25515b5": (19, False),
           "5a77f97": (18, False), "a366bbc": (13, True), "ba7fefd": (12, False), "34e610c": (10, False),
           "2bf7cc5": (8, True), "d0d2bca": (7, False), "fb0998e": (3, False), "8a21243": (2, False),
@@ -271,6 +279,13 @@ ADR_QUOTES = {
     "d1_pass": "⟨R10⟩ **A disposition is written at a pass** (ADR-0079 §4 to §6)",
     "digest_938": "⟨R6⟩ `30ba0f44906dc756`), ~~872~~ ⟨R5⟩ *829* rows ⟨R6⟩ *of seed and 938 in all*",
 }
+G13_QUOTES = ["796 rows were graded at `bbda621` (2026.11.10), before G12, and not since",
+              "**This item stays as their named carrier**",
+              "ADR-0069 still calls ADR-0078 Proposed",
+              "the required-checks ruleset is disabled",
+              "the findings in later documents that its rule Z-6 leaves out, and a reader who is not the drafter"]
+# ADR-0078's "Pointers on ratification" that the pin does not have: the contributing guide and the skill
+POINTERS_OWED = [".github/CONTRIBUTING.md", ".claude/skills/ratifying-records/SKILL.md"]
 A5_PENDING = ("**Pending:** A5, drafted 2026.11.28, with ADR-0078: §7's debt ledger gains a line for the findings "
               "ledger, ratified 2026.12.14 (Batch 42) and applied inline ⟨B42⟩.")       # how it reads once applied
 HISTORY_TAGS = ["—", "R1", "R2", "R3", "R4", "R5", "R6", "R7", "R8", "R9", "R10", "R11", "B42"]
@@ -464,15 +479,19 @@ def read_all():
     _expect(owed, SERIOUS_OWED, "the High and Medium-High rows neither applied nor declined (C-3)")
     _expect(sum(1 for i in owed if eff[i] == "carried"), SERIOUS_CARRIED, "those of them carried")
     _expect([r["id"] for r in rows if r["id"] in owed and not GRADED[r["checked_at"][:7]][1]], SERIOUS_NOT_BEHIND,
-            "those of them not graded behind the cut")
-    d["cut"] = F.latest_cut()
-    _expect(d["cut"], CUT, "the latest checkpoint", F.INDEX)
-    behind = F.stale(rows, d["cut"][2])
+            "those of them not graded behind G12")
+    g13 = _fold(F.at_g13(rows, "H12"))
+    for q in G13_QUOTES:
+        F.need(_fold(q) in g13, F.G13, f"no longer says {q[:70]!r}. Re-read it, and amend H12")
+    for rel in POINTERS_OWED:
+        F.need("ledger" not in F.read(rel) and "findings/" not in F.read(rel), rel,
+               "now names the findings ledger: amend H12's line on the pointers owed")
+    behind = F.stale(rows, PREV[2])
     graded = {}
     for r in rows:
         graded[r["checked_at"]] = graded.get(r["checked_at"], 0) + 1
     _expect({c[:7]: (n, behind[c]) for c, n in graded.items()}, GRADED, "the commits rows are graded at")
-    _expect(sum(n for n, b in GRADED.values() if b), STALE, "the rows graded behind the cut (S-4)", "H12's literals")
+    _expect(sum(n for n, b in GRADED.values() if b), STALE, "the rows graded behind G12 (S-4)", "H12's literals")
     d["graded"] = sorted(graded.items(), key=lambda kv: (-kv[1], kv[0]))
     d["dates"] = {c: F.commit_date(c) for c in graded}
     d["seed_at"] = {c: sum(1 for r in rows[:SEED[-1][1]] if r["checked_at"] == c) for c in graded}
@@ -540,9 +559,9 @@ def build():
     D = read_all()
     rows, eff = D["rows"], D["eff"]
     n = len(rows)
-    cut_name, cut_date, cut_commit = D["cut"]
-    cut_id = cut_name.split("-")[-1]
+    cut_name, cut_date, cut_commit = CUT
     h13 = poster_link("H13")
+    h13_sec = poster_link("H13", "section-7") or h13
     h14 = poster_link("H14")
     c = Canvas(ID, f"The findings ledger at the pin: {n} rows of eighteen columns in three parts. "
                    f"{BY_DISP['applied']} "
@@ -562,28 +581,30 @@ def build():
                "force, which stand (§6 D-1); "
                "each is also the drafter's own until a reader who is not the author has read the finding (§6 D-7). "
                f"This diagram reads the ledger at its pin, `{DIGEST}`, recomputes every count and compares it with "
-               "what it expects, so it stops when the ledger moves. What moved since the ledger was seeded is "
+               f"what it expects, so it stops when the ledger moves. **Genesis Checkpoint G13 ({CUT[1]}, `{CUT[2]}`) is the first "
+               "cut that measures the ledger**, at these bytes: no row has moved since. What moved before it, and what G13 "
+               "carries of what §7 asks, is "
                + linked(h13, "H13") + "; how a disposition is made is " + linked(h14, "H14") + ".",
                W, "ADR-0078 R11 (Accepted, Batch 42): provenance note (⟨K1⟩–⟨K4⟩, ⟨Q1⟩–⟨Q4⟩), Status and Status note, "
                   "Depends on, "
                "Relates to, Carries a debt against, Context, §1 F-1 to F-4, §2 W-1 to W-5, §3 I-1 to I-4, §4 (its "
                "table), §5 S-1 to S-4, §6 D-1 to D-8, §7 C-1 to C-5, §8 L-1 to L-9 with As built and Not checked, §9 "
                "Z-1 to Z-7, §10 N-1 to N-5, §11 item by item, Options considered (whole), Consequences, Open "
-               "obligations, Annex A, History (ten rows); findings/README.md (whole); ADR-0029 Pending line "
-               "(A5). Read "
+               "obligations, Annex A, History (thirteen rows); findings/README.md (whole); ADR-0029 Pending line "
+               "(A5); G13 §1.2, §4, §7 (items 113, 114, 122, 128 and the ledger's counts). Read "
                "at build, at the pin, and compared with the literals in this diagram's source: findings/ledger.tsv "
                "(every row and cell), findings/not-entered.tsv, findings/README.md (its first paragraph, its "
                "table of "
                "columns, its table of rows after the seed, its paragraph on the rows entered on 2026.12.02), "
                "the commit that added derived/topak-diagram-batch-findings-2026.12.02.md, "
-               "manifests/index.tsv (the latest checkpoint), the commits "
-               "rows are graded at (their dates, and whether the cut contains them), and the digests of "
+               "manifests/index.tsv (the latest checkpoint), G13 §4 and §7 (its digest, counts and lists, against the ledger), the "
+               "commits rows are graded at (their dates, and whether each contains G12's and G13's commits), and the digests of "
                "tools/findings-lint.py, tools/findings-seed.py and tools/findings-rows.py that §9 and §11 cite. The "
                "counts are the diagram's own recomputation by the rules of tools/findings-lint.py --counts; the "
                "diagram does not run the lint, and L-6 and L-9 are not recomputed. Columns and cards headed as the "
                "diagram's reading are its own; no record makes them.",
-               state=STATE_1202)
-    c.note = AMENDED_1216
+               state=STATE_G13_LEDGER)
+    c.note = AMENDED_G13
     X0, X1 = c.x0, c.x1
     WW = X1 - X0
     y = c.y
@@ -597,7 +618,7 @@ def build():
         ("ADR-0029 A5 (the debt ledger's line, C-5)", ("Ratified and applied, Batch 42", "blue", None), ""),
         ("ADR-0069 R5 to R8 (the lint in `checks`)", "proposed", "dependent revisions"),
         ("ADR-0079 (how a disposition is made)", "accepted", "Batch 42, 2026.12.14"),
-        ("a checkpoint that measures the ledger (§7)", ("None yet: G12 was cut before the ledger", "red", "2 3"), ""),
+        ("a checkpoint that measures the ledger (§7)", (f"G13, the first · {CUT[1]}", "blue", None), ""),
         ("a reader who is not the drafter (ADR-0029 A2)", ("Not met · a residual", "red", "2 3"), ""),
         ("what Z-6's rule leaves out", ("Residual ⟨K4⟩: carried, not met", "red", "2 3"), ""),
         ("ADR-0029 §1, §7, A2.1, A2.2, A2.5", "accepted", ""),
@@ -608,8 +629,8 @@ def build():
         "custodian under ADR-0078 as drafted, before it was ratified. ADR-0079 §7 BF-1 said that if the record changed "
         "when it was ratified the rows would follow it or be presented again; it was ratified at R11, whose D-1 says "
         "they stand (ADR-0079 §7 BF-1 ⟨B42⟩). The line of the genesis debt ledger that counts the `carried` rows, "
-        "ADR-0029 A5, is ratified and applied in the same batch; no checkpoint has been cut since, so no ledger "
-        "of debt states the count yet.",
+        f"ADR-0029 A5, is ratified and applied in the same batch, and G13 §4 is the first to carry it: "
+        f"{BY_DISP_COUNTED['carried']} rows carried as named debt, {BY_DISP_COUNTED[F.NONE]} with no disposition.",
     ], accent="amber", size=14.5, bullets=False) + 44
 
     # ================================================================== band 1: the row
@@ -682,7 +703,7 @@ def build():
         ], "amber", 0, 8),
         ("State is graded, and ages (§5)", [
             "**S-4**: \"Nothing obliges anyone to regrade a row.\" A row whose `checked_at` is behind the latest "
-            f"checkpoint's commit is counted as stale: {STALE} of {n} at the pin (below).",
+            f"checkpoint's commit is counted as stale: {STALE} of {n} in G13's count, against G12 (below).",
         ], "teal", 8, 4),
         ("Anyone, freely (§4)", [
             "**`proposed`**: \"Anyone's proposal for a disposition, and whose it is\". "
@@ -702,7 +723,7 @@ def build():
         ("box", "teal", "State: a grading at a commit"),
         ("box", "brown", "Disposition: the custodian's decision"),
         ("box", "grey", "anyone's: a proposal, a link, a note"),
-        ("box", "amber", "Proposed, or decided before the rule was in force"),
+        ("box", "amber", "pending, or decided before the rule was in force"),
         ("box", "red", "refused, owed, or not built"),
     ]) + 26
     part_of = [("Found", "blue", "Whoever enters the row", "Never, once merged. A correction goes in `note`"),
@@ -1007,7 +1028,7 @@ def build():
                                "item is in a checkpoint's open list and the latest cut to state it does not close or "
                                "discharge it; the record's file exists, and an amendment named as pending is still "
                                "Pending in its History; the gaps row exists",
-                   "the checkpoints' open lists (G2 to G12), `decisions/`, the gaps register"], "accent": "brown"},
+                   "the checkpoints' open lists (to G13), `decisions/`, the gaps register"], "accent": "brown"},
         ["form", "The header is §4's eighteen columns, every row has eighteen cells, and no Found or State cell is "
                  "empty (as built; a reading of §8 and not its words)", "the ledger alone"],
     ], size=S, accent="grey")
@@ -1034,9 +1055,10 @@ def build():
             "(drafter's choice), and D-1 now says \"A disposition is written at a pass\" (" + linked(h14, "H14") + ").",
         ], "teal", {}),
         ("Four gaps the mechanisms do not close (Open obligations ⟨R8⟩)", [
-            "The lint does not bind a merge while the required-checks ruleset is disabled (G12 item 114).",
+            "The lint does not bind a merge while the required-checks ruleset is disabled; it still is (G13 item 114).",
             "Nothing compares the counts a checkpoint states with the ledger at its commit, and the cut procedure "
-            "does not know the ledger.",
+            "does not know the ledger. G13's counts are the ledger's: this diagram compares them when it is built, and no "
+            "check of the ledger's own does.",
             "No column records that a reader who is not the author has read a row, so D-7's \"author-dispositioned\" "
             "has nowhere to be lifted.",
             "A Batch that applies a finding does not set its row.",
@@ -1050,11 +1072,13 @@ def build():
     y += c.para(X0, y, WW, f"**All {BY_SEVERITY['High']} High and all {BY_SEVERITY['Medium-High']} Medium-High rows "
                 f"of the ledger are on this list**: none has been applied or declined. {SERIOUS_CARRIED} are "
                 f"carried, "
-                "by the custodian's instruction in session of 2026.11.29, \"accept all carried\", on G12 item 122 "
+                "by the custodian's instruction in session of 2026.11.29, \"accept all carried\", on G12 item 122, which G13 "
+                "keeps open as their named carrier "
                 f"(ADR-0079 Context: \"One instruction covered eleven rows graded High or Medium-High\"); "
                 f"{len(SERIOUS_OWED) - SERIOUS_CARRIED} have no disposition. A carried row is still owed. Each "
-                "statement is the ledger's cell, which is the source's words, read at build. Every one of these rows "
-                f"is graded behind {cut_id} but the last two, {' and '.join(SERIOUS_NOT_BEHIND)}, entered on 2026.12.16.", 14.5, "muted") + 14
+                "statement is the ledger's cell, which is the source's words, read at build. **G13 §7 lists the same "
+                f"{len(SERIOUS_OWED)} identifiers.** Every one of these rows is graded behind G12's commit but the last "
+                f"two, {' and '.join(SERIOUS_NOT_BEHIND)}, entered on 2026.12.16.", 14.5, "muted") + 14
     by_id = {r["id"]: r for r in rows}
     srows = []
     for i in SERIOUS_OWED:
@@ -1070,12 +1094,11 @@ def build():
                          ("Carrier", WW - 2680)], srows, size=S, accent="red", anchor="serious") + 60
 
     # ================================================================== band 5: S-4, and the small files
-    y = F.band(c, X0, y, f"Graded behind the latest cut: {STALE} of {n} rows are stale (§5 S-4), and the small "
-                         f"things "
-               "the ledger holds beside its rows", status=BUILT)
+    y = F.band(c, X0, y, f"Stale rows (§5 S-4): {STALE} of {n} are graded behind G12's commit, the count G13 states, and all "
+               f"{n} behind G13's; and the small things the ledger holds beside its rows", status=BUILT)
     tw_ = 1700
-    c.text(X0, y + 16, f"**Rows by the commit they are graded at**, against {cut_name} (`{cut_commit}`, {cut_date}), "
-           "the last checkpoint row of `manifests/index.tsv`", 15, "ink")
+    c.text(X0, y + 16, f"**Rows by the commit they are graded at**, against G12 (`{PREV[2]}`, {PREV[1]}). No row is graded at "
+           f"a commit that contains G13 (`{cut_commit}`, {cut_date})", 15, "ink")
     grows = []
     for commit, k in D["graded"]:
         b = GRADED[commit[:7]][1]
@@ -1085,21 +1108,24 @@ def build():
                 "rows after the seed, graded at the commit their source was read against" if commit[:7] in READ_AGAINST else
                 "rows after the seed, graded at the last commit that changed their source, or regraded")
         grows.append({"cells": [f"`{commit[:7]}`", D["dates"][commit], str(k), str(s_), str(k - s_),
-                                "[[red|behind: stale]]" if b else "at or after the cut", what],
+                                "[[red|behind G12]]" if b else "contains G12", what],
                       "accent": "red" if b else "teal"})
     grows.append(["**all**", "", f"**{n}**", f"**{SEED[-1][1]}**", f"**{n - SEED[-1][1]}**",
-                  f"**{STALE} stale · {n - STALE} not**", ""])
+                  f"**{STALE} behind · {n - STALE} not**", ""])
     gt = c.table(X0, y + 32, [("Commit", 110, {"bold": True}), ("Its date", 110), ("Rows", 70), ("Seeded", 80),
-                              ("Later", 70), (f"Against {cut_id}", 220), ("What", tw_ - 660)], grows, size=S,
+                              ("Later", 70), ("Against G12", 220), ("What", tw_ - 660)], grows, size=S,
                  accent="grey", anchor="graded")
     rb = F.stack(c, X0 + tw_ + 40, y, WW - tw_ - 40, [
         ("What stale means, and does not (§5 S-2, S-4; §9 Z-4)", [
             "**\"Every state is graded at a commit, which `checked_at` names, with the file and line opened there in "
             "`evidence`.\"** The lint counts a row as stale when the cut's commit is not contained in the commit the "
             "row is graded at.",
+            f"**The count depends on the cut.** G13 §7 states \"{STALE}, graded behind G12's commit\". Now that "
+            f"`manifests/index.tsv` names G13, the lint's test gives {n}, every row: a row graded before a cut cannot contain "
+            f"it. The {STALE} says which gradings are old; the {n} says that nothing has been regraded since the cut.",
             f"**The seed is stale on arrival** (Consequences): {GRADED[SEED_PIN][0]} rows are still graded at "
-            f"`{SEED_PIN}`, the self review's pin of 2026.11.11. \"Until rows are regraded, the ledger is the "
-            "register's grading in another file.\" What G12 and Batch 40 answered is not reflected in them.",
+            f"`{SEED_PIN}`, the pin of the self review of 2026.11.11, \"and not since\" (G13 item 128). \"Until rows are regraded, the ledger is the "
+            "register's grading in another file.\" What the corpus has answered since then is not reflected in them.",
             "**Stale is not wrong, and not owed**: \"Nothing obliges anyone to regrade a row.\" It is counted \"so "
             "that an old grading shows as old\". Regrading has no mechanism (ADR-0079, Open obligations).",
         ], "teal", {"tint": False}),
@@ -1143,7 +1169,7 @@ def build():
             "found\", and alone does not answer \"what is owed\".",
             "**W-4. A finding against a living file is a finding.** **W-5.** A finding its own review dropped at "
             "verification gets no row.",
-        ], "amber", {}),
+        ], "blue", {}),
         ("§1 F-4 · What a finding is · §3 · Identifiers ⟨Q2⟩", [
             "**F-4.** \"A **finding** is a statement, by a person, a model or a check, that something in the tree is "
             "wrong, missing, stale, unbounded or undecided, made against a named place in the tree.\" Not ADR-0007's "
@@ -1155,7 +1181,7 @@ def build():
             "the same numbers, and the second to merge renumbers its own; so a frozen document does not cite the "
             "ledger identifiers of its own findings.",
             "**I-4.** When two rows are the same item, the later names the earlier in `same_as`.",
-        ], "amber", {}),
+        ], "blue", {}),
         ("§7 · Every checkpoint measures the ledger and states its counts ⟨Q3⟩", [
             "**C-1.** The checkpoint's manifest measures the ledger; it is not added to `manifests/EXCLUDE`.",
             "**C-2.** The open list states the ledger's digest at the cut, and its counts: by state, by disposition, "
@@ -1163,9 +1189,10 @@ def build():
             "**C-3.** It lists by identifier every High or Medium-High row neither applied nor declined.",
             "**C-4.** The open list no longer carries a review's findings as one item, as G12's item 121 does.",
             "**C-5.** The genesis debt ledger gains a line: ADR-0029 A5, [[blue|ratified and applied in Batch 42]].",
-            "**No checkpoint has done any of this**: " + cut_id + " was cut on " + cut_date + ", before the "
-            "ledger existed. What the next cut owes is drawn on " + linked(h13, "H13") + ".",
-        ], "amber", {"status": "notbuilt", "status_extra": "no cut since the ledger"}),
+            f"**G13 is the first checkpoint cut under it** ({CUT[1]}). It measures the ledger at `{DIGEST}`, states the "
+            "counts above, lists the rows of C-3, restates items 121 and 122, and carries A5's line. Each clause against "
+            "what G13 carries, and where G13 says more than the ledger holds, is on " + linked(h13_sec, "H13") + ".",
+        ], "blue", {"status": "accepted", "status_extra": "first done at G13"}),
         ("§10 · What the ledger is not", [
             "**N-1. Not an issue tracker** (drafter's choice): a file in the tree, so a manifest measures it, a "
             "checkpoint cites it by digest, and a disposition is a signed commit on `main`.",
@@ -1177,7 +1204,7 @@ def build():
             "build.",
             "**N-5. Not ADR-0070's improvement loop** ⟨K3⟩: no owner or boundary column, and a row is never called "
             "closed (S-3). ADR-0070 (Proposed) may adopt and extend this ledger.",
-        ], "amber", {}),
+        ], "blue", {}),
     ], size=S) + 60
 
     # ================================================================== band 7: ratification, options, obligations
@@ -1238,7 +1265,7 @@ def build():
                    "dispositions (§6), a strict lint (§8), no issue tracker (N-1); the lint's three readings, no "
                    "merging of the readers' links (Z-3), four rows for item 11 (Z-7), Z-6's rule; the forms of L-6 "
                    "to L-9 and the unbroken-series rule", "—"], "accent": "green"},
-    ], size=S, accent="amber") + 24
+    ], size=S, accent="blue") + 24
     g = 30
     w3 = (WW - 2 * g) / 3
     b1 = F.stack(c, X0, y, w3, [
@@ -1263,13 +1290,14 @@ def build():
             "and applied]], with no confirmation criterion, by the custodian's decision. A5 had said C3 would attach "
             "if A2.1 is read as naming each debt in the checkpoint itself.",
             "**2. ADR-0069, R-revision (dependent on ADR-0078, Proposed)**, as its rows were named: drafted as R5 and "
-            "revised as R6, R7 and R8. ADR-0069 is itself Proposed, and still calls ADR-0078 Proposed.",
+            "revised as R6, R7 and R8. ADR-0069 is itself Proposed, and still calls ADR-0078 Proposed (G13 item 113).",
         ], "amber", {}),
     ], gap=16, size=S)
     b2 = F.stack(c, X0 + w3 + g, y, w3, [
         ("Open obligations", [
             "**Four gaps the mechanisms do not close** (band above).",
-            "**Regrading the seed** at the commit of the latest checkpoint. Nothing here obliges it (S-4).",
+            "**Regrading the seed** at the commit of the latest checkpoint. Nothing here obliges it (S-4), and it was not done "
+            "for G13.",
             "**One report over every carrier**: the ledger, each record's Open obligations and Pending line, the "
             "gaps register and the ratchets. Not decided.",
             "**The ledger after bootstrap**: who dispositions after epoch 0 is not decided.",
@@ -1278,10 +1306,12 @@ def build():
             "numbered findings of ADR-0054, ADR-0055, ADR-0057, ADR-0058 and ADR-0068, and ADR-0004's correction of "
             "two frozen checkpoints. Not decided.",
             "**ADR-0057, ADR-0071 and ADR-0074** were not re-read.",
-            "**What remains of Z-6**: the findings those documents state only in prose; the practice assessment's "
+            "**What remains of Z-6**, a residual (G13 §1.2): the findings those documents state only in prose; the practice assessment's "
             "seven items; the documents in open pull requests.",
             "**Pointers on ratification**: `checkpoints/README.md`, `derived/README.md`, the contributing guide, "
-            "G12 item 121's successor in the next cut, and the `ratifying-records` skill.",
+            "G12 item 121's successor in the next cut, and the `ratifying-records` skill. **G13 item 121 is the successor**, and "
+            "`checkpoints/README.md` says that G13 measures the ledger. The contributing guide and the skill do not name the "
+            "ledger at the pin (read at build).",
         ], "red", {"tint": False, "status": "open"}),
     ], gap=16, size=S)
     b3 = F.stack(c, X0 + 2 * (w3 + g), y, w3, [
