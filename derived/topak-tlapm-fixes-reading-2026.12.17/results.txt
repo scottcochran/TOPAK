@@ -1,0 +1,150 @@
+What was run for this reading, 2026.12.17, on the tree at 5989734 (spec/ unchanged), macOS arm64
+
+1. python3 read_fixes.py --controls   (a planted module with one instance of each shape)
+
+found   ptl
+found   boxes
+found   params
+found   coalesced
+found   LAMBDA
+found   LevelComparison
+found   an ENABLED tactic besides ExpandENABLED
+found   a definition that takes an operator
+found   NEW STATE, ACTION, TEMPORAL or VARIABLE
+found   a \b, \o or \h literal
+found   \X or \times
+found   a string with | or \
+found   @ outside EXCEPT in a proof step
+found   a function of two or more arguments
+found   a set {e : x \in S, y \in T}
+found   a record set with _ in a field name
+found   ptl: hypothesis depends on the state
+found   ptl: fact with a hypothesis that depends on the state
+found   ptl: expands a definition with parameters
+exit 0
+
+2. python3 read_fixes.py
+
+Proof modules: 39
+
+#346, #350 (and #310's capture half in PTL): is everything a PTL step uses valid in every state?
+  PTL steps 270, definitions expanded 254, facts 778, theorem hypotheses 334. Found: 0
+
+#358: a temporal formula with a visible body, outside PTL, whose body starts with a quantifier over a state-level set.
+  steps outside PTL that state or cite a temporal formula 260. Found: 0
+
+#357: an operator with such a parameter, applied to an argument that depends on the state.
+  arguments in such a place 188. Found: 0
+
+#376: an ENABLED the step leaves unexpanded, applied to an argument or under a binder.
+  steps that leave an ENABLED unexpanded 3. Found: 0
+
+Other forms, over the 79 modules of spec/ the proofs read, proof modules included
+  #344, #387: LAMBDA: 0
+  #348, #388: LevelComparison: 0
+  #353: -+->: 0
+  #148, #385: INSTANCE: 0
+  #148, #389: an ENABLED tactic besides ExpandENABLED: 0
+  #387: a definition that takes an operator: 0
+  #387: NEW STATE, ACTION, TEMPORAL or VARIABLE: 0
+  #393: a \b, \o or \h literal: 0
+  #336, 9a52faf: \X or \times: 0
+  9a52faf: a label: 0
+  #336: SUBSET, UNION or DOMAIN x \op y: 0
+  #336: %: 0
+  \cdot: \cdot: 0
+  #391: a string with | or \: 0
+  #386: @ outside EXCEPT in a proof step: 0
+  #373: a function of two or more arguments: 0
+  #266, #390: a set {e : x \in S, y \in T}: 1
+    NormFold · 408 · {Flag(n, b, rec, tr) : n \in Rows, b \in {"q", "qqqq"}, rec \in {"qqqqqqq", "qqqq", "qqqq"
+  #392: a record set with _ in a field name: 0
+
+3. Why Isabelle refuses Zenon's five proofs in RulesFloorNV_rev5_proof
+   tlapm 7824dab -C, spec/smt-checked as solver, --toolbox 112 127, in a scratch copy. tlapm reports one refusal. From isabelle.log:
+   'Undefined fact' in the log: 0
+   'Failed to apply initial proof method', by line of the generated theory (line 163 is printed twice):
+   1 Failed to apply initial proof method (line 1198
+   2 Failed to apply initial proof method (line 163
+   1 Failed to apply initial proof method (line 1826
+   1 Failed to apply initial proof method (line 508
+   1 Failed to apply initial proof method (line 857
+   In each, the fact has succ[1] <= ... where the goal has 2 <= ..., and nothing else differs. One of them:
+*** Failed to apply initial proof method (line 508 of "RulesFloorNV_rev5_proof.thy"):
+*** using this:
+***   a_VARIABLEunde_rulesunde_a \<in> a_CONSTANTunde_RuleSpaceunde_a \<and>
+***   (\<forall>a_CONSTANTunde_eunde_a \<in> a_CONSTANTunde_Activeunde_a :
+***       CASE a_CONSTANTunde_eunde_a = ''R1'' \<rightarrow>
+***              a_VARIABLEunde_rulesunde_a[''quorum''][''mode''] = ''all''
+***       \<box> a_CONSTANTunde_eunde_a = ''R2'' \<rightarrow>
+***                succ[1] \<le> a_VARIABLEunde_rulesunde_a[''minGrant'']
+***       \<box> a_CONSTANTunde_eunde_a = ''R5'' \<rightarrow>
+***                a_VARIABLEunde_rulesunde_a[''grant''] \cap
+***                a_CONSTANTunde_AnchorKeysunde_a =
+***                {}
+***       \<box> a_CONSTANTunde_eunde_a = ''R7'' \<rightarrow>
+***                a_VARIABLEunde_rulesunde_a[''bgScope''] \cap
+***                a_CONSTANTunde_AuthActsunde_a =
+***                {}
+***       \<box> a_CONSTANTunde_eunde_a = ''R9'' \<rightarrow>
+***                a_VARIABLEunde_rulesunde_a[''quorum''][''mode''] =
+***                ''all'' \<or>
+***                succ[1] \<le> a_VARIABLEunde_rulesunde_a[''quorum''][''k''] )
+*** goal (1 subgoal):
+***  1. a_VARIABLEunde_rulesunde_a \<in> a_CONSTANTunde_RuleSpaceunde_a \<and>
+***     (\<forall>a_CONSTANTunde_eunde_a \<in> a_CONSTANTunde_Activeunde_a :
+***         CASE a_CONSTANTunde_eunde_a = ''R1'' \<rightarrow>
+***                a_VARIABLEunde_rulesunde_a[''quorum''][''mode''] = ''all''
+***         \<box> a_CONSTANTunde_eunde_a = ''R2'' \<rightarrow>
+***                  2 \<le> a_VARIABLEunde_rulesunde_a[''minGrant'']
+***         \<box> a_CONSTANTunde_eunde_a = ''R5'' \<rightarrow>
+***                  a_VARIABLEunde_rulesunde_a[''grant''] \cap
+***                  a_CONSTANTunde_AnchorKeysunde_a =
+***                  {}
+***         \<box> a_CONSTANTunde_eunde_a = ''R7'' \<rightarrow>
+***                  a_VARIABLEunde_rulesunde_a[''bgScope''] \cap
+***                  a_CONSTANTunde_AuthActsunde_a =
+***                  {}
+***         \<box> a_CONSTANTunde_eunde_a = ''R9'' \<rightarrow>
+***                  a_VARIABLEunde_rulesunde_a[''quorum''][''mode''] =
+***                  ''all'' \<or>
+***                  2 \<le> a_VARIABLEunde_rulesunde_a[''quorum''][''k''] )
+*** At command "by" (line 508 of "RulesFloorNV_rev5_proof.thy")
+
+4. The same module with Entry left hidden in those five steps, in a scratch copy, under spec/proof-cert.sh (315fa3d07b7a42de)
+
+115c115
+<     BY <1>1 DEF Base, Floor, Entry, vars
+---
+>     BY <1>1 DEF Base, Floor, vars
+120c120
+<         BY <2>1 DEF Base, Floor, Entry
+---
+>         BY <2>1 DEF Base, Floor
+122c122
+<     BY <1>3 DEF Promote, Base, Floor, Entry
+---
+>     BY <1>3 DEF Promote, Base, Floor
+124c124
+<     BY <1>4 DEF BreakGlass, Base, Floor, Entry
+---
+>     BY <1>4 DEF BreakGlass, Base, Floor
+126c126
+<     BY <1>5 DEF Vote, Base, Floor, Entry
+---
+>     BY <1>5 DEF Vote, Base, Floor
+
+TOPAK — TLAPS certified proof results for RulesFloorNV_rev5.tla: every obligation of RulesFloorNV_rev5_proof.tla, by the route that discharged it
+Modules: RulesFloorNV_rev5.tla (sha256 3034df144d75ec3a) · RulesFloorNV_rev5_proof.tla (sha256 db4df49ce1812ef8)
+Prover: tlapm 7824dab (binary sha256 e150fb793fb28592) · zenon version 0.8.4 [a268] 2017-11-14 · Isabelle2025 · LS4 for PTL · driver: proof-cert.sh
+Checked SMT route: smt-checked (sha256 d949be509c5e44d6) · cvc5 1.4.0 [git b432cd7 on branch HEAD] (sha256 a4ce24a176532209) · ethos (sha256 4eb41c1f1f9fce88) · CPC signature (sha256 633f74115700ad32 over its .eo files)
+An obligation proved by SMT counts only with a proof of false, from the query's own declarations and assertions, that ethos accepted. Z3 is not run. Backend timeouts x1.
+
+Obligations: 262
+  trivial, closed by tlapm with no backend            165
+  SMT, proof accepted by ethos                        89   (89 calls forwarded on an accepted proof; 0 obligations identical to one already proved in this run; evidence digest e519ab9f5771628d)
+  Zenon, proof checked by Isabelle                    0
+  Isabelle                                            1
+  LS4, temporal step, NOT certified                   7
+
+All 262 obligations proved. 255 of them rest on tlapm's own normalization or on a checked proof; 7 rest on LS4, whose answer no checker confirms.
