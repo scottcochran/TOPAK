@@ -174,7 +174,7 @@ is *proved*, and its prover is a row".
 So, on the drafter's reading, **a pinned Verus is admissible under §2 as written**, by a record of its own, which is
 §4's rule: "Adding a row ... is a relaxation: its own record." Aeneas needs the same for its translator. The choice
 between them is not one §2 makes. The 11.04 document read it otherwise ("Not a fit under ADR-0045 §2 as written";
-"a row the corpus has said it will not add"); it is frozen, and the difference is observation 1 of §6.
+"a row the corpus has said it will not add"); it is frozen, and the difference is SC-1 of §6.
 
 **What the corpus then did to its own prover is the bar Verus does not meet.** ADR-0046 A1 (Batch 28) gave
 T-0045-31 a certified configuration: cvc5 and the `ethos` checker in place of Z3, so that an SMT obligation counts
@@ -246,18 +246,26 @@ Nothing here asks for a record. An order, the drafter's:
    once through Aeneas, with `mechanism/lean/Topak/SeatsModel.lean` as the baseline for both. Before any citation,
    the question the 11.04 document left open: can its queries be checked by `ethos`.
 
-**Observations, none entered in `findings/ledger.tsv`.**
+**Observations, SC-1 to SC-5, with rows in `findings/ledger.tsv`.** None is graded.
 
-1. **The 11.04 options document reads ADR-0045 §2 as refusing a Verus row; §2's text admits one by record.** Its
-   §0 item 2 says "a row the corpus has said it will not add" and "Not a fit under ADR-0045 §2 as written".
-   The trust-root clause, ADR-0046 §3 and the Theory of Operation's "the corpus has said it" read the other way.
-   The bar a Verus row misses is ADR-0046 A1's practice, which that document's own condition names.
-2. **Stage 1 is one direction.** Every trace begins in the code. No check starts from a behaviour the modules allow.
-3. **No module in `spec/` can be given to Apalache as it stands**, and tla-kit does not carry it.
-4. **The blockers the 11.04 document found for a mechanical translation are unchanged at G13**: the four `dyn Fn`
-   parameters, the labelled break, the missing release profile and the Lean pin.
-5. **Fairness has one prover-free home.** The four leads-to properties of `Coupling_live` rest on T-0045-29 alone,
-   at small constants, with no TLAPS and no Lean route.
+**SC-1. The 11.04 options document reads ADR-0045 §2 as refusing a Verus row; §2's text admits one by record.** Its
+§0 item 2 says "a row the corpus has said it will not add" and "Not a fit under ADR-0045 §2 as written". The
+trust-root clause, ADR-0046 §3 and the Theory of Operation's "the corpus has said it" read the other way. The bar a
+Verus row misses is ADR-0046 A1's practice, which that document's own condition names. Against
+`derived/topak-refinement-verification-options-2026.11.04.md`, which is frozen.
+
+**SC-2. Stage 1 is one direction.** Every trace begins in the code. No check starts from a behaviour the modules
+allow. Against ADR-0033 and `spec/mechanism-trace-run.sh`; ADR-0057 §11 holds the answer as a "could".
+
+**SC-3. No module in `spec/` can be given to Apalache as it stands, and tla-kit does not carry it.** None of the 85
+modules has a type annotation. It bears on one route of §2 and on nothing the corpus has decided.
+
+**SC-4. The blockers the 11.04 document found for a mechanical translation are unchanged at G13.** The four `dyn Fn`
+parameters and the labelled break in `mechanism/crates/topak-core/src/`, the missing release profile in
+`mechanism/Cargo.toml`, and the Lean pin in `tools/LEAN-PIN`. G13 item 118 carries the last two.
+
+**SC-5. Fairness has one prover-free home.** The four leads-to properties of `spec/Coupling_live.tla` rest on
+T-0045-29 alone, at small constants, with no TLAPS and no Lean route.
 
 ---
 
