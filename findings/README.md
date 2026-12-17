@@ -275,3 +275,9 @@ document.
 
 These two paragraphs were written after their pull requests (#179 and #180) merged without them. The rows of #178,
 #179 and #180 were renumbered as the four pull requests of 2026.12.16 merged, since each had begun at FL-1013.
+
+**FL-1048 to FL-1054**, entered 2026.12.16, are FC-1 to FC-7 of
+`derived/topak-comparison-with-other-systems-2026.12.16.md`: what comparing the records with other systems, and with
+the AI-control literature, found too strong, unmeasured or under-credited in ADR-0038, ADR-0039, ADR-0080 and ADR-0081.
+`tools/findings-rows.py --rows` built them from the document, at the commit that added it, and no second reader has
+graded them. The assistant entered them with the document.
