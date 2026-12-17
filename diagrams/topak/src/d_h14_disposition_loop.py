@@ -13,11 +13,17 @@ ADR-0029 A5, with no confirmation required. The record is drawn as in force. R5 
 carries it as a residual in Open obligations; the custodian's cell-by-cell read and the reading of the drafter's
 choices are Met at ratification; Annex A's entry is drafted as ADR-0078 R10 and in force with that record; and no
 reader who is not the drafter has read the record, which is named as a second residual. The Status note the diagram reported as behind the tree was replaced at
-ratification. No pass and no row of the ledger moved. The footer carries lib.AMENDED_1214B."""
+ratification. No pass and no row of the ledger moved. The footer carries lib.AMENDED_1214B.
+
+Amended 2026.12.16 against Genesis Checkpoint G13 (`618ef9c`), at the pin `18dbbcb`. The card on §7 quoted BF-1's sentence that
+the carried rows are not yet named debt in the genesis debt ledger; G13 §4 is the first checkpoint to carry that line, and
+the card says so. Every row of the ledger is now graded behind the latest checkpoint, so CK-4's note would stand at each.
+No pass has been made since ratification. The clause cards are drawn as ratified text and no longer in the colour of a
+Proposed record. The footer carries lib.AMENDED_G13."""
 import re
 
 import findings as F
-from lib import AMENDED_1214B, Canvas, STATE_1202, linked, poster_link
+from lib import AMENDED_G13, Canvas, STATE_G13_LEDGER, linked, poster_link
 
 ID, SLUG = "H14", "disposition-loop"
 RECORDS = ('ADR-0079',)   # the records this diagram draws in full: a name of one opens it
@@ -106,6 +112,8 @@ QUOTES = {
     "first_pass": "**Met:** pass 2026.11.29-1, 52 rows applied on the custodian's sheet and committed by the "
                   "custodian, merged as PR #123 (`0012de4`).",
 }
+G13_A25 = ("The nine disposition passes under `findings/passes/` are the custodian's decisions on the drafter's own findings, "
+           "and do not count under A2.1")
 README_QUOTES = [
     "The assistant, or anyone, chooses and groups the rows; the program shows them; the custodian decides; the "
     "program "
@@ -168,6 +176,9 @@ def read_all():
            "no longer carries R10's sentence at D-1, or its Status line moved. Re-read it, and amend H14")
     # the passes, and the ledger's rows that name them
     rows, _ = F.ledger()
+    F.need(_fold(G13_A25) in _fold(F.at_g13(rows, "H14")), F.G13,
+           "§4 no longer says what H14 quotes of the nine passes. Re-read it, and amend H14")
+    d["rows"], d["carried"] = len(rows), F.dispositions(rows, F.effective(rows))["carried"]
     ps = d["passes"] = F.passes(rows)
     _expect(len(ps), PASS_COUNT, "the passes", F.PASSES)
     for p in ps:
@@ -218,7 +229,7 @@ def build():
                "out. **A disposition is the custodian's alone**: the custodian fills the sheet, and the assistant "
                "writes no decision cell. Each decision is checked before it is written, and a pass that fails writes "
                "nothing. The custodian commits the pass, locally. **The record and ADR-0078, the ledger's rule, "
-               "are in force since 2026.12.14 (Batch 42)**: the "
+               "are in force since 2026.12.14 (Batch 42)**, and no pass has been made since: the "
                "presenter is built and " + f"{PASS_COUNT} passes were made through it before that date, so what the "
                "ledger holds are dispositions made before either record was ratified. It was ratified with two "
                "residuals carried: a rendering by someone other than the drafter, "
@@ -232,7 +243,7 @@ def build():
                "SE-1 to SE-5, §3 SH-1 to SH-5, §4 DS-1 to DS-6, §5 (its table, CK-1 to CK-12, and As built), §6 PL-1 "
                "to PL-5, §7 BF-1, NM-1 to NM-3, §8 item by item, Options considered (whole), Consequences, Open "
                "obligations, Annex A, History (seven rows); ADR-0078 R11 §4, §5, §6 D-1, D-7, §8 L-4, L-7, L-9; "
-               "findings/README.md (\"Dispositioning rows: a pass\"); the headers of tools/findings-present.py, "
+               "findings/README.md (\"Dispositioning rows: a pass\"); G13 §4 and §7; the headers of tools/findings-present.py, "
                "tools/findings-sheet.py, tools/findings-lint.py, tools/findings-rows.py and tools/findings-seed.py. "
                "Read at build, at the pin, and compared with the literals in this diagram's source: ADR-0079's table "
                "of checks (each check's For and Result cells), the five programs' digests, the lines of "
@@ -241,8 +252,8 @@ def build():
                "every directory under findings/passes/ with the rows of findings/ledger.tsv that name it. The "
                "columns "
                "and cards headed as the diagram's reading are its own; no record makes them.",
-               state=STATE_1202)
-    c.note = AMENDED_1214B
+               state=STATE_G13_LEDGER)
+    c.note = AMENDED_G13
     X0, X1 = c.x0, c.x1
     WW = X1 - X0
     y = c.y
@@ -266,7 +277,8 @@ def build():
         ("box", "brown", "the custodian: the only one who decides, and who commits"),
         ("box", "red", "a refusal: nothing is written", "6 4"),
         ("box", "pink", "a warning: shown at the row, and takes it out of a group line"),
-        ("box", "amber", "Proposed: not in force"),
+        ("box", "blue", "a clause of the record, in force"),
+        ("box", "amber", "Proposed, or taken out of the condition"),
         ("arrow", "ink", "solid: what the next step takes"),
         ("arrow", "red", "dashed: a refusal", "7 5"),
     ], title="Read as") + 36
@@ -467,7 +479,8 @@ def build():
          "Shown where it is behind, \"as a note that takes no row out of a group line\" ⟨R3⟩ ⟨K6⟩. Before R3: "
          "warned.",
          "The custodian: \"The tool should not block on CK-4 warning.\" A group decision can cover rows whose "
-         "grading is stale"),
+         f"grading is stale. Since G13 is the latest checkpoint, all {D['rows']:,} rows are behind it, and the note would "
+         "stand at every row (read at build)"),
         ("CK-5", "The state of a row decided `applied`", "appears addressed or superseded", "refuses",
          "Refuses (L-4).", "\"An open row is regraded first, with its evidence, and the presenter does not "
          "regrade\""),
@@ -546,7 +559,7 @@ def build():
             "**P-2.** \"Once this record is in force, a disposition is written only by the presenter, from a "
             "decision made at a presentation.\"",
             "**P-3.** \"The presenter decides nothing and proposes nothing.\"",
-        ], "amber", {}),
+        ], "blue", {}),
         ("§2 · The assistant chooses and groups, and adds nothing to a row ⟨K2⟩", [
             "**SE-1.** A selection is a file: row identifiers, each under a group heading, in an order, with who "
             "made it and the filter it applied, stated in words. \"Anyone may make one, the assistant included.\"",
@@ -556,7 +569,7 @@ def build():
             "**SE-5.** \"a model that decides what the Thinker sees is a second Thinker without an alphabet\" "
             "(ADR-0047, quoting ADR-0037). \"A selection is that, and this record does not remove it. It bounds "
             f"it\". At the pin every one of the {PASS_COUNT} selections is `by: assistant`.",
-        ], "amber", {}),
+        ], "blue", {}),
         ("§4 · The custodian decides, on a sheet ⟨K3⟩", [
             "**DS-1.** One line for each selected row, with empty cells for the decision, its `ref` and a note. A "
             "row with a `same_as` has a line too, with no decision cell: it is decided by the row it names. The "
@@ -567,7 +580,7 @@ def build():
             "**DS-4.** A group line only where no check warns and no row is serious ⟨Q2⟩.",
             "**DS-5.** The presenter cannot tell whose hand filled the sheet.",
             "**DS-6.** The custodian makes and signs the commit, locally ⟨Q4⟩.",
-        ], "amber", {}),
+        ], "blue", {}),
         ("§6 · What a pass leaves in the tree", [
             "**PL-1. In the row**: `disposition` and `ref` as decided; in `disposed`, the date, the pass and the "
             "channel the sheet states.",
@@ -579,20 +592,20 @@ def build():
             f"**At the pin** (read at build): {PASS_COUNT} directories, each with those four files and no "
             f"`refused.txt`; {SHOWN} rows shown, {DECIDED} decided: {BY_PASS['applied']} applied, "
             f"{BY_PASS['declined']} declined, {BY_PASS['carried']} carried (" + linked(h13, "H13") + ").",
-        ], "amber", {}),
+        ], "blue", {}),
         ("§7 · What stands from before, and what the mechanism is not", [
             f"**BF-1. \"The dispositions already written stand\"** ⟨Q3⟩: {BEFORE[list(BEFORE)[0]]} carried and "
             f"{BEFORE[list(BEFORE)[1]]} declined, whose `disposed` cells \"say they were instructions in session, "
             "which is what they were. They are not presented again.\"",
-            "**Two things about them**: their `carried` rows are not yet \"carried as named debt into the genesis "
-            "debt ledger\", because that line is ADR-0029 A5, which is pending; and \"every disposition rests on "
-            "ADR-0078, which is Proposed: if ADR-0078 changes when it is ratified, those rows follow it or are "
-            "presented again.\"",
+            "**BF-1 stated two debts about them at R1**: their `carried` rows were not yet \"carried as named debt into "
+            "the genesis debt ledger\", since ADR-0029 A5 was pending; and they rested on ADR-0078, then Proposed.",
             "⟨B42⟩ \"Both were ratified with this record (Batch 42): A5 is applied, and ADR-0078 was ratified at its "
-            "R11, whose D-1 says that these rows stand.\"",
+            "R11, whose D-1 says that these rows stand.\" **G13 §4 is the first debt ledger with A5's line**: "
+            f"{D['carried']} rows carried as named debt.",
+            "**Not a review pass** (G13 §4): \"" + G13_A25[:1].upper() + G13_A25[1:] + "\".",
             "**NM-1. Not a regrading. NM-2. Not instead of the lint. NM-3. Not part of TOPAK's mechanism or of any "
             "trusted base**: the repository's own tooling.",
-        ], "amber", {}),
+        ], "blue", {}),
     ], size=S) + 60
 
     # ================================================================== the five programs
@@ -738,7 +751,7 @@ def build():
                    "Q1 to Q4 are answered. " + MET + " at ratification ⟨B42⟩: \"the custodian adopted the drafter's "
                    "choices as written\"", "—"],
          "accent": "green"},
-    ], size=S, accent="amber") + 24
+    ], size=S, accent="blue") + 24
     g = 30
     w3 = (WW - 2 * g) / 3
     b1 = F.stack(c, X0, y, w3, [

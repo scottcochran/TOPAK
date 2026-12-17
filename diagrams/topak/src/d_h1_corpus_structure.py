@@ -58,7 +58,16 @@ Proposed, says Accepted, as the rest of the diagram has since Batch 42. The foot
 Brought on 2026.12.16 to the pin `717d78b`, where the ledger holds 35 more rows, FL-1013 to FL-1047, from five more
 later derived documents (`LEDGER_PARTS`' later documents are now 198 rows of sixteen), and `findings/not-entered.tsv`
 three more lines. The pin also takes in pull request #181, which adds no top-level name. The footer carries
-lib.AMENDED_1216. Nothing else is changed."""
+lib.AMENDED_1216. Nothing else is changed.
+
+Amended 2026.12.16 against Genesis Checkpoint G13 and Theory of Operation revision 17, at the pin `18dbbcb`. G13 is the
+first cut that measures `findings/` and `editor/`, and the first whose `manifests/EXCLUDE` names the three position
+papers. The two directories keep their cards beside the layers, since neither is a record nor evidence a layer holds, and
+the cards, section 4's rows and the note below them say what measures each. The chain gains G13 and revision 17; the
+layer cards, section 3, every count of section 4, the manifest, status and tool tables and the two cards at the foot are
+read again at G13. New in `_check`: the manifest table against `manifests/index.tsv`, the counts of `SHA256SUMS-G13` by
+area (`G13_AREAS`), the module and workflow counts, and the sentences of G13 the numbers come from (`QUOTES`). The footer
+carries lib.AMENDED_G13."""
 import re
 
 import lib
@@ -152,7 +161,42 @@ QUOTES = {
                               "### 7. Every checkpoint measures the ledger and states its counts"),
 }
 EXCLUDE_ROOT = ("^(LICENSE|LICENSE-DOCS|NOTICE|README\\.md|REVIEWERS_GUIDE_README\\.md|ADOPTERS_GUIDE_README\\.md|"
-                "SECURITY\\.md|CODEOWNERS|\\.gitignore)$")           # manifests/EXCLUDE, its first line
+                "AI_SAFETY_README\\.md|AI_ALIGNMENT_README\\.md|FUNDING\\.md|SECURITY\\.md|CODEOWNERS|\\.gitignore)$")           # manifests/EXCLUDE, its first line
+# what G13 measures, by area: the entries of manifests/SHA256SUMS-G13, as G13 §9 states them
+G13 = "checkpoints/topak-genesis-checkpoint-G13-2026.12.16.md"
+G13_AREAS = {"decisions": 85, "checkpoints": 14, "narrative": 12, "derived": 446, "spec": 381, "floor": 170,
+             "process": 6, "manifests": 24, "tools": 72, "skills": 133, "findings": 39, "editor": 41}
+G13_MEASURED_SINCE = ("editor", "findings")                              # of TOP_ADDED_SINCE; EXCLUDE names the others
+MODULES = {"modules": 46, "proofs": 39}                                  # spec/*.tla at the pin: not proof modules, and *_proof.tla
+WORKFLOWS = ("checks", "diagrams", "editor", "frozen-files", "pages", "release", "results", "sources")
+REF_CUTS = 23                                                            # rows of kind `reference` in manifests/index.tsv
+QUOTES[G13] = (
+    "85 record files, numbered to 0086; nine added since G12.",
+    "Twenty-eight amendments are pending, up from sixteen.",
+    "Twenty-six depend on a Proposed record.",
+    "39 proof modules, 18,015 obligations, every one proved, 36 certified",
+    "Sixteen of the thirty-nine proof modules are of Proposed records, or of a draft no record carries.",
+    "| Accepted (genesis) | 20 |", "| Accepted (genesis) · confirmation required | 27 | As at G12 |", "| Proposed | 34 |",
+    "| Rows carried as named debt | 168 |", "| Rows with no disposition | 767, of 1,047 |",
+    "No file under `floor/` or `policies/` changed.",
+    "`SHA256SUMS-G13` · 1,423 entries",
+    "`SHA256SUMS-REF-2026.12.16` fails two entries at today's tree, and should",
+    "`SHA256SUMS-G12` fails forty-one entries at today's tree, by construction",
+    "`mechanism/README.md` says 185 tests, and there are 189.",
+    "ADR-0069 still calls ADR-0078 Proposed",
+    "twenty-four modules under records have no rows in the binding table",
+    "Five entries have no row in `derived/README.md`",
+)
+QUOTES["checkpoints/README.md"] = (
+    "Current state of record: [Genesis Checkpoint G13]",
+    "the manifest measures `findings/`, as ADR-0078 requires, and `editor/`, at the custodian's decision",
+)
+QUOTES["decisions/ADR-0046.md"] = ("The defects are not reported upstream yet",)
+QUOTES["README.md"] = ("The build pinned has two known unsound cases",)
+QUOTES["mechanism/README.md"] = ("# 185 tests (2026.12.09)",)
+QUOTES["decisions/README.md"] = ("| Record | Title | Status at G13 | Superseded by |",)
+QUOTES["narrative/theory-of-operation.md"] = ("revision 17 · narrative only · cut from Genesis Checkpoint G13",)
+QUOTES["narrative/architecture-description.md"] = ("revision 5 · DRAFT",)
 FINDINGS_TOOLS = ("findings-lint.py", "findings-present.py", "findings-rows.py", "findings-seed.py",
                   "findings-sheet.py")
 
@@ -215,7 +259,19 @@ def _check():
     _need(M.text("manifests/EXCLUDE").split("\n")[0] == EXCLUDE_ROOT, "manifests/EXCLUDE: its first line moved")
     ex = M.text("manifests/EXCLUDE")
     for name in TOP_ADDED_SINCE:
-        _need(name.split(".")[0] not in ex, f"manifests/EXCLUDE now names {name}")
+        _need((name.split(".")[0] in ex) == (name not in G13_MEASURED_SINCE), f"manifests/EXCLUDE and {name}")
+    g13 = [ln.split("  ", 1)[1] for ln in M.text("manifests/SHA256SUMS-G13").split("\n") if ln]
+    areas = {}
+    for f in g13:
+        areas[f.split("/")[0]] = areas.get(f.split("/")[0], 0) + 1
+    _need(areas == G13_AREAS, f"SHA256SUMS-G13 holds {areas}, recorded {G13_AREAS}")
+    tla = [f for f in pin.files if re.fullmatch(r"spec/\w+\.tla", f)]
+    proofs = [f for f in tla if f.endswith("_proof.tla")]
+    _need({"modules": len(tla) - len(proofs), "proofs": len(proofs)} == MODULES,
+          f"spec/ holds {len(tla) - len(proofs)} modules and {len(proofs)} proof modules, recorded {MODULES}")
+    wf = tuple(sorted(f[18:-4] for f in pin.files if f.startswith(".github/workflows/")))
+    _need(wf == WORKFLOWS, f".github/workflows/ holds {wf}")
+    _need(len([f for f in pin.files if f.startswith("decisions/ADR-")]) == G13_AREAS["decisions"], "decisions/: count")
     g12 = M.text("manifests/SHA256SUMS-G12")
     for name in TOP_ADDED_SINCE:
         _need(f"  {name}" not in g12, f"SHA256SUMS-G12 measures {name}")
@@ -243,6 +299,16 @@ def _check():
     _need(".github/workflows/editor.yml" in pin.files, ".github/workflows/editor.yml is not tracked at the pin")
 
 
+def _check_index(idx):
+    """Compare the manifest table (name, kind, cut, commit, entries, verified) with manifests/index.tsv."""
+    rows = [ln.split("\t") for ln in M.text("manifests/index.tsv").split("\n") if ln][1:]
+    want = [(r[0], r[1], r[2][5:], r[3], r[4], r[5]) for r in rows]
+    got = [("SHA256SUMS" + r[0].strip("`").replace("SHA256SUMS", ""), r[1], r[2], r[3].strip("`").replace("—", "-"),
+            r[4], r[5].replace("—", "-")) for r in idx]
+    _need(got == want, f"the manifest table and manifests/index.tsv differ: {sorted(set(got) ^ set(want))}")
+    _need(sum(r[1] == "reference" for r in rows) == REF_CUTS, "manifests/index.tsv: REF_CUTS")
+
+
 def build():
     _check()
     c = Canvas(ID, "The corpus: layers, precedence, and how a change moves through them",
@@ -255,27 +321,26 @@ def build():
                "README.md; checkpoints/README.md; narrative/README.md; decisions/README.md; derived/README.md; "
                "manifests/README.md, manifests/index.tsv, manifests/EXCLUDE; process/README.md; spec/README.md; "
                "floor/README.md, floor/proposed/README.md; mechanism/README.md, mechanism/corpus-pins.sha256; slm/README.md; "
-               "tools/check-refs.py; the headers of checkpoints G1–G12; G9 §9; G10 header, §1, §5, §9; G11 header, §1, "
+               "tools/check-refs.py; the headers of checkpoints G1–G13; G9 §9; G10 header, §1, §5, §9; G11 header, §1, "
                "§1.1, §1.2, §2.2, §2.9, §3, §5, §6, §7 (items 12, 14, 73, 76, 86, 90, 91, 98, 99, 100), §9; G12 header, §1, "
                "§1.1, §1.2, §2.2, §2.3, §2.6, §2.9, §3, §5, §6, §7 (items 12, 14, 76, 90, 99, 100, 103, 104, 109, 113, "
-               "114, 120), §8, §9; ADR-0029 A4; ADR-0030 A3; ADR-0033 A9–A20, R14 and B40 History and the Pending line; "
-               "ADR-0046 A1, A3; narrative/glossary.md and narrative/architecture-description.md headers; "
-               "git log 44ff854 … 1988f93; git tags G10, G11, G12, ToO-rev14, ToO-rev15, ToO-rev16, glossary-2026.10.05, "
+               "114, 120), §8, §9; G13 header, §1, §1.1, §1.2, §2.2, §2.3, §2.6, §2.9, §3, §4, §5, §6, §7 (items 12, 14, 76, "
+               "90, 91, 98, 99, 103, 104, 113, 114, 123, 127, 130), §8, §9; ADR-0029 A4, A5; ADR-0030 A3; ADR-0033 A9–A23, "
+               "R14, B40, B41 and B43 History and the Pending line; ADR-0037 B41; ADR-0046 A1, A3, A4 (pending); narrative/glossary.md and narrative/architecture-description.md headers; "
+               "git log 44ff854 … 18dbbcb; git tags G10 to G13, ToO-rev14 to ToO-rev17, glossary-2026.10.05, "
                "glossary-2026.10.09, glossary-2026.11.16, REF-2026.10.05 … f, REF-2026.10.08, REF-2026.10.09, "
-               "REF-2026.11.16; ToO rev 16 header, §0 and Appendix L; ADR-0053 (B36) §4, §6; tools/LEAN-PIN, tools/TLA-PIN; "
-               "spec/lean/README.md, mechanism/lean/README.md, floor/lean/README.md; the tree at 1988f93 (2026.11.17): "
-               "spec/*.tla, tools/, skills/, .github/workflows/, .github/rulesets/README.md, derived/; "
-               "spec/Paxos-results-2026.11.14.txt header; shasum -c of SHA256SUMS-G11, -G12, -REF-2026.11.16 and "
-               "-REF-2026.11.16b at 1988f93. Amended 2026.12.02 from: the tree's top level at "
-               + lib.PIN_LINKS[:7] + " and at "
+               "REF-2026.11.16, REF-2026.11.16b, REF-2026.12.08, -09, -16; ToO rev 17 header and Appendix M; ADR-0053 (B36) "
+               "§4, §6; tools/LEAN-PIN, TLA-PIN, TLAPS-PIN, OPA-PIN, TLA-KIT-PIN, opa, check-proofs.sh, findings-*.py; "
+               "spec/lean/README.md, mechanism/lean/README.md, floor/lean/README.md; the tree at " + lib.PIN_LINKS[:7] + ": "
+               "spec/*.tla, tools/, skills/, .github/workflows/, .github/rulesets/README.md; checkpoints/README.md; "
+               "shasum -c of SHA256SUMS-G11, -G12, -G13 and -REF-2026.11.16 to -REF-2026.12.16 at 18dbbcb; the tree's top "
+               "level at " + lib.PIN_LINKS[:7] + " and at "
                "4cbb883; findings/README.md, findings/ledger.tsv, findings/not-entered.tsv, findings/passes/; "
                "ADR-0078 and ADR-0079 (both Accepted, Batch 42), each Status line, and ADR-0078 §4, §7; ADR-0029 Pending line (A5); "
                "AI_SAFETY_README.md, AI_ALIGNMENT_README.md, FUNDING.md, ADOPTERS_GUIDE_README.md, SECURITY.md and "
                "NOTICE, their first lines; CODEOWNERS; manifests/EXCLUDE; manifests/SHA256SUMS-G12; "
-               ".github/workflows/checks.yml. Amended 2026.12.04 from: editor/README.md; ADR-0082 (Proposed) Status "
-               "line; the tree's top level at " + lib.PIN_LINKS[:7] + ". Brought 2026.12.08, 2026.12.09, 2026.12.11, 2026.12.13 and 2026.12.15 from: findings/ledger.tsv "
-               "and findings/README.md at " + lib.PIN_LINKS[:7])
-    c.note = lib.AMENDED_1216
+               "manifests/SHA256SUMS-G13; .github/workflows/checks.yml; editor/README.md; ADR-0082 (Proposed) Status line")
+    c.note = lib.AMENDED_G13
     X0, X1 = c.x0, c.x1
     W = X1 - X0
     y = c.y
@@ -303,45 +368,45 @@ def build():
 
     b1, cy1, ch1, xs1 = row(y, [
         ("`checkpoints/`: the state of record", [
-            "**Current: Genesis Checkpoint G12** (2026.11.16, tag `G12`). Each checkpoint is **one cut, never "
+            "**Current: Genesis Checkpoint G13** (2026.12.16, tag `G13`). Each checkpoint is **one cut, never "
             "revised**: what each record says, what was ratified and by whom, what is owed, what is open, and the "
-            "manifest that measures it. G12 is the first at which **the prover's two known unsound cases are reported "
-            "upstream**, and the first with **ten more proof modules, every one under a Proposed record** (G12 header).",
-            "Where the narrative and the checkpoint disagree, **the checkpoint wins**. G12 names ToO revision 15 as "
-            "standing, not revised at G12, and behind it on both batches, the upstream report and its fixes, the "
-            "proofs of `Workflow` and `Mesh`, and twenty-two Proposed records (items 14, 109); revision 16 is cut "
-            "against G12 afterwards. **Batch 40** (2026.11.17, ADR-0033 A19 and A20) comes after the cut.",
-            "`checkpoints/README.md` names G12 and holds the 2026.09.30 layout map, the one place stale paths resolve.",
+            "manifest that measures it. G13 is the first that **measures the findings ledger** and carries its counts as "
+            "debt, and the first at which **an Observer in the reference reads what it watches** (G13 header).",
+            "Where the narrative and the checkpoint disagree, **the checkpoint wins**. G13 names ToO revision 16 as "
+            "standing, not revised at G13, and behind it on four batches (40 to 43), the reference's read path and "
+            "scripted Observer, the findings ledger, the prover's third unsound case and seven Proposed records (items "
+            "14, 123); revision 17 is cut against G13 afterwards.",
+            "`checkpoints/README.md` names G13, lists errata to frozen checkpoints, and holds the 2026.09.30 layout map, "
+            "the one place stale paths resolve.",
         ], "blue", None, ""),
     ], "Layer 1 · state of record", "blue")
     y = b1 + 60
 
     b2, cy2, ch2, xs2 = row(y, [
         ("`decisions/`: the records", [
-            "ADR-0001 onward, one file each, numbered in the order settled; **76 files to ADR-0077**, ADR-0014 "
-            "reserved; twenty-two added since G11, all Proposed (G12 §1.1). **Sixteen amendments pending at G12**, "
-            "fifteen on a Proposed record and ADR-0033 A19 alone (R14); A19 ratified in Batch 40, so **fifteen are "
-            "pending**, every one on a Proposed record (ADR-0033 Pending line).",
+            "ADR-0001 onward, one file each, numbered in the order settled; **85 files**, to ADR-0086, ADR-0014 "
+            "reserved; nine added since G12, of which ADR-0078 and ADR-0079 are accepted and seven Proposed (G13 §1.1). "
+            "**Twenty-eight amendments are pending**: twenty-six on a Proposed record, and ADR-0046 A4 and ADR-0045 A7 "
+            "on an expert review.",
             "**Never edited after ratification** except by a typed History row: an amendment, an erratum, a revision "
             "before ratification, a dependent entry, or a withdrawal (ADR-0026 W1).",
             "[[blue|Provisional]] since Batch 34: ratified, in force, subject to redesign, saying what it lacked "
-            "(ADR-0029 A4): ADR-0050, ADR-0052 and four amendments that depend on them; as at G11 (G12 §1.2).",
-            "`decisions/README.md` gives status at G12 and is a convenience; the checkpoint is the state of record.",
+            "(ADR-0029 A4): ADR-0050, ADR-0052 and four amendments that depend on them; as at G12 (G13 §1.2).",
+            "`decisions/README.md` gives status at G13 and is a convenience; the checkpoint is the state of record.",
         ], "blue", "accepted", "C1–C4 marked"),
         ("`narrative/`: the living layer", [
-            "`theory-of-operation.md`, the head: **revision 16** (2026.11.16, tag `ToO-rev16`), cut against G12; "
-            "**revision 15**, against G11, stands at G12 and is what G12's manifest measures. A revision is an edit, a "
+            "`theory-of-operation.md`, the head: **revision 17** (2026.12.16, tag `ToO-rev17`), cut against G13; "
+            "**revision 16**, against G12, stands at G13 and is what G13's manifest measures. A revision is an edit, a "
             "Changes appendix, a commit and a tag.",
-            "`glossary.md`, revised in place and tagged `glossary-<date>`; 2026.11.16 against G12.",
-            "`architecture-description.md`: **a draft**, revision 4 against G12, untagged; an arc42 index over the "
-            "records that decides nothing. G10 measures revision 1, G11 revision 2, G12 revision 3 (`narrative/README.md`).",
+            "`glossary.md`, revised in place and tagged `glossary-<date>`; 2026.12.16 against G13 (tag `glossary-2026.12.16`).",
+            "`architecture-description.md`: **a draft**, revision 5 against G13, untagged; an arc42 index over the "
+            "records that decides nothing. G10 to G13 measure revisions 1 to 4 (`narrative/README.md`).",
             "`revisions/`: a **closed archive** of the dated revisions before the cut (09.10 to rev 9).",
         ], "violet", None, ""),
         ("`derived/`: dated, frozen", [
             "One-shot analyses, reviews and assessments. **A derived document is never revised; a new one is "
-            "written.** 287 entries in G12's manifest: G11's 32, twenty-two dated documents and 233 files in five "
-            "directories (G12 §9); one dated document added after the cut (`topak-sici-assessment-2026.11.16.md`). "
-            "Two directories have no row in `derived/README.md` (G12 item 12).",
+            "written.** 446 entries in G13's manifest: G12's 287, thirty-one dated documents and 128 files in nine "
+            "directories (G13 §9). Five entries have no row in `derived/README.md` (G13 item 12).",
             "Ten accepted records cite files here by path in their provenance notes, so names do not change.",
             "The 09.17 and 09.26 glossaries stay here, frozen, because records cite them.",
         ], "grey", None, ""),
@@ -350,31 +415,34 @@ def build():
 
     b3, cy3, ch3, xs3 = row(y, [
         ("`spec/`", ["TLA+ modules **checked** in TLC at small constants, with run scripts and dated results: "
-                     "**forty-one** that are not proof modules, `Paxos` and `PaxosTrace` among them since 2026.11.14 "
-                     "(checked, not proved; ADR-0033 A20); **thirty-four** `*_proof.tla` modules, 13,622 obligations "
-                     "**proved**, **thirty-one certified**, ten of the thirty-four under Proposed records (G12 §2.9; "
-                     "`proof-certification.md`); `lean/`, fifteen of them **proved in Lean** too, unchanged (§2.9). "
+                     "**forty-six** that are not proof modules, `Paxos` and `PaxosTrace` among them (checked, not "
+                     "proved; ADR-0033 A20); **thirty-nine** `*_proof.tla` modules, 18,015 obligations **proved**, "
+                     "**thirty-six certified**, sixteen of the thirty-nine under Proposed records or none (G13 §2.9, "
+                     "§8; `proof-certification.md`); `lean/`, fifteen of them **proved in Lean** too, unchanged (§2.9). "
                      "Cited modules are frozen; a successor takes `_A1`; liveness is an extension, `_live`.",
-                     "`theorem-premise-binding.md` (DRAFT): no rows for eighteen modules (G12 item 90)."],
+                     "`theorem-premise-binding.md` (DRAFT): no rows for twenty-four modules (G13 item 90)."],
          "teal", None, ""),
         ("`floor/`", ["The genesis floor in Cedar, DRAFT, the text the stages are built from. `floor/proposed/`: "
                       "four gated stages; the floor in force is `emergency` (28 policies, 107 cases); the reference "
                       "links `workflow` (30, 123), which is Proposed and not in force. No file under `floor/` changed "
-                      "since G11 (G12 §2.2).", "Ratified when the bootstrap reviewer finds it fit. Values are "
+                      "since G12 (G13 §2.2).", "Ratified when the bootstrap reviewer finds it fit. Values are "
                       "placeholders."],
          "violet", "genprov", "ADR-0030 A3"),
         ("`policies/`", ["Rego bundle-tier policies and tests (the bundle entrypoint is `policies/bundle.rego`).",
-                         "Measured with `mechanism/` by the reference manifests; none changed between A19 and A20."],
+                         "Measured with `mechanism/` by the reference manifests; no file changed since G12 "
+                         "(G13 §2.2)."],
          "teal", None, ""),
         ("`mechanism/`", ["Rust reference implementation of the admit path and the consensus log. **A reference, not a "
                           "deployment**; evidence, not the verified object (ADR-0033). Rebuilt in five stages on "
-                          "2026.10.05, built to two Proposed records on 2026.10.08; no source file changed between G11 "
-                          "and G12 (G12 header); `topak-paxos` changed with `Paxos.tla` (pull request #68). Measured by "
-                          "A19 (`d1b72db`) and A20 (`36269bc`), both ratified in Batch 40; **159 tests** (A20, B40).",
+                          "2026.10.05, built to two Proposed records on 2026.10.08. Since G12: a **scripted cell Observer** that reads "
+                          "its cell's rounds through the mechanism, by fixed rules and not a model (A21); the Reader's "
+                          "facts (A22); a bound on each Run tool call, and the reference in containers (A23). Measured "
+                          "at this cut by A23 (`72fbdda`), ratified in Batch 43; **189 tests** (G13 §1, §3).",
                           "Read `GAPS-AND-ASSUMPTIONS.md` first: **not a corpus record**."], "teal", "built", ""),
         ("`slm/`", ["Small-model pre-training and the ADR-0035 §8 lineage rehearsal. **Not a corpus record.**",
                     "Proves the pipeline and the rule's mechanics, not the guarantee. A compiled occupant runs at "
-                    "rung 1 on DEV rules (2026.11.11); no record cites it and no manifest measures it (G12 §2.3, §3)."],
+                    "rung 1 on DEV rules, with a Reader beside it since 2026.12.09, a run ADR-0037 B41 cites; no manifest "
+                    "measures either (G13 §2.3, §9)."],
          "amber", None, ""),
     ], "Layer 3 · evidence", "teal", size=13.5)
     y = b3 + 60
@@ -384,25 +452,27 @@ def build():
                           "not today's: `index.tsv` names the commit. Checkpoint, reference, rehearsal, historical "
                           "kinds (table in §4).", "`EXCLUDE` states the cut rule once."], "grey", None, ""),
         ("`tools/`", ["`verify-manifest.sh --all`, `check-refs.py`, `cut-manifest.sh`; `tlc`, `tlc-workers`, "
-                      "`tlapm`; the installers; `lean-report.sh`, `lean-sync.sh`; since 2026.11.16 `TLA-PIN`, "
-                      "`check-pins.sh` and five CI scripts.", "Measured deliberately: `tla2tools.jar` "
-                      "(T-0045-29), `tools/cpc/` (T-0045-14), `TLAPS-PIN`, `LEAN-PIN` (T-0045-37), `TLA-PIN` and the "
-                      "CI scripts (G12 §9: 63). The wrappers and installers are excluded; the prover and the Lean "
-                      "toolchain are not tracked."],
+                      "`tlapm`, `opa`; the installers; `lean-report.sh`, `lean-sync.sh`; the pins and the CI scripts; "
+                      "the five `findings-*.py`.", "Measured deliberately: `tla2tools.jar` "
+                      "(T-0045-29), `tools/cpc/` (T-0045-14), the five pin files, the CI scripts, the `opa` wrapper and "
+                      "the findings tools (G13 §9: 72). The other wrappers and the installers are excluded; the prover, "
+                      "the OPA binary and the Lean toolchain are not tracked."],
          "grey", None, ""),
         ("`process/`", ["One-time logs of the genesis cleanup, 2026.09.15 to 09.17: the freeze, the recovery, the "
                         "fold, the normalization, two narrative logs.", "**Nothing is added here after the cut.**"],
          "grey", None, ""),
         ("`skills/` and `.github/`", ["`skills/`: four project skills packaged as plugins (TLA+ specifications and "
                                       "proofs, Lean encodings and proofs, auditing claims against evidence, generating "
-                                      "these diagrams); **132 entries, measured first at G12** (§9); `.claude/` stays "
-                                      "excluded.", "`.github/`: four workflows (`checks`, `frozen-files`, `results`, "
-                                      "`sources`), `scripts/frozen-files.py`, five rulesets, `CONTRIBUTING.md`, on "
-                                      "[[amber|ADR-0069 §10.2, Proposed]]; excluded. **CI gates nothing** (G12 §8)."],
+                                      "these diagrams); **133 entries** (G13 §9); `.claude/` stays "
+                                      "excluded.", "`.github/`: eight workflows (`checks`, `frozen-files`, `results`, "
+                                      "`sources`, `editor`, and `diagrams`, `release` and `pages` for the diagrams), "
+                                      "`scripts/frozen-files.py`, five rulesets, `CONTRIBUTING.md`, on "
+                                      "[[amber|ADR-0069 §10.2, Proposed]]; excluded. **CI gates nothing** (G13 §8)."],
          "grey", None, ""),
         ("`diagrams/`", ["Diagrams and their generators, this one among them.", "Excluded from every checkpoint "
                          "manifest (`EXCLUDE`: `^diagrams/`). Drawn from the records; not one. Whether to measure "
-                         "them is G12 item 76, open; ten added since G11."], "grey", None, ""),
+                         "them is G13 item 76, open. The family is 85, regenerated in CI at a pinned commit and "
+                         "released by tag, `diagrams-v<n>` (G13 §5)."], "grey", None, ""),
     ], "Layer 4 · integrity, tooling and history", "grey", rdash="10 6", size=13.5)
     y = b4 + 30
 
@@ -422,10 +492,10 @@ def build():
     y = beside_the_layers(c, X0, y, W) + 50
 
     # ================================================================ 2. checkpoint chain and narrative revisions
-    y += c.heading(X0, y, "2 · The checkpoint chain G1 → G12, and the narrative beside it", size=22)
+    y += c.heading(X0, y, "2 · The checkpoint chain G1 → G13, and the narrative beside it", size=22)
     y += 10
     dates = ["09.10", "09.11", "09.12", "09.15", "09.23", "09.25", "09.28", "09.29", "09.30", "10.01", "10.02",
-             "10.02b", "10.05", "10.09", "11.16"]
+             "10.02b", "10.05", "10.09", "11.16", "12.16"]
     tg = 22
     cw = (W - tg * (len(dates) - 1)) / len(dates)
     step = cw + tg
@@ -450,6 +520,8 @@ def build():
          "trust root", "604", "604 at `ce8f460`"),
         ("G12", "11.16", "rev 15 stands, not revised at G12; first with the prover's cases reported upstream, and "
          "with proof modules under Proposed records only; `skills/` measured", "1100", "1100 at `0a1bc8d`"),
+        ("G13", "12.16", "rev 16 stands, not revised at G13; first to measure the findings ledger and state its counts; "
+         "`findings/` and `editor/` measured", "1423", "1423 at `618ef9c`"),
     ]
     # axis, below the tallest checkpoint card
     hs = max(c.card(0, 0, cw, f"{nm} · 2026.{dd[:5]}", [nt, f"`SHA256SUMS-{nm}`: {nn} entries; verifies {vv}"],
@@ -465,9 +537,9 @@ def build():
         x = max(X0, min(x, X1 - cw))
         acc = "blue"
         h = c.card(x, y, cw, f"{name} · 2026.{d[:5]}", [note, f"`SHA256SUMS-{name}`: {n} entries; verifies {ver}"],
-                   accent=acc, size=13, tsize=15, bullets=False, tint=(name == "G12"), draw=False)
+                   accent=acc, size=13, tsize=15, bullets=False, tint=(name == "G13"), draw=False)
         c.card(x, y, cw, f"{name} · 2026.{d[:5]}", [note, f"`SHA256SUMS-{name}`: {n} entries; verifies {ver}"],
-               accent=acc, size=13, tsize=15, bullets=False, tint=(name == "G12"), h=hs)
+               accent=acc, size=13, tsize=15, bullets=False, tint=(name == "G13"), h=hs)
         c.line(pos[d], y + hs, pos[d], ay - 8, "blue", 2, dash="3 3")
         if prev:
             c.arrow([(prev + 2, y + 26), (x - 3, y + 26)], "blue", sw=2)
@@ -477,7 +549,7 @@ def build():
         "state of record itself: G1 superseded manifest v1 in full and, as state of record, the 09.15 ToO rev 4's "
         "ledger, ADR log, open list, genesis plan and next steps; rev 4 stayed in force as narrative (G1 header).",
     ], accent="grey", size=13.5, bullets=False, h=hs, dash="6 4")
-    c.pill(X1 - 4, y - 32, "G12: current state of record", "blue", 12.5, solid=True, anchor="end")
+    c.pill(X1 - 4, y - 32, "G13: current state of record", "blue", 12.5, solid=True, anchor="end")
     # narrative revisions below the axis
     ny = ay + 52
     revs = [("09.10", "ToO 2026.09.10"), ("09.11", "ToO 09.11"), ("09.12", "ToO 09.12"),
@@ -489,9 +561,11 @@ def build():
             ("10.02b", "**rev 13**, against G9 (tag `ToO-rev13`): leases above rung 0; measured by G10"),
             ("10.05", "**rev 14**, against G10 (tag `ToO-rev14`): labels, operators, break-glass; measured by G11"),
             ("10.09", "**rev 15**, against G11 (tag `ToO-rev15`): workflows, liveness, Lean; measured by G12"),
-            ("11.16", "**rev 16**, the head, against G12 (tag `ToO-rev16`): Batches 38, 39; the upstream report; "
-                      "`Workflow` and `Mesh` proved; twenty-two Proposed records (Appendix L)")]
-    heads = ("09.30", "10.01", "10.02", "10.02b", "10.05", "10.09", "11.16")
+            ("11.16", "**rev 16**, against G12 (tag `ToO-rev16`): Batches 38, 39; the upstream report; `Workflow` and "
+                      "`Mesh` proved; measured by G13"),
+            ("12.16", "**rev 17**, the head, against G13 (tag `ToO-rev17`): Batches 40 to 43; an Observer that reads; the "
+                      "ledger; the third unsound case; seven Proposed records (Appendix M)")]
+    heads = ("09.30", "10.01", "10.02", "10.02b", "10.05", "10.09", "11.16", "12.16")
     hr = max(c.card(0, 0, cw, None, [lab + ("" if d in heads else " · `narrative/revisions/`")], size=13,
                     bullets=False, draw=False) for d, lab in revs)
     for d, lab in revs:
@@ -502,7 +576,7 @@ def build():
         c.card(x, ny, cw, None, [lab + ("" if head else " · `narrative/revisions/`")], accent="violet",
                size=13, bullets=False, tint=head, h=hr, dash=None if head else "6 4")
     c.text(X0, ny + hr + 32, "Narrative revisions (violet): the nine dated files before the cut sit in `narrative/revisions/`, "
-           "byte-identical moves, six of them from before git; revisions 7 to 16 are tagged `ToO-rev7` … `ToO-rev16`.",
+           "byte-identical moves, six of them from before git; revisions 7 to 17 are tagged `ToO-rev7` … `ToO-rev17`.",
            14, "muted")
     y = ny + hr + 62
 
@@ -511,11 +585,11 @@ def build():
     y += 12
     steps = [
         ("1 · Draft", ["A record is drafted and revised **in place** while Proposed: History rows R1, R2 …, each "
-                       "\"Applied — Proposed record, revised in place\".", "Status: Proposed (ADR-0035, 0036, 0051, 0054, "
-                       "0055, 0056 to 0077; ADR-0022 §6 at G12)."], "amber", "proposed", ""),
+                       "\"Applied — Proposed record, revised in place\".", "Status: Proposed (ADR-0035, 0036, 0051, 0054 to "
+                       "0077, 0080 to 0086; ADR-0022 §6; G13 §1.1)."], "amber", "proposed", ""),
         ("2 · Ratify, in a batch", ["The genesis custodian ratifies under ADR-0029 §2, in numbered batches (G9: "
-                                    "Batch 26; G10: Batches 27–35, on two days; G11: 36 and 37; G12: 38 and 39; after "
-                                    "G12: 40).", "Accepted (genesis); a "
+                                    "Batch 26; G10: Batches 27–35, on two days; G11: 36 and 37; G12: 38 and 39; "
+                                    "G13: 40 to 43).", "Accepted (genesis); a "
                                     "confirmation-required marker C1–C4 when the first post-bootstrap quorum must review "
                                     "it (ADR-0029 §4); **provisional** when it did not meet its own ratification "
                                     "condition and says what it lacked (A4)."],
@@ -523,15 +597,16 @@ def build():
         ("3 · After ratification", ["Only typed History rows: an **amendment** (A1 …), an **erratum** (E1 …), or a "
                                     "**dependent entry** (B22 …) when another record's ratification touches it.",
                                     "A dependent amendment is drafted to be applied as marked, beside the text it "
-                                    "changes (G10 §5); sixteen are pending at G12, fifteen after Batch 40, all on "
+                                    "changes (G10 §5); twenty-eight are pending at G13, twenty-six of them on "
                                     "Proposed records. A pending amendment may be **withdrawn** "
                                     "(ADR-0026 W1)."], "blue", None, ""),
         ("4 · Checkpoint cut", ["Gn supersedes Gn−1 as the state of record: ratifications, ledger, open list. "
                                 "`tools/cut-manifest.sh` cuts `SHA256SUMS-Gn` under `EXCLUDE`; `index.tsv` gains a "
-                                "row naming the commit; a tag `Gn`."], "blue", None, ""),
+                                "row naming the commit; a tag `Gn`. From G13 its §4 states the findings ledger's digest "
+                                "and two counts ([[blue|ADR-0029 A5, B42]])."], "blue", None, ""),
         ("5 · Narrative revision", ["The ToO is edited against the checkpoint, with a \"Changes from revision N\" "
                                     "appendix, a commit and a tag `ToO-revN`; the glossary is revised in place. Until "
-                                    "then the checkpoint wins (G12 item 109 owes rev 16 against G12; cut 2026.11.16)."], "violet", None, ""),
+                                    "then the checkpoint wins (G13 item 123 owes rev 17 against G13; cut 2026.12.16)."], "violet", None, ""),
         ("6 · Re-pin", ["`mechanism/corpus-pins.sha256`: the drift test fails when a pinned record moves; review, bring "
                         "the code into line or register the divergence, then replace the pin line.",
                         "An ADR-0033 addendum cites the new `SHA256SUMS-REF-<date>`."], "teal", "built", ""),
@@ -563,82 +638,90 @@ def build():
                 "ADR-0046 A3 and ADR-0045 A4, in Batch 39 (`7719a2c`) → the reference measured, `SHA256SUMS-REF-2026.11.16` "
                 "at `d1b72db`, and A19 made to stand alone (R14, `f4e75f9`) → G12 cut, 1,100 entries (`0a1bc8d`) → its "
                 "index row (`0bb0292`) → ToO revision 16, the glossary, the architecture description's revision 4 and the "
-                "reviewer's guide (`6038475`), its tags cited (`cd97cb3`). **After G12**: `Paxos.tla` and `PaxosTrace.tla` pinned "
-                "by the reference (pull request #68, `36269bc`) → A20 and `SHA256SUMS-REF-2026.11.16b` (`ea09e54`) → "
-                "Batch 40, A19 and A20 together (`1988f93`, 2026.11.17).",
+                "reviewer's guide (`6038475`). **G13** (2026.11.17 to 12.16): `Paxos.tla` and `PaxosTrace.tla` pinned by the "
+                "reference (pull request #68, `36269bc`), then A19 and A20 in Batch 40 (`1988f93`) → the read path, the "
+                "scripted Observer and the Reader's facts, `SHA256SUMS-REF-2026.12.08` and `-09` (`c60e431`, `1f32ea6`), "
+                "A21, A22 and ADR-0037 A7 in Batch 41 (`e2d171e`) → ADR-0078, ADR-0079 and ADR-0029 A5 in Batch 42 "
+                "(`042f700`) → `SHA256SUMS-REF-2026.12.16` at `72fbdda`, and A23 alone in Batch 43 (`b9f971f`) → G13 cut, "
+                "1,423 entries (`618ef9c`) → its index row (`7800e3b`) → ToO revision 17 (`09c20ac`) → the glossary, the "
+                "architecture description's revision 5 and the reviewer's guide (`18dbbcb`).",
                 14.5, "ink") + 40
 
     # ================================================================ 4. tables
     y += c.heading(X0, y, "4 · The layout, and what measures each part", size=22)
     lay = [
         ["`decisions/`", "Architecture decision records, ADR-0001 onward ([index](decisions/README.md))",
-         "Immutable after ratification but for typed History rows", "checkpoint manifest: 76 records"],
+         "Immutable after ratification but for typed History rows", "checkpoint manifest: 85 records"],
         ["`checkpoints/`", "Genesis checkpoints, the state of record; the layout map from the 2026.09.30 cut",
-         "One cut each, never revised", "checkpoint manifest: 13 (v1 and G1–G12)"],
+         "One cut each, never revised", "checkpoint manifest: 14 (v1 and G1–G13)"],
         ["`narrative/`", "The living layer: the ToO and the glossary, cut with each checkpoint; the architecture "
          "description, a draft; the closed archive of earlier revisions", "Head edited per revision and tagged; "
          "`revisions/` closed", "checkpoint manifest: 12"],
-        ["`spec/`", "TLA+ modules (forty-one that are not proof modules; `Paxos` and `PaxosTrace` since 2026.11.14) and "
-         "thirty-four proof modules, run scripts, generators and checkers, the binding table, the method and "
-         "certification notes, dated TLC, proof and certified-proof results, trace results, the proof scans, a deadlock "
-         "audit, `defects/`, the specification graph and `modules.tsv`; since 2026.10.05 `lean/`, sixteen modules "
+        ["`spec/`", "TLA+ modules (forty-six that are not proof modules) and "
+         "thirty-nine proof modules, run scripts, generators and checkers, the binding table, the method and "
+         "certification notes, dated TLC, proof and certified-proof results, trace results, the proof scans, the deadlock "
+         "audits, `defects/`, the specification graph and `modules.tsv`; since 2026.10.05 `lean/`, sixteen modules "
          "re-encoded in Lean ([[blue|ADR-0053, B36]])",
          "Cited modules and proof modules frozen (successors `_A1`); results never change; `Mechanism.tla` pinned, "
-         "not frozen; Lean re-encodings frozen with their modules on ADR-0053's ratification; the ten new proof "
-         "modules freeze at their records' ratification (G12 §3)",
-         "checkpoint manifest: 321, `lean/`'s 38 among them; `Paxos` and `PaxosTrace` are after the cut"],
+         "not frozen; Lean re-encodings frozen with their modules on ADR-0053's ratification; `Paxos` and "
+         "`PaxosTrace` frozen from G13; a module cited only by Proposed or pending text freezes at its ratification (G13 "
+         "§3)",
+         "checkpoint manifest: 381, `lean/`'s 38 among them"],
         ["`floor/`", "The genesis policy floor in Cedar, with tests and gates, and four proposed stages under "
          "`proposed/`, the fourth since 2026.10.08; since 2026.10.05 `lean/`, the floors in Cedar's Lean model "
          "([[blue|ADR-0053, B36]])", "Genesis text DRAFT; the floor in force genesis-provisional (ADR-0030 A3); dated gate runs "
-         "never change", "checkpoint manifest: 170 (`lean/`'s 20 among them), as at G11"],
+         "never change", "checkpoint manifest: 170 (`lean/`'s 20 among them), as at G12"],
         ["`policies/`", "Rego bundle-tier policies and tests", "Reference material", "`SHA256SUMS-REF-<date>`"],
         ["`mechanism/`", "Rust reference implementation of the admit path and the consensus log; since 2026.10.05 `lean/`, "
          "`admit.rs` and `clock.rs` and the floor wrapper transcribed and proved in Lean, the decision a step of "
          "`FloorComposition` ([[blue|ADR-0053, B36]])", "Evidence, not the verified "
          "object; pins what it follows; the Lean transcriptions are pinned to the Rust by digest, not frozen, and "
-         "stale at G12 (item 103)", "`SHA256SUMS-REF-<date>` (twenty cuts)"],
-        ["`slm/`", "Small-model pre-training and the ADR-0035 lineage rehearsal; the rung-1 occupant of 2026.11.11",
-         "Not a corpus record", "`SHA256SUMS-SLM-2026.09.28`, which predates the occupant (G12 §3)"],
-        ["`derived/`", "Dated, frozen analyses, reviews and assessments; since G11, five directories among them",
-         "Never revised; a new one is written", "checkpoint manifest: 287"],
+         "stale at G13 (item 103)", "`SHA256SUMS-REF-<date>` (twenty-three cuts)"],
+        ["`slm/`", "Small-model pre-training and the ADR-0035 lineage rehearsal; the rung-1 occupant of 2026.11.11 and its "
+         "Reader of 2026.12.09",
+         "Not a corpus record", "`SHA256SUMS-SLM-2026.09.28`, which predates both (G13 §9)"],
+        ["`derived/`", "Dated, frozen analyses, reviews and assessments; directories among them, nine of them since G12",
+         "Never revised; a new one is written", "checkpoint manifest: 446"],
         ["`manifests/`", "Digest manifests for checkpoint, reference and rehearsal cuts, with an index", "A manifest is "
-         "verified at the commit it measured", "G12 measures 20: the nineteen REF manifests and the SLM manifest; not "
-         "`index.tsv`, not earlier checkpoint manifests; `-REF-2026.11.16b` is cut after it"],
+         "verified at the commit it measured", "G13 measures 24: the twenty-three REF manifests and the SLM manifest; not "
+         "`index.tsv`, not the checkpoint manifests"],
         ["`process/`", "The genesis cleanup's process logs", "Closed: nothing added after the cut",
          "checkpoint manifest: 6"],
         ["`tools/`", "The TLC jar and wrappers, the TLAPS wrapper, the installers, and the manifest and reference "
          "checkers; since 2026.10.05 `LEAN-PIN`, `install-lean.sh`, `lean-report.sh` and `lean-sync.sh` "
          "([[blue|ADR-0053, B36]]); since 2026.11.16 `TLA-PIN`, `check-pins.sh` and the CI scripts "
-         "([[amber|ADR-0069 §10.2, Proposed]])", "Scripts excluded but the pins' checker and the CI scripts; the prover "
-         "binary and the Lean toolchain not tracked",
-         "checkpoint manifest: 63 (the jar, the 53 files of `tools/cpc/`, `TLAPS-PIN`, `LEAN-PIN`, `TLA-PIN`, six CI "
-         "scripts)"],
+         "([[amber|ADR-0069 §10.2, Proposed]]); since G12 `OPA-PIN` and `opa`, `TLA-KIT-PIN` and `check-proofs.sh` "
+         "([[amber|ADR-0077, Proposed]]), and the five `findings-*.py` ([[blue|ADR-0078, ADR-0079, B42]])", "Wrappers "
+         "and installers excluded, but for `opa`; the prover, the OPA binary and the Lean toolchain not tracked",
+         "checkpoint manifest: 72 (the jar, the 53 files of `tools/cpc/`, five pin files, seven CI scripts, `opa`, the five "
+         "findings tools)"],
         ["`skills/`", "Four project skills packaged as plugins: TLA+ specifications and proofs, Lean encodings and "
          "proofs, auditing claims against evidence, generating the corpus's diagrams (2026.11.09 to 11.11)",
          "Not records; the skills under `.claude/` stay excluded",
-         "checkpoint manifest: 132, **a new area at G12**, the custodian's decision of 2026.11.16 (§9)"],
-        ["`.github/`", "Four workflows (`checks`, `frozen-files`, `results`, `sources`), `scripts/frozen-files.py`, five "
-         "rulesets and `CONTRIBUTING.md`, on [[amber|ADR-0069 §10.2, Proposed]]", "`checks` and `frozen-files` pass on "
-         "`main`; `sources` has never run; the required-checks ruleset is disabled; CI gates nothing (G12 §5, §8, items "
-         "113, 114)", "excluded (`EXCLUDE`: `^\\.github/`)"],
-        ["`diagrams/`", "Diagrams and their generators", "Derived from the records", "excluded (item 76)"],
+         "checkpoint manifest: 133, first measured at G12 at the custodian's decision of 2026.11.16 (G12 §9)"],
+        ["`.github/`", "Eight workflows (`checks`, `diagrams`, `editor`, `frozen-files`, `pages`, `release`, `results`, "
+         "`sources`), `scripts/frozen-files.py`, five rulesets and `CONTRIBUTING.md`, on [[amber|ADR-0069 §10.2, "
+         "Proposed]]", "`checks`, `frozen-files`, `results` and `diagrams` pass on `main` at `536a60f`; `sources` has never "
+         "run; the required-checks ruleset is disabled; CI gates nothing (G13 §3, §8, items 113, 114)",
+         "excluded (`EXCLUDE`: `^\\.github/`)"],
+        ["`diagrams/`", "Diagrams and their generators", "Derived from the records", "excluded (G13 item 76)"],
         # added 2026.12.02; README.md's layout table has a row for the first since 2026.12.07, and none for the others
         {"cells": ["`findings/`", "The findings ledger, `ledger.tsv`; `not-entered.tsv`; `passes/`, one directory "
                    "for each disposition pass; `README.md` (from `findings/README.md`; `README.md` has a row for "
                    "it since 2026.12.07: \"The findings ledger, the reasons for items not entered, and the "
                    "disposition passes\")", "A living file, not a record; its rule is [[blue|ADR-0078]] and its dispositions are made as "
                    "[[blue|ADR-0079]], both Accepted in Batch 42 (2026.12.14)",
-                   "no manifest yet: added after G12's cut; `EXCLUDE` does not name it"], "accent": "amber"},
+                   "checkpoint manifest: 39, **a new area at G13**; ADR-0078 §7 requires the ledger to be measured"], "accent": "amber"},
         {"cells": ["`AI_SAFETY_README.md`, `AI_ALIGNMENT_README.md`, `FUNDING.md`", "Two statements of position and "
                    "a statement of fact, at the root (from each file's first lines: `README.md` names none of "
                    "them)", "Each a DRAFT and not a record: it decides nothing",
-                   "no manifest yet: added after G12's cut; `EXCLUDE` does not name them"], "accent": "grey"},
+                   "excluded (`EXCLUDE` names them from G13 on)"], "accent": "grey"},
         # added 2026.12.04
         {"cells": ["`editor/`", "A prototype editor for workflow files: a page that draws a `workflow.json` and "
                    "runs the reference's own parse and load check on it (from `editor/README.md`: `README.md` has "
                    "no row for it)", "\"A prototype, not part of the reference and not a decision\"; a first "
                    "slice of what [[amber|ADR-0082, Proposed]], describes",
-                   "no manifest yet: added 2026.12.04, after G12's cut; `EXCLUDE` does not name it"],
+                   "checkpoint manifest: 41, **a new area at G13**, at the custodian's decision (`checkpoints/README.md`)"],
          "accent": "amber"},
     ]
     for r in lay:
@@ -647,7 +730,7 @@ def build():
     wl = W * 0.58
     ty = y
     h1 = c.table(X0, ty, [("Path (README.md)", 190), ("Contents (README.md)", wl * 0.40), ("Rule", wl * 0.30),
-                          ("Measured by (G12 §9; EXCLUDE)", wl - 190 - wl * 0.70)], lay, size=13.5, accent="blue")
+                          ("Measured by (G13 §9; EXCLUDE)", wl - 190 - wl * 0.70)], lay, size=13.5, accent="blue")
     idx = [
         ["`SHA256SUMS`", "historical", "09.15", "—", "60", "—", "pre-layout flat paths; the record of its cut"],
         ["`-G1`", "checkpoint", "09.15", "`8fdbe97`", "49", "29", "pre-git; the nearest tree"],
@@ -695,8 +778,17 @@ def build():
         ["`-G12`", "checkpoint", "11.16", "`0a1bc8d`", "1100", "1100", "first with the prover's cases reported "
          "upstream, and with proof modules under Proposed records only; `skills/` measured"],
         ["`-REF-2026.11.16b`", "reference", "11.16", "`36269bc`", "116", "116", "A20 (B40): after pull request #68, "
-         "`Paxos.tla` and `PaxosTrace.tla` pinned; seven entries changed from `-11.16`; untagged at 2026.11.17"],
+         "`Paxos.tla` and `PaxosTrace.tla` pinned; seven entries changed from `-11.16`"],
+        ["`-REF-2026.12.08`", "reference", "12.08", "`c60e431`", "125", "125", "A21 (B41): the read path and the "
+         "scripted cell Observer, with its measurements"],
+        ["`-REF-2026.12.09`", "reference", "12.09", "`1f32ea6`", "125", "125", "A22 (B41): the Reader's facts; "
+         "twenty-two entries changed from `-12.08`"],
+        ["`-REF-2026.12.16`", "reference", "12.16", "`72fbdda`", "129", "129", "A23 (B43): a Run tool call bounded; the "
+         "reference in containers; four entries added, eight changed"],
+        ["`-G13`", "checkpoint", "12.16", "`618ef9c`", "1423", "1423", "first to measure the findings ledger; `findings/` "
+         "and `editor/` measured, the three position papers excluded"],
     ]
+    _check_index(idx)
     wr = W - wl - 40
     h2 = c.table(X0 + wl + 40, ty, [("Manifest (`index.tsv`)", wr * 0.21), ("Kind", wr * 0.12), ("Cut", wr * 0.07),
                                     ("Commit", wr * 0.11), ("Entries", wr * 0.08), ("Verify", wr * 0.08),
@@ -704,26 +796,26 @@ def build():
     ty0, ty = ty, ty + h1 + 30
 
     # status, layout map, tools
-    ha = c.table(X0, ty, [("Record status at G12 (§1.1), and after Batch 40", wl * 0.30), ("Count", wl * 0.08),
+    ha = c.table(X0, ty, [("Record status at G13 (§1.1)", wl * 0.30), ("Count", wl * 0.08),
                           ("Records", wl * 0.62)], [
-        ["Accepted (genesis)", "18", "As at G11: 0001, 0002, 0004, 0007, 0010, 0012, 0016, 0017, 0018 (in part), 0019, "
-         "0020, 0022 (in part: §6 Proposed), 0024, 0025, 0026, 0027, 0032, 0033"],
-        ["Accepted (genesis) · confirmation required", "27", "As at G11: 0003 (A2 only), 0005, 0006, 0009, 0013, 0015, "
+        ["Accepted (genesis)", "20", "G12's eighteen: 0001, 0002, 0004, 0007, 0010, 0012, 0016, 0017, 0018, 0019, "
+         "0020, 0022 (in part: §6 Proposed), 0024, 0025, 0026, 0027, 0032, 0033; and **0078, 0079** (B42)"],
+        ["Accepted (genesis) · confirmation required", "27", "As at G12: 0003 (A2 only), 0005, 0006, 0009, 0013, 0015, "
          "0021, 0023, 0028, 0029 (A2, A4 only), 0030, 0031 (C2 for A1 only), 0034, 0037, 0038, 0039, 0040, 0041, 0042, "
          "0043, 0044, 0045, 0046 (**A3 is C4**, inside a record already marked), 0047, 0048, 0049, 0053 (C4, for "
          "`refines(Seats)` only)"],
         {"cells": ["Accepted (genesis) · **provisional** (confirmation required)", "2", "**0050, 0052**"],
          "accent": "blue"},
-        {"cells": ["Proposed", "27", "0035, 0036, 0051, 0054, 0055, and **0056 to 0077**; and ADR-0022 §6"],
+        {"cells": ["Proposed", "34", "0035, 0036, 0051, 0054 to 0077, and **0080 to 0086**; and ADR-0022 §6"],
          "accent": "amber"},
         ["Superseded", "1", "0008, by 0038"],
         ["Tombstone", "1", "0011"],
         ["Reserved, no file", "1", "0014"],
-        {"cells": ["Pending amendments", "16 at G12; 15 after B40", "G11's twelve, all still pending: ten of ADR-0054's "
-                   "(0015 A1, 0024 A4, 0031 A4, 0037 A5, 0039 A3, 0040 A2, 0041 A4, 0042 A3, 0043 A3, 0047 A1) and "
-                   "ADR-0033 A16, A17; ADR-0057's three dependent entries, ADR-0033 A18, ADR-0045 A5, ADR-0053 A1; and "
-                   "ADR-0033 A19, alone (R14). **A19 ratified 2026.11.17 in Batch 40, with A20**: fifteen pending, every "
-                   "one on a Proposed record. ADR-0026 A1 (R8) **withdrawn** (W1)"],
+        {"cells": ["Pending amendments", "28", "On ADR-0054, twelve: 0015 A1, 0024 A4, 0031 A4, 0033 A16 (also on "
+                   "ADR-0055) and A17, 0037 A5, 0039 A3, 0040 A2, 0041 A4, 0042 A3, 0043 A3, 0047 A1. On ADR-0057, three: "
+                   "0033 A18, 0045 A5, 0053 A1. On ADR-0080, **five**: 0003 A4, 0038 A1, 0039 A4, 0043 A4, 0045 A6. On "
+                   "ADR-0081, **six**: 0016 A3, 0017 A1, 0024 A5, 0037 A6, 0038 A2, 0039 A5. On an expert review, **two**: "
+                   "0046 A4, and 0045 A7, dependent on it. None withdrawn since G12"],
          "accent": "amber"},
         ["Provisional amendments", "4", "0024 A3, 0025 A3, 0026 A2 (bootstrap set); 0029 A3"],
     ], size=13.5, accent="blue")
@@ -749,53 +841,68 @@ def build():
         ["`cut-manifest.sh`", "Cuts a manifest under the rule `manifests/EXCLUDE` states once"],
         ["`tlc`, `tlc-workers`", "Wrap TLC over the tracked `tla2tools.jar`; each module has a `*-run.sh` in `spec/`"],
         ["`tlapm`", "Wraps the TLA+ Proof System; `spec/proof-results.sh` runs it per proof module (excluded from the "
-         "manifest, G8 §5). `spec/proof-sync.sh` exits 0 at G12 (§2.9)"],
+         "manifest, G8 §5). `spec/proof-sync.sh` exits 0 at G13 (§2.9)"],
         ["`install-tlaps.sh`", "Installs the pinned prover, `tlapm` 1.6.0-pre at `7824dab`, beside the wrapper "
          "(1.9 GB, not tracked; T-0045-31)"],
         ["`install-tla.sh`", "Downloads a jar; run it only to reinstall the pinned digest (T-0045-29)"],
         ["`install-ethos.sh`", "Builds the pinned proof checker `ethos` 8dc85c4 (binary not tracked)"],
         ["`tla2tools.jar`, `cpc/`", "Measured: the TLC jar (since G6) and the CPC rule signature (from G7)"],
         ["`TLAPS-PIN`", "The pinned prover; the wrapper refuses another binary (G10 item 73). Measured from G10. "
-         "The build it names has two known unsound cases, reported upstream (ADR-0046 A3, B39) and since fixed "
-         "upstream in part, in `ff40755`; the pin has not moved (G12 §2.6)"],
+         "The build it names, `7824dab`, has three known unsound cases: two in ADR-0046 A2, and a third in A4, "
+         "[[amber|pending]] an expert review and in no record in force (G13 §2.6, item 127). The pin has not moved, and "
+         "now carries the binary's full digest. Upstream has closed the first and the third; the second is open (read "
+         "2026.12.16)"],
         ["`LEAN-PIN`, `install-lean.sh`", "The Lean toolchain's pin (T-0045-37), measured from G11; the installer "
          "through elan (not tracked)"],
         ["`lean-sync.sh`, `lean-report.sh`", "Hold the Lean results to the tree and the pin; excluded from the "
-         "manifest. `lean-sync.sh` exits 1 at G12 for `mechanism/lean`, as at G11, now ratcheted in CI (item 103)"],
+         "manifest. `lean-sync.sh` exits 1 at G13 for `mechanism/lean`, as at G12, ratcheted in CI (item 103)"],
         ["`TLA-PIN`, `check-pins.sh`", "The TLC jar, v1.7.4, pinned by digest as the prover and Lean are, and checked "
          "on every push; on ADR-0069 §10.2, Proposed. Measured from G12 (§2.6, §5)"],
+        ["`OPA-PIN`, `opa`, `install-opa.sh`", "OPA v1.11.1, the newest release found to rebuild the tracked bundle byte "
+         "for byte, and the wrapper that refuses another binary. The pin and the wrapper are measured from G13; the "
+         "installer is excluded (G13 §2.6, §9)"],
+        ["`TLA-KIT-PIN`, `check-proofs.sh`", "The image CI runs the TLA+ checks in, tla-kit v0.4.0, and the script that "
+         "reruns every proof module and compares its outcome with the committed one; on ADR-0077, Proposed. The image's "
+         "prover is `ff40755`, not the pinned one: a pass corroborates and certifies nothing (G13 §2.6, §2.9)"],
+        ["`findings-lint.py`, `findings-seed.py`, `findings-rows.py`, `findings-present.py`, `findings-sheet.py`",
+         "The ledger's form; its seed rebuilt; a row for every later document's items; a pass presented, applied and "
+         "checked; a pass's sheet filled in the terminal (ADR-0078, ADR-0079). The first four run strict in the `checks` "
+         "workflow (G13 §5). Measured from G13"],
         ["`check-results.sh`, `compare-results.py`, `check-sources.sh`, `ci-plan.sh`, `ratchet.py`",
-         "The CI scripts (G12 §3), on ADR-0069 §10.2, Proposed; a check with findings that predate CI is "
-         "ratcheted, failing only on what a change adds (G12 §5). Measured from G12; no results file in the tree (§3)"],
+         "CI scripts (G12 §3), on ADR-0069 §10.2, Proposed; a check with findings that predate CI is "
+         "ratcheted, failing only on what a change adds (G12 §5). Measured from G12"],
     ], size=13, accent="grey")
     y = ty + max(hb, hc) + 40
 
     w2 = (W - 30) / 2
-    fail_title = ("Two kinds of manifest failure that are correct (counts at `1988f93` are the diagram's own, "
-                  "`shasum -c` on 2026.11.17)")
+    fail_title = ("Two kinds of manifest failure that are correct (counts at 18dbbcb are the diagram's own, "
+                  "shasum -c on 2026.12.16)")
     fail_body = [
-        "`SHA256SUMS-G11` fails twelve entries at G12's tree by construction (seven records, the three narrative files, "
-        "`spec/deadlock-audit.sh`, `spec/proof-certification.md`) and verifies 604 of 604 at `ce8f460` (G12 §9); "
-        "thirteen at `1988f93`, ADR-0033 having moved with Batch 40.",
-        "`SHA256SUMS-REF-2026.11.16` fails two entries at G12's tree, the pin file and the register (§9), and seven at "
-        "`1988f93`, the entries A20 lists; 116 of 116 at `d1b72db`. `-11.16b` fails one at `1988f93`, the pin file, "
-        "which moved with Batch 40 (B40); 116 of 116 at `36269bc`. `SHA256SUMS-G12` fails six at `1988f93`: ADR-0033, "
-        "the three narrative files, `spec/modules.tsv` and `spec/proof-sync.sh`; 1,100 of 1,100 at `0a1bc8d`.",
+        "**The tree moved on.** `SHA256SUMS-G12` fails forty-one entries at G13's tree by construction (eighteen records, "
+        "the three narrative files, six files of the TLA+ skill, eleven under `spec/`, three under `tools/`) and verifies "
+        "1,100 of 1,100 at `0a1bc8d` (G13 §9); forty-one at `18dbbcb` too, and `SHA256SUMS-G11` twenty-nine. "
+        "`SHA256SUMS-G13` fails three at `18dbbcb`, the three narrative files revised against it, and verifies 1,423 of "
+        "1,423 at `618ef9c`.",
+        "**The pin file moved after the cut.** `SHA256SUMS-REF-2026.12.16` fails two entries at G13's tree, the pin file, "
+        "which moved with A23 and its ratification, and the register, whose header names G13 (§9); the same two at "
+        "`18dbbcb`; 129 of 129 at `72fbdda`. The older ones fail more at `18dbbcb`, for the changes A20 to A23 list: "
+        "`-12.09` eight, `-12.08` twenty-seven, `-11.16b` thirty-four, `-11.16` thirty-eight.",
         "Frozen records that cite pre-move paths are not edited: their digests are pinned. Two such citations are "
         "knowingly left stale and resolve through the layout map.",
     ]
     ptr_title = "Pointers still behind the state of record"
     ptr_body = [
-        "G12's header names revision 15 as the standing narrative; revision 16 is written against G12 afterwards "
-        "(items 14, 109). The tags item 109 owed, `G12` and `REF-2026.11.16`, and `ToO-rev16` and "
-        "`glossary-2026.11.16`, are made. `SHA256SUMS-REF-2026.11.16b` (A20, B40) has no tag at 2026.11.17, where "
-        "every earlier reference manifest has one (the diagram's observation).",
-        "The floor stages open with a comment that is wrong, \"not what the reference follows\" (G11 item 91, as at "
-        "G11 under G12 §7); `floor/README.md` says the reference links the `labels` stage, where it links `workflow` "
-        "(G12 §2.2), and that `T_persona` is not yet read, where it is (ADR-0033 A6); two policy comments call ADR-0049 "
-        "Proposed (item 98). ADR-0046 §8 still says the cases are \"not reported upstream\" (G12 item 104).",
-        "`decisions/README.md` gives status at G12 under a column headed \"Status at G12\". "
-        "`REVIEWERS_GUIDE_README.md`, against G12 and revision 16, is kept current outside the manifest (item 99).",
+        "G13's header names revision 16 as the standing narrative; revision 17 is written against G13 afterwards (items "
+        "14, 123). The tags item 123 owed are made: `G13`, and `REF-2026.11.16b`, `REF-2026.12.08`, `REF-2026.12.09` and "
+        "`REF-2026.12.16`; so is `ToO-rev17`.",
+        "`README.md` still says the pinned prover has two known unsound cases, where G13 names a third (item 127). "
+        "`mechanism/README.md` says 185 tests, and there are 189 (item 130). ADR-0069 still calls ADR-0078 Proposed (item "
+        "113).",
+        "As at G12 (items 91, 98, 104; an item G13 does not list stands as it was): the floor stages open with a comment "
+        "that is wrong, \"not what the reference follows\"; `floor/README.md` says the reference links the `labels` stage, "
+        "where it links `workflow` (G13 §2.2), and that `T_persona` is not yet read, where it is (ADR-0033 A6); two policy "
+        "comments call ADR-0049 Proposed; ADR-0046 §3 keeps A2's sentence that "
+        "the first two cases \"are not reported upstream yet\", which A3 (B39) overtook (G12 cites it as §8).",
     ]
     hh = max(c.card(0, 0, w2, fail_title, fail_body, accent="grey", size=14, draw=False),
              c.card(0, 0, w2, ptr_title, ptr_body, accent="amber", size=14, draw=False))
@@ -805,8 +912,8 @@ def build():
 
 
 def beside_the_layers(c, X0, y, W):
-    """The 2026.12.02 amendment, and the `editor/` card of 2026.12.04: what the tree's top level holds that the four
-    layers above do not show. Returns the row's bottom."""
+    """What the tree's top level holds that the four layers above do not show: the findings ledger, the prototype editor
+    and the root documents. Returns the row's bottom."""
     n = LEDGER
     LATER_NAMED = {16: "sixteen"}[LATER_SOURCES]
     items = [
@@ -834,8 +941,9 @@ def beside_the_layers(c, X0, y, W):
             "Its rule is ADR-0078, \"**ratified in Batch 42 (2026.12.14) and in force**\". \"The dispositions "
             "written before that date were made under a rule that was not yet in force, and they stand\". ADR-0029 "
             "A5, a line for it in §7's debt ledger, is [[blue|ratified and applied]] in the same batch. ADR-0078 §7 "
-            "has every checkpoint measure it; none has yet, G12 being cut before it was written. Drawn in full on "
-            "H12, H13 and H14.",
+            "has every checkpoint measure it; G13 is the first (39 entries) and states its counts with the six under "
+            "the rows they name: 168 carried as named debt, 767 with no disposition (G13 §4). Drawn in full on H12, "
+            "H13 and H14.",
         ], "amber", "accepted", "ADR-0078 · Batch 42, 2026.12.14"),
         (0.15, "`editor/`: a prototype editor", [
             "`editor/README.md`: \"A prototype, not part of the reference and not a decision.\" \"It opens and "
@@ -844,8 +952,8 @@ def beside_the_layers(c, X0, y, W):
             "A first slice of what [[amber|ADR-0082, Proposed]], describes: \"Nothing here is ratified, nothing "
             "here runs in a plane, and nothing the mechanism does depends on it.\"",
             "Added 2026.12.04. \"`.github/workflows/editor.yml` runs the same commands when a change touches "
-            "`editor/` or `mechanism/crates/topak-core`.\" No manifest measures it, and `manifests/EXCLUDE` does "
-            "not name it.",
+            "`editor/` or `mechanism/crates/topak-core`.\" Measured first at G13, 41 entries, at the "
+            "custodian's decision (`checkpoints/README.md`).",
         ], "amber", "proposed", "ADR-0082 · a first slice"),
         (0.13, "`AI_SAFETY_README.md`", [
             "\"AI Safety Position\": 2026.11.28, revised 2026.12.02 · DRAFT · \"a statement of position, not a "
@@ -862,7 +970,7 @@ def beside_the_layers(c, X0, y, W):
             "nothing\". \"This file lists every source of funding for TOPAK.\"",
             "\"As of 2026.12.01: none. TOPAK is self-funded by the custodian.\"",
         ], "grey", None, ""),
-        (0.17, "Root files not drawn before", [
+        (0.17, "Other root files", [
             "`ADOPTERS_GUIDE_README.md`: 2026.10.09 · DRAFT, against G11; \"WORK IN PROGRESS. FOR REVIEW AND "
             "GUIDANCE ONLY.\"",
             "`SECURITY.md`: the security policy; \"Nothing here is deployable.\"",
@@ -883,14 +991,13 @@ def beside_the_layers(c, X0, y, W):
         c.card(x, yy, w, t, b, h=h, **k)
         x += w + G
     bottom = yy + h + 22
-    c.region(X0, top, W, bottom - top, "Beside the layers, 2026.12.02 · the findings ledger (ADR-0078, Accepted in Batch 42), "
-             "and root documents that are not records · 2026.12.04 · a prototype editor (ADR-0082, Proposed)",
+    c.region(X0, top, W, bottom - top, "Beside the layers · the findings ledger (ADR-0078, Accepted in Batch 42) and a "
+             "prototype editor (ADR-0082, Proposed), measured first at G13 · root documents that are not records, excluded",
              "amber", dash="10 6", sw=2, size=15)
-    ph = c.para(X0, bottom + 12, W, "Added to the tree since this diagram was amended on 2026.11.17 (the top level "
-                f"at `4cbb883` against `{lib.PIN_LINKS[:7]}`): `findings/`, `AI_SAFETY_README.md`, "
-                "`AI_ALIGNMENT_README.md` and "
-                "`FUNDING.md`, and on 2026.12.04 `editor/`. No checkpoint has been cut since, `SHA256SUMS-G12` "
-                "holds none of them, and "
-                "`manifests/EXCLUDE` names none of them. The four layers above are as drawn against G12.",
+    ph = c.para(X0, bottom + 12, W, "New at the tree's top level since G12 (`4cbb883` against "
+                f"`{lib.PIN_LINKS[:7]}`): `findings/`, `editor/`, `AI_SAFETY_README.md`, `AI_ALIGNMENT_README.md` and "
+                "`FUNDING.md`. `SHA256SUMS-G13` is the first checkpoint manifest to measure the two directories; "
+                "`manifests/EXCLUDE` names the three documents from this cut, as it names the guides beside them "
+                "(G13 §9).",
                 14, "muted")
     return bottom + 12 + ph

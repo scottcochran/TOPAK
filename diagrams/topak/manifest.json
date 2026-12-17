@@ -38,12 +38,12 @@
  },
  "A4": {
   "file": "A4-orientation-monotonicity-2026.10.05.svg",
-  "title": "One orientation, eighteen layers: toward more authority is consensus, toward less is local",
+  "title": "One orientation, twenty layers: toward more authority is consensus, toward less is local",
   "records": [],
   "anchors": [],
   "links": 0,
-  "links_out": 26,
-  "links_ext": 96
+  "links_out": 36,
+  "links_ext": 113
  },
  "A5": {
   "file": "A5-command-chain-overlay-2026.10.05.svg",
@@ -246,7 +246,7 @@
  },
  "B7": {
   "file": "B7-genesis-to-bootstrap-2026.10.05.svg",
-  "title": "From genesis to bootstrap: where the corpus stands at G12, with Batch 40",
+  "title": "From genesis to bootstrap: where the corpus stands at G13",
   "records": [
    "ADR-0029"
   ],
@@ -286,9 +286,9 @@
    "Promotion",
    "RulesFloor"
   ],
-  "links": 35,
-  "links_out": 42,
-  "links_ext": 229
+  "links": 31,
+  "links_out": 39,
+  "links_ext": 228
  },
  "B8": {
   "file": "B8-floor-stages-2026.10.05.svg",
@@ -468,9 +468,9 @@
    "sources",
    "tlc"
   ],
-  "links": 110,
-  "links_out": 141,
-  "links_ext": 702
+  "links": 114,
+  "links_out": 138,
+  "links_ext": 708
  },
  "C1": {
   "file": "C1-principal-seat-cell-2026.10.05.svg",
@@ -1808,9 +1808,9 @@
    "install-tlaps.sh",
    "tlapm"
   ],
-  "links": 14,
-  "links_out": 40,
-  "links_ext": 376
+  "links": 12,
+  "links_out": 46,
+  "links_ext": 398
  },
  "H2": {
   "file": "H2-adr-map-2026.10.05.svg",
@@ -1904,9 +1904,9 @@
    "ADR-0085",
    "ADR-0086"
   ],
-  "links": 315,
-  "links_out": 52,
-  "links_ext": 242
+  "links": 245,
+  "links_out": 54,
+  "links_ext": 243
  },
  "H3": {
   "file": "H3-verification-map-2026.10.05.svg",
@@ -2368,12 +2368,12 @@
    "statement"
   ],
   "links": 120,
-  "links_out": 47,
-  "links_ext": 236
+  "links_out": 43,
+  "links_ext": 250
  },
  "H13": {
   "file": "H13-findings-ledger-moves-2026.10.05.svg",
-  "title": "What moved in the findings ledger since it was seeded: two instructions in session and 9 passes wrote 274 dispositions, 109 rows were entered and 34 regraded, between 2026.11.29 and the pin. No checkpoint has measured the ledger yet",
+  "title": "What moved in the findings ledger from its seeding to Genesis Checkpoint G13: two instructions in session and 9 passes wrote 274 dispositions, 109 rows were entered and 34 regraded. G13 is the first checkpoint that measures the ledger, and nothing has moved since",
   "records": [],
   "anchors": [
    "ba7fefd",
@@ -2386,11 +2386,12 @@
    "pass-2026.12.01-3",
    "pass-2026.12.02-1",
    "pass-2026.12.02-2",
-   "passes"
+   "passes",
+   "section-7"
   ],
   "links": 0,
-  "links_out": 32,
-  "links_ext": 109
+  "links_out": 29,
+  "links_ext": 127
  },
  "H14": {
   "file": "H14-disposition-loop-2026.10.05.svg",
@@ -2410,8 +2411,8 @@
    "who-may"
   ],
   "links": 10,
-  "links_out": 39,
-  "links_ext": 119
+  "links_out": 33,
+  "links_ext": 123
  },
  "I1": {
   "file": "I1-seats-2026.10.05.svg",
@@ -3829,7 +3830,7 @@
   ],
   "links": 139,
   "links_out": 62,
-  "links_ext": 220,
+  "links_ext": 222,
   "module": [
    "spec/Emergency_live.tla",
    "spec/Emergency_live_proof.tla"

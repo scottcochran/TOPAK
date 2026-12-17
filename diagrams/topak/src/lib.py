@@ -104,14 +104,17 @@ AMENDED_1216B = AMENDED_1216.replace("as are ADR-0046 A4 and ADR-0045 A7, the pr
                                      "ADR-0033 A23, the reference measured at 72fbdda")
 # H2 amended on 2026.12.16 for Batch 43, which ratified ADR-0033 A23, alone.
 AMENDED_1216C = AMENDED_1216.replace("Batches 41 and 42 (2026.12.14)", "Batches 41 and 42 (2026.12.14) and 43 (2026.12.16)")
+# Genesis Checkpoint G13 (2026.12.16): the diagrams read against it and amended the same day.
+AMENDED_G13 = "amended 2026.12.16 against Genesis Checkpoint G13 (2026.12.16) and Theory of Operation rev 17"
+# H12, H13 and H14, drawn on 2026.12.02 and read against G13: their records are Accepted, where STATE_1202 says Proposed.
+STATE_G13_LEDGER = ("State of record: Genesis Checkpoint G13 (2026.12.16) · narrative: Theory of Operation rev 17 · drawn "
+                    "2026.12.02, after G12; ADR-0078 and ADR-0079 are Accepted since Batch 42 (2026.12.14)")
 STATE_1202 = ("State of record: Genesis Checkpoint G12 (2026.11.16), with Batch 40 (2026.11.17) · narrative: Theory of "
               "Operation rev 16 · drawn 2026.12.02, after G12: ADR-0078 to ADR-0081 are Proposed")
 
 # A diagram that reads corpus files at build time reads them with git at the commit it was drawn at, once those files
 # have moved on: it then regenerates as drawn, and a later change to the files is not a change to the diagram
 # (diagrams/README.md). Moving a diagram's pin is an amendment of that diagram.
-PIN_B42 = "042f700ca9f4a9ebbf21e947bb14868321ee1c92"   # Batch 42, 2026.12.14: the family's pin before pull request
-# #173, at which H2 reads that day's counts
 PIN_G12 = "4cbb883795d9e3b04a8eb252c81b31821dc2b0b9"   # main as the G12 amendment was drawn: the merge of PR #86, 2026.11.17
 
 
@@ -145,8 +148,10 @@ def list_at(root, commit, rel_dir):
 # in code font opens itself, a TLA+ name that
 # one module defines its definition, a commit or merged pull request its page. Every link out is at a commit, never a
 # branch: PIN_LINKS, or the diagram's own when it reads its files at a pin (PIN_LINKS = PIN_G12 in H9).
-PIN_LINKS = "b9f971fd8307cb244bf533b6222326a90cabd0db"      # 2026.12.16: Batch 43 (branch batch-43):
-# ADR-0033 A23 ratified and applied inline, the record re-pinned in corpus-pins.sha256, and the note of
+PIN_LINKS = "18dbbcb5d452e9b07ee146ca730f563d71ae76dc"      # 2026.12.16: Genesis Checkpoint G13
+# (pull request #186), Theory of Operation revision 17 (#188), and the glossary, the architecture description's revision 5
+# and the reviewer's guide against G13 (branch narrative-g13-docs). On main once that branch's pull request (#189) merges
+# by a merge commit. Before it, b9f971f, the same day: Batch 43 (branch batch-43): ADR-0033 A23 ratified and applied inline, the record re-pinned in corpus-pins.sha256, and the note of
 # manifests/index.tsv for REF-2026.12.16. On main once that branch's pull request merges by a merge commit. Before it,
 # b93099d, the same day: ADR-0033 A23 pending
 # with REF-2026.12.16, and this record re-pinned in corpus-pins.sha256. On main once the pull request that carries this
@@ -182,14 +187,13 @@ PIN_LINKS = "b9f971fd8307cb244bf533b6222326a90cabd0db"      # 2026.12.16: Batch 
 # REF-2026.12.09, ADR-0037 A7 pending, both re-pinned; FL-0993 to FL-0998 and their findings/README.md paragraph.
 # Before it, 31a657c (the scripted cell Observer, 2026.12.08: GAPS I8, I27,
 # I49, I50, G12; ADR-0033 A21 pending with REF-2026.12.08; FL-0985 to FL-0992), fb94ba2 (the root `README.md`,
-# pull request #155), b354320, d66eda9 (#148), 2b4530a (#150) and PIN_1202 below.
-# The family's pin on 2026.12.02, kept for what H2 states as of that day: its counts are read here.
-PIN_1202 = "030638797ae4e8cd6ba6a4e7836bc61e2f9daf9e"
+# pull request #155), b354320, d66eda9 (#148), 2b4530a (#150) and 0306387 (#144, 2026.12.02).
 # The Theory of Operation is one file, rewritten at each revision; a revision is read at its tag.
 PIN_TOO_REV14 = "bd26b97375ebf1fce8821ac883a48cfe7743dc2d"  # tag ToO-rev14
 PIN_TOO_REV15 = "a77d226932854312594b92b8480d43846b50dd58"  # tag ToO-rev15
 PIN_TOO_REV16 = "603847533c835df720ea55bb5abd6a5236a70576"  # tag ToO-rev16
-TOO_PINS = {"14": PIN_TOO_REV14, "15": PIN_TOO_REV15, "16": PIN_TOO_REV16}
+PIN_TOO_REV17 = "d883a16ed61893f1d3793eb64be54e2a903a2465"  # tag ToO-rev17
+TOO_PINS = {"14": PIN_TOO_REV14, "15": PIN_TOO_REV15, "16": PIN_TOO_REV16, "17": PIN_TOO_REV17}
 TOO_FILE = "narrative/theory-of-operation.md"
 # Which diagram draws a family of rows in full: a row named on another diagram opens there.
 ROW_HOME = {"T": "G1", "D": "G2"}
