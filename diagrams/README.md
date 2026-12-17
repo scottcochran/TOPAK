@@ -700,7 +700,8 @@ with `pins.json` and `SHA256SUMS`. Checked after the release, on 2026.12.16: all
 SVG is byte for byte the tree's at the tag, `pins.json` names the tag and `PIN_LINKS` `b93099d`, and the Pages site
 names the tag, serves the same `pins.json` and serves 85 diagrams, each of them byte for byte the release's.
 
-**Amended 2026.12.16, a third time,** for Batch 43 (H2); **pin moved; not yet released.** The batch ratified ADR-0033 A23,
+**Amended 2026.12.16, a third time,** for Batch 43 (H2); **pin moved; released as
+`diagrams-v0.19.0`.** The batch ratified ADR-0033 A23,
 alone, and applied it inline. `PIN_LINKS` moved from `b93099d` to `b9f971f`. **Amended:** H2, whose tile for ADR-0033
 gives A23 its batch, whose table of batches since G11 gains a row, and whose counts card names ADR-0046 A4 and ADR-0045 A7
 alone as pending on no Proposed record. Its check now holds that no other record names the batch (`BATCH_43`). H2 carries
@@ -710,6 +711,11 @@ with no error or warning under Python 3.9, and runs with `PYTHONHASHSEED` `0` an
 `check-links.py`, the copy whose sha256 `diagrams.yml` names, reports 85 outputs and 29,355 links, all landing.
 `check-heading-anchors.py`, run at the pin, reports 94 files, 763 headings linked and no file failing. H2's new row and
 the paragraph under it were looked at in the light theme, and not in the dark.
+
+The release is the tag `diagrams-v0.19.0` on `536a60f`, the merge of pull request #185, from run 49953961104: 85 SVGs
+with `pins.json` and `SHA256SUMS`. Checked after the release, on 2026.12.16: all 86 lines of `SHA256SUMS` verify, every
+SVG is byte for byte the tree's at the tag, `pins.json` names the tag and `PIN_LINKS` `b9f971f`, and the Pages site
+names the tag, serves the same `pins.json` and serves 85 diagrams, each of them byte for byte the release's.
 
 | Id | Diagram | What it shows |
 |---|---|---|
