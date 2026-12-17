@@ -67,7 +67,12 @@ the cards, section 4's rows and the note below them say what measures each. The 
 layer cards, section 3, every count of section 4, the manifest, status and tool tables and the two cards at the foot are
 read again at G13. New in `_check`: the manifest table against `manifests/index.tsv`, the counts of `SHA256SUMS-G13` by
 area (`G13_AREAS`), the module and workflow counts, and the sentences of G13 the numbers come from (`QUOTES`). The footer
-carries lib.AMENDED_G13."""
+carries lib.AMENDED_G13.
+
+Amended 2026.12.17, with the family's pin, now `adba111`, for the fifth packaged skill, `checking-code-against-tla-specs`
+(pull request #195), and its place in the root `README.md`. The card and section 4's row for `skills/` say five, and that
+G13 measured the four it had (133 entries). New in `_check`: the skills at the pin (`SKILLS`), and `README.md` naming
+each. The footer carries lib.AMENDED_1217. Nothing else is changed."""
 import re
 
 import lib
@@ -91,6 +96,10 @@ TOP_NEVER_DRAWN = (".claude", ".gitignore", "ADOPTERS_GUIDE_README.md", "CODEOWN
 # the row of README.md's layout table for `findings/`, since 2026.12.07; the names above it still has no word of
 README_FINDINGS_ROW = ("| [`findings/`](findings/) | The findings ledger, the reasons for items not entered, and the "
                        "disposition passes ([README](findings/README.md)) |")
+# the packaged skills, each named in README.md's row for `skills/`; the last came after G13, with SKILL_FILES_SINCE_G13 files
+SKILLS = ("auditing-claims-against-evidence", "generating-corpus-diagrams", "writing-lean-encodings-and-proofs",
+          "writing-tla-specs-and-proofs", "checking-code-against-tla-specs")
+SKILL_FILES_SINCE_G13 = 33
 README_NAMES_NONE_OF = ("AI_ALIGNMENT_README.md", "AI_SAFETY_README.md", "FUNDING.md", "editor")
 FINDINGS_TOP = ("README.md", "ledger.tsv", "not-entered.tsv", "passes")
 PASS_FILES = ("pass.txt", "presentation.md", "selection.txt", "sheet.tsv")
@@ -280,6 +289,12 @@ def _check():
     for name in README_NAMES_NONE_OF:
         _need(name not in readme, f"README.md now names {name}: re-read it, and the rows of the layout table")
     _need(readme.count(README_FINDINGS_ROW + "\n") == 1, "README.md: its layout row for findings/ moved")
+    here = {f.split("/")[1] for f in M.pin().files if f.startswith("skills/")}
+    _need(here == set(SKILLS), f"skills/ holds {sorted(here)}, not SKILLS")
+    for name in SKILLS:
+        _need(f"(skills/{name}/README.md)" in readme, f"README.md's row for skills/ does not name {name}")
+    n5 = sum(f.startswith(f"skills/{SKILLS[-1]}/") for f in M.pin().files)
+    _need(n5 == SKILL_FILES_SINCE_G13, f"skills/{SKILLS[-1]} holds {n5} files")
     _need(tuple(sorted(f[6:] for f in pin.files if f.startswith("tools/findings-"))) == FINDINGS_TOOLS,
           "tools/findings-*: other than FINDINGS_TOOLS")
     chk = M.text(".github/workflows/checks.yml")
@@ -340,7 +355,7 @@ def build():
                "AI_SAFETY_README.md, AI_ALIGNMENT_README.md, FUNDING.md, ADOPTERS_GUIDE_README.md, SECURITY.md and "
                "NOTICE, their first lines; CODEOWNERS; manifests/EXCLUDE; manifests/SHA256SUMS-G12; "
                "manifests/SHA256SUMS-G13; .github/workflows/checks.yml; editor/README.md; ADR-0082 (Proposed) Status line")
-    c.note = lib.AMENDED_G13
+    c.note = lib.AMENDED_1217
     X0, X1 = c.x0, c.x1
     W = X1 - X0
     y = c.y
@@ -461,9 +476,10 @@ def build():
         ("`process/`", ["One-time logs of the genesis cleanup, 2026.09.15 to 09.17: the freeze, the recovery, the "
                         "fold, the normalization, two narrative logs.", "**Nothing is added here after the cut.**"],
          "grey", None, ""),
-        ("`skills/` and `.github/`", ["`skills/`: four project skills packaged as plugins (TLA+ specifications and "
+        ("`skills/` and `.github/`", ["`skills/`: five project skills packaged as plugins (TLA+ specifications and "
                                       "proofs, Lean encodings and proofs, auditing claims against evidence, generating "
-                                      "these diagrams); **133 entries** (G13 §9); `.claude/` stays "
+                                      "these diagrams, and since 2026.12.17 checking code against TLA+ specifications); "
+                                      "**133 entries** at G13, for the first four (G13 §9); `.claude/` stays "
                                       "excluded.", "`.github/`: eight workflows (`checks`, `frozen-files`, `results`, "
                                       "`sources`, `editor`, and `diagrams`, `release` and `pages` for the diagrams), "
                                       "`scripts/frozen-files.py`, five rulesets, `CONTRIBUTING.md`, on "
@@ -695,10 +711,12 @@ def build():
          "and installers excluded, but for `opa`; the prover, the OPA binary and the Lean toolchain not tracked",
          "checkpoint manifest: 72 (the jar, the 53 files of `tools/cpc/`, five pin files, seven CI scripts, `opa`, the five "
          "findings tools)"],
-        ["`skills/`", "Four project skills packaged as plugins: TLA+ specifications and proofs, Lean encodings and "
-         "proofs, auditing claims against evidence, generating the corpus's diagrams (2026.11.09 to 11.11)",
+        ["`skills/`", "Five project skills packaged as plugins: TLA+ specifications and proofs, Lean encodings and "
+         "proofs, auditing claims against evidence, generating the corpus's diagrams (2026.11.09 to 11.11), and "
+         "checking code against TLA+ specifications (2026.12.17)",
          "Not records; the skills under `.claude/` stay excluded",
-         "checkpoint manifest: 133, first measured at G12 at the custodian's decision of 2026.11.16 (G12 §9)"],
+         "checkpoint manifest: 133, first measured at G12 at the custodian's decision of 2026.11.16 (G12 §9); the fifth "
+         f"skill's {SKILL_FILES_SINCE_G13} files came after G13"],
         ["`.github/`", "Eight workflows (`checks`, `diagrams`, `editor`, `frozen-files`, `pages`, `release`, `results`, "
          "`sources`), `scripts/frozen-files.py`, five rulesets and `CONTRIBUTING.md`, on [[amber|ADR-0069 §10.2, "
          "Proposed]]", "`checks`, `frozen-files`, `results` and `diagrams` pass on `main` at `536a60f`; `sources` has never "
