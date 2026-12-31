@@ -24,7 +24,7 @@ Nothing at 1–50M parameters is a usable Observer. The session says so, and the
 
 | Path | What |
 |---|---|
-| `pyproject.toml`, `uv.lock` | Python 3.12 environment. `uv.lock` is the version pin (MLX 0.32.2, tokenizers 0.23.2, pyarrow 25.0.1) |
+| `pyproject.toml`, `uv.lock` | Python 3.12 environment. `uv.lock` is the version pin (MLX 0.32.2, tokenizers 0.23.2, pyarrow 26.0.1) |
 | `corpora.json` | Corpus catalogue: pinned HF revisions and parquet files, plus each corpus's **admission declaration** (`generators`, `generated_share`, `curators`) |
 | `prepare_corpus.py` | Step 2: stream a slice into content-addressed JSONL shards + `corpus.json` |
 | `train_tokenizer.py`, `pretokenize.py` | Step 3: byte-level BPE; `train.bin`/`val.bin` as `uint16` |
