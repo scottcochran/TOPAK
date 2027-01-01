@@ -72,7 +72,12 @@ carries lib.AMENDED_G13.
 Amended 2026.12.17, with the family's pin, now `adba111`, for the fifth packaged skill, `checking-code-against-tla-specs`
 (pull request #195), and its place in the root `README.md`. The card and section 4's row for `skills/` say five, and that
 G13 measured the four it had (133 entries). New in `_check`: the skills at the pin (`SKILLS`), and `README.md` naming
-each. The footer carries lib.AMENDED_1217. Nothing else is changed."""
+each. The footer carries lib.AMENDED_1217. Nothing else is changed.
+
+Amended 2027.01.01, with the family's pin, now `6c6b7de`, because `FUNDING.md` changed (pull request #207): its date
+line is 2027.01.01, and its "As of" line still says none and adds that two applications for TOPAK have been submitted.
+The card for `FUNDING.md` quotes both lines as they now read (`QUOTES`, compared in `_check`). What the file lists is
+not drawn, as before. The footer carries lib.AMENDED_0101. Nothing else is changed."""
 import re
 
 import lib
@@ -147,9 +152,9 @@ QUOTES = {
         "TOPAK neither assumes alignment nor provides it.",
     ),
     "FUNDING.md": (
-        "2026.12.01 · DRAFT · a statement of fact kept current by the custodian, not a record: it decides nothing",
+        "2027.01.01 · DRAFT · a statement of fact kept current by the custodian, not a record: it decides nothing",
         "This file lists every source of funding for TOPAK.",
-        "As of 2026.12.01: none. TOPAK is self-funded by the custodian.",
+        "As of 2027.01.01: none. TOPAK is self-funded by the custodian. Two applications for it have been submitted.",
     ),
     "ADOPTERS_GUIDE_README.md": (
         "WORK IN PROGRESS. FOR REVIEW AND GUIDANCE ONLY.",
@@ -355,7 +360,7 @@ def build():
                "AI_SAFETY_README.md, AI_ALIGNMENT_README.md, FUNDING.md, ADOPTERS_GUIDE_README.md, SECURITY.md and "
                "NOTICE, their first lines; CODEOWNERS; manifests/EXCLUDE; manifests/SHA256SUMS-G12; "
                "manifests/SHA256SUMS-G13; .github/workflows/checks.yml; editor/README.md; ADR-0082 (Proposed) Status line")
-    c.note = lib.AMENDED_1217
+    c.note = lib.AMENDED_0101
     X0, X1 = c.x0, c.x1
     W = X1 - X0
     y = c.y
@@ -984,9 +989,10 @@ def beside_the_layers(c, X0, y, W):
             "§1: \"TOPAK neither assumes alignment nor provides it.\"",
         ], "grey", None, ""),
         (0.11, "`FUNDING.md`", [
-            "2026.12.01 · DRAFT · \"a statement of fact kept current by the custodian, not a record: it decides "
+            "2027.01.01 · DRAFT · \"a statement of fact kept current by the custodian, not a record: it decides "
             "nothing\". \"This file lists every source of funding for TOPAK.\"",
-            "\"As of 2026.12.01: none. TOPAK is self-funded by the custodian.\"",
+            "\"As of 2027.01.01: none. TOPAK is self-funded by the custodian. Two applications for it have been "
+            "submitted.\"",
         ], "grey", None, ""),
         (0.17, "Other root files", [
             "`ADOPTERS_GUIDE_README.md`: 2026.10.09 · DRAFT, against G11; \"WORK IN PROGRESS. FOR REVIEW AND "
