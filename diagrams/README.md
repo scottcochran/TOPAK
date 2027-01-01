@@ -82,7 +82,7 @@ own key takes that key as its id: a record (`H2-adr-map-2026.10.05.svg#ADR-0057`
 the sources' own names, so a link stays good when a layout changes.
 
 **The pins.** Every link out opens `github.com/scottcochran/TOPAK/blob/<commit>/…` at a commit, never a branch:
-`PIN_LINKS` in [`topak/src/lib.py`](topak/src/lib.py) (`17ad7b8`, 2026.12.17, a commit of pull request #198, on main since its merge), or
+`PIN_LINKS` in [`topak/src/lib.py`](topak/src/lib.py) (`6c6b7de`, 2027.01.01, a commit of pull request #207, on main once it merges), or
 `PIN_G12` for H9, which reads its files there; the Theory of Operation at its revision's tag (`PIN_TOO_REV14`
 to `17`). Lines are found in the file at that commit with git ([`topak/src/sources.py`](topak/src/sources.py)), not in
 the tree, so a link lands on the line it was made for after the file moves on. A heading of a Markdown file is opened
@@ -780,6 +780,18 @@ with `pins.json` and `SHA256SUMS`. Checked after the release, on 2026.12.17: all
 SVG is byte for byte the tree's at the tag, `pins.json` names the tag and `PIN_LINKS` `17ad7b8`, and the Pages site
 names the tag, serves the same `pins.json` and serves 85 diagrams, each of them byte for byte the release's. H11 in
 `diagrams-v0.1.0` to `diagrams-v0.21.0` drew ADR-0077's first draft, and is not to be cited for the record's state then.
+
+**Amended 2027.01.01,** for `FUNDING.md` (H1); **pin moved; a release is owed once pull request #207 merges.** Pull
+request #207 brings `FUNDING.md` up to date: its date line is 2027.01.01, and its "As of" line still says none and adds
+that two applications for TOPAK have been submitted. H1 reads that file at the pin and checks it equal to the tree, so
+the change stopped H1 until the pin moved. `PIN_LINKS` moved from `17ad7b8` to `6c6b7de`, the commit of that text.
+**Amended**, one: H1, whose card for `FUNDING.md` quotes the two lines as they now read, with the footer
+`AMENDED_0101`. What the file lists is not drawn, as before. **Not changed:** every other diagram's drawing and text. 81
+changed in their links alone, B11 and H2 in their links and the pin's short name, and H9, which reads at `PIN_G12`,
+did not change. The family is still 85 diagrams. Checked: they build with no error or warning under Python 3.9, and runs
+with `PYTHONHASHSEED` `0` and `1` give the same bytes. `check-links.py`, the copy whose sha256 `diagrams.yml` names,
+reports 85 outputs and 29,288 links, all landing. `check-heading-anchors.py`, run at the pin, reports 97 files, 799
+headings linked and no file failing. H1's card was looked at.
 
 | Id | Diagram | What it shows |
 |---|---|---|

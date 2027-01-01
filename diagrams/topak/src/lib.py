@@ -109,6 +109,8 @@ AMENDED_G13 = "amended 2026.12.16 against Genesis Checkpoint G13 (2026.12.16) an
 # H1 amended on 2026.12.17 for the fifth packaged skill (pull request #195), after G13; and H2, B11 and H6 the same day for
 # ADR-0077 R3 (pull request #198).
 AMENDED_1217 = "amended 2026.12.17, after Genesis Checkpoint G13 (2026.12.16) and Theory of Operation rev 17"
+# H1 amended on 2027.01.01 for FUNDING.md's two applications (pull request #207), after G13.
+AMENDED_0101 = "amended 2027.01.01, after Genesis Checkpoint G13 (2026.12.16) and Theory of Operation rev 17"
 # H11, drawn on 2026.11.17 from ADR-0077's first draft and redrawn from its R3, which is later than G13.
 STATE_H11 = ("State of record: Genesis Checkpoint G13 (2026.12.16) · narrative: Theory of Operation rev 17 · drawn "
              "2026.11.17, redrawn 2026.12.17 from ADR-0077 R3, which is on main after G13")
@@ -154,8 +156,10 @@ def list_at(root, commit, rel_dir):
 # in code font opens itself, a TLA+ name that
 # one module defines its definition, a commit or merged pull request its page. Every link out is at a commit, never a
 # branch: PIN_LINKS, or the diagram's own when it reads its files at a pin (PIN_LINKS = PIN_G12 in H9).
-PIN_LINKS = "17ad7b85a275dd8d62522cd12124f1efbba478d9"      # 2026.12.17: ADR-0077 R3, which H2, H11, B11 and H6
-# draw. On main once the pull request that carries this pin (branch adr-0077-r3, #198) merges by a merge commit. Before
+PIN_LINKS = "6c6b7de81f62f242282cc2009320e7672db380be"      # 2027.01.01: FUNDING.md lists two applications
+# submitted for TOPAK and tla-kit's second funder (branch claude/trusting-cray-oiqdoz, pull request #207), which H1 quotes.
+# On main once that pull request merges by a merge commit. Before it, 17ad7b8, 2026.12.17: ADR-0077 R3, which H2, H11,
+# B11 and H6 draw. On main once the pull request that carries this pin (branch adr-0077-r3, #198) merges by a merge commit. Before
 # it, adba111, the same day: the root README.md's `skills/`
 # row names the fifth packaged skill, merged as pull request #195. On main once the pull request that carries this pin
 # (branch skill-readme-h1-2026.12.17) merges by a merge commit. Before it, 18dbbcb, 2026.12.16: Genesis Checkpoint G13
